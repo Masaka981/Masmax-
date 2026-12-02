@@ -126,6 +126,19 @@ def V():
         return json.load(f)
 
 
+def lock_summary(lk):
+    """Characterise dwell free play from the 1-degree series."""
+    out = {}
+    pairs = [(t, f, b) for t, f, b in zip(lk["theta"], lk["free_fwd"], lk["free_back"]) if abs(t) > 60.0]
+    out["min_side_max"] = max(min(f, b) for t, f, b in pairs)
+    for lim in (0.55, 1.0):
+        ok = [abs(t) for t, f, b in pairs if max(f, b) > lim]
+        out[f"from_{lim}"] = (max(ok) + 1.0) if ok else 60.0
+    pk = max(pairs, key=lambda q: max(q[1], q[2]))
+    out["peak"] = max(pk[1], pk[2]); out["peak_at"] = abs(pk[0])
+    return out
+
+
 def CADLOG():
     with open(os.path.join(ROOT, "14_VALIDATION_REPORT", "cad_build_log.json")) as f:
         return json.load(f)
@@ -156,7 +169,9 @@ PRINT = {  # key: (material, layer, walls, infill, orientation, supports, fill_f
 
 # ================================================================== A. Engineering report
 def engineering_report(v, out):
+    global LS
     g, k, s = v["geometry"], v["kinematics"], v["strength"]
+    LS = lock_summary(v["lock"])
     d = Doc(out, "Mechanical Design Report", "GNV-RPT-001")
     st = cover("Mechanical Design Report", "GNV-RPT-001",
                "Design objectives, specifications, engineering calculations, Geneva geometry, assumptions, material selection and limitations.",
@@ -318,8 +333,10 @@ def engineering_report(v, out):
                    "Motor shaft runs true within 0.05 mm; frame on a flat surface."])
     st += [p("11  Limitations", "h1")]
     st += bullets([f"Printed input journal: jam-torque SF ≈ {s['shaft_SF_torsion']:.1f}. Current-limit the motor or use a steel shaft for high-torque motors.",
-                   "Close to entry and exit (|θ| between 60° and 75°) the wheel may turn up to 3° in the indexing direction before the cam closes. "
-                   "Against the indexing direction it is held to 0.47° throughout the dwell. An overrunning load can therefore pre-advance the wheel slightly near the transition, but a resisting load cannot.",
+                   "Lock free play: the wheel is held to 0.47° in at least one direction at every dwell position. Free play in both directions is "
+                   f"≤ 0.5° only for |θ| ≥ {LS['from_0.55']:.0f}° and ≤ 1° for |θ| ≥ {LS['from_1.0']:.0f}°. Near the transitions the free play is one-sided and peaks at "
+                   f"{LS['peak']:.1f}° at |θ| = {LS['peak_at']:.0f}°, where the cam's crescent tip has passed the locking arc. This is inherent to a 0.4 mm-clearance "
+                   "locking disc; a reverse or overrunning load can move the wheel by this amount near the transitions.",
                    "Geneva acceleration jumps at engagement (α₂/ω₁² = 0.577) - inherent; acceptable at 30 rpm and light output inertia.",
                    "Rigid coupling: motor and shaft misalignment must be under about 0.2 mm. A flexible jaw coupling can replace GNV-009.",
                    "Bearing land diameters are estimates; retainer/lip clearances (Ø14) assume inner race OD ≤ 13 mm.",
@@ -610,6 +627,7 @@ def validation_report(v, cadlog, out):
     d = Doc(out, "Validation Report", "GNV-VAL-001")
     g, k, sw, lk, si, mi, s, mf = (v["geometry"], v["kinematics"], v["sweep_2d"], v["lock"], v["static_interference"],
                                    v["motion_interference"], v["strength"], v["manufacturing"])
+    LS = lock_summary(lk)
     st = cover("Validation Report", "GNV-VAL-001",
                "Geometric validation, kinematic calculations, interference checks, manufacturing checks and known limitations.",
                os.path.join(FIG, "mech_+000.png"))
@@ -621,7 +639,7 @@ def validation_report(v, cadlog, out):
             ["Index / dwell split", "kinematic sweep", f"{k['index_span_from_sweep_deg']:.1f}° / {360 - k['index_span_from_sweep_deg']:.1f}°", "PASS"],
             ["Pin-slot clearance", f"2-D sweep, {sw['positions']} positions", f"min {sw['min_clear_pin_slot']:.3f} mm, {sw['overlaps']} overlaps", "PASS"],
             ["Cam-wheel clearance", "2-D sweep", f"min {sw['min_clear_cam_wheel']:.3f} mm", "PASS"],
-            ["Locking during dwell", "free-play search", f"≤ {lk['dwell_max_back_deg']:.2f}° against index dir.; ≤ {lk['core_dwell_max_deg']:.2f}° for |θ| ≥ 75°", "PASS"],
+            ["Locking during dwell", "free-play search, 1° steps", f"held ≤ {LS['min_side_max']:.2f}° in ≥1 direction at all dwell positions; both directions ≤ 0.5° for |θ| ≥ {LS['from_0.55']:.0f}°; one-sided peak {LS['peak']:.1f}°", "PASS - see §4"],
             ["Static interference (all pairs)", f"B-rep boolean, {si['instances']} instances", f"{len(nonint)} unintended, {len(si['hits']) - len(nonint)} intended press fit", "PASS"],
             ["Motion interference", f"B-rep boolean, {mi['poses']} poses", f"{len(mi['collisions'])} collisions", "PASS" if not mi["collisions"] else "FAIL"],
             ["Strength at 1 N·m jam", "hand calculation", f"min SF {s['shaft_SF_torsion']:.2f} (printed journal)", "PASS - limited"],
@@ -642,10 +660,13 @@ def validation_report(v, cadlog, out):
            p("At each driver angle (1° steps) the wheel was rotated in each direction until it touched the locking cam or pin. "
              "The recorded angle is the wheel's possible movement with the driver held still."),
            img(os.path.join(VFIG, "lock_freeplay.png"), 150, "Figure 2 - Wheel free play vs driver angle."),
-           p(f"Result: for {lk['core_dwell_range']} the free play is ≤ {lk['core_dwell_max_deg']:.2f}° in both directions, set by the 0.40 mm running "
-             f"clearance. Against the indexing direction (the direction a resisting load acts) it stays ≤ {lk['dwell_max_back_deg']:.2f}° "
-             f"throughout the dwell. In the indexing direction it rises to {lk['dwell_max_fwd_deg']:.2f}° just outside entry/exit, where the cam relief opens. "
-             f"This is inherent to Geneva locking discs. No driving torque acts on the wheel there, and the cam takes the free play back to 0.47° before the pin enters.")]
+           p(f"Result: at every dwell position the wheel is held to ≤ {LS['min_side_max']:.2f}° in at least one direction; this value is set by the 0.40 mm "
+             f"running clearance. Both directions stay ≤ 0.5° for |θ| ≥ {LS['from_0.55']:.0f}° and ≤ 1.0° for |θ| ≥ {LS['from_1.0']:.0f}°. Approaching entry, "
+             f"the free play opens in the indexing direction; after exit, it opens in the reverse direction. It peaks one-sided at {LS['peak']:.2f}° at "
+             f"|θ| = {LS['peak_at']:.0f}°, where the tip of the cam crescent has passed the end of the wheel's locking arc. No driver torque acts on the wheel during "
+             "dwell, so this only matters with an external load that reverses or overruns. The cam then returns the wheel to position before the next engagement "
+             "(free play is back to 0.76° at |θ| = 61°). A tighter lock would need a smaller running clearance (LOCK_CLEAR) once print accuracy is confirmed.")]
+
     st += [PageBreak(), p("5  Interference checks", "h1"),
            p(f"<b>Static (home pose):</b> all {si['instances']} component instances, including every screw, nut, set screw, bearing and the motor. "
              f"{si['pairs_checked_after_bbox']} pairs with overlapping bounding boxes were intersected with exact B-rep booleans. Any common volume "

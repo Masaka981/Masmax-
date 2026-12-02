@@ -503,7 +503,7 @@
   [
    "06_3MF_FILES/GNV-001_Geneva_wheel_6-slot.3mf",
    "3MF",
-   59925
+   59926
   ],
   [
    "07_DXF_FILES/GNV-001_Geneva_wheel_6-slot.dxf",
@@ -563,7 +563,7 @@
   [
    "06_3MF_FILES/GNV-004_Locking_cam.3mf",
    "3MF",
-   32996
+   32995
   ],
   [
    "07_DXF_FILES/GNV-004_Locking_cam.dxf",
@@ -608,7 +608,7 @@
   [
    "06_3MF_FILES/GNV-006_Output_shaft.3mf",
    "3MF",
-   30890
+   30892
   ],
   [
    "04_STEP_FILES/GNV-007_Bearing_housing.step",
@@ -628,7 +628,7 @@
   [
    "06_3MF_FILES/GNV-007_Bearing_housing_x4.3mf",
    "3MF",
-   60959
+   60963
   ],
   [
    "07_DXF_FILES/GNV-007_Bearing_housing.dxf",
@@ -653,7 +653,7 @@
   [
    "06_3MF_FILES/GNV-008_Bearing_retainer_plate_x4.3mf",
    "3MF",
-   30812
+   30813
   ],
   [
    "07_DXF_FILES/GNV-008_Bearing_retainer_plate.dxf",
@@ -703,7 +703,7 @@
   [
    "06_3MF_FILES/GNV-010_DC_motor_mounting_bracket.3mf",
    "3MF",
-   121324
+   121328
   ],
   [
    "07_DXF_FILES/GNV-010_DC_motor_mounting_bracket.dxf",
@@ -728,12 +728,12 @@
   [
    "06_3MF_FILES/GNV-011_Base_plate.3mf",
    "3MF",
-   110695
+   110686
   ],
   [
    "07_DXF_FILES/GNV-011_Base_plate.dxf",
    "DXF",
-   52478
+   52476
   ],
   [
    "04_STEP_FILES/GNV-012_Upper_support_bridge.step",
@@ -753,12 +753,12 @@
   [
    "06_3MF_FILES/GNV-012_Upper_support_bridge.3mf",
    "3MF",
-   124090
+   124088
   ],
   [
    "07_DXF_FILES/GNV-012_Upper_support_bridge.dxf",
    "DXF",
-   54018
+   54016
   ],
   [
    "04_STEP_FILES/GNV-013_Shaft_retaining_collar.step",
@@ -778,12 +778,12 @@
   [
    "06_3MF_FILES/GNV-013_Shaft_retaining_collar_x2.3mf",
    "3MF",
-   38463
+   38461
   ],
   [
    "07_DXF_FILES/GNV-013_Shaft_retaining_collar.dxf",
    "DXF",
-   36469
+   36467
   ],
   [
    "04_STEP_FILES/GNV-014_Inner-race_spacer.step",
@@ -808,7 +808,7 @@
   [
    "07_DXF_FILES/GNV-014_Inner-race_spacer.dxf",
    "DXF",
-   35983
+   35981
   ],
   [
    "04_STEP_FILES/GNV-015_Print-fit_calibration_test_piece.step",
@@ -828,7 +828,7 @@
   [
    "06_3MF_FILES/GNV-015_Print-fit_calibration_test_piece.3mf",
    "3MF",
-   235308
+   235317
   ],
   [
    "07_DXF_FILES/GNV-015_Print-fit_calibration_test_piece.dxf",
