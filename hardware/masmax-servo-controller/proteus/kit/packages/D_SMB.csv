@@ -1,0 +1,5 @@
+"# source: KiCad 7 library Diode_SMD:D_SMB (footprint origin = 0,0; +y down; rotation 0)"
+Pad,X_mm,Y_mm,Shape,Size_X_mm,Size_Y_mm,Drill_mm,Drill_slot_mm,Type
+1,-2.150,0.000,roundrect,2.50,2.30,,,SMD
+2,2.150,0.000,roundrect,2.50,2.30,,,SMD
+# courtyard,-3.67,-2.27,to,3.67,2.27

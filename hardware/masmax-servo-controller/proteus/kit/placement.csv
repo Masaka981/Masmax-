@@ -1,0 +1,41 @@
+Ref,Value,X_mm,Y_mm (down),"Y_mm (up, ARES)","Rotation_deg (KiCad, CCW)",Side,KiCad footprint
+A1,Arduino_Nano_v3.x,40.000,38.000,43.000,0.0,top,Module:Arduino_Nano
+C1,1000uF 16V,24.500,10.000,71.000,0.0,top,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
+C2,1000uF 16V,11.500,10.000,71.000,0.0,top,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
+C3,470uF 16V,104.800,25.000,56.000,90.0,top,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm
+C4,470uF 16V,104.800,35.000,46.000,90.0,top,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm
+C5,1000uF 16V,93.000,60.000,21.000,0.0,top,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
+C6,10uF 25V X7R,91.500,47.500,33.500,90.0,top,Capacitor_SMD:C_1206_3216Metric
+C7,10uF 25V X7R,80.500,46.500,34.500,90.0,top,Capacitor_SMD:C_1206_3216Metric
+C8,10nF 50V X7R,80.500,53.000,28.000,90.0,top,Capacitor_SMD:C_0805_2012Metric
+D1,SMBJ6.5A,36.000,16.800,64.200,0.0,top,Diode_SMD:D_SMB
+D2,SS34,104.800,49.000,32.000,90.0,top,Diode_SMD:D_SMA
+D3,RED,94.500,38.000,43.000,0.0,top,LED_SMD:LED_0805_2012Metric
+D4,GREEN,72.000,54.500,26.500,90.0,top,LED_SMD:LED_0805_2012Metric
+F1,ATO 20A,24.000,21.500,59.500,0.0,top,Fuse:FuseHolder_Blade_ATO_Littelfuse_FLR_178.6165
+H1,M3,4.000,4.000,77.000,0.0,top,MountingHole:MountingHole_3.2mm_M3
+H2,M3,106.000,4.000,77.000,0.0,top,MountingHole:MountingHole_3.2mm_M3
+H3,M3,4.000,77.000,4.000,0.0,top,MountingHole:MountingHole_3.2mm_M3
+H4,M3,106.000,77.000,4.000,0.0,top,MountingHole:MountingHole_3.2mm_M3
+J1,XT60PW-M,17.000,30.000,51.000,90.0,top,Connector_AMASS:AMASS_XT60PW-M_1x02_P7.20mm_Horizontal
+J2,SERVO_BASE,52.000,18.080,62.920,180.0,top,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J3,SERVO_SHOULDER,61.500,18.080,62.920,180.0,top,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J4,SERVO_ELBOW,71.000,18.080,62.920,180.0,top,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J5,SERVO_WRIST_PITCH,80.500,18.080,62.920,180.0,top,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J6,SERVO_WRIST_ROT,90.000,18.080,62.920,180.0,top,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J7,SERVO_GRIPPER,99.500,18.080,62.920,180.0,top,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J8,HC-05,10.000,76.500,4.500,90.0,top,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
+R1,330,52.000,23.500,57.500,90.0,top,Resistor_SMD:R_0805_2012Metric
+R10,2k,26.500,73.500,7.500,180.0,top,Resistor_SMD:R_0805_2012Metric
+R2,330,61.500,23.500,57.500,90.0,top,Resistor_SMD:R_0805_2012Metric
+R3,330,71.000,23.500,57.500,90.0,top,Resistor_SMD:R_0805_2012Metric
+R4,330,80.500,23.500,57.500,90.0,top,Resistor_SMD:R_0805_2012Metric
+R5,330,90.000,23.500,57.500,90.0,top,Resistor_SMD:R_0805_2012Metric
+R6,330,99.500,23.500,57.500,90.0,top,Resistor_SMD:R_0805_2012Metric
+R7,1k5,98.000,38.000,43.000,180.0,top,Resistor_SMD:R_0805_2012Metric
+R8,1k,72.000,50.500,30.500,-90.0,top,Resistor_SMD:R_0805_2012Metric
+R9,1k,32.000,71.020,9.980,0.0,top,Resistor_SMD:R_0805_2012Metric
+TP1,+6V,104.800,41.500,39.500,0.0,top,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm
+TP2,+5V,66.000,47.975,33.025,0.0,top,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm
+TP3,GND,97.500,44.000,37.000,0.0,top,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm
+U1,LT1763-5,86.000,52.000,29.000,0.0,top,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm

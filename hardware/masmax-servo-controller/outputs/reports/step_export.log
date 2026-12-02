@@ -1,0 +1,49 @@
+Loading board
+Determining PCB data
+Board Thickness from stackup: 1.200 mm
+Build STEP data
+Add component R8.
+Add component J7.
+Add component U1.
+Add component C2.
+Add component D1.
+Could not add 3D model to F1.
+File not found: 
+Add component J5.
+Add component J6.
+Add component C4.
+Could not add 3D model to J1.
+File not found: 
+Add component R2.
+Add component R5.
+Add component R9.
+Add component R10.
+Add component D3.
+Add component J2.
+Could not add 3D model to A1.
+File not found: 
+Add component R3.
+Add component D4.
+Add component R1.
+Add component C5.
+Add component J4.
+Add component C7.
+Add component J3.
+Add component C1.
+Add component R4.
+Add component D2.
+Add component C8.
+Add component C6.
+Add component R6.
+Add component J8.
+Add component R7.
+Add component C3.
+Create PCB solid model
+Board outline: find 60 initial points
+Build board main outline 1 with 60 points.
+Build board cutouts and holes (84 hole(s)).
+
+Generate board full shape.
+Writing STEP file
+
+STEP file 'outputs/3d/masmax_servo_controller.step' created.

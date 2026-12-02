@@ -30,3 +30,10 @@ jobs:
       - name: Host tests
         working-directory: firmware/test
         run: g++ -std=c++17 -I stubs -x c++ host_test.cpp -o host_test && ./host_test
+      - name: Compile MASMAX arm controller for Nano
+        run: |
+          arduino-cli lib install Servo
+          arduino-cli compile -b arduino:avr:nano firmware/MasmaxArmController
+      - name: Arm controller host tests
+        working-directory: firmware/test_arm
+        run: g++ -std=c++17 -I stubs -I ../test/stubs -x c++ host_test.cpp -o host_test && ./host_test

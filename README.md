@@ -39,6 +39,8 @@ No robot nearby? Tap **Simulator** to try every feature on screen.
 | `android/` | Kotlin + Jetpack Compose app (`./gradlew assembleRelease`) |
 | `docs/PROTOCOL.md` | Every Bluetooth command and parameter |
 | `docs/DESIGN.md` | Firmware analysis, feature compatibility matrix, architecture, screens, roadmap |
+| `hardware/masmax-servo-controller/` | **MASMAX six-axis servo controller PCB** for a robotic arm (Nano + 6 x MG996R + HC-05, 2-layer 2 oz): KiCad project, Gerbers, BOM, PDFs, 3D, calculations, verification report, Proteus guide - see its [README](hardware/masmax-servo-controller/README.md) |
+| `firmware/MasmaxArmController/` | Firmware for that arm controller (serial/Bluetooth commands, staggered servo start, slew limiting); host tests in `firmware/test_arm/` |
 
 ## Safety
 * **STOP** (top bar, on every screen) sends `S` and, by default, `n` (pump off). It is a software command, so keep the physical power switch within reach.

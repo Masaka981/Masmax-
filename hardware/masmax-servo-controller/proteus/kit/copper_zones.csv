@@ -1,0 +1,5 @@
+Zone,Net,Layer,Priority,Clearance_mm,Pad connection,"Outline (x,y mm; y down; board origin)"
+VIN_RAW,VIN_RAW,F.Cu,2,0.40,solid,"(14.6,18.4) (29.0,18.4) (29.0,26.0) (14.6,26.0)"
+GND fill (top),GND,F.Cu,0,0.30,thermal,"(0.2,0.2) (109.8,0.2) (109.8,80.8) (0.2,80.8)"
++6V servo bus,+6V,F.Cu,2,0.40,solid,"(8.0,1.5) (108.5,1.5) (108.5,48.6) (101.0,48.6) (101.0,16.6) (49.5,16.6) (49.5,26.0) (31.6,26.0) (31.6,17.6) (8.0,17.6)"
+GND plane (bottom),GND,B.Cu,0,0.30,thermal,"(0.2,0.2) (109.8,0.2) (109.8,80.8) (0.2,80.8)"

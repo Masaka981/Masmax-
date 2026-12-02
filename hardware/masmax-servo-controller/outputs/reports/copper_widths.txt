@@ -1,0 +1,4 @@
+bus_6v       narrowest 10.24 mm at 52.00 mm
+corridor_6v  narrowest 13.43 mm at 17.60 mm
+vin_raw      narrowest 7.60 mm at 19.20 mm
+gnd_plane    narrowest 46.31 mm at 55.25 mm

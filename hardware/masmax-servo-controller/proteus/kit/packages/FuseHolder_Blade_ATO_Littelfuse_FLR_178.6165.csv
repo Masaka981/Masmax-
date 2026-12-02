@@ -1,0 +1,12 @@
+"# source: KiCad 7 library Fuse:FuseHolder_Blade_ATO_Littelfuse_FLR_178.6165 (footprint origin = 0,0; +y down; rotation 0)"
+Pad,X_mm,Y_mm,Shape,Size_X_mm,Size_Y_mm,Drill_mm,Drill_slot_mm,Type
+-,6.400,1.250,circle,2.40,2.40,2.40,,NPTH
+1,0.000,0.000,circle,2.20,2.20,1.40,,PTH
+1,0.000,2.500,circle,2.20,2.20,1.40,,PTH
+1,3.500,0.000,circle,2.20,2.20,1.40,,PTH
+1,3.500,2.500,circle,2.20,2.20,1.40,,PTH
+2,9.300,0.000,circle,2.20,2.20,1.40,,PTH
+2,9.300,2.500,circle,2.20,2.20,1.40,,PTH
+2,12.800,0.000,circle,2.20,2.20,1.40,,PTH
+2,12.800,2.500,circle,2.20,2.20,1.40,,PTH
+# courtyard,-4.12,-2.27,to,16.93,4.78

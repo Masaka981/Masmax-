@@ -7,3 +7,7 @@ android/.kotlin/
 .idea/
 firmware/test/host_test
 deliver/
+firmware/test_arm/host_test
+__pycache__/
+*-backups/
+fp-info-cache

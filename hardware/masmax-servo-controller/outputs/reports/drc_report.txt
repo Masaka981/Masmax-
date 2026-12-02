@@ -1,0 +1,10 @@
+** Drc report for /home/user/Masmax-/hardware/masmax-servo-controller/design/../kicad/masmax_servo_controller.kicad_pcb **
+** Created on 2026-12-02 06:41:58 **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **

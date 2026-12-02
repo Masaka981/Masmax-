@@ -1,0 +1,18 @@
+{
+  "bus_6v": {
+    "width_mm": 10.24,
+    "at_mm": 52.0
+  },
+  "corridor_6v": {
+    "width_mm": 13.43,
+    "at_mm": 17.6
+  },
+  "vin_raw": {
+    "width_mm": 7.6,
+    "at_mm": 19.2
+  },
+  "gnd_plane": {
+    "width_mm": 46.31,
+    "at_mm": 55.25
+  }
+}

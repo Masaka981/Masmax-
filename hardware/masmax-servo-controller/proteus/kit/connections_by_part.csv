@@ -1,0 +1,114 @@
+Ref,Pin,Net,Value,KiCad footprint
+J1,1,GND,XT60PW-M,Connector_AMASS:AMASS_XT60PW-M_1x02_P7.20mm_Horizontal
+J1,2,VIN_RAW,XT60PW-M,Connector_AMASS:AMASS_XT60PW-M_1x02_P7.20mm_Horizontal
+F1,1,VIN_RAW,ATO 20A,Fuse:FuseHolder_Blade_ATO_Littelfuse_FLR_178.6165
+F1,2,+6V,ATO 20A,Fuse:FuseHolder_Blade_ATO_Littelfuse_FLR_178.6165
+D1,1,+6V,SMBJ6.5A,Diode_SMD:D_SMB
+D1,2,GND,SMBJ6.5A,Diode_SMD:D_SMB
+C1,1,+6V,1000uF 16V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
+C1,2,GND,1000uF 16V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
+C2,1,+6V,1000uF 16V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
+C2,2,GND,1000uF 16V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
+C3,1,+6V,470uF 16V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm
+C3,2,GND,470uF 16V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm
+C4,1,+6V,470uF 16V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm
+C4,2,GND,470uF 16V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm
+J2,1,SERVO_BASE,SERVO_BASE,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J2,2,+6V,SERVO_BASE,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J2,3,GND,SERVO_BASE,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+R1,1,PWM_BASE,330,Resistor_SMD:R_0805_2012Metric
+R1,2,SERVO_BASE,330,Resistor_SMD:R_0805_2012Metric
+J3,1,SERVO_SHOULDER,SERVO_SHOULDER,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J3,2,+6V,SERVO_SHOULDER,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J3,3,GND,SERVO_SHOULDER,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+R2,1,PWM_SHOULDER,330,Resistor_SMD:R_0805_2012Metric
+R2,2,SERVO_SHOULDER,330,Resistor_SMD:R_0805_2012Metric
+J4,1,SERVO_ELBOW,SERVO_ELBOW,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J4,2,+6V,SERVO_ELBOW,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J4,3,GND,SERVO_ELBOW,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+R3,1,PWM_ELBOW,330,Resistor_SMD:R_0805_2012Metric
+R3,2,SERVO_ELBOW,330,Resistor_SMD:R_0805_2012Metric
+J5,1,SERVO_WRIST_PITCH,SERVO_WRIST_PITCH,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J5,2,+6V,SERVO_WRIST_PITCH,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J5,3,GND,SERVO_WRIST_PITCH,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+R4,1,PWM_WRIST_PITCH,330,Resistor_SMD:R_0805_2012Metric
+R4,2,SERVO_WRIST_PITCH,330,Resistor_SMD:R_0805_2012Metric
+J6,1,SERVO_WRIST_ROT,SERVO_WRIST_ROT,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J6,2,+6V,SERVO_WRIST_ROT,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J6,3,GND,SERVO_WRIST_ROT,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+R5,1,PWM_WRIST_ROT,330,Resistor_SMD:R_0805_2012Metric
+R5,2,SERVO_WRIST_ROT,330,Resistor_SMD:R_0805_2012Metric
+J7,1,SERVO_GRIPPER,SERVO_GRIPPER,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J7,2,+6V,SERVO_GRIPPER,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+J7,3,GND,SERVO_GRIPPER,Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical
+R6,1,PWM_GRIPPER,330,Resistor_SMD:R_0805_2012Metric
+R6,2,SERVO_GRIPPER,330,Resistor_SMD:R_0805_2012Metric
+A1,1,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,2,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,3,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,4,GND,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,5,PWM_BASE,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,6,PWM_SHOULDER,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,7,PWM_ELBOW,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,8,PWM_WRIST_PITCH,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,9,PWM_WRIST_ROT,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,10,PWM_GRIPPER,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,11,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,12,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,13,BT_TXD,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,14,NANO_D11_TX,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,15,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,16,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,17,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,18,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,19,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,20,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,21,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,22,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,23,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,24,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,25,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,26,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,27,+5V,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,28,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,29,GND,Arduino_Nano_v3.x,Module:Arduino_Nano
+A1,30,(no connect),Arduino_Nano_v3.x,Module:Arduino_Nano
+D2,1,+6V_LOGIC,SS34,Diode_SMD:D_SMA
+D2,2,+6V,SS34,Diode_SMD:D_SMA
+C5,1,+6V_LOGIC,1000uF 16V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
+C5,2,GND,1000uF 16V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm
+C6,1,+6V_LOGIC,10uF 25V X7R,Capacitor_SMD:C_1206_3216Metric
+C6,2,GND,10uF 25V X7R,Capacitor_SMD:C_1206_3216Metric
+U1,1,+5V,LT1763-5,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+U1,2,+5V,LT1763-5,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+U1,3,GND,LT1763-5,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+U1,4,LDO_BYP,LT1763-5,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+U1,5,+6V_LOGIC,LT1763-5,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+U1,6,GND,LT1763-5,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+U1,7,GND,LT1763-5,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+U1,8,+6V_LOGIC,LT1763-5,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm
+C7,1,+5V,10uF 25V X7R,Capacitor_SMD:C_1206_3216Metric
+C7,2,GND,10uF 25V X7R,Capacitor_SMD:C_1206_3216Metric
+C8,1,LDO_BYP,10nF 50V X7R,Capacitor_SMD:C_0805_2012Metric
+C8,2,+5V,10nF 50V X7R,Capacitor_SMD:C_0805_2012Metric
+R7,1,+6V,1k5,Resistor_SMD:R_0805_2012Metric
+R7,2,LED6_A,1k5,Resistor_SMD:R_0805_2012Metric
+D3,1,GND,RED,LED_SMD:LED_0805_2012Metric
+D3,2,LED6_A,RED,LED_SMD:LED_0805_2012Metric
+R8,1,+5V,1k,Resistor_SMD:R_0805_2012Metric
+R8,2,LED5_A,1k,Resistor_SMD:R_0805_2012Metric
+D4,1,GND,GREEN,LED_SMD:LED_0805_2012Metric
+D4,2,LED5_A,GREEN,LED_SMD:LED_0805_2012Metric
+J8,1,(no connect),HC-05,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
+J8,2,+5V,HC-05,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
+J8,3,GND,HC-05,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
+J8,4,BT_TXD,HC-05,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
+J8,5,BT_RXD,HC-05,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
+J8,6,(no connect),HC-05,Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical
+R9,1,BT_RXD,1k,Resistor_SMD:R_0805_2012Metric
+R9,2,NANO_D11_TX,1k,Resistor_SMD:R_0805_2012Metric
+R10,1,BT_RXD,2k,Resistor_SMD:R_0805_2012Metric
+R10,2,GND,2k,Resistor_SMD:R_0805_2012Metric
+TP1,1,+6V,+6V,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm
+TP2,1,+5V,+5V,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm
+TP3,1,GND,GND,TestPoint:TestPoint_THTPad_D2.0mm_Drill1.0mm

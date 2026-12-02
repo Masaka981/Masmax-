@@ -1,0 +1,3 @@
+power rules: Nano isolated from +6V/VIN_RAW, VIN unused, all six servo connectors on the fused +6V rail
+pins checked: 113   schematic nets: 23   PCB unrouted: 0
+RESULT: PASS
