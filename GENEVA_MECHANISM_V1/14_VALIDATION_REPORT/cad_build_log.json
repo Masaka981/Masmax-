@@ -1,0 +1,894 @@
+{
+ "parts": [
+  {
+   "pid": "GNV-001",
+   "key": "geneva_wheel",
+   "name": "Geneva wheel, 6-slot",
+   "qty": 1,
+   "mat": "PLA",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 26893.4991028935,
+   "mass_g": 33.34793888758794,
+   "bbox": [
+    -46.552,
+    -49.918,
+    -0.0,
+    46.552,
+    49.918,
+    13.0
+   ],
+   "valid": true,
+   "faces": 63,
+   "solids": 1,
+   "step_roundtrip_volume": 26893.49910289287,
+   "stl_triangles": 5192,
+   "stl_watertight": true,
+   "stl_volume": 26897.652754071492,
+   "3mf_volume": 26897.652754071492,
+   "dxf_entities": 64
+  },
+  {
+   "pid": "GNV-002",
+   "key": "driver_disc",
+   "name": "Driver disc (crank)",
+   "qty": 1,
+   "mat": "PLA",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 20315.850257311464,
+   "mass_g": 25.191654319066217,
+   "bbox": [
+    -35.0,
+    -35.0,
+    -8.0,
+    34.992,
+    35.0,
+    5.0
+   ],
+   "valid": true,
+   "faces": 38,
+   "solids": 1,
+   "step_roundtrip_volume": 20315.850257310824,
+   "stl_triangles": 5508,
+   "stl_watertight": true,
+   "stl_volume": 20308.041615954306,
+   "3mf_volume": 20308.041615954306,
+   "dxf_entities": 53
+  },
+  {
+   "pid": "GNV-003",
+   "key": "driving_pin",
+   "name": "Driving pin, dowel \u00d84 x 14",
+   "qty": 1,
+   "mat": "Hardened steel ISO 8734",
+   "src": "Purchased",
+   "printable": false,
+   "volume_mm3": 174.05261058928411,
+   "mass_g": null,
+   "bbox": [
+    -2.0,
+    -2.0,
+    -0.0,
+    2.0,
+    2.0,
+    14.0
+   ],
+   "valid": true,
+   "faces": 5,
+   "solids": 1,
+   "step_roundtrip_volume": 174.0526105892754
+  },
+  {
+   "pid": "GNV-004",
+   "key": "locking_cam",
+   "name": "Locking cam",
+   "qty": 1,
+   "mat": "PLA",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 5367.932810519517,
+   "mass_g": 6.656236685044202,
+   "bbox": [
+    -21.0,
+    -21.0,
+    -0.0,
+    10.338,
+    21.0,
+    6.0
+   ],
+   "valid": true,
+   "faces": 11,
+   "solids": 1,
+   "step_roundtrip_volume": 5367.932810519457,
+   "stl_triangles": 2940,
+   "stl_watertight": true,
+   "stl_volume": 5367.415875717493,
+   "3mf_volume": 5367.415875717493,
+   "dxf_entities": 10
+  },
+  {
+   "pid": "GNV-005",
+   "key": "input_shaft",
+   "name": "Input shaft",
+   "qty": 1,
+   "mat": "PETG (or PLA)",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 5640.373202392325,
+   "mass_g": 6.994062770966483,
+   "bbox": [
+    -5.0,
+    -5.0,
+    -0.0,
+    5.0,
+    5.0,
+    88.0
+   ],
+   "valid": true,
+   "faces": 16,
+   "solids": 1,
+   "step_roundtrip_volume": 5640.373202391792,
+   "stl_triangles": 2906,
+   "stl_watertight": true,
+   "stl_volume": 5638.195502819869,
+   "3mf_volume": 5638.195502819869
+  },
+  {
+   "pid": "GNV-006",
+   "key": "output_shaft",
+   "name": "Output shaft",
+   "qty": 1,
+   "mat": "PETG (or PLA)",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 4989.0913283021155,
+   "mass_g": 6.186473247094623,
+   "bbox": [
+    -5.0,
+    -5.0,
+    -0.0,
+    5.0,
+    5.0,
+    74.5
+   ],
+   "valid": true,
+   "faces": 14,
+   "solids": 1,
+   "step_roundtrip_volume": 4989.091328301915,
+   "stl_triangles": 2868,
+   "stl_watertight": true,
+   "stl_volume": 4987.079092674719,
+   "3mf_volume": 4987.079092674719
+  },
+  {
+   "pid": "GNV-007",
+   "key": "bearing_housing",
+   "name": "Bearing housing",
+   "qty": 4,
+   "mat": "PLA",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 14425.876383384093,
+   "mass_g": 17.888086715396277,
+   "bbox": [
+    -20.0,
+    -20.0,
+    -1.5,
+    20.0,
+    20.0,
+    11.0
+   ],
+   "valid": true,
+   "faces": 25,
+   "solids": 1,
+   "step_roundtrip_volume": 14425.876383384064,
+   "stl_triangles": 5600,
+   "stl_watertight": true,
+   "stl_volume": 14426.840947345083,
+   "3mf_volume": 14426.840947345083,
+   "dxf_entities": 32
+  },
+  {
+   "pid": "GNV-008",
+   "key": "bearing_retainer",
+   "name": "Bearing retainer plate",
+   "qty": 4,
+   "mat": "PLA",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 4206.058448342732,
+   "mass_g": 5.215512475944988,
+   "bbox": [
+    -20.0,
+    -20.0,
+    -0.0,
+    20.0,
+    20.0,
+    3.0
+   ],
+   "valid": true,
+   "faces": 15,
+   "solids": 1,
+   "step_roundtrip_volume": 4206.0584483427365,
+   "stl_triangles": 3064,
+   "stl_watertight": true,
+   "stl_volume": 4206.26089376476,
+   "3mf_volume": 4206.26089376476,
+   "dxf_entities": 13
+  },
+  {
+   "pid": "GNV-009",
+   "key": "motor_coupling",
+   "name": "Motor coupling 6D-8",
+   "qty": 1,
+   "mat": "PETG (or PLA)",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 7982.19646184018,
+   "mass_g": 9.897923612681822,
+   "bbox": [
+    -11.0,
+    -11.0,
+    -0.0,
+    11.0,
+    11.0,
+    24.5
+   ],
+   "valid": true,
+   "faces": 28,
+   "solids": 1,
+   "step_roundtrip_volume": 7982.196461840182,
+   "stl_triangles": 4410,
+   "stl_watertight": true,
+   "stl_volume": 7978.858738013075,
+   "3mf_volume": 7978.858738013075,
+   "dxf_entities": 28
+  },
+  {
+   "pid": "GNV-010",
+   "key": "motor_bracket",
+   "name": "DC motor mounting bracket",
+   "qty": 1,
+   "mat": "PLA",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 60136.16227279585,
+   "mass_g": 74.56884121826685,
+   "bbox": [
+    -37.0,
+    -30.0,
+    -1.5,
+    23.0,
+    30.0,
+    55.0
+   ],
+   "valid": true,
+   "faces": 87,
+   "solids": 1,
+   "step_roundtrip_volume": 60136.162272795606,
+   "stl_triangles": 11320,
+   "stl_watertight": true,
+   "stl_volume": 60136.85612165645,
+   "3mf_volume": 60136.85612165645,
+   "dxf_entities": 55
+  },
+  {
+   "pid": "GNV-011",
+   "key": "base_plate",
+   "name": "Base plate",
+   "qty": 1,
+   "mat": "PLA",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 138404.18931451257,
+   "mass_g": 171.62119474999557,
+   "bbox": [
+    -100.0,
+    -60.0,
+    -0.0,
+    100.0,
+    60.0,
+    6.0
+   ],
+   "valid": true,
+   "faces": 102,
+   "solids": 1,
+   "step_roundtrip_volume": 138404.18931451326,
+   "stl_triangles": 10884,
+   "stl_watertight": true,
+   "stl_volume": 138405.3280978118,
+   "3mf_volume": 138405.3280978118,
+   "dxf_entities": 114
+  },
+  {
+   "pid": "GNV-012",
+   "key": "upper_bridge",
+   "name": "Upper support bridge",
+   "qty": 1,
+   "mat": "PLA",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 141233.69538265048,
+   "mass_g": 175.1297822744866,
+   "bbox": [
+    -98.0,
+    -32.0,
+    4.0,
+    98.0,
+    32.0,
+    61.0
+   ],
+   "valid": true,
+   "faces": 148,
+   "solids": 1,
+   "step_roundtrip_volume": 141233.69538264934,
+   "stl_triangles": 12468,
+   "stl_watertight": true,
+   "stl_volume": 141235.0525143724,
+   "3mf_volume": 141235.0525143724,
+   "dxf_entities": 122
+  },
+  {
+   "pid": "GNV-013",
+   "key": "shaft_collar",
+   "name": "Shaft retaining collar",
+   "qty": 2,
+   "mat": "PLA",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 1476.892005849257,
+   "mass_g": 1.8313460872530787,
+   "bbox": [
+    -9.0,
+    -9.0,
+    -0.0,
+    9.0,
+    9.0,
+    8.0
+   ],
+   "valid": true,
+   "faces": 13,
+   "solids": 1,
+   "step_roundtrip_volume": 1476.892005849243,
+   "stl_triangles": 2956,
+   "stl_watertight": true,
+   "stl_volume": 1476.25572676068,
+   "3mf_volume": 1476.25572676068,
+   "dxf_entities": 6
+  },
+  {
+   "pid": "GNV-014",
+   "key": "inner_race_spacer",
+   "name": "Inner-race spacer",
+   "qty": 2,
+   "mat": "PLA",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 178.70557110863842,
+   "mass_g": 0.22159490817471164,
+   "bbox": [
+    -5.75,
+    -5.75,
+    -0.0,
+    5.75,
+    5.75,
+    3.5
+   ],
+   "valid": true,
+   "faces": 4,
+   "solids": 1,
+   "step_roundtrip_volume": 178.70557110864235,
+   "stl_triangles": 1008,
+   "stl_watertight": true,
+   "stl_volume": 178.63151686112238,
+   "3mf_volume": 178.63151686112238,
+   "dxf_entities": 2
+  },
+  {
+   "pid": "GNV-015",
+   "key": "calibration_coupon",
+   "name": "Print-fit calibration test piece",
+   "qty": 1,
+   "mat": "PLA / PETG",
+   "src": "Printed",
+   "printable": true,
+   "volume_mm3": 45060.064885418506,
+   "mass_g": 55.87448045791895,
+   "bbox": [
+    -65.0,
+    -33.0,
+    -0.0,
+    65.0,
+    33.0,
+    17.9
+   ],
+   "valid": true,
+   "faces": 80,
+   "solids": 1,
+   "step_roundtrip_volume": 45060.06488541719,
+   "stl_triangles": 20264,
+   "stl_watertight": true,
+   "stl_volume": 45062.51105741117,
+   "3mf_volume": 45062.51105741117,
+   "dxf_entities": 61
+  },
+  {
+   "pid": "GNV-P01",
+   "key": "bearing_20x8x8",
+   "name": "Radial ball bearing 20.2x8x8 2Z",
+   "qty": 4,
+   "mat": "Bearing steel",
+   "src": "Purchased",
+   "printable": false,
+   "volume_mm3": 2015.446355409708,
+   "mass_g": null,
+   "bbox": [
+    -10.1,
+    -10.1,
+    -0.0,
+    10.1,
+    10.1,
+    8.0
+   ],
+   "valid": true,
+   "faces": 12,
+   "solids": 2,
+   "step_roundtrip_volume": 2015.4463554097533
+  },
+  {
+   "pid": "GNV-P02",
+   "key": "dc_gear_motor",
+   "name": "12V DC gear motor 30rpm (JGB37-520 class)",
+   "qty": 1,
+   "mat": "-",
+   "src": "Purchased",
+   "printable": false,
+   "volume_mm3": 61387.660621083734,
+   "mass_g": null,
+   "bbox": [
+    -25.5,
+    -18.5,
+    -15.0,
+    11.5,
+    18.5,
+    67.0
+   ],
+   "valid": true,
+   "faces": 35,
+   "solids": 1,
+   "step_roundtrip_volume": 61387.6606210857
+  }
+ ],
+ "assembly": {
+  "step": {
+   "instances": 102,
+   "volume": 570905.7641821456,
+   "expected": 570905.7637837051
+  },
+  "GNV-000_Geneva_Mechanism_Assembly.FCStd": {
+   "objects": 102,
+   "volume": 570905.7637837054
+  },
+  "GENEVA_MECHANISM_V1.FCStd": {
+   "objects": 103,
+   "volume": 615965.8286691239
+  },
+  "step_Exploded": {
+   "instances": 102,
+   "volume": 570905.7652585455,
+   "expected": 570905.7637837051
+  },
+  "GNV-000_Geneva_Mechanism_Assembly_Exploded.FCStd": {
+   "objects": 102,
+   "volume": 570905.7637837054
+  }
+ },
+ "files": [
+  [
+   "04_STEP_FILES/GNV-001_Geneva_wheel_6-slot.step",
+   "STEP",
+   256084
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-001_Geneva_wheel_6-slot.FCStd",
+   "FCStd",
+   16004
+  ],
+  [
+   "05_STL_FILES/GNV-001_Geneva_wheel_6-slot.stl",
+   "STL",
+   259684
+  ],
+  [
+   "06_3MF_FILES/GNV-001_Geneva_wheel_6-slot.3mf",
+   "3MF",
+   59925
+  ],
+  [
+   "07_DXF_FILES/GNV-001_Geneva_wheel_6-slot.dxf",
+   "DXF",
+   46646
+  ],
+  [
+   "04_STEP_FILES/GNV-002_Driver_disc_(crank).step",
+   "STEP",
+   133515
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-002_Driver_disc_(crank).FCStd",
+   "FCStd",
+   10936
+  ],
+  [
+   "05_STL_FILES/GNV-002_Driver_disc_(crank).stl",
+   "STL",
+   275484
+  ],
+  [
+   "06_3MF_FILES/GNV-002_Driver_disc_(crank).3mf",
+   "3MF",
+   63997
+  ],
+  [
+   "07_DXF_FILES/GNV-002_Driver_disc_(crank).dxf",
+   "DXF",
+   44704
+  ],
+  [
+   "04_STEP_FILES/GNV-003_Driving_pin_dowel_D4_x_14.step",
+   "STEP",
+   10980
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-003_Driving_pin_dowel_D4_x_14.FCStd",
+   "FCStd",
+   1844
+  ],
+  [
+   "04_STEP_FILES/GNV-004_Locking_cam.step",
+   "STEP",
+   29536
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-004_Locking_cam.FCStd",
+   "FCStd",
+   2590
+  ],
+  [
+   "05_STL_FILES/GNV-004_Locking_cam.stl",
+   "STL",
+   147084
+  ],
+  [
+   "06_3MF_FILES/GNV-004_Locking_cam.3mf",
+   "3MF",
+   32996
+  ],
+  [
+   "07_DXF_FILES/GNV-004_Locking_cam.dxf",
+   "DXF",
+   37378
+  ],
+  [
+   "04_STEP_FILES/GNV-005_Input_shaft.step",
+   "STEP",
+   43211
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-005_Input_shaft.FCStd",
+   "FCStd",
+   3489
+  ],
+  [
+   "05_STL_FILES/GNV-005_Input_shaft.stl",
+   "STL",
+   145384
+  ],
+  [
+   "06_3MF_FILES/GNV-005_Input_shaft.3mf",
+   "3MF",
+   32874
+  ],
+  [
+   "04_STEP_FILES/GNV-006_Output_shaft.step",
+   "STEP",
+   34208
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-006_Output_shaft.FCStd",
+   "FCStd",
+   2779
+  ],
+  [
+   "05_STL_FILES/GNV-006_Output_shaft.stl",
+   "STL",
+   143484
+  ],
+  [
+   "06_3MF_FILES/GNV-006_Output_shaft.3mf",
+   "3MF",
+   30890
+  ],
+  [
+   "04_STEP_FILES/GNV-007_Bearing_housing.step",
+   "STEP",
+   84291
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-007_Bearing_housing.FCStd",
+   "FCStd",
+   4901
+  ],
+  [
+   "05_STL_FILES/GNV-007_Bearing_housing_x4.stl",
+   "STL",
+   280084
+  ],
+  [
+   "06_3MF_FILES/GNV-007_Bearing_housing_x4.3mf",
+   "3MF",
+   60959
+  ],
+  [
+   "07_DXF_FILES/GNV-007_Bearing_housing.dxf",
+   "DXF",
+   39970
+  ],
+  [
+   "04_STEP_FILES/GNV-008_Bearing_retainer_plate.step",
+   "STEP",
+   48526
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-008_Bearing_retainer_plate.FCStd",
+   "FCStd",
+   3306
+  ],
+  [
+   "05_STL_FILES/GNV-008_Bearing_retainer_plate_x4.stl",
+   "STL",
+   153284
+  ],
+  [
+   "06_3MF_FILES/GNV-008_Bearing_retainer_plate_x4.3mf",
+   "3MF",
+   30812
+  ],
+  [
+   "07_DXF_FILES/GNV-008_Bearing_retainer_plate.dxf",
+   "DXF",
+   37329
+  ],
+  [
+   "04_STEP_FILES/GNV-009_Motor_coupling_6D-8.step",
+   "STEP",
+   120976
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-009_Motor_coupling_6D-8.FCStd",
+   "FCStd",
+   11096
+  ],
+  [
+   "05_STL_FILES/GNV-009_Motor_coupling_6D-8.stl",
+   "STL",
+   220584
+  ],
+  [
+   "06_3MF_FILES/GNV-009_Motor_coupling_6D-8.3mf",
+   "3MF",
+   55493
+  ],
+  [
+   "07_DXF_FILES/GNV-009_Motor_coupling_6D-8.dxf",
+   "DXF",
+   39826
+  ],
+  [
+   "04_STEP_FILES/GNV-010_DC_motor_mounting_bracket.step",
+   "STEP",
+   262819
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-010_DC_motor_mounting_bracket.FCStd",
+   "FCStd",
+   10860
+  ],
+  [
+   "05_STL_FILES/GNV-010_DC_motor_mounting_bracket.stl",
+   "STL",
+   566084
+  ],
+  [
+   "06_3MF_FILES/GNV-010_DC_motor_mounting_bracket.3mf",
+   "3MF",
+   121324
+  ],
+  [
+   "07_DXF_FILES/GNV-010_DC_motor_mounting_bracket.dxf",
+   "DXF",
+   43277
+  ],
+  [
+   "04_STEP_FILES/GNV-011_Base_plate.step",
+   "STEP",
+   330125
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-011_Base_plate.FCStd",
+   "FCStd",
+   16918
+  ],
+  [
+   "05_STL_FILES/GNV-011_Base_plate.stl",
+   "STL",
+   544284
+  ],
+  [
+   "06_3MF_FILES/GNV-011_Base_plate.3mf",
+   "3MF",
+   110695
+  ],
+  [
+   "07_DXF_FILES/GNV-011_Base_plate.dxf",
+   "DXF",
+   52478
+  ],
+  [
+   "04_STEP_FILES/GNV-012_Upper_support_bridge.step",
+   "STEP",
+   517956
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-012_Upper_support_bridge.FCStd",
+   "FCStd",
+   24105
+  ],
+  [
+   "05_STL_FILES/GNV-012_Upper_support_bridge.stl",
+   "STL",
+   623484
+  ],
+  [
+   "06_3MF_FILES/GNV-012_Upper_support_bridge.3mf",
+   "3MF",
+   124090
+  ],
+  [
+   "07_DXF_FILES/GNV-012_Upper_support_bridge.dxf",
+   "DXF",
+   54018
+  ],
+  [
+   "04_STEP_FILES/GNV-013_Shaft_retaining_collar.step",
+   "STEP",
+   74899
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-013_Shaft_retaining_collar.FCStd",
+   "FCStd",
+   11589
+  ],
+  [
+   "05_STL_FILES/GNV-013_Shaft_retaining_collar_x2.stl",
+   "STL",
+   147884
+  ],
+  [
+   "06_3MF_FILES/GNV-013_Shaft_retaining_collar_x2.3mf",
+   "3MF",
+   38463
+  ],
+  [
+   "07_DXF_FILES/GNV-013_Shaft_retaining_collar.dxf",
+   "DXF",
+   36469
+  ],
+  [
+   "04_STEP_FILES/GNV-014_Inner-race_spacer.step",
+   "STEP",
+   9862
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-014_Inner-race_spacer.FCStd",
+   "FCStd",
+   1798
+  ],
+  [
+   "05_STL_FILES/GNV-014_Inner-race_spacer_x2.stl",
+   "STL",
+   50484
+  ],
+  [
+   "06_3MF_FILES/GNV-014_Inner-race_spacer_x2.3mf",
+   "3MF",
+   11094
+  ],
+  [
+   "07_DXF_FILES/GNV-014_Inner-race_spacer.dxf",
+   "DXF",
+   35983
+  ],
+  [
+   "04_STEP_FILES/GNV-015_Print-fit_calibration_test_piece.step",
+   "STEP",
+   208073
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-015_Print-fit_calibration_test_piece.FCStd",
+   "FCStd",
+   9526
+  ],
+  [
+   "05_STL_FILES/GNV-015_Print-fit_calibration_test_piece.stl",
+   "STL",
+   1013284
+  ],
+  [
+   "06_3MF_FILES/GNV-015_Print-fit_calibration_test_piece.3mf",
+   "3MF",
+   235308
+  ],
+  [
+   "07_DXF_FILES/GNV-015_Print-fit_calibration_test_piece.dxf",
+   "DXF",
+   43758
+  ],
+  [
+   "04_STEP_FILES/GNV-P01_Radial_ball_bearing_20.2x8x8_2Z.step",
+   "STEP",
+   25851
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-P01_Radial_ball_bearing_20.2x8x8_2Z.FCStd",
+   "FCStd",
+   2392
+  ],
+  [
+   "04_STEP_FILES/GNV-P02_12V_DC_gear_motor_30rpm_(JGB37-520_class).step",
+   "STEP",
+   82132
+  ],
+  [
+   "02_INDIVIDUAL_CAD_PARTS/GNV-P02_12V_DC_gear_motor_30rpm_(JGB37-520_class).FCStd",
+   "FCStd",
+   4525
+  ],
+  [
+   "07_DXF_FILES/GNV-000_Geneva_Kinematic_Layout.dxf",
+   "DXF",
+   50962
+  ],
+  [
+   "03_COMPLETE_ASSEMBLY/GNV-000_Geneva_Mechanism_Assembly.step",
+   "STEP",
+   2479120
+  ],
+  [
+   "04_STEP_FILES/GNV-000_Geneva_Mechanism_Assembly.step",
+   "STEP",
+   2479120
+  ],
+  [
+   "03_COMPLETE_ASSEMBLY/GNV-000_Geneva_Mechanism_Assembly.FCStd",
+   "FCStd",
+   1938153
+  ],
+  [
+   "01_FREECAD_PROJECT/GENEVA_MECHANISM_V1.FCStd",
+   "FCStd",
+   2281331
+  ],
+  [
+   "03_COMPLETE_ASSEMBLY/GNV-000_Geneva_Mechanism_Assembly_Exploded.step",
+   "STEP",
+   2479336
+  ],
+  [
+   "03_COMPLETE_ASSEMBLY/GNV-000_Geneva_Mechanism_Assembly_Exploded.FCStd",
+   "FCStd",
+   1938196
+  ]
+ ]
+}
