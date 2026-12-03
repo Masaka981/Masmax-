@@ -1,0 +1,404 @@
+{
+ "motor_torque_Nm": 0.4,
+ "motor_torque_is_example": true,
+ "kinematics": {
+  "ratio": 5.0,
+  "willis": "(n_s - n_c)/(n_r - n_c) = -Zr/Zs ; n_r = 0  =>  n_c = n_s * Zs/(Zs+Zr) = n_s/5",
+  "planet_speed_rel_carrier_per_input": -0.5333333333333333,
+  "planet_speed_abs_per_input": -0.3333333333333333,
+  "mesh_frequency_per_input_rev": 14.4,
+  "table": [
+   {
+    "n_in": 60,
+    "n_out": 12.0,
+    "n_planet_rel": 32.0,
+    "n_planet_abs": -20.0,
+    "pitch_line_velocity_m_s": 0.04523893421169302
+   },
+   {
+    "n_in": 150,
+    "n_out": 30.0,
+    "n_planet_rel": 80.0,
+    "n_planet_abs": -50.0,
+    "pitch_line_velocity_m_s": 0.11309733552923254
+   },
+   {
+    "n_in": 300,
+    "n_out": 60.0,
+    "n_planet_rel": 160.0,
+    "n_planet_abs": -100.0,
+    "pitch_line_velocity_m_s": 0.22619467105846508
+   },
+   {
+    "n_in": 600,
+    "n_out": 120.0,
+    "n_planet_rel": 320.0,
+    "n_planet_abs": -200.0,
+    "pitch_line_velocity_m_s": 0.45238934211693016
+   },
+   {
+    "n_in": 1000,
+    "n_out": 200.0,
+    "n_planet_rel": 533.3333333333334,
+    "n_planet_abs": -333.3333333333333,
+    "pitch_line_velocity_m_s": 0.7539822368615504
+   }
+  ]
+ },
+ "efficiency": {
+  "mesh_loss_dry": 0.06410023675187358,
+  "eta_dry": 0.891455318803682,
+  "mesh_loss_greased": 0.02564009470074943,
+  "eta_greased": 0.9299154608548061,
+  "Hv_sun_planet": 0.19468626337346812,
+  "Hv_planet_ring": 0.07239805642600512,
+  "eps1": 0.764882815415339,
+  "eps2": 0.8148319668108208,
+  "eps_ring": 1.1296233568034544,
+  "rolling_power_fraction": 0.8,
+  "bushing_loss": 0.044444444444444446,
+  "mu_bushing": 0.15,
+  "note": "Excludes churning/drag, misalignment, printed-surface roughness and the output bushing under external load. Real printed gearboxes are typically less efficient: measure it."
+ },
+ "loads": {
+  "T_sun": 0.4,
+  "Ft_nominal": 14.814814814814817,
+  "Ft": 17.037037037037038,
+  "Fr": 6.200974361572337,
+  "Fn": 18.13043612366369,
+  "F_pin": 34.074074074074076,
+  "T_out_theoretical": 2.0,
+  "T_out_est_greased": 1.8598309217096123,
+  "T_out_est_dry": 1.782910637607364,
+  "T_ring_reaction": 1.6
+ },
+ "teeth": {
+  "sun": {
+   "z": 18,
+   "lewis_Y": 0.309,
+   "sigma_bending_MPa": 6.8920052738822974,
+   "SF_static": 6.529304347826086,
+   "SF_fatigue_assumed": 1.9587913043478258
+  },
+  "planet": {
+   "z": 27,
+   "lewis_Y": 0.3495,
+   "sigma_bending_MPa": 6.093360885921688,
+   "SF_static": 7.3850869565217385,
+   "SF_fatigue_assumed": 2.2155260869565216
+  },
+  "ring": {
+   "z": 72,
+   "lewis_Y": 0.485,
+   "sigma_bending_MPa": 4.390988927071402,
+   "SF_static": 10.248260869565216,
+   "SF_fatigue_assumed": 3.0744782608695647
+  },
+  "contact_sun_planet_MPa": 23.205592164910065,
+  "contact_planet_ring_MPa": 11.602796082455033,
+  "contact_SF_vs_compressive_yield": 2.5855836633519726
+ },
+ "pin": {
+  "F_pin": 34.074074074074076,
+  "span_mm": 15.999999999999998,
+  "section_area": 19.15372060626832,
+  "W_bending": 12.216466686482374,
+  "M_simply_supported": 136.29629629629628,
+  "sigma_bending_MPa": 11.156768957354037,
+  "tau_shear_MPa": 2.3719725112082832,
+  "SF_bending_static": 4.033425821759806,
+  "SF_bending_fatigue_assumed": 1.2100277465279417,
+  "bushing_pressure_MPa": 0.6429070580013977,
+  "cap_bearing_MPa": 0.8518518518518519,
+  "plate_bearing_MPa": 0.5679012345679013
+ },
+ "shaft": {
+  "T_out_Nm": 2.0,
+  "tau_journal_MPa": 19.89436788648692,
+  "d_eff_coupling": 7.0,
+  "tau_coupling_MPa": 29.696549148341987,
+  "SF_torsion_xy": 1.010218387669968,
+  "SF_torsion_interlayer": 0.48574667473797617,
+  "drive_flat_force_N": 200.10009009711467,
+  "drive_flat_bearing_MPa": 14.2407368904367,
+  "SF_drive_bearing": 4.2132651183445935
+ },
+ "shaft_radial": {
+  "lever_mm": 10.0,
+  "W_mm3": 33.6739462556656,
+  "F_radial_allow_N": 75.7663790752476,
+  "bushing_length": 14.5,
+  "bushing_pressure_at_allow_MPa": 2.2072250741302812
+ },
+ "carrier": {
+  "cap_reaction_per_pin_N": 17.037037037037038,
+  "web_height": 10.999999999999998,
+  "web_moment_Nmm": 187.4074074074074,
+  "web_W": 750.0,
+  "web_sigma_MPa": 0.2498765432098765,
+  "SF_web_interlayer": 100.04940711462451,
+  "pin_bearing_plate_MPa": 0.5679012345679013
+ },
+ "housing": {
+  "T_ring_Nm": 1.6,
+  "key_force_N": 6.666666666666667,
+  "key_shear_MPa": 0.24691358024691365,
+  "key_bearing_MPa": 0.4938271604938273,
+  "SF_key": 121.49999999999997,
+  "tie_bolts": 4,
+  "reaction_to_motor_Nm": 2.0,
+  "note": "Ring reaction torque = (i-1) x input torque; the whole output reaction torque is carried by the mounting (motor plate + tie bolts + external mounting)."
+ },
+ "thermal": {
+  "Tg_C": 57.0,
+  "max_service_C": 45.0,
+  "housing_area_m2": 0.022987033446316515,
+  "h_W_m2K": 10.0,
+  "rows": [
+   {
+    "n_in": 60,
+    "P_in_W": 2.5132741228718345,
+    "planet_bushing_sliding_m_s": 0.008377580409572781,
+    "planet_bushing_PV_MPa_m_s": 0.005386005574288581,
+    "heat_per_planet_bushing_W": 0.042818744315594216,
+    "total_loss_W": 0.17614165864701384,
+    "housing_dT_K_estimate": 0.7662652906403593
+   },
+   {
+    "n_in": 150,
+    "P_in_W": 6.283185307179586,
+    "planet_bushing_sliding_m_s": 0.020943951023931952,
+    "planet_bushing_PV_MPa_m_s": 0.013465013935721453,
+    "heat_per_planet_bushing_W": 0.10704686078898555,
+    "total_loss_W": 0.4403541466175346,
+    "housing_dT_K_estimate": 1.9156632266008982
+   },
+   {
+    "n_in": 300,
+    "P_in_W": 12.566370614359172,
+    "planet_bushing_sliding_m_s": 0.041887902047863905,
+    "planet_bushing_PV_MPa_m_s": 0.026930027871442906,
+    "heat_per_planet_bushing_W": 0.2140937215779711,
+    "total_loss_W": 0.8807082932350692,
+    "housing_dT_K_estimate": 3.8313264532017963
+   },
+   {
+    "n_in": 600,
+    "P_in_W": 25.132741228718345,
+    "planet_bushing_sliding_m_s": 0.08377580409572781,
+    "planet_bushing_PV_MPa_m_s": 0.05386005574288581,
+    "heat_per_planet_bushing_W": 0.4281874431559422,
+    "total_loss_W": 1.7614165864701383,
+    "housing_dT_K_estimate": 7.662652906403593
+   },
+   {
+    "n_in": 1000,
+    "P_in_W": 41.88790204786391,
+    "planet_bushing_sliding_m_s": 0.13962634015954634,
+    "planet_bushing_PV_MPa_m_s": 0.08976675957147634,
+    "heat_per_planet_bushing_W": 0.7136457385932369,
+    "total_loss_W": 2.935694310783564,
+    "housing_dT_K_estimate": 12.77108817733932
+   }
+  ],
+  "note": "Loss heat estimate uses full motor torque continuously (worst case). Stepper motor cases commonly run 50-80 C at rated current, above PLA's safe service temperature: the motor plate is the thermally critical part."
+ },
+ "sweep": [
+  {
+   "T_motor": 0.05,
+   "T_out_theoretical": 0.25,
+   "T_out_est": 0.23247886521370154,
+   "Ft": 2.1296296296296298,
+   "SF_tooth_sun_static": 52.23443478260869,
+   "SF_tooth_sun_fatigue": 15.670330434782606,
+   "contact_MPa": 8.204415790628662,
+   "SF_pin": 32.26740657407845,
+   "SF_shaft_xy": 8.081747101359744,
+   "SF_shaft_interlayer": 3.8859733979038094,
+   "SF_web": 800.3952569169961
+  },
+  {
+   "T_motor": 0.1,
+   "T_out_theoretical": 0.5,
+   "T_out_est": 0.46495773042740307,
+   "Ft": 4.2592592592592595,
+   "SF_tooth_sun_static": 26.117217391304344,
+   "SF_tooth_sun_fatigue": 7.835165217391303,
+   "contact_MPa": 11.602796082455033,
+   "SF_pin": 16.133703287039225,
+   "SF_shaft_xy": 4.040873550679872,
+   "SF_shaft_interlayer": 1.9429866989519047,
+   "SF_web": 400.19762845849806
+  },
+  {
+   "T_motor": 0.15000000000000002,
+   "T_out_theoretical": 0.7500000000000001,
+   "T_out_est": 0.6974365956411047,
+   "Ft": 6.388888888888889,
+   "SF_tooth_sun_static": 17.41147826086956,
+   "SF_tooth_sun_fatigue": 5.223443478260869,
+   "contact_MPa": 14.210464995789222,
+   "SF_pin": 10.755802191359482,
+   "SF_shaft_xy": 2.6939157004532475,
+   "SF_shaft_interlayer": 1.2953244659679364,
+   "SF_web": 266.79841897233206
+  },
+  {
+   "T_motor": 0.2,
+   "T_out_theoretical": 1.0,
+   "T_out_est": 0.9299154608548061,
+   "Ft": 8.518518518518519,
+   "SF_tooth_sun_static": 13.058608695652172,
+   "SF_tooth_sun_fatigue": 3.9175826086956516,
+   "contact_MPa": 16.408831581257324,
+   "SF_pin": 8.066851643519612,
+   "SF_shaft_xy": 2.020436775339936,
+   "SF_shaft_interlayer": 0.9714933494759523,
+   "SF_web": 200.09881422924903
+  },
+  {
+   "T_motor": 0.25,
+   "T_out_theoretical": 1.25,
+   "T_out_est": 1.1623943260685077,
+   "Ft": 10.648148148148147,
+   "SF_tooth_sun_static": 10.44688695652174,
+   "SF_tooth_sun_fatigue": 3.134066086956522,
+   "contact_MPa": 18.345631423518366,
+   "SF_pin": 6.453481314815691,
+   "SF_shaft_xy": 1.6163494202719488,
+   "SF_shaft_interlayer": 0.7771946795807619,
+   "SF_web": 160.07905138339925
+  },
+  {
+   "T_motor": 0.30000000000000004,
+   "T_out_theoretical": 1.5000000000000002,
+   "T_out_est": 1.3948731912822094,
+   "Ft": 12.777777777777779,
+   "SF_tooth_sun_static": 8.70573913043478,
+   "SF_tooth_sun_fatigue": 2.6117217391304344,
+   "contact_MPa": 20.096632324673244,
+   "SF_pin": 5.377901095679741,
+   "SF_shaft_xy": 1.3469578502266237,
+   "SF_shaft_interlayer": 0.6476622329839682,
+   "SF_web": 133.39920948616603
+  },
+  {
+   "T_motor": 0.35000000000000003,
+   "T_out_theoretical": 1.7500000000000002,
+   "T_out_est": 1.627352056495911,
+   "Ft": 14.907407407407407,
+   "SF_tooth_sun_static": 7.462062111801242,
+   "SF_tooth_sun_fatigue": 2.2386186335403724,
+   "contact_MPa": 21.706843834574812,
+   "SF_pin": 4.609629510582636,
+   "SF_shaft_xy": 1.1545353001942489,
+   "SF_shaft_interlayer": 0.5551390568434014,
+   "SF_web": 114.3421795595709
+  },
+  {
+   "T_motor": 0.4,
+   "T_out_theoretical": 2.0,
+   "T_out_est": 1.8598309217096123,
+   "Ft": 17.037037037037038,
+   "SF_tooth_sun_static": 6.529304347826086,
+   "SF_tooth_sun_fatigue": 1.9587913043478258,
+   "contact_MPa": 23.205592164910065,
+   "SF_pin": 4.033425821759806,
+   "SF_shaft_xy": 1.010218387669968,
+   "SF_shaft_interlayer": 0.48574667473797617,
+   "SF_web": 100.04940711462451
+  },
+  {
+   "T_motor": 0.45,
+   "T_out_theoretical": 2.25,
+   "T_out_est": 2.092309786923314,
+   "Ft": 19.166666666666668,
+   "SF_tooth_sun_static": 5.803826086956521,
+   "SF_tooth_sun_fatigue": 1.7411478260869564,
+   "contact_MPa": 24.613247371885986,
+   "SF_pin": 3.5852673971198277,
+   "SF_shaft_xy": 0.8979719001510825,
+   "SF_shaft_interlayer": 0.43177482198931216,
+   "SF_web": 88.93280632411067
+  },
+  {
+   "T_motor": 0.5,
+   "T_out_theoretical": 2.5,
+   "T_out_est": 2.3247886521370154,
+   "Ft": 21.296296296296294,
+   "SF_tooth_sun_static": 5.22344347826087,
+   "SF_tooth_sun_fatigue": 1.567033043478261,
+   "contact_MPa": 25.944640769437704,
+   "SF_pin": 3.2267406574078454,
+   "SF_shaft_xy": 0.8081747101359744,
+   "SF_shaft_interlayer": 0.38859733979038097,
+   "SF_web": 80.03952569169962
+  },
+  {
+   "T_motor": 0.55,
+   "T_out_theoretical": 2.75,
+   "T_out_est": 2.557267517350717,
+   "Ft": 23.425925925925927,
+   "SF_tooth_sun_static": 4.748584980237154,
+   "SF_tooth_sun_fatigue": 1.4245754940711461,
+   "contact_MPa": 27.210968801582318,
+   "SF_pin": 2.9334005976434954,
+   "SF_shaft_xy": 0.7347042819417948,
+   "SF_shaft_interlayer": 0.35327030890034633,
+   "SF_web": 72.76320517427239
+  },
+  {
+   "T_motor": 0.6000000000000001,
+   "T_out_theoretical": 3.0000000000000004,
+   "T_out_est": 2.789746382564419,
+   "Ft": 25.555555555555557,
+   "SF_tooth_sun_static": 4.35286956521739,
+   "SF_tooth_sun_fatigue": 1.3058608695652172,
+   "contact_MPa": 28.420929991578443,
+   "SF_pin": 2.6889505478398705,
+   "SF_shaft_xy": 0.6734789251133119,
+   "SF_shaft_interlayer": 0.3238311164919841,
+   "SF_web": 66.69960474308301
+  },
+  {
+   "T_motor": 0.65,
+   "T_out_theoretical": 3.25,
+   "T_out_est": 3.02222524777812,
+   "Ft": 27.685185185185187,
+   "SF_tooth_sun_static": 4.018033444816053,
+   "SF_tooth_sun_fatigue": 1.205410033444816,
+   "contact_MPa": 29.581441818338067,
+   "SF_pin": 2.4821081980060344,
+   "SF_shaft_xy": 0.6216728539507496,
+   "SF_shaft_interlayer": 0.29892103060798536,
+   "SF_web": 61.56886591669201
+  },
+  {
+   "T_motor": 0.7000000000000001,
+   "T_out_theoretical": 3.5000000000000004,
+   "T_out_est": 3.254704112991822,
+   "Ft": 29.814814814814813,
+   "SF_tooth_sun_static": 3.731031055900621,
+   "SF_tooth_sun_fatigue": 1.1193093167701862,
+   "contact_MPa": 30.698112947170497,
+   "SF_pin": 2.304814755291318,
+   "SF_shaft_xy": 0.5772676500971244,
+   "SF_shaft_interlayer": 0.2775695284217007,
+   "SF_web": 57.17108977978545
+  }
+ ],
+ "motor_torque_limits_at_SF": {
+  "required_SF": 2.0,
+  "tooth_bending_static": 1.3058608695652172,
+  "tooth_bending_fatigue_assumed": 0.39175826086956517,
+  "pin_bending_static": 0.8066851643519612,
+  "output_shaft_torsion_xy": 0.2020436775339936,
+  "output_shaft_torsion_interlayer": 0.09714933494759524,
+  "carrier_web": 20.009881422924906
+ },
+ "weakest_link": {
+  "criterion": "output_shaft_torsion_interlayer",
+  "motor_torque_limit_Nm": 0.09714933494759524,
+  "output_torque_limit_theoretical_Nm": 0.4857466747379762
+ }
+}

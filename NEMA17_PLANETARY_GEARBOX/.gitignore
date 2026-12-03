@@ -1,0 +1,8 @@
+# regenerated intermediates (run SOURCE/FreeCAD_Scripts/run_all.sh)
+SOURCE/build/render/
+SOURCE/build/anim_frames/
+SOURCE/build/drawings/
+SOURCE/build/_sweep_*.json
+SOURCE/build/_control_params.json
+__pycache__/
+*.FCBak

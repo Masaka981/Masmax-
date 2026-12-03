@@ -1,0 +1,74 @@
+# FreeCAD GUI macro: animate CAD/Complete_Assembly/Gearbox_Complete_Assembly.FCStd
+# (or the motor-mounted assembly) with the true planetary kinematics.
+#   Macro > Macros... > select this file > Execute   (FreeCAD 0.21 / 1.0)
+# Ring fixed, carrier and output shaft = sun / 5, planets spin on their pins.
+# Run the macro again to stop the animation.
+import math
+import os
+import sys
+
+import FreeCAD as App
+import FreeCADGui as Gui
+from PySide import QtCore
+
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else ""
+for p in (HERE, os.path.join(App.getUserMacroDir(True))):
+    if p and p not in sys.path:
+        sys.path.insert(0, p)
+import gb_params  # noqa: E402  (same folder as this macro)
+
+G = gb_params.load()
+doc = App.ActiveDocument
+if doc is None:
+    prj = gb_params.PROJECT
+    doc = App.openDocument(os.path.join(prj, "CAD", "Complete_Assembly", "Gearbox_Complete_Assembly.FCStd"))
+
+# apply display colours stored in the file
+for o in doc.Objects:
+    if hasattr(o, "DisplayColor") and o.ViewObject:
+        o.ViewObject.ShapeColor = o.DisplayColor[:3]
+for n in ("Main_Housing", "Gearbox_Cover"):
+    o = doc.getObject(n)
+    if o and o.ViewObject:
+        o.ViewObject.Transparency = 75
+
+base = {o.Name: App.Placement(o.Placement) for o in doc.Objects if hasattr(o, "Placement")}
+INPUT = ("Sun_Gear", "Input_Adapter", "NEMA17_Motor_shaft")
+CARRIER = ("Planet_Carrier", "Carrier_Cap_Plate", "Output_Shaft", "Planet_Pin_", "CapScrew_M3x12_CSK_")
+state = {"sun": 0.0}
+
+
+def rot_about(pl, deg, cx=0.0, cy=0.0):
+    r = App.Placement(App.Vector(0, 0, 0), App.Rotation(App.Vector(0, 0, 1), deg), App.Vector(cx, cy, 0))
+    return r.multiply(pl)
+
+
+def step():
+    state["sun"] += 3.0
+    sd = state["sun"]
+    car = sd / G.ratio
+    rel = -(G.zs / G.zp) * (sd - car)
+    for name, pl in base.items():
+        o = doc.getObject(name)
+        if name.startswith(INPUT):
+            o.Placement = rot_about(pl, sd)
+        elif name.startswith(CARRIER) and not name.startswith("Output_Shaft_Bushing"):
+            o.Placement = rot_about(pl, car)
+        elif name.startswith(("Planet_Gear_", "Planet_Bushing_")):
+            k = int(name[-1]) - 1
+            th = math.radians(G.planet_angles[k])
+            cx, cy = G.center_distance * math.cos(th), G.center_distance * math.sin(th)
+            o.Placement = rot_about(rot_about(pl, rel, cx, cy), car)
+    Gui.updateGui()
+
+
+if getattr(App, "_gearbox_timer", None):
+    App._gearbox_timer.stop()
+    App._gearbox_timer = None
+    App.Console.PrintMessage("Gearbox animation stopped\n")
+else:
+    t = QtCore.QTimer()
+    t.timeout.connect(step)
+    t.start(40)
+    App._gearbox_timer = t
+    App.Console.PrintMessage("Gearbox animation running (run the macro again to stop)\n")

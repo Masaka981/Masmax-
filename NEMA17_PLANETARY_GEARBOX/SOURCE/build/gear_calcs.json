@@ -1,0 +1,369 @@
+{
+ "ratio": 5.0,
+ "center_distance": 22.5,
+ "center_distance_ring": 22.5,
+ "assembly_quotient": 30.0,
+ "planet_angles": [
+  0.0,
+  120.0,
+  240.0
+ ],
+ "planet_phase_deg": [
+  186.66666666666666,
+  306.6666666666667,
+  426.6666666666667
+ ],
+ "planet_spacing": 38.97114317029974,
+ "neighbour_gap": 9.97114317029974,
+ "contact_ratio_sp": 1.57971478222616,
+ "contact_ratio_pr": 1.9444553236142752,
+ "path_contact_sp": 4.6635256655120925,
+ "path_contact_pr": 5.740287683032246,
+ "r_start_sun": 8.483944370874617,
+ "r_start_planet_sun_mesh": 12.903363928388705,
+ "r_start_planet_ring_mesh": 12.750511472554802,
+ "z_min_undercut": 17.09726434082606,
+ "backlash_designed_sp": 0.15,
+ "backlash_designed_pr": 0.15,
+ "backlash_cad_sp": 0.36283555449518246,
+ "backlash_cad_pr": 0.36283555449518246,
+ "normal_backlash_sp": 0.14095389311788625,
+ "normal_backlash_pr": 0.14095389311788625,
+ "radial_clearances": {
+  "sun_tip_planet_root": 0.3000000000000007,
+  "planet_tip_sun_root": 0.3000000000000007,
+  "planet_tip_ring_root": 0.29999999999999716,
+  "ring_tip_planet_root": 0.29999999999999716
+ },
+ "web_width": 15.776031108773605,
+ "body_length": 36.3,
+ "z_stack": {
+  "mp0": 0.0,
+  "mp1": 7.0,
+  "cap0": 7.4,
+  "cap1": 11.4,
+  "planet0": 11.9,
+  "planet1": 21.9,
+  "pbush0": 11.6,
+  "pbush1": 22.2,
+  "plate0": 22.4,
+  "plate1": 30.4,
+  "ring0": 11.4,
+  "ring1": 22.4,
+  "sun1": 21.9,
+  "sun0": 11.4,
+  "spigot1": 11.4,
+  "lip1": 11.0,
+  "adapter0": 2.5,
+  "adapter_collar1": 11.4,
+  "adapter1": 21.9,
+  "socket0": 24.4,
+  "cover0": 31.299999999999997,
+  "flange0": 30.799999999999997,
+  "cover1": 36.3,
+  "boss1": 45.3,
+  "housing0": 7.0,
+  "housing1": 31.299999999999997,
+  "shaft0": 24.4,
+  "shaft_journal0": 30.4,
+  "shaft1": 65.3,
+  "pin0": 7.4,
+  "pin1": 28.4,
+  "set_screw": 4.6,
+  "motor_shaft_end": 24.0,
+  "motor_flat_start": 9.0
+ },
+ "diameters": {
+  "pin": 5.0,
+  "pin_hole_bushing": 5.4,
+  "pin_hole_cap": 5.25,
+  "pin_hole_plate": 5.050000000000001,
+  "pin_head": 8.0,
+  "pin_head_hole": 8.35,
+  "pbush_od": 9.0,
+  "planet_bore": 9.05,
+  "obush_od": 12.0,
+  "obush_id": 8.4,
+  "obush_flange": 15.0,
+  "cover_bush_bore": 12.05,
+  "cover_flange_recess": 15.35,
+  "shaft": 8.0,
+  "shaft_drive": 12.0,
+  "shaft_drive_flats": 7.5,
+  "socket": 12.25,
+  "socket_flats": 7.75,
+  "cap_bore": 26.4,
+  "lip_od": 26.0,
+  "lip_id": 22.0,
+  "adapter_bore": 5.25,
+  "adapter_flat_from_axis": 2.125,
+  "adapter_hex": 9.0,
+  "sun_hex_hole": 9.25,
+  "collar": 15.0,
+  "mp_center_hole": 16.15,
+  "pilot_recess": 22.549999999999997,
+  "ring_od": 80.0,
+  "housing_bore": 80.35000000000001,
+  "spigot_od": 80.0,
+  "ledge": 73.0,
+  "housing_od": 90.0,
+  "key_r": 1.5,
+  "key_groove_r": 1.675,
+  "m3_clear": 3.55,
+  "m3_tap": 2.5,
+  "nut_trap_af": 5.8500000000000005
+ },
+ "gears": {
+  "sun": {
+   "z": 18,
+   "module": 1.0,
+   "pressure_angle_deg": 20.0,
+   "pitch_dia": 18.0,
+   "base_dia": 16.914467174146353,
+   "circular_pitch": 3.141592653589793,
+   "base_pitch": 2.952131434093549,
+   "tip_dia_nominal": 20.0,
+   "tip_dia_cad": 19.9,
+   "root_dia": 15.5,
+   "tooth_thk_nominal": 1.5707963267948966,
+   "tooth_thk_cad": 1.3893785495473054,
+   "thinning_backlash": 0.075,
+   "tip_land": 0.540071117910998,
+   "root_fillet_r": 0.3
+  },
+  "planet": {
+   "z": 27,
+   "module": 1.0,
+   "pressure_angle_deg": 20.0,
+   "pitch_dia": 27.0,
+   "base_dia": 25.37170076121953,
+   "circular_pitch": 3.141592653589793,
+   "base_pitch": 2.952131434093549,
+   "tip_dia_nominal": 29.0,
+   "tip_dia_cad": 28.9,
+   "root_dia": 24.5,
+   "tooth_thk_nominal": 1.5707963267948966,
+   "tooth_thk_cad": 1.3893785495473054,
+   "thinning_backlash": 0.075,
+   "tip_land": 0.5856924831291727,
+   "root_fillet_r": 0.3
+  },
+  "ring": {
+   "z": 72,
+   "module": 1.0,
+   "pressure_angle_deg": 20.0,
+   "pitch_dia": 72.0,
+   "base_dia": 67.65786869658541,
+   "circular_pitch": 3.141592653589793,
+   "base_pitch": 2.952131434093549,
+   "tip_dia_nominal": 70.0,
+   "tip_dia_cad": 70.1,
+   "root_dia": 74.5,
+   "tooth_thk_nominal": 1.5707963267948966,
+   "space_width_cad": 1.7522141040424877,
+   "tooth_thk_cad": 1.3893785495473054,
+   "tip_land": 0.7539614406616156,
+   "outer_dia": 80.0
+  }
+ },
+ "checks": [
+  {
+   "name": "Concentricity Zr = Zs + 2Zp",
+   "ok": true,
+   "value": "72 = 18 + 2x27 = 72",
+   "rule": "equality"
+  },
+  {
+   "name": "Ratio i = 1 + Zr/Zs = 5",
+   "ok": true,
+   "value": "5.000000",
+   "rule": "exactly 5:1"
+  },
+  {
+   "name": "Assembly (Zs+Zr)/N integer",
+   "ok": true,
+   "value": "(18+72)/3 = 30",
+   "rule": "integer"
+  },
+  {
+   "name": "120 deg positions are whole sun & ring pitches",
+   "ok": true,
+   "value": "0deg=0ps/0pr, 120deg=6ps/24pr, 240deg=12ps/48pr",
+   "rule": "integers"
+  },
+  {
+   "name": "Neighbour (adjacent planet tips) clearance",
+   "ok": true,
+   "value": "9.971 mm",
+   "rule": "> 2 mm (for carrier webs)"
+  },
+  {
+   "name": "No undercut on sun (Z >= Zmin)",
+   "ok": true,
+   "value": "Zs=18, Zmin=17.10",
+   "rule": "Zs >= Zmin"
+  },
+  {
+   "name": "Sun: contact starts above base circle",
+   "ok": true,
+   "value": "T1A = 0.673 mm",
+   "rule": ">= 0"
+  },
+  {
+   "name": "Planet (sun mesh): contact above base circle",
+   "ok": true,
+   "value": "T2A = 2.359 mm",
+   "rule": ">= 0"
+  },
+  {
+   "name": "Planet (ring mesh): contact above base circle",
+   "ok": true,
+   "value": "T2E = 1.282 mm",
+   "rule": ">= 0"
+  },
+  {
+   "name": "Ring tip outside its base circle",
+   "ok": true,
+   "value": "35.000 > 33.829",
+   "rule": "involute exists"
+  },
+  {
+   "name": "Internal tip-fouling margin Zr - Zp",
+   "ok": true,
+   "value": "45",
+   "rule": ">= 10 (20 deg full depth)"
+  },
+  {
+   "name": "Contact ratio sun-planet",
+   "ok": true,
+   "value": "1.580",
+   "rule": ">= 1.2"
+  },
+  {
+   "name": "Contact ratio planet-ring",
+   "ok": true,
+   "value": "1.944",
+   "rule": ">= 1.2"
+  },
+  {
+   "name": "Tip land width sun (as modelled)",
+   "ok": true,
+   "value": "0.540 mm",
+   "rule": ">= 0.25 m"
+  },
+  {
+   "name": "Tip land width planet (as modelled)",
+   "ok": true,
+   "value": "0.586 mm",
+   "rule": ">= 0.25 m"
+  },
+  {
+   "name": "Tip land width ring (as modelled)",
+   "ok": true,
+   "value": "0.754 mm",
+   "rule": ">= 0.25 m"
+  },
+  {
+   "name": "Radial clearance sun tip / planet root",
+   "ok": true,
+   "value": "0.300 mm",
+   "rule": ">= 0.2 m"
+  },
+  {
+   "name": "Radial clearance planet tip / sun root",
+   "ok": true,
+   "value": "0.300 mm",
+   "rule": ">= 0.2 m"
+  },
+  {
+   "name": "Radial clearance planet tip / ring root",
+   "ok": true,
+   "value": "0.300 mm",
+   "rule": ">= 0.2 m"
+  },
+  {
+   "name": "Radial clearance ring tip / planet root",
+   "ok": true,
+   "value": "0.300 mm",
+   "rule": ">= 0.2 m"
+  },
+  {
+   "name": "Carrier web clears sun tip",
+   "ok": true,
+   "value": "3.00 mm",
+   "rule": ">= 1 mm"
+  },
+  {
+   "name": "Carrier web clears ring tip",
+   "ok": true,
+   "value": "2.00 mm",
+   "rule": ">= 1 mm"
+  },
+  {
+   "name": "Carrier web width at screw radius",
+   "ok": true,
+   "value": "15.78 mm",
+   "rule": ">= 3 x screw pilot"
+  },
+  {
+   "name": "Planet hub wall (root - bushing bore)",
+   "ok": true,
+   "value": "7.72 mm",
+   "rule": ">= 2 mm"
+  },
+  {
+   "name": "Planet bushing wall",
+   "ok": true,
+   "value": "1.80 mm",
+   "rule": ">= 3 perimeters (1.2 mm)"
+  },
+  {
+   "name": "Sun wall (root - hex corner)",
+   "ok": true,
+   "value": "2.41 mm",
+   "rule": ">= 4 perimeters (1.6 mm)"
+  },
+  {
+   "name": "Adapter wall at hex flat",
+   "ok": true,
+   "value": "1.88 mm",
+   "rule": ">= 1.6 mm"
+  },
+  {
+   "name": "Ring rim thickness under teeth",
+   "ok": true,
+   "value": "2.75 mm",
+   "rule": ">= 2.5 m"
+  },
+  {
+   "name": "Housing wall",
+   "ok": true,
+   "value": "4.82 mm",
+   "rule": "3-4 mm minimum (brief)"
+  },
+  {
+   "name": "Housing wall at key groove",
+   "ok": true,
+   "value": "3.33 mm",
+   "rule": ">= 3 mm"
+  },
+  {
+   "name": "Motor shaft end clears output shaft",
+   "ok": true,
+   "value": "shaft end z=24.0, allowed <= 26.9",
+   "rule": "trim shaft if exceeded"
+  },
+  {
+   "name": "Motor D-flat engages adapter",
+   "ok": true,
+   "value": "flat from z=9.0, adapter top z=21.9",
+   "rule": ">= 5 mm of D engagement"
+  },
+  {
+   "name": "Body length (motor face to cover face)",
+   "ok": true,
+   "value": "36.30 mm",
+   "rule": "35-45 mm target"
+  }
+ ]
+}

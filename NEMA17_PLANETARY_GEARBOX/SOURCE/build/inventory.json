@@ -1,0 +1,638 @@
+{
+ "ok": true,
+ "fails": [],
+ "n_files": 126,
+ "n_expected": 95,
+ "files": [
+  {
+   "path": "CAD/Individual_Parts/01_Sun_Gear.FCStd",
+   "size": "67 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/02_Planet_Gear.FCStd",
+   "size": "1015 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/03_Ring_Gear.FCStd",
+   "size": "428 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/04B_Carrier_Cap_Plate.FCStd",
+   "size": "10 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/04_Planet_Carrier.FCStd",
+   "size": "11 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/05_Planet_Pin.FCStd",
+   "size": "6 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/06_Output_Shaft.FCStd",
+   "size": "7 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/07_Input_Adapter.FCStd",
+   "size": "16 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/08_Motor_Mounting_Plate.FCStd",
+   "size": "27 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/09_Main_Housing.FCStd",
+   "size": "23 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/10_Gearbox_Cover.FCStd",
+   "size": "10 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/11_Output_Shaft_Bushing.FCStd",
+   "size": "9 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/12_Planet_Bushing.FCStd",
+   "size": "7 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/C1_Calibration_Clearance_Coupon.FCStd",
+   "size": "17 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/C2_Calibration_Sun_Planet_Mesh_Jig.FCStd",
+   "size": "8 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Individual_Parts/C3_Calibration_Ring_Segment.FCStd",
+   "size": "113 kB",
+   "check": "OK FCStd zip, 1 shape(s)"
+  },
+  {
+   "path": "CAD/Complete_Assembly/Gearbox_Complete_Assembly.FCStd",
+   "size": "4 MB",
+   "check": "OK FCStd zip, 34 shape(s)"
+  },
+  {
+   "path": "CAD/Complete_Assembly/Gearbox_Motor_Mounted_Assembly.FCStd",
+   "size": "4 MB",
+   "check": "OK FCStd zip, 36 shape(s)"
+  },
+  {
+   "path": "CAD/Exploded_Assembly/Gearbox_Exploded_Assembly.FCStd",
+   "size": "4 MB",
+   "check": "OK FCStd zip, 37 shape(s)"
+  },
+  {
+   "path": "CAD/Exploded_Assembly/Gearbox_Exploded_Assembly.step",
+   "size": "12 MB",
+   "check": "OK STEP, 37 solid(s)"
+  },
+  {
+   "path": "CAD/Sectional_Assembly/Gearbox_Sectional_Assembly.FCStd",
+   "size": "2 MB",
+   "check": "OK FCStd zip, 26 shape(s)"
+  },
+  {
+   "path": "CAD/Sectional_Assembly/Gearbox_Sectional_Assembly.step",
+   "size": "6 MB",
+   "check": "OK STEP, 26 solid(s)"
+  },
+  {
+   "path": "STL/Individual_Components/01_Sun_Gear.stl",
+   "size": "585 kB",
+   "check": "OK STL 11976 tri, watertight, V=1.74 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/02_Planet_Gear.stl",
+   "size": "2 MB",
+   "check": "OK STL 45184 tri, watertight, V=4.87 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/03_Ring_Gear.stl",
+   "size": "1022 kB",
+   "check": "OK STL 20920 tri, watertight, V=9.73 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/04B_Carrier_Cap_Plate.stl",
+   "size": "400 kB",
+   "check": "OK STL 8188 tri, watertight, V=10.98 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/04_Planet_Carrier.stl",
+   "size": "311 kB",
+   "check": "OK STL 6376 tri, watertight, V=38.40 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/05_Planet_Pin.stl",
+   "size": "73 kB",
+   "check": "OK STL 1490 tri, watertight, V=0.43 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/06_Output_Shaft.stl",
+   "size": "66 kB",
+   "check": "OK STL 1360 tri, watertight, V=2.12 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/07_Input_Adapter.stl",
+   "size": "108 kB",
+   "check": "OK STL 2212 tri, watertight, V=1.87 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/08_Motor_Mounting_Plate.stl",
+   "size": "669 kB",
+   "check": "OK STL 13700 tri, watertight, V=46.31 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/09_Main_Housing.stl",
+   "size": "482 kB",
+   "check": "OK STL 9876 tri, watertight, V=41.84 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/10_Gearbox_Cover.stl",
+   "size": "488 kB",
+   "check": "OK STL 9984 tri, watertight, V=32.38 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/11_Output_Shaft_Bushing.stl",
+   "size": "126 kB",
+   "check": "OK STL 2588 tri, watertight, V=0.92 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/12_Planet_Bushing.stl",
+   "size": "97 kB",
+   "check": "OK STL 1976 tri, watertight, V=0.42 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/C1_Calibration_Clearance_Coupon.stl",
+   "size": "2 MB",
+   "check": "OK STL 46740 tri, watertight, V=19.18 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/C2_Calibration_Sun_Planet_Mesh_Jig.stl",
+   "size": "89 kB",
+   "check": "OK STL 1824 tri, watertight, V=4.87 cm\u00b3"
+  },
+  {
+   "path": "STL/Individual_Components/C3_Calibration_Ring_Segment.stl",
+   "size": "227 kB",
+   "check": "OK STL 4652 tri, watertight, V=4.66 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/01_Sun_Gear_x1.stl",
+   "size": "585 kB",
+   "check": "OK STL 11976 tri, watertight, V=1.74 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/02_Planet_Gear_x3.stl",
+   "size": "2 MB",
+   "check": "OK STL 45184 tri, watertight, V=4.87 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/03_Ring_Gear_x1.stl",
+   "size": "1022 kB",
+   "check": "OK STL 20920 tri, watertight, V=9.73 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/04B_Carrier_Cap_Plate_x1.stl",
+   "size": "400 kB",
+   "check": "OK STL 8188 tri, watertight, V=10.98 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/04_Planet_Carrier_x1.stl",
+   "size": "311 kB",
+   "check": "OK STL 6376 tri, watertight, V=38.40 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/05_Planet_Pin_x3.stl",
+   "size": "73 kB",
+   "check": "OK STL 1490 tri, watertight, V=0.43 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/06_Output_Shaft_x1.stl",
+   "size": "66 kB",
+   "check": "OK STL 1360 tri, watertight, V=2.12 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/07_Input_Adapter_x1.stl",
+   "size": "108 kB",
+   "check": "OK STL 2212 tri, watertight, V=1.87 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/08_Motor_Mounting_Plate_x1.stl",
+   "size": "669 kB",
+   "check": "OK STL 13700 tri, watertight, V=46.31 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/09_Main_Housing_x1.stl",
+   "size": "482 kB",
+   "check": "OK STL 9876 tri, watertight, V=41.84 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/10_Gearbox_Cover_x1.stl",
+   "size": "488 kB",
+   "check": "OK STL 9984 tri, watertight, V=32.38 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/11_Output_Shaft_Bushing_x1.stl",
+   "size": "126 kB",
+   "check": "OK STL 2588 tri, watertight, V=0.92 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/12_Planet_Bushing_x3.stl",
+   "size": "97 kB",
+   "check": "OK STL 1976 tri, watertight, V=0.42 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/C1_Calibration_Clearance_Coupon_x1.stl",
+   "size": "2 MB",
+   "check": "OK STL 46740 tri, watertight, V=19.18 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/C2_Calibration_Sun_Planet_Mesh_Jig_x1.stl",
+   "size": "89 kB",
+   "check": "OK STL 1824 tri, watertight, V=4.87 cm\u00b3"
+  },
+  {
+   "path": "STL/Print_Ready/C3_Calibration_Ring_Segment_x1.stl",
+   "size": "227 kB",
+   "check": "OK STL 4652 tri, watertight, V=4.66 cm\u00b3"
+  },
+  {
+   "path": "STEP/Complete_Assembly/Gearbox_Complete_Assembly.step",
+   "size": "5 MB",
+   "check": "OK STEP, 28 solid(s)"
+  },
+  {
+   "path": "STEP/Complete_Assembly/Gearbox_Motor_Mounted_Assembly.step",
+   "size": "5 MB",
+   "check": "OK STEP, 30 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/01_Sun_Gear.step",
+   "size": "400 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/02_Planet_Gear.step",
+   "size": "3 MB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/03_Ring_Gear.step",
+   "size": "1 MB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/04B_Carrier_Cap_Plate.step",
+   "size": "36 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/04_Planet_Carrier.step",
+   "size": "41 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/05_Planet_Pin.step",
+   "size": "10 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/06_Output_Shaft.step",
+   "size": "18 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/07_Input_Adapter.step",
+   "size": "30 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/08_Motor_Mounting_Plate.step",
+   "size": "97 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/09_Main_Housing.step",
+   "size": "77 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/10_Gearbox_Cover.step",
+   "size": "38 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/11_Output_Shaft_Bushing.step",
+   "size": "24 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/12_Planet_Bushing.step",
+   "size": "19 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/C1_Calibration_Clearance_Coupon.step",
+   "size": "141 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/C2_Calibration_Sun_Planet_Mesh_Jig.step",
+   "size": "24 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "STEP/Individual_Components/C3_Calibration_Ring_Segment.step",
+   "size": "284 kB",
+   "check": "OK STEP, 1 solid(s)"
+  },
+  {
+   "path": "DRAWINGS/Exploded_Drawings/E01_Exploded_Assembly.pdf",
+   "size": "142 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/01_Sun_Gear.pdf",
+   "size": "57 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/02_Planet_Gear.pdf",
+   "size": "101 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/03_Ring_Gear.pdf",
+   "size": "89 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/04B_Carrier_Cap_Plate.pdf",
+   "size": "57 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/04_Planet_Carrier.pdf",
+   "size": "57 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/05_Planet_Pin.pdf",
+   "size": "50 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/06_Output_Shaft.pdf",
+   "size": "51 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/07_Input_Adapter.pdf",
+   "size": "51 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/08_Motor_Mounting_Plate.pdf",
+   "size": "68 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/09_Main_Housing.pdf",
+   "size": "66 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/10_Gearbox_Cover.pdf",
+   "size": "60 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/11_Output_Shaft_Bushing.pdf",
+   "size": "52 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/12_Planet_Bushing.pdf",
+   "size": "50 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/C1_Calibration_Clearance_Coupon.pdf",
+   "size": "75 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/C2_Calibration_Sun_Planet_Mesh_Jig.pdf",
+   "size": "50 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Component_Drawings/C3_Calibration_Ring_Segment.pdf",
+   "size": "54 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Assembly_Drawings/A01_General_Arrangement.pdf",
+   "size": "106 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DRAWINGS/Assembly_Drawings/A02_Motor_Interface_and_Installation.pdf",
+   "size": "58 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DOCUMENTATION/3D_Printing_Guide.pdf",
+   "size": "68 kB",
+   "check": "OK PDF, 2 page(s)"
+  },
+  {
+   "path": "DOCUMENTATION/Assembly_Manual.pdf",
+   "size": "136 kB",
+   "check": "OK PDF, 3 page(s)"
+  },
+  {
+   "path": "DOCUMENTATION/Bill_of_Materials.xlsx",
+   "size": "10 kB",
+   "check": "OK XLSX, sheets: Printed Parts, Hardware, Calibration Kit, Spares (recommended)"
+  },
+  {
+   "path": "DOCUMENTATION/Engineering_Design_Report.pdf",
+   "size": "332 kB",
+   "check": "OK PDF, 5 page(s)"
+  },
+  {
+   "path": "DOCUMENTATION/Maintenance_Guide.pdf",
+   "size": "46 kB",
+   "check": "OK PDF, 1 page(s)"
+  },
+  {
+   "path": "DOCUMENTATION/Technical_Specifications.pdf",
+   "size": "49 kB",
+   "check": "OK PDF, 2 page(s)"
+  },
+  {
+   "path": "DOCUMENTATION/Motion_Demonstration/Gearbox_Motion_Demonstration.gif",
+   "size": "3 MB",
+   "check": "OK GIF 760x790, 90 frames"
+  },
+  {
+   "path": "DOCUMENTATION/Motion_Demonstration/Gearbox_Motion_Demonstration.mp4",
+   "size": "560 kB",
+   "check": "OK MP4 container"
+  },
+  {
+   "path": "CALCULATIONS/Gear_Geometry.pdf",
+   "size": "595 kB",
+   "check": "OK PDF, 4 page(s)"
+  },
+  {
+   "path": "CALCULATIONS/Mechanical_Calculations.pdf",
+   "size": "191 kB",
+   "check": "OK PDF, 4 page(s)"
+  },
+  {
+   "path": "CALCULATIONS/Validation_Report.pdf",
+   "size": "70 kB",
+   "check": "OK PDF, 7 page(s)"
+  },
+  {
+   "path": "SOURCE/README.md",
+   "size": "5 kB",
+   "check": "OK text"
+  },
+  {
+   "path": "SOURCE/Parameter_Configuration/gearbox_parameters.json",
+   "size": "6 kB",
+   "check": "OK JSON parses"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/animate.py",
+   "size": "5 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/animate_in_FreeCAD_GUI.FCMacro",
+   "size": "3 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/assembly.py",
+   "size": "7 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/build_all.py",
+   "size": "8 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/calc_docs.py",
+   "size": "33 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/components.py",
+   "size": "8 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/doc_common.py",
+   "size": "7 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/docs_build.py",
+   "size": "39 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/drawings_extract.py",
+   "size": "6 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/gb_params.py",
+   "size": "9 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/gear_calcs.py",
+   "size": "10 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/gear_geometry.py",
+   "size": "7 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/mech_calcs.py",
+   "size": "15 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/mesh_check_2d.py",
+   "size": "5 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/parts.py",
+   "size": "20 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/plots.py",
+   "size": "6 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/render.py",
+   "size": "3 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/render_drawings.py",
+   "size": "39 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/run_all.sh",
+   "size": "2 kB",
+   "check": "OK text"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/validate_3d.py",
+   "size": "11 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/validate_stl.py",
+   "size": "5 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/verify_deliverables.py",
+   "size": "6 kB",
+   "check": "OK compiles"
+  }
+ ]
+}

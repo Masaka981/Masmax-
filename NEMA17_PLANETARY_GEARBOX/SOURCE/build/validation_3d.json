@@ -1,0 +1,834 @@
+{
+ "nominal": {
+  "n_bodies": 36,
+  "unintended_overlaps": [],
+  "intended_fits": [
+   {
+    "a": "Planet_Carrier",
+    "b": "CapScrew_M3x12_CSK_1",
+    "volume": 17.602736337145316,
+    "reason": "self-tapping thread engagement in web pilot"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "CapScrew_M3x12_CSK_2",
+    "volume": 17.602736337145302,
+    "reason": "self-tapping thread engagement in web pilot"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "CapScrew_M3x12_CSK_3",
+    "volume": 17.60273633714531,
+    "reason": "self-tapping thread engagement in web pilot"
+   },
+   {
+    "a": "MotorScrew_M3x8_1",
+    "b": "NEMA17_Motor_reference",
+    "volume": 9.071348787240526,
+    "reason": "screw thread in motor"
+   },
+   {
+    "a": "MotorScrew_M3x8_2",
+    "b": "NEMA17_Motor_reference",
+    "volume": 9.071348787240527,
+    "reason": "screw thread in motor"
+   },
+   {
+    "a": "MotorScrew_M3x8_3",
+    "b": "NEMA17_Motor_reference",
+    "volume": 9.071348787240524,
+    "reason": "screw thread in motor"
+   },
+   {
+    "a": "MotorScrew_M3x8_4",
+    "b": "NEMA17_Motor_reference",
+    "volume": 9.071348787240524,
+    "reason": "screw thread in motor"
+   }
+  ],
+  "close_moving_pairs": [
+   {
+    "a": "Sun_Gear",
+    "b": "Planet_Gear_3",
+    "gap": 0.17047436793405646,
+    "groups": "rotating_input/planet_3"
+   },
+   {
+    "a": "Sun_Gear",
+    "b": "Planet_Gear_2",
+    "gap": 0.17047436793406215,
+    "groups": "rotating_input/planet_2"
+   },
+   {
+    "a": "Sun_Gear",
+    "b": "Planet_Gear_1",
+    "gap": 0.17047436793407322,
+    "groups": "rotating_input/planet_1"
+   },
+   {
+    "a": "Ring_Gear",
+    "b": "Planet_Gear_2",
+    "gap": 0.17047642881864916,
+    "groups": "static/planet_2"
+   },
+   {
+    "a": "Ring_Gear",
+    "b": "Planet_Gear_1",
+    "gap": 0.17047642881865435,
+    "groups": "static/planet_1"
+   },
+   {
+    "a": "Ring_Gear",
+    "b": "Planet_Gear_3",
+    "gap": 0.17047642881866346,
+    "groups": "static/planet_3"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "Planet_Bushing_1",
+    "gap": 0.19999999999999574,
+    "groups": "carrier/planet_1"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "Motor_Mounting_Plate",
+    "gap": 0.19999999999999815,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Planet_Bushing_2",
+    "b": "Planet_Pin_2",
+    "gap": 0.19999999999999843,
+    "groups": "planet_2/carrier"
+   },
+   {
+    "a": "Planet_Bushing_1",
+    "b": "Planet_Pin_1",
+    "gap": 0.19999999999999868,
+    "groups": "planet_1/carrier"
+   },
+   {
+    "a": "Planet_Bushing_3",
+    "b": "Planet_Pin_3",
+    "gap": 0.1999999999999991,
+    "groups": "planet_3/carrier"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "Planet_Bushing_2",
+    "gap": 0.1999999999999993,
+    "groups": "carrier/planet_2"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "Planet_Bushing_3",
+    "gap": 0.1999999999999993,
+    "groups": "carrier/planet_3"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "Planet_Bushing_1",
+    "gap": 0.1999999999999993,
+    "groups": "carrier/planet_1"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "Planet_Bushing_2",
+    "gap": 0.1999999999999993,
+    "groups": "carrier/planet_2"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "Planet_Bushing_3",
+    "gap": 0.1999999999999993,
+    "groups": "carrier/planet_3"
+   },
+   {
+    "a": "Output_Shaft",
+    "b": "Output_Shaft_Bushing",
+    "gap": 0.19999999999999982,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "Output_Shaft_Bushing",
+    "gap": 0.3999999999999986,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "Motor_Mounting_Plate",
+    "gap": 0.40000000000000036,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Motor_Mounting_Plate",
+    "b": "Planet_Pin_1",
+    "gap": 0.400000000000003,
+    "groups": "static/carrier"
+   },
+   {
+    "a": "Motor_Mounting_Plate",
+    "b": "Planet_Pin_2",
+    "gap": 0.400000000000003,
+    "groups": "static/carrier"
+   },
+   {
+    "a": "Motor_Mounting_Plate",
+    "b": "Planet_Pin_3",
+    "gap": 0.400000000000003,
+    "groups": "static/carrier"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "Planet_Gear_1",
+    "gap": 0.49999999999933564,
+    "groups": "carrier/planet_1"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "Planet_Gear_2",
+    "gap": 0.4999999999993392,
+    "groups": "carrier/planet_2"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "Planet_Gear_3",
+    "gap": 0.4999999999993392,
+    "groups": "carrier/planet_3"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "Planet_Gear_1",
+    "gap": 0.4999999999999982,
+    "groups": "carrier/planet_1"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "Planet_Gear_2",
+    "gap": 0.4999999999999982,
+    "groups": "carrier/planet_2"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "Planet_Gear_3",
+    "gap": 0.4999999999999982,
+    "groups": "carrier/planet_3"
+   },
+   {
+    "a": "Sun_Gear",
+    "b": "Planet_Carrier",
+    "gap": 0.5,
+    "groups": "rotating_input/carrier"
+   },
+   {
+    "a": "Input_Adapter",
+    "b": "Planet_Carrier",
+    "gap": 0.5,
+    "groups": "rotating_input/carrier"
+   },
+   {
+    "a": "Input_Adapter",
+    "b": "NEMA17_Motor_reference",
+    "gap": 0.5,
+    "groups": "rotating_input/static"
+   },
+   {
+    "a": "Motor_Mounting_Plate",
+    "b": "Planet_Gear_1",
+    "gap": 0.5,
+    "groups": "static/planet_1"
+   },
+   {
+    "a": "Motor_Mounting_Plate",
+    "b": "Planet_Gear_2",
+    "gap": 0.5,
+    "groups": "static/planet_2"
+   },
+   {
+    "a": "Motor_Mounting_Plate",
+    "b": "Planet_Gear_3",
+    "gap": 0.5,
+    "groups": "static/planet_3"
+   },
+   {
+    "a": "Motor_Mounting_Plate",
+    "b": "CapScrew_M3x12_CSK_1",
+    "gap": 0.5500000000000034,
+    "groups": "static/carrier"
+   },
+   {
+    "a": "Motor_Mounting_Plate",
+    "b": "CapScrew_M3x12_CSK_2",
+    "gap": 0.5500000000000034,
+    "groups": "static/carrier"
+   },
+   {
+    "a": "Motor_Mounting_Plate",
+    "b": "CapScrew_M3x12_CSK_3",
+    "gap": 0.5500000000000034,
+    "groups": "static/carrier"
+   },
+   {
+    "a": "Input_Adapter",
+    "b": "Motor_Mounting_Plate",
+    "gap": 0.5749999837654575,
+    "groups": "rotating_input/static"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "MotorScrew_M3x8_1",
+    "gap": 0.6000000000000005,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "MotorScrew_M3x8_2",
+    "gap": 0.6000000000000005,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "MotorScrew_M3x8_3",
+    "gap": 0.6000000000000005,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Carrier_Cap_Plate",
+    "b": "MotorScrew_M3x8_4",
+    "gap": 0.6000000000000005,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Planet_Pin_2",
+    "b": "MotorScrew_M3x8_2",
+    "gap": 0.6000000000000005,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Planet_Pin_3",
+    "b": "MotorScrew_M3x8_1",
+    "gap": 0.6000000000000005,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Output_Shaft",
+    "b": "NEMA17_Motor_shaft",
+    "gap": 0.6403124237432839,
+    "groups": "carrier/rotating_input"
+   },
+   {
+    "a": "MotorScrew_M3x8_3",
+    "b": "CapScrew_M3x12_CSK_3",
+    "gap": 0.8116150533879926,
+    "groups": "static/carrier"
+   },
+   {
+    "a": "MotorScrew_M3x8_4",
+    "b": "CapScrew_M3x12_CSK_1",
+    "gap": 0.8116150533879926,
+    "groups": "static/carrier"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "Gearbox_Cover",
+    "gap": 0.8999999999999879,
+    "groups": "carrier/static"
+   },
+   {
+    "a": "Input_Adapter",
+    "b": "Planet_Gear_1",
+    "gap": 0.9557969882451802,
+    "groups": "rotating_input/planet_1"
+   },
+   {
+    "a": "Input_Adapter",
+    "b": "Planet_Gear_2",
+    "gap": 0.9557969882451851,
+    "groups": "rotating_input/planet_2"
+   },
+   {
+    "a": "Input_Adapter",
+    "b": "Planet_Gear_3",
+    "gap": 0.9557969882451857,
+    "groups": "rotating_input/planet_3"
+   },
+   {
+    "a": "Planet_Carrier",
+    "b": "NEMA17_Motor_shaft",
+    "gap": 0.9999999999999998,
+    "groups": "carrier/rotating_input"
+   }
+  ]
+ },
+ "sweep": [
+  {
+   "sun_deg": 2.5,
+   "carrier_deg": 0.5,
+   "unintended_overlaps": 0,
+   "overlap_list": [],
+   "intended_fits": 0,
+   "min_tooth_gap": 0.17047583300521432,
+   "tooth_gaps": [
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.170476444808632,
+     "groups": "rotating_input/planet_1"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.17047644480863686,
+     "groups": "rotating_input/planet_2"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047644480864085,
+     "groups": "rotating_input/planet_3"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.17047583300522995,
+     "groups": "static/planet_1"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.17047583300523012,
+     "groups": "static/planet_2"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047583300521432,
+     "groups": "static/planet_3"
+    }
+   ]
+  },
+  {
+   "sun_deg": 7.5,
+   "carrier_deg": 1.5,
+   "unintended_overlaps": 0,
+   "overlap_list": [],
+   "intended_fits": 0,
+   "min_tooth_gap": 0.17047372631282337,
+   "tooth_gaps": [
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.1704737263128386,
+     "groups": "rotating_input/planet_1"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.17047372631283186,
+     "groups": "rotating_input/planet_2"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047372631282337,
+     "groups": "rotating_input/planet_3"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.1704749959295286,
+     "groups": "static/planet_1"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.17047499592953747,
+     "groups": "static/planet_2"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047499592954454,
+     "groups": "static/planet_3"
+    }
+   ]
+  },
+  {
+   "sun_deg": 12.5,
+   "carrier_deg": 2.5,
+   "unintended_overlaps": 0,
+   "overlap_list": [],
+   "intended_fits": 0,
+   "min_tooth_gap": 0.1704744054099877,
+   "tooth_gaps": [
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.17047644079187804,
+     "groups": "rotating_input/planet_1"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.1704764407918711,
+     "groups": "rotating_input/planet_2"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047644079186697,
+     "groups": "rotating_input/planet_3"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.17047440540999304,
+     "groups": "static/planet_1"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.1704744054099877,
+     "groups": "static/planet_2"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047440540999337,
+     "groups": "static/planet_3"
+    }
+   ]
+  },
+  {
+   "sun_deg": 17.5,
+   "carrier_deg": 3.5,
+   "unintended_overlaps": 0,
+   "overlap_list": [],
+   "intended_fits": 0,
+   "min_tooth_gap": 0.1704744000055951,
+   "tooth_gaps": [
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.1704744000055951,
+     "groups": "rotating_input/planet_1"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.17047440000561004,
+     "groups": "rotating_input/planet_2"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.1704744000056065,
+     "groups": "rotating_input/planet_3"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.17047499592953613,
+     "groups": "static/planet_1"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.1704749959295148,
+     "groups": "static/planet_2"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.1704749959295007,
+     "groups": "static/planet_3"
+    }
+   ]
+  },
+  {
+   "sun_deg": 22.5,
+   "carrier_deg": 4.5,
+   "unintended_overlaps": 0,
+   "overlap_list": [],
+   "intended_fits": 0,
+   "min_tooth_gap": 0.17047347057705842,
+   "tooth_gaps": [
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.17047347057706938,
+     "groups": "rotating_input/planet_1"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.17047347057706308,
+     "groups": "rotating_input/planet_2"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047347057705842,
+     "groups": "rotating_input/planet_3"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.17047587408401865,
+     "groups": "static/planet_1"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.1704758740840169,
+     "groups": "static/planet_2"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047587408399395,
+     "groups": "static/planet_3"
+    }
+   ]
+  },
+  {
+   "sun_deg": 60.0,
+   "carrier_deg": 12.0,
+   "unintended_overlaps": 0,
+   "overlap_list": [],
+   "intended_fits": 0,
+   "min_tooth_gap": 0.17047361847226303,
+   "tooth_gaps": [
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.1704761017503392,
+     "groups": "rotating_input/planet_1"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.17047610175034703,
+     "groups": "rotating_input/planet_2"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047610175033046,
+     "groups": "rotating_input/planet_3"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.17047361847230097,
+     "groups": "static/planet_1"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.1704736184723055,
+     "groups": "static/planet_2"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047361847226303,
+     "groups": "static/planet_3"
+    }
+   ]
+  },
+  {
+   "sun_deg": 211.0,
+   "carrier_deg": 42.2,
+   "unintended_overlaps": 0,
+   "overlap_list": [],
+   "intended_fits": 0,
+   "min_tooth_gap": 0.17047332740836468,
+   "tooth_gaps": [
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.17047552499087903,
+     "groups": "rotating_input/planet_1"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.17047552499086358,
+     "groups": "rotating_input/planet_2"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.1704755249908739,
+     "groups": "rotating_input/planet_3"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.17047332740837842,
+     "groups": "static/planet_1"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.17047332740839313,
+     "groups": "static/planet_2"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047332740836468,
+     "groups": "static/planet_3"
+    }
+   ]
+  },
+  {
+   "sun_deg": 457.0,
+   "carrier_deg": 91.4,
+   "unintended_overlaps": 0,
+   "overlap_list": [],
+   "intended_fits": 0,
+   "min_tooth_gap": 0.17047486137798007,
+   "tooth_gaps": [
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.1704748613779854,
+     "groups": "rotating_input/planet_1"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.17047486137798007,
+     "groups": "rotating_input/planet_2"
+    },
+    {
+     "a": "Sun_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.17047486137798404,
+     "groups": "rotating_input/planet_3"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_1",
+     "gap": 0.1704748891042255,
+     "groups": "static/planet_1"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_2",
+     "gap": 0.1704748891042345,
+     "groups": "static/planet_2"
+    },
+    {
+     "a": "Ring_Gear",
+     "b": "Planet_Gear_3",
+     "gap": 0.170474889104226,
+     "groups": "static/planet_3"
+    }
+   ]
+  }
+ ],
+ "axial_float": {
+  "carrier_assembly (carrier+cap+pins+planets+output shaft)": {
+   "+z": {
+    "travel": 0.3984375,
+    "stops_on": "Output_Shaft_Bushing"
+   },
+   "-z": {
+    "travel": 0.3984375,
+    "stops_on": "Motor_Mounting_Plate"
+   }
+  },
+  "output_shaft (in carrier socket)": {
+   "+z": {
+    "travel": 0.3984375,
+    "stops_on": "Output_Shaft_Bushing"
+   },
+   "-z": {
+    "travel": 0.0,
+    "stops_on": "Planet_Carrier"
+   }
+  },
+  "planet_1 + bushing (between carrier plates)": {
+   "+z": {
+    "travel": 0.1953125,
+    "stops_on": "Planet_Carrier"
+   },
+   "-z": {
+    "travel": 0.1953125,
+    "stops_on": "Carrier_Cap_Plate"
+   }
+  },
+  "sun_gear (between adapter collar and carrier)": {
+   "+z": {
+    "travel": 0.5,
+    "stops_on": "Planet_Carrier"
+   },
+   "-z": {
+    "travel": 0.0,
+    "stops_on": "Input_Adapter"
+   }
+  },
+  "ring_gear (between spigot and cone seat)": {
+   "+z": {
+    "travel": 0.09375,
+    "stops_on": "Main_Housing"
+   },
+   "-z": {
+    "travel": 0.0,
+    "stops_on": "Motor_Mounting_Plate"
+   }
+  }
+ },
+ "radial_clearances": {
+  "output shaft in bushing (diametral, CAD)": 0.40000000000000036,
+  "planet pin in planet bushing (diametral, CAD)": 0.40000000000000036,
+  "carrier cap bore on motor-plate journal (diametral, CAD)": 0.3999999999999986,
+  "pin in carrier cap (diametral, CAD)": 0.25,
+  "pin in carrier plate (press, CAD incl. hole_comp)": 0.05000000000000071,
+  "adapter bore on motor shaft (diametral, CAD)": 0.25,
+  "sun hex on adapter hex (across flats, CAD)": 0.25,
+  "drive head in carrier socket (diameter / flats, CAD)": [
+   0.25,
+   0.25
+  ],
+  "ring OD in housing bore (diametral, CAD)": 0.3500000000000085
+ },
+ "carrier_alignment": {
+  "pins": [
+   {
+    "radius": 22.5,
+    "angle": 0.0,
+    "axis_tilt_deg": 0.0
+   },
+   {
+    "radius": 22.499999999999996,
+    "angle": 119.99999999999999,
+    "axis_tilt_deg": 0.0
+   },
+   {
+    "radius": 22.5,
+    "angle": 239.99999999999994,
+    "axis_tilt_deg": 0.0
+   }
+  ],
+  "spacing_deg": [
+   119.99999999999999,
+   119.99999999999996,
+   120.00000000000006
+  ],
+  "plate_to_cap_pin_offset": [
+   0.0,
+   3.972054645195637e-15,
+   1.9214237003936263e-14
+  ],
+  "socket_axis_offset": 0.0,
+  "ok": true
+ },
+ "fails": [],
+ "ok": true,
+ "runtime_s": 440.22477626800537
+}

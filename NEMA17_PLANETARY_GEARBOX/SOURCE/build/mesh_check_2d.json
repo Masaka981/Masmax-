@@ -1,0 +1,34 @@
+{
+ "design": {
+  "label": "design",
+  "steps": 60,
+  "mesh_cycle_sun_deg": 25.0,
+  "max_overlap_sun_planet_mm2": 0.0,
+  "max_overlap_planet_ring_mm2": 0.0,
+  "min_flank_gap_sun_planet": 0.1704783050933929,
+  "min_flank_gap_planet_ring": 0.17043868489246689,
+  "backlash_sp_min": 0.3629341619069127,
+  "backlash_sp_max": 0.36312021699856833,
+  "backlash_pr_min": 0.36282091098155705,
+  "backlash_pr_max": 0.3629045009502719,
+  "planet_planet_min_gap": 10.091909367941424,
+  "designed_backlash_sp": 0.36283555449518246,
+  "designed_backlash_pr": 0.36283555449518246
+ },
+ "control": {
+  "label": "control (zero backlash, zero comp)",
+  "steps": 24,
+  "mesh_cycle_sun_deg": 25.0,
+  "max_overlap_sun_planet_mm2": 0.0,
+  "max_overlap_planet_ring_mm2": 6.571086249546895e-07,
+  "min_flank_gap_sun_planet": 1.0466719969004737e-05,
+  "min_flank_gap_planet_ring": 0.0,
+  "backlash_sp_min": 0.00014560833260008236,
+  "backlash_sp_max": 0.0004152533929706052,
+  "backlash_pr_min": -1.0,
+  "backlash_pr_max": 6.471481448892549e-05,
+  "planet_planet_min_gap": 9.987018855910147,
+  "designed_backlash_sp": 0.0,
+  "designed_backlash_pr": 0.0
+ }
+}
