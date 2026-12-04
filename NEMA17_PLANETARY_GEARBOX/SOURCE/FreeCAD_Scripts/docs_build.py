@@ -231,74 +231,9 @@ def tech_specs():
 
 # ====================================================================== ASSEMBLY MANUAL
 def assembly_manual():
-    st = [P("Read the whole manual first. Part numbers refer to the drawings (GBX-xx). Do not force parts: a press fit should "
-            "need firm hand pressure or a vice with soft jaws, never a hammer.", "note"),
-          H1("1. Parts, hardware and tools"),
-          tbl([["Item", "Part", "Qty"]] + [[c["id"], c["name"].replace("_", " "), str(c["qty"])] for c in components.COMPONENTS] +
-              [[f"H{i + 1}", h["item"], str(h["qty"])] for i, h in enumerate(components.HARDWARE)], [12, 120, 12]),
-          P("Tools: 2.5 mm and 1.5 mm hex keys, M3 tap (recommended), 5.0 mm and 8.0 mm drills or reamers (hand-held, for "
-            "clean-up only), small vice or clamp with soft jaws, deburring knife, flat file, caliper, grease."),
-          H1("2. Before assembly"),
-          steps(["Print and evaluate the calibration kit (3D_Printing_Guide.pdf §3). Adjust the parameter file and regenerate if needed.",
-                 "Remove brims and elephant foot from all gear faces, bushings and spigots (light chamfer with a knife).",
-                 "Check bores with the mating printed part (pin in bushing, shaft in output bushing): they must turn freely without "
-                 "visible play. If tight, ream lightly by hand; do not drill under power (PLA melts).",
-                 "Tap the Ø2.5 set-screw hole in the input adapter (07) M3, and pre-thread the three cap-screw pilots in the carrier webs "
-                 "with an M3 screw.",
-                 "Check every gear for stringing between teeth; clean tooth spaces with a knife."]),
-          H1("3. Sub-assembly A - planets"),
-          steps(["Grease the bore of each planet bushing (12).",
-                 "Press one bushing into each planet gear (02) until it protrudes 0.3 mm on both faces (centre it: lay the planet on a "
-                 "flat surface on a 0.3 mm shim ring, press flush with the shim). A vice with two flat plates works well."]),
-          H1("4. Sub-assembly B - carrier"),
-          img("carrier_subassembly.png", 95),
-          steps(["Lay the carrier (04) output face down, webs up.",
-                 "Place the three planets (with bushings) in the pockets between the webs, gear teeth free of the webs.",
-                 "Put the carrier cap (04B) on the webs, D-shaped pockets facing up (away from the planets).",
-                 "Insert the three pins (05) from the cap side through cap and bushing into the carrier plate; turn each pin so its "
-                 "D-head drops into its pocket (flat towards the centre). Press home: the head ends ~0.1 mm below the cap surface.",
-                 "Fit the three M3x12 countersunk screws through the cap into the webs. Tighten gently - snug only.",
-                 "Check: every planet turns freely and has a small axial play; nothing protrudes from the cap underside.",
-                 "Insert the output shaft (06) double-D head into the carrier socket from the output side."]),
-          H1("5. Sub-assembly C - housing, ring and carrier"),
-          steps(["Lay the housing (09) cover-end down. Grease the planet teeth lightly.",
-                 "Insert the carrier sub-assembly from the motor end, output shaft first, until the carrier face rests on the housing "
-                 "ledge region (the output shaft passes through the housing).",
-                 "Slide the ring gear (03) in from the motor end, chamfer first, keys in the grooves; rotate the carrier slightly so the "
-                 "planets mesh with the ring. The ring seats in the 45° cone.",
-                 "Note: the planets cannot pass the housing ledge from the cover side - always assemble from the motor end."]),
-          H1("6. Motor side"),
-          steps(["Slide the input adapter (07) onto the motor shaft, collar towards the motor. Set a 0.5 mm gap between collar and "
-                 "motor boss (a folded sheet of 80 g paper is ~0.1 mm; use a 0.5 mm feeler or printed 0.5 mm shim).",
-                 "Point the set screw at the shaft (rotate the shaft so the D-flat is under the screw if your shaft's flat reaches it) "
-                 "and tighten the M3x4 set screw.",
-                 "Place the four M3 nuts in the hexagonal traps on the underside of the motor plate (08) (a drop of glue holds them).",
-                 "Fit the motor plate over the adapter onto the motor pilot; fix with four M3x8 screws (heads in the counterbores). "
-                 "Check that the set-screw access channel lines up with the adapter screw for later adjustment.",
-                 "Slide the sun gear (01) onto the adapter hex."]),
-          H1("7. Final assembly"),
-          img("exploded_iso.png", 90),
-          steps(["Lower the housing sub-assembly (C) onto the motor plate: the carrier cap bore slides over the journal lip and the "
-                 "planets engage the sun. Turn the output shaft slowly back and forth while lowering; never force the mesh.",
-                 "The housing bore slides over the motor-plate spigot; align the four lobes with the plate lobes.",
-                 "Press the flanged output bushing (11) into the cover (10) from the inside (flange in the recess). Grease the bore.",
-                 "Put the cover over the output shaft; the housing spigot enters the cover groove.",
-                 "Insert the four M3x35 tie bolts from the cover side and tighten crosswise in two passes, gently (PLA creeps; just "
-                 "firm).",
-                 "Turn the output shaft by hand: it must rotate smoothly over several turns with even resistance. Five input "
-                 "revolutions give one output revolution."]),
-          H1("8. Commissioning and run-in"),
-          steps(["Run the motor at low current (≈ 50 %) and 60-120 rpm for 10 minutes in each direction.",
-                 "Check temperature of the motor plate by hand (must stay barely warm) and listen for periodic knocking (one knock per "
-                 "output revolution = a damaged tooth or a tight spot).",
-                 "Measure backlash at the output (lock the motor, dial indicator on an arm). Record it as the reference for maintenance.",
-                 "Re-grease after run-in (Maintenance_Guide.pdf)."]),
-          H1("9. Disassembly"),
-          P("Reverse order: tie bolts, cover (bushing stays in it), lift the housing with ring and carrier off the motor plate, "
-            "push the ring and carrier out towards the motor end. To change a pin: remove the cap screws, lift the cap, push the "
-            "pin out of the carrier plate from the output side with a 4 mm rod.")]
-    return build(os.path.join(OUT, "Assembly_Manual.pdf"), "Assembly Manual",
-                 "Step-by-step assembly, commissioning and disassembly", st, "DOC-03")
+    """Detailed illustrated manual lives in assembly_manual.py (figures from render_assembly_steps.py)."""
+    import assembly_manual as am
+    return am.manual()
 
 
 # ====================================================================== PRINTING GUIDE

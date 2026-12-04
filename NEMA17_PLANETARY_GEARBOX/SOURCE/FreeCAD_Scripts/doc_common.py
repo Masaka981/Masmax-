@@ -76,12 +76,12 @@ def steps(items):
                         leftIndent=16, bulletFontName="DVB", bulletFontSize=8.5)
 
 
-def tbl(rows, widths=None, header=True, zebra=True, fs=None):
+def tbl(rows, widths=None, header=True, zebra=True, fs=None, total_mm=180):
     data = []
     for i, r in enumerate(rows):
         st = S["cellb"] if (header and i == 0) else S["cell"]
         data.append([c if not isinstance(c, (str, int, float)) else Paragraph(fmt(c), st) for c in r])
-    W = 180 * mm
+    W = total_mm * mm
     if widths:
         tot = sum(widths)
         widths = [W * w / tot for w in widths]

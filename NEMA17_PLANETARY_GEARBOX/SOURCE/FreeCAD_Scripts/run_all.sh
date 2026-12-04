@@ -19,6 +19,7 @@ step "7  plots";                             python3 plots.py
 step "8  drawing projections (TechDraw)";    "$FC" drawings_extract.py
 step "9  drawing sheets";                    python3 render_drawings.py
 step "10 renders";                           python3 render.py
+step "10b assembly step figures";            python3 render_assembly_steps.py
 step "11 motion demonstration";              python3 animate.py
 step "12 calculation reports";               python3 calc_docs.py
 step "13 documentation + BOM";               python3 docs_build.py

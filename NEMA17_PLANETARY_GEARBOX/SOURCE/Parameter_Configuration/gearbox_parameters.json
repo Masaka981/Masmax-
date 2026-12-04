@@ -59,7 +59,7 @@
     "m3_csk_head_dia": 6.0
   },
   "sun_and_adapter": {
-    "_doc": "The sun gear slides on a hex on the input adapter; the adapter clamps the motor D-shaft with an M3 set screw and captive nut.",
+    "_doc": "The sun gear slides on a hex on the input adapter; the adapter is held on the motor D-shaft by an M3 set screw in a tapped radial hole.",
     "adapter_hex_af": 9.0,
     "adapter_collar_dia": 15.0,
     "adapter_bottom_gap": 0.5,
