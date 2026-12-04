@@ -22,6 +22,11 @@ AXF = V3["axial_float"]
 SHAFT_FLOAT = AXF["output_shaft (in carrier socket)"]["+z"]["travel"]
 CARRIER_FLOAT = AXF["carrier_assembly (carrier+cap+pins+planets+output shaft)"]["+z"]["travel"]
 
+from render_exploded_balloons import ITEMS  # noqa: E402
+
+EXPLODED_STEP = {"01": "D4", "02": "A, B1", "03": "C2", "04": "B1", "04B": "B2", "05": "B3", "06": "E2", "07": "D1",
+                 "08": "D2, D3", "09": "C1", "10": "E3, E4", "11": "E3", "12": "A", "H1": "D3", "H2": "E4", "H3": "D2",
+                 "H4": "B4", "H6": "D1"}
 BOX = "☐"  # ballot box for check lists
 
 
@@ -86,7 +91,21 @@ def manual():
            P("All figures are views of the real exported CAD meshes in their assembled positions (only displaced along the "
              "insertion path), not artwork. Section view and dimensions: drawing A01; motor interface: A02; exploded "
              "view with item numbers: E01.", "small"),
-           H1("2. Assembly overview and sequence"),
+           PageBreak(), H1("2. Exploded view and part numbers"),
+           P("Balloon numbers are the part numbers used everywhere in this documentation (drawings GBX-xx, STL / STEP "
+             "file names, Bill of Materials). H = bought-in hardware. Column A is the motor side, column B the carrier / "
+             "output side; B sits on top of A on the same axis. Only one of several identical parts carries a balloon - "
+             "the quantity is in the table."),
+           img("exploded_numbered.png", 132),
+           tbl([["No.", "Part", "Qty", "Material", "Fitted in step", "Print file (STL/Print_Ready)"]] +
+               [[n, t, str(q), "PLA" if not n.startswith("H") else "bought-in",
+                 EXPLODED_STEP.get(n, ""),
+                 next((f"{c['id']}_{c['name']}_x{c['qty']}.stl" for c in components.COMPONENTS if c["id"] == n), "-")]
+                for n, _, t, q in ITEMS] +
+               [["H5", "Set screw M3x4 cup point (inside 07, not shown)", "1", "bought-in", "D1", "-"],
+                ["H7", "PTFE or lithium grease, plastic-safe (not shown)", "-", "-", "A, C, E", "-"]],
+               [9, 62, 8, 22, 18, 61]),
+           CondPageBreak(120 * mm), H1("3. Assembly overview and sequence"),
            img("section_front.png", 120),
            tbl([["Group", "Steps", "Result", "Why this order"],
                 ["A", "A", "3 planets with pressed-in bushings", "bushings must be in before the pins go through"],
@@ -111,8 +130,8 @@ def manual():
     for i, h in enumerate(components.HARDWARE):
         rows.append([BOX, f"H{i + 1}", h["item"], str(h["qty"]),
                      next((v for k, v in hw_use.items() if h["item"].startswith(k) or k in h["item"]), "")])
-    st += [H1("3. Parts and hardware check list"), tbl(rows, [6, 10, 110, 10, 24]),
-           H1("4. Tools and consumables"),
+    st += [H1("4. Parts and hardware check list"), tbl(rows, [6, 10, 110, 10, 24]),
+           H1("5. Tools and consumables"),
            tbl([["Tool", "Used for"],
                 ["Hex keys 2.5 mm (M3 socket head) and 2.0 mm (M3 countersunk)", "all M3 screws"],
                 ["Hex key 1.5 mm", "M3x4 set screw (through the access channel later)"],
@@ -126,7 +145,7 @@ def manual():
                 ["Optional: dial indicator on a magnetic base", "backlash measurement at commissioning"]], [100, 80]),
            ]
     # ---------------------------------------------------------------- 5 fits
-    st += [H1("5. Fit reference - how each joint should feel"),
+    st += [H1("6. Fit reference - how each joint should feel"),
            P("CAD values include the printing hole compensation (+" + f"{pr.hole_comp:g}" + " mm on every hole). After a "
              "calibrated print the felt fit should match the right-hand column. If it does not, re-check the calibration "
              "coupon C1 before forcing anything (3D_Printing_Guide.pdf §3)."),
@@ -158,7 +177,7 @@ def manual():
                [38, 9, 33, 22, 22, 56]),
            ]
     # ---------------------------------------------------------------- 6 preparation
-    st += [H1("6. Preparation and incoming inspection"),
+    st += [H1("7. Preparation and incoming inspection"),
            tbl([[BOX, "Part", "Inspect / prepare", "Accept if"],
                 [BOX, "All parts", "remove brim, elephant foot (45° chamfer with a knife on bottom edges of bores and spigots), "
                                    "strings and blobs", "no ridges at bottom edges; bores round"],
@@ -174,12 +193,12 @@ def manual():
                  "slides by hand over the full length"],
                 [BOX, "Motor", f"measure shaft length above the mounting face",
                  f"≤ {shaft_max:.1f} mm - shorten the shaft (cut-off disc, deburr) if longer"],
-                [BOX, "Fasteners", "count against §3", "complete"]], [6, 28, 96, 50]),
+                [BOX, "Fasteners", "count against §4", "complete"]], [6, 28, 96, 50]),
            P("Grease: use a thin film on teeth and running surfaces only. Do not grease press-fit surfaces (the bushing outside "
              "diameters, pins in the carrier plate) - grease there lets the parts creep out.", "warn")]
 
     # ---------------------------------------------------------------- 7 steps
-    st += [H1("7. Step-by-step assembly")]
+    st += [H1("8. Step-by-step assembly")]
     st += [CondPageBreak(105 * mm), H2("Group A - Planet sub-assemblies (repeat 3 times)")]
     st += step_block("A", "Press the planet bushings into the planets", "A_planet_bushing",
                      [("02 Planet gear", 3), ("12 Planet bushing", 3)],
@@ -355,9 +374,9 @@ def manual():
                       f"(PCD {Pp.cover.mount_hole_circle_dia:g}, self-tapping, {Pp.cover.mount_hole_depth:g} mm deep - use screws that "
                       f"reach ≤ {Pp.cover.mount_hole_depth - 0.5:g} mm into the cover) or with longer tie bolts through the lobes.",
                       "Connect the load with a flexible coupling where possible - it keeps bending loads off the PLA shaft."],
-                     "proceed to §8 (final inspection) before applying power.")
+                     "proceed to §9 (final inspection) before applying power.")
     # ---------------------------------------------------------------- 8 final inspection
-    st += [H1("8. Final inspection (before power)"),
+    st += [H1("9. Final inspection (before power)"),
            tbl([[BOX, "Check", "Method", "Acceptance"],
                 [BOX, "Ratio", "mark shaft and output; turn the motor shaft 5 turns", "output turns exactly once, same direction"],
                 [BOX, "Smoothness", "turn the output slowly by hand through 2 turns", "even resistance, no tight spot, no click"],
@@ -367,18 +386,18 @@ def manual():
                 [BOX, "Fasteners", "visual", "all 15 screws/bolts present and snug, set screw tight"],
                 [BOX, "Joints", "visual all round", "no gap between plate, housing and cover"],
                 [BOX, "Motor plate", "rock the gearbox on the motor", "no movement"]], [6, 30, 70, 74]),
-           H1("9. Commissioning and run-in"),
+           H1("10. Commissioning and run-in"),
            steps(["Set the driver current to about 50 % of the motor rating for the run-in.",
                   "Run 60-120 rpm motor speed, 10 minutes in each direction, no load.",
                   "Feel the motor plate (should stay barely warm) and listen: one knock per OUTPUT revolution = a planet or "
                   "carrier problem; one per INPUT revolution = sun or adapter; continuous grinding = lack of grease or too "
                   "little backlash.",
                   "Lock the motor (energised, standstill), fit a 50 mm arm to the output and measure the backlash with a dial "
-                  "indicator at the arm end. Record it in §12 as the reference for maintenance.",
+                  "indicator at the arm end. Record it in §14 as the reference for maintenance.",
                   "Remove cover and re-grease the teeth after run-in (wear particles out)."]),
            ]
     # ---------------------------------------------------------------- 10 troubleshooting
-    st += [H1("10. Troubleshooting during assembly"),
+    st += [H1("11. Troubleshooting during assembly"),
            tbl([["Symptom", "Step", "Likely cause", "Remedy"],
                 ["Bushing will not press in", "A, E3", "bore under-size, seam blob", "deburr; ream by hand with a 9.0 / 12.0 mm "
                  "drill turned by hand; recheck hole_comp with C1"],
@@ -399,7 +418,7 @@ def manual():
                  "access channel"]], [40, 10, 55, 75]),
            ]
     # ---------------------------------------------------------------- 11 disassembly
-    st += [H1("11. Disassembly and part replacement"),
+    st += [H1("12. Disassembly and part replacement"),
            tbl([["To replace", "Remove in this order", "Notes"],
                 ["Output shaft 06", "tie bolts, cover", "shaft lifts out of the socket"],
                 ["Output bushing 11", "tie bolts, cover", "press out towards the inside of the cover"],
@@ -413,7 +432,7 @@ def manual():
                [35, 95, 50]),
            ]
     # ---------------------------------------------------------------- 12 limitations
-    st += [H1("12. Known assembly limitations (read before building)"),
+    st += [H1("13. Known assembly limitations (read before building)"),
            tbl([["#", "Limitation", "Effect", "What to do"],
                 ["L1", "Carrier and ring can only enter from the motor end", "assembly order is fixed (C before E)",
                  "follow the sequence; disassemble the same way"],
@@ -430,7 +449,7 @@ def manual():
                 ["L7", "Output shaft (Ø8 PLA) is the weakest part", "can twist off above ≈ 0.1-0.2 N·m motor torque at SF 2",
                  "limit driver current; see Mechanical_Calculations.pdf"],
                 ["L8", "Not yet assembled physically", "this procedure is derived from the CAD model and its validation",
-                 "record deviations in §13 and feed them back into the parameter file"]], [7, 55, 55, 63]),
+                 "record deviations in §14 and feed them back into the parameter file"]], [7, 55, 55, 63]),
            ]
     # ---------------------------------------------------------------- 13 record
     rec = [["Field", "Value"], ["Date / assembled by", ""], ["Printer / nozzle / filament", ""],
@@ -441,7 +460,7 @@ def manual():
     t = tbl(rec, [80, 100], zebra=False)
     t.setStyle(TableStyle([("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white]), ("TOPPADDING", (0, 1), (-1, -1), 7),
                            ("BOTTOMPADDING", (0, 1), (-1, -1), 7)]))
-    st += [CondPageBreak(90 * mm), H1("13. Assembly record (fill in)"), t]
+    st += [CondPageBreak(90 * mm), H1("14. Assembly record (fill in)"), t]
     return build(os.path.join(OUT, "Assembly_Manual.pdf"), "Assembly Manual",
                  "Illustrated step-by-step assembly, fits, checks, commissioning and disassembly", st, "DOC-03")
 

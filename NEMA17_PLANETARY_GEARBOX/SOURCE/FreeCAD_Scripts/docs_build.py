@@ -74,6 +74,8 @@ def design_report():
              "and clamped axially between the motor-plate spigot and a 45° cone seat in the housing. Four M3x35 tie bolts "
              "clamp cover, housing and motor plate; the motor plate is screwed to the motor with four M3x8 screws whose heads "
              "are counterbored flush under the carrier."),
+           img("exploded_numbered.png", 120),
+           P("Exploded view with part numbers (01-12, 04B; H = hardware). Full legend: Assembly_Manual.pdf §2.", "small"),
            tbl([["Axial stack (z from motor face)", "z [mm]"]] + [[k, f"{v:.2f}"] for k, v in Z.items()], [90, 30]),
            H1("4. Gear design"),
            P(f"Standard full-depth involute gears with zero profile shift; centre distance 22.5 mm for both meshes. "

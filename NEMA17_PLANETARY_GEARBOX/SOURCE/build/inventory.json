@@ -1,7 +1,7 @@
 {
  "ok": true,
  "fails": [],
- "n_files": 128,
+ "n_files": 129,
  "n_expected": 95,
  "files": [
   {
@@ -466,8 +466,8 @@
   },
   {
    "path": "DOCUMENTATION/Assembly_Manual.pdf",
-   "size": "865 kB",
-   "check": "OK PDF, 12 page(s)"
+   "size": "990 kB",
+   "check": "OK PDF, 14 page(s)"
   },
   {
    "path": "DOCUMENTATION/Bill_of_Materials.xlsx",
@@ -476,8 +476,8 @@
   },
   {
    "path": "DOCUMENTATION/Engineering_Design_Report.pdf",
-   "size": "332 kB",
-   "check": "OK PDF, 5 page(s)"
+   "size": "455 kB",
+   "check": "OK PDF, 6 page(s)"
   },
   {
    "path": "DOCUMENTATION/Maintenance_Guide.pdf",
@@ -541,7 +541,7 @@
   },
   {
    "path": "SOURCE/FreeCAD_Scripts/assembly_manual.py",
-   "size": "37 kB",
+   "size": "39 kB",
    "check": "OK compiles"
   },
   {
@@ -566,7 +566,7 @@
   },
   {
    "path": "SOURCE/FreeCAD_Scripts/docs_build.py",
-   "size": "32 kB",
+   "size": "33 kB",
    "check": "OK compiles"
   },
   {
@@ -622,6 +622,11 @@
   {
    "path": "SOURCE/FreeCAD_Scripts/render_drawings.py",
    "size": "39 kB",
+   "check": "OK compiles"
+  },
+  {
+   "path": "SOURCE/FreeCAD_Scripts/render_exploded_balloons.py",
+   "size": "8 kB",
    "check": "OK compiles"
   },
   {

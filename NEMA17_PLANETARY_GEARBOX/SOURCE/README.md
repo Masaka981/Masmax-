@@ -49,7 +49,7 @@ The gear tooth counts and module are fixed by the brief. If you change them, `ge
 | 6 | `mech_calcs.py` | python3 | Lewis/Hertz, pins, shaft, carrier, housing, efficiency, thermal, torque sweep |
 | 7 | `plots.py` | python3 | figures |
 | 8–9 | `drawings_extract.py`, `render_drawings.py` | freecadcmd, python3 | hidden-line projections → A3 PDF drawings |
-| 10–11 | `render.py`, `render_assembly_steps.py`, `animate.py` | python3 + OpenSCAD | renders, assembly-step figures, GIF/MP4 motion demonstration |
+| 10–11 | `render.py`, `render_assembly_steps.py`, `render_exploded_balloons.py`, `animate.py` | python3 + OpenSCAD | renders, assembly-step figures, numbered exploded view, GIF/MP4 motion demonstration |
 | 12–13 | `calc_docs.py`, `docs_build.py` (+ `assembly_manual.py`) | python3 | calculation PDFs, documentation PDFs, BOM xlsx |
 | 14–15 | `verify_deliverables.py` | python3 | inventory and validity check of every deliverable |
 
