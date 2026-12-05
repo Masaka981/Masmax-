@@ -3,7 +3,7 @@
 **Status:** development model. Every automated check passes (`cad/dragondog/out/validation.md`, see §8).
 As before, print the tolerance coupon and measure the PROV values in `out/params.md` before printing structural parts.
 
-![hero](../../cad/dragondog/out/renders/hero.png)
+![hero](../../cad/dragondog/out/renders/hero_head_left_tail_curled.png)
 
 **Drawing set:** `cad/dragondog/out/DragonDog_CAD_Documentation.pdf` (13 A3 sheets, revision D).
 
@@ -26,16 +26,16 @@ These are consequences of putting the hip-pitch servo beside the body. Please re
 1. **L1 (abduction axis → leg plane) grows from 56.4 to 86.4 mm.** The lying hip servo (≈ 20 mm thick + its pod
    wall) now sits between the body and the thigh. Leg planes move from y = ±89.4 to **±119.4 mm**; overall width at
    HOME grows accordingly. The longer lever raises the abduction servo's holding torque when the leg is splayed
-   (see the INFO lines in `validation.md` §4). **Recommendation: stand at STAND = (θ1, θ2, θ3) = (−15°, 40°, −80°)**,
+   (§8: at θ1 = 0 a trot needs 108 % of MG996R stall; at θ1 = −15° it needs 66 %). **Recommendation: stand at STAND = (θ1, θ2, θ3) = (−15°, 40°, −80°)**,
    which puts the foot under the abduction axis rather than outboard of it.
 2. **Station width beside the pods narrowed from 52.5 to 47.5 mm (half-width), `W_STN` (PROV)**, to make room for
    the pod and the abduction cartridge. The 105 mm body width remains between the stations (tray, cover).
-3. **X_H = 132 mm (PROV).** Hip axes moved inside the 280 mm body. Wheelbase becomes 264 mm (was 366.5).
-4. **Hip-pitch range** changed from −45…+105° to the swept limits in §5. With all knees back, the thigh needs to swing
+3. **X_H = 132 mm (PROV).** Hip axes moved inside the 280 mm body. Wheelbase becomes 264 mm (was 366.5). Overall width at HOME grows from 214 to 274 mm.
+4. **Hip-pitch range** changed from −45…+105° to −25…+130° (§5). With all knees back, the thigh needs to swing
    backward (θ2 +) more than forward; the pod ends 23 mm behind the hip axis so the knee servo clears it.
 5. **PWM channels: 12 legs + 2 head + 2 tail = 16, plus the nozzle = 17.** One PCA9685 (16 ch) is full. Use a second
    PCA9685 (same I²C bus, address 0x41) or drive the nozzle from an MCU pin.
-6. **Tail mass moves load to the rear legs** (see §8 for the computed tail mass); re-check the COM once weighed (M30).
+6. **Tail mass:** about 39 g of segments and core (lighter than the 70 g stage-3 tail) plus 2 × 13 g servos in the rear station. Re-check the COM once weighed (M30).
 7. The tail-drive servos are **SG90-size; MG90S (metal gear) is recommended** because they hold the tail against
    gravity continuously. Tail-servo load is checked in `validation.md` §5.
 
@@ -79,11 +79,20 @@ Python: `kinematics.fk/ik`; MATLAB: `dragondog_fk.m / dragondog_ik.m` (round-tri
 
 ## 5. Joint limits (CAD sweep)
 
-{{LIMITS}}
+| Joint | Limit used | First contact beyond it |
+|---|---|---|
+| θ1 (abduction) | **−40 … +30°** | +40°: body × pod; below −45° the left and right legs meet |
+| θ2 (hip pitch, + = thigh back) | **−25 … +130°** | −35°: pod × thigh |
+| θ3 (knee) | **−130 … −20°** | −140°: thigh × link (parallelogram) |
+| Head yaw / pitch | −45 … +45° / −30 … +25° | unchanged from stage 3, re-verified |
+
+The same limits apply to all four legs. All 27 (min, HOME, max) combinations were checked for the front and the rear
+leg (54/54 collision-free), plus left against right at the θ1 limits. The walking box (foot 90–135 mm below the hip,
+stride ±40 mm, lateral ±15 mm) is reachable at all 60 test points.
 
 ## 6. Tail (octopus-arm / SpiRob inspired)
 
-![tail](../../cad/dragondog/out/renders/tail_left_curl.png)
+![tail](../../cad/dragondog/out/renders/tail_curled.png)
 
 - **Structure:** 10 rigid segments. Length 24 · 0.92^(j−1) mm, diameter 26 · 0.92^k mm: a constant ratio, so the
   fully curled tail approximates a logarithmic spiral (the SpiRob principle). Each segment carries a dragon fin; the
@@ -104,7 +113,18 @@ Python: `kinematics.fk/ik`; MATLAB: `dragondog_fk.m / dragondog_ik.m` (round-tri
 - **Collision limits** per bend direction (fraction of full cable travel), from the CAD sweep against the body, the
   rear legs at HOME and at all 27 limit corners, and the tail itself:
 
-{{TAIL_LIMITS}}
+| Direction | Max curl (fraction of 18.5 mm cable travel) | Total bend | What limits it |
+|---|---|---|---|
+| up | **100 %** | 160° | none (stops) |
+| down | **100 %** | 160° | none (stops) |
+| down-left / down-right | **80 %** | 135° | rear leg at θ1 −40 / θ2 130 / θ3 −130 |
+| left / right | **70 %** | 122° | rear leg with the thigh fully back (θ2 = 130) |
+| up-left / up-right | **50 %** | 92° | rear leg at θ1 +30, θ2 = 130 |
+
+  The sideways and diagonal limits come from the **rear legs at their extreme corners** (thigh swung fully back), not
+  from the tail itself. With the rear legs near HOME the tail can curl fully in every direction. The firmware can
+  therefore relax these limits while the rear thighs are below about θ2 = 100° (pose-dependent limit; not yet verified
+  in CAD, so the table above is the safe set).
 
   These limits go into `out/joint_limits.md` and must be enforced in the firmware.
 
@@ -143,7 +163,33 @@ Removed: tail_root, tail_seg1…8 (stage 3), bracket caps, the 8 tail-joint scre
 
 ## 8. Validation summary
 
-{{VALIDATION}}
+From `cad/dragondog/out/validation.md`: **FAIL = 0**.
+
+| Check | Result |
+|---|---|
+| CAD foot centre vs FK (4 legs) | 0.0000 mm error |
+| Static interference, whole robot at HOME | 170 bodies, 14 361 pairs, 0 contacts (foot cap on shank boss excluded) |
+| Joint sweeps, combined corners, left vs right | Limits in §5, 54/54 corners clear |
+| Walking box / single-leg lift | 60/60 reachable / OK |
+| Head range grid, head vs legs at 27 corners | 156/156 / clear |
+| Tail CAD pose vs `tail_fk` | 0.0000 mm |
+| Tail just inside the stop (15.5°) in 5 directions | segments, fins and mount clear |
+| Tail UD servo holding the straight tail | tail 39 g → 34 mN·m = 16 % of MG90S stall |
+| Head pitch SG90 | 9 % of stall |
+| Overall envelope at HOME, head and tail straight | 614 × 274 × 279 mm (stage 3: 617 × 214 × 278) |
+| Printed parts, solid | ≈ 1252 g (≈ 750 g at 35 % infill) |
+
+**Abduction torque (the main consequence of the side shoulders, INFO lines §4):**
+
+| Case | θ1 = 0 | θ1 = −15° (STAND) |
+|---|---|---|
+| 4 feet on the ground | 0.51 N·m = 54 % of MG996R stall | 0.31 N·m = 33 % |
+| Trot, 2 feet | **1.02 N·m = 108 % of stall** | 0.62 N·m = 66 % |
+
+With L1 = 86.4 the foot sits further outboard of the abduction axis. **Walk and trot with θ1 ≈ −15° (feet tucked
+under the abduction axis)**: at θ1 = 0 a trot would stall the abduction servos. Running the servos at 6 V
+(MG996R stall ≈ 1.1 N·m) also adds margin. The alternative is a stronger servo in the same envelope for the four
+abduction joints; I have not changed the servo, as the brief requires.
 
 ## 9. Assembly notes
 

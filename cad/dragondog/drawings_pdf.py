@@ -118,9 +118,9 @@ CURL = (0.75, 20.0)                 # 75 % of full cable travel, bend direction 
 SHOW = robot(yaw=25.0, pitch=10.0, tail=CURL)
 LIMS = {}
 for ln in open(os.path.join(OUT, "joint_limits.md")).read().splitlines():
-    m = re.match(r"\| ([\w ()/,-]+?) \| (-?[\d.]+%?) \| ?(-?[\d.]*%?) ?\|", ln)
+    m = re.match(r"\| ([\w ()/,-]+?) \| (-?[\d.]+%?) \|(?: ?(-?[\d.]*%?) ?\|)?\s*$", ln)
     if m:
-        LIMS[m.group(1).strip()] = (m.group(2), m.group(3))
+        LIMS[m.group(1).strip()] = (m.group(2), m.group(3) or "")
 print("model ready")
 
 # =========================================================================== shaded renders (VTK, offscreen)

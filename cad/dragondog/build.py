@@ -680,7 +680,7 @@ view("iso_HOME", list(asm.values()), (1, 1, 0.8))
 posed_show = posed_robot()
 view("iso_head_left_tail_curled", list(posed_show.values()), (1, 1, 0.8))
 view("rear_iso_head_left_tail_curled", list(posed_show.values()), (-1, 0.9, 0.9), spin=-90)
-view("side_left_HOME_knees_back", list(asm.values()), (0, 1, 0), spin=0)
+view("side_left_HOME_knees_back", list(asm.values()), (0, 1, 0), spin=90)
 view("head_closeup", [v for d in HEAD0.values() for v in d.values()], (1, 0.8, 0.35), spin=0)
 hoff = {"neck_mount": (0, 0, 0), "yaw_servo": (0, 0, 30), "yaw_horn": (0, 0, 55), "yaw_yoke": (0, 0, 75),
         "pitch_servo": (0, 80, 75), "pivot_bush": (0, -45, 75), "pitch_horn": (0, 45, 75),
@@ -703,8 +703,9 @@ legshapes = [v for d in legs.pose_leg(G0[1], 0, 0, -90).values() for v in d.valu
 sec = cq.Compound.makeCompound(legshapes).intersect(cq.Solid.makeBox(150, 300, 400, cq.Vector(P.X_H, -100, -250)))
 view("section_hip_knee_FL", [sec], (-1, 0, 0))
 tl_ex = {}
-for i, (k, v) in enumerate(T.pose_tail(TL, [0.0] * N, 0.0).items()):
-    tl_ex[k] = v.translate(cq.Vector(-8.0 * i, 0, 0))
-view("exploded_tail", list(tl_ex.values()) + [B["station_R"].mirror("YZ")] + list(DRIVE.values()), (-1, 1, 0.7), spin=0)
+for k, v in T.pose_tail(TL, [0.0] * N, 0.0).items():
+    i_ = int(k[8:]) if k.startswith("tail_seg") else 0                   # mount stays on the end wall
+    tl_ex[k] = v.translate(cq.Vector(-10.0 * (i_ + 1) if i_ else -6.0, 0, 0))
+view("exploded_tail", list(tl_ex.values()) + [corner(B["station_R"], -1, 1)] + list(DRIVE.values()), (-1, 1, 0.7), spin=0)
 print("done", round(time.time() - T0), "s, FAIL =", fails)
 sys.exit(1 if fails else 0)

@@ -3,7 +3,7 @@
 **Status:** development model. Every automated check passes (`out/validation.md`).
 **Print only `COUPON_print_first.stl` until the PROV values in `out/params.md` are measured.**
 
-![hero](out/renders/hero.png)
+![hero](out/renders/hero_head_left_tail_curled.png)
 
 - **Stage 4 (current):** Go2-style side shoulders, knees backward, streamlined body, cable-driven octopus/SpiRob tail.
   Design, flags, limits, BOM changes and assembly: **`docs/dragondog/04_STAGE4_SIDE_SHOULDERS_TAIL.md`**.

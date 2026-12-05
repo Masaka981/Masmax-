@@ -100,16 +100,17 @@
 | TRAY_LEN2 | 169.00 | DERIVED |  |
 | X_HUB1 | 170.70 | DERIVED | shoulder-bracket hub outer face |
 | HOLDER_WALL | 2.50 | PROV |  |
-| X_H | 183.25 | DERIVED | hip-pitch axis x (front) |
-| YS0 | 30.00 | PROV | hip-pitch servo case bottom |y| (sets abduction clearance) |
-| Y_T0 | 74.90 | DERIVED | thigh inner face = hip horn face |
+| X_H | 132.00 | PROV | hip-pitch axis |x| (stage 4: beside the body corner, was 183.25 in front of it) |
+| W_STN | 47.50 | PROV | station half-width beside the leg pods (body narrows from 52.5 here) |
+| YS0 | 60.00 | PROV | hip-pitch servo case bottom |y| (pod clears the W_STN station wall over the abduction range) |
+| Y_T0 | 104.90 | DERIVED | thigh inner face = hip horn face |
 | THIGH_T | 10.00 | PROV | thigh plate thickness |
-| Y_T1 | 84.90 | DERIVED |  |
+| Y_T1 | 114.90 | DERIVED |  |
 | NOSE2 | 1.50 | PROV | inner-race nose on thigh (hip & knee) |
 | LIP | 1.00 | PROV | 608 retaining lip in cheek/shank |
-| Y_BRG | 86.40 | DERIVED | 608 inner face (hip cheek & knee) |
-| Y_P0 | 85.40 | DERIVED | cheek / shank plane inner face |
-| Y_P1 | 93.40 | DERIVED | cheek / shank plane outer face |
+| Y_BRG | 116.40 | DERIVED | 608 inner face (hip cheek & knee) |
+| Y_P0 | 115.40 | DERIVED | cheek / shank plane inner face |
+| Y_P1 | 123.40 | DERIVED | cheek / shank plane outer face |
 | WASHER_T | 1.60 | STD | M6 washer DIN 433 (OD 11) |
 | NYLOC6_H | 6.00 | STD | M6 nyloc DIN 985 |
 | L2_BOLT | 25.00 | PROV | hip-pitch bolt M6x25 ISO 4017 / knee bolt M6x25 ISO 4762 |
@@ -117,17 +118,17 @@
 | KNEE_HEAD_H | 6.00 | STD | ISO 4762 M6 socket head height |
 | D_KS_NEAR | 24.50 | PROV | knee-servo case end distance from hip axis (clearance) |
 | D_KS | 34.50 | DERIVED | knee-servo axis distance from hip axis |
-| YK0 | 45.40 | DERIVED | knee servo case bottom y (ears on thigh inner face) |
-| Y_KHORN | 90.30 | DERIVED | knee horn outer face |
+| YK0 | 75.40 | DERIVED | knee servo case bottom y (ears on thigh inner face) |
+| Y_KHORN | 120.30 | DERIVED | knee horn outer face |
 | CRANK_T | 3.50 | PROV |  |
 | CRANK_R | 16.00 | PROV | parallelogram crank radius (servo and shank) |
 | BETA | 175.00 | PROV | shank crank angle from shank axis (deg) |
-| Y_CPL0 | 94.30 | DERIVED | coupler inner face |
+| Y_CPL0 | 124.30 | DERIVED | coupler inner face |
 | COUPLER_T | 4.00 | PROV |  |
 | L2 | 75.00 | GIVEN | thigh: hip-pitch axis -> knee axis |
 | L3 | 80.00 | PROV | shank: knee axis -> foot centre (M13) |
 | FOOT_D | 20.00 | PROV | rubber foot cap diameter |
-| L1 | 56.40 | DERIVED | lateral hip link: abduction axis -> leg plane |
+| L1 | 86.40 | DERIVED | lateral hip link: abduction axis -> leg plane |
 | PCB_X0 | -73.50 | PROV | PCB rear edge x (tray frame) |
 | PCB_Y0 | -48.50 | PROV | PCB right edge y |
 | BUCK_PLANE_Y | 46.00 | PROV | buck PCB plane (vertical), solder side to wall |
@@ -156,8 +157,15 @@
 | YOKE_ARM_IN | 30.80 | DERIVED | yoke arm inner face |y| |
 | YOKE_ARM_OUT | 35.10 | DERIVED | arm outer face = ear seat |
 | HEAD_WALL | 1.80 | PROV | head shell wall |
-| TAIL_ANGLE | 15.00 | PROV | tail rise above horizontal (deg) |
-| TAIL_N | 8.00 | PROV | articulated tail segments |
-| TAIL_SEG_L | 22.00 | PROV | tail segment pitch |
-| TAIL_STOP | 12.00 | PROV | tail joint stop +/- deg (lateral) |
-| TAIL_RK | 4.00 | PROV | tail tongue radius (M3 pin) |
+| TAIL_N | 10.00 | PROV | tail segments |
+| TAIL_Q | 0.92 | PROV | geometric scale ratio segment to segment (log-spiral taper) |
+| TAIL_L0 | 24.00 | PROV | first segment length (joint to joint) |
+| TAIL_D0 | 26.00 | PROV | tail diameter at joint 0 |
+| TAIL_STOP | 16.00 | PROV | max bend per joint (deg, any direction) = wedge gap angle |
+| TAIL_RK | 0.30 | PROV | ball-joint knob radius / local diameter |
+| TAIL_RC | 0.36 | PROV | cable radius / local diameter |
+| TAIL_CORE_D0 | 6.00 | PROV | TPU core diameter at the base (tapers with TAIL_Q) |
+| TAIL_ANGLE | 0.00 | PROV | tail root axis rise above horizontal (deg) |
+| TAIL_Z | 46.00 | PROV | tail root axis height (between the rear cartridges) |
+| TAIL_BASE_L | 16.00 | PROV | rear end wall -> joint 0 |
+| TAIL_DRUM_R | 12.00 | PROV | tail servo cable drum radius |
