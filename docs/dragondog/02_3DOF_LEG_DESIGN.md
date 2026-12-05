@@ -1,6 +1,6 @@
 # DragonDog: 3-DOF leg redesign (brief §13)
 
-**Status:** CAD stage 2 is in `cad/dragondog/`. Every check in `cad/dragondog/out/validation.md` passes.
+**Status:** the CAD in `cad/dragondog/` is now at stage 3 (this leg design plus the head and tail of `03_HEAD_TAIL_DESIGN.md`). Every check in `cad/dragondog/out/validation.md` passes.
 Values tagged PROV in `out/params.md` (servo, horn, shank length, electronics) are still placeholders until measured.
 **Only the tolerance coupon should be printed until those are confirmed.**
 
@@ -169,7 +169,7 @@ Printed mass is about 1.10 kg as solid volume, or about 660 g at 35 % infill.
 | Item | Total | Existing | **New** |
 |---|---|---|---|
 | MG996R servo | 12 | 8 | **4** |
-| SG90 servo (head; head stage pending) | 2 | 0 | **2** |
+| SG90 servo (head yaw + pitch, see doc 03) | 2 | 0 | **2** |
 | 608ZZ bearing: abduction 8 + hip cheek 4 + knee 4 | 16 | 0 usable | **16** |
 | 25T round disc servo horn (hole pattern TBC, M8) | 12 | some | up to **12** |
 
@@ -254,7 +254,7 @@ Printed mass is about 1.10 kg as solid volume, or about 660 g at 35 % infill.
    - I have not added either part to the design. Please confirm.
 5. **Firmware.** The current firmware is 2-DOF with 8 servos. It needs the 3-DOF IK above and 12 servo channels. This is a separate task; the maths here is ready for it, and for MATLAB/Simulink.
 6. Still provisional: the shank length L3, every MG996R and horn dimension (M1–M9), the ear hole pattern, and the fits (coupon). Every value is tagged in `out/params.md` and the whole model rebuilds from them.
-7. The head (2 × SG90), tail and neck mount are not modelled yet. A space at the front centre above the station (|y| < 14 mm, z > 61 mm) is kept free for the neck.
+7. The head (2 × SG90), neck and tail are now modelled: see **`03_HEAD_TAIL_DESIGN.md`** (stage 3).
 
 ## 10. Files
 
@@ -267,5 +267,5 @@ Printed mass is about 1.10 kg as solid volume, or about 660 g at 35 % infill.
 | `cad/dragondog/build.py` | Build, interference checks and sweeps, limits, STL/STEP export, drawings |
 | `cad/dragondog/out/validation.md` | Latest check results |
 | `cad/dragondog/out/joint_limits.md` | Final joint limits |
-| `cad/dragondog/out/step/DragonDog_assembly_stage2_HOME.step` | Full assembly with all 12 servos |
+| `cad/dragondog/out/step/DragonDog_assembly_stage3_HOME.step` | Full assembly with all 14 servos, head and tail |
 | `cad/dragondog/out/views/` | Isometric, exploded leg, and hip/knee section (cut through the hip pitch axis plane; the hip yoke is on the right, the knee pivot on the left) |

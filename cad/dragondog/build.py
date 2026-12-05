@@ -574,8 +574,8 @@ for g, d in H.pose_head(HG, 25.0, 10.0).items():
 for k, v in H.pose_tail(TL, [8.0, 8.0, 10.0, 10.0, 12.0, 12.0, 12.0, 12.0]).items():
     posed_show["TAIL_" + k[5:]] = v
 view("iso_head_left_tail_curled", list(posed_show.values()), (1, 1, 0.8))
-view("top_head_left_tail_curled", list(posed_show.values()), (0.0001, 0.0001, 1), spin=0)
-view("head_closeup", [v for d in HEAD0.values() for v in d.values()], (1, 0.8, 0.35))
+view("rear_iso_head_left_tail_curled", list(posed_show.values()), (-1, 0.9, 0.9), spin=-90)
+view("head_closeup", [v for d in HEAD0.values() for v in d.values()], (1, 0.8, 0.35), spin=0)
 hoff = {"neck_mount": (0, 0, 0), "yaw_servo": (0, 0, 30), "yaw_horn": (0, 0, 55), "yaw_yoke": (0, 0, 75),
         "pitch_servo": (0, 80, 75), "pivot_bush": (0, -45, 75), "pitch_horn": (0, 45, 75),
         "head_L": (60, 25, 85), "head_R": (60, -25, 85), "pivot_screw": (0, -70, 75)}

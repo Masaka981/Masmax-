@@ -134,3 +134,30 @@
 | HC05_X0 | 61.50 | PROV |  |
 | HC05_Y0 | -45.50 | PROV |  |
 | GUIDE_SLOT | 2.00 | DERIVED | card-guide groove width |
+| SG_L | 22.50 | STD | SG90 case length (M11) |
+| SG_W | 11.80 | STD | SG90 case width (M11) |
+| SG_H | 22.70 | STD | SG90 case bottom -> case top (M11) |
+| SG_H_SPL | 26.70 | PROV | SG90 case bottom -> spline top (M11) |
+| SG_EAR_LEN | 32.20 | STD | SG90 length across ears (M11) |
+| SG_EAR_Z | 15.90 | PROV | SG90 case bottom -> ear underside (M11) |
+| SG_EAR_T | 2.50 | PROV | SG90 ear thickness (M11) |
+| SG_SPL_OFF | 5.90 | PROV | SG90 spline centre -> nearest case end (M11) |
+| SG_HORN_T | 1.50 | PROV | SG90 horn plate thickness |
+| NECK_X | 150.00 | PROV | yaw axis x |
+| NECK_Z0 | 64.00 | DERIVED | neck base plate underside = front cap top |
+| YAW_SPL_Z | 100.00 | PROV | yaw servo spline top z |
+| YAW_SV_Z0 | 73.30 | DERIVED | yaw servo case bottom z |
+| YAW_EAR_Z | 89.20 | DERIVED | neck housing top (ears rest here) |
+| YOKE_Z0 | 101.50 | DERIVED | yoke plate underside |
+| RING_ID | 46.00 | PROV | lazy-susan tube on the neck (clears SG90 ears) |
+| PITCH_X | 164.00 | PROV | head pitch axis x |
+| PITCH_Z | 136.00 | PROV | head pitch axis z (jaw clears the yoke plate at pitch -30) |
+| HEAD_HW | 25.30 | PROV | head half-width at the pitch axis (cheek faces) |
+| YOKE_ARM_IN | 30.80 | DERIVED | yoke arm inner face |y| |
+| YOKE_ARM_OUT | 35.10 | DERIVED | arm outer face = ear seat |
+| HEAD_WALL | 1.80 | PROV | head shell wall |
+| TAIL_ANGLE | 15.00 | PROV | tail rise above horizontal (deg) |
+| TAIL_N | 8.00 | PROV | articulated tail segments |
+| TAIL_SEG_L | 22.00 | PROV | tail segment pitch |
+| TAIL_STOP | 12.00 | PROV | tail joint stop +/- deg (lateral) |
+| TAIL_RK | 4.00 | PROV | tail tongue radius (M3 pin) |

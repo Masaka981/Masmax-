@@ -5,3 +5,6 @@
 | theta1 | -35 | 25 |
 | theta2 | -45 | 105 |
 | theta3 | -130 | -20 |
+| head yaw | -45 | 45 |
+| head pitch | -30 | 25 |
+| each tail joint (passive, hard stop) | -12 | 12 |

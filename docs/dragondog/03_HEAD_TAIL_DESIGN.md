@@ -41,11 +41,23 @@ y  =          (x' − NECK_X) sin(yaw) + b cos(yaw)
 - MATLAB: `matlab/dragondog_head_fk.m`; `P.head_lim`, `P.neck_x`, `P.pitch_x`, `P.pitch_z` in `dragondog_params.m`.
 - The build checks the CAD head pose against `head_fk` (error 0.0000 mm).
 
-**Limits (CAD sweep, `out/joint_limits.md`):** yaw HEAD_YAW, pitch HEAD_PITCH.
+**Limits (CAD sweep, `out/joint_limits.md`):** yaw **−45…+45°**, pitch **−30…+25°**. The whole requested range is collision-free: every pose on the yaw/pitch grid was checked against the body, neck, yoke and all four legs at HOME, and the 9 range corners against both front legs at all 27 leg-limit corners.
+
+The pitch axis sits 8 mm higher than first planned (z = 136). At z = 128 the jaw hinge hit the yoke plate below −10° pitch, so I raised the axis and moved the jaw hinge forward. The sweep found this; it is not a guess.
 
 ## 3. Loads
 
-LOADS_TABLE
+| Item | Value | Check |
+|---|---|---|
+| Head mass (two printed halves + ~4 g LEDs, wires, screws) | 52 g | |
+| Head centre of mass from the pitch axis | 31 mm | |
+| Pitch SG90: worst gravity torque | 16 mN·m | **9 % of stall** (SG90 ≈ 0.18 N·m at 4.8 V) |
+| Head + yoke + pitch servo | 87 g, 31 mm ahead of the yaw axis | |
+| Tipping moment on the neck | 26 mN·m | Carried by the yoke skirt on the neck tube, not by the yaw-servo spline |
+| Yaw SG90 | No gravity load (vertical axis) | Only the head's inertia |
+| Tail: 8 segments with spade / root | 70 g / 78 g (solid) | Passive; hangs on its root, held by joint friction |
+
+Effect on the legs: the head assembly (about 87 g at x ≈ +180) and the tail (about 150 g at x ≈ −200) add roughly 0.24 kg. Their moments about the body centre roughly cancel. The leg torque table in doc 02 already allowed 150 g for head and tail. Add about 90 g to the 2.05 kg total, which raises the knee load at STAND from about 37 % to about 39 % of stall.
 
 ## 4. Tail
 
@@ -73,7 +85,7 @@ LOADS_TABLE
 | tail_root | 1 | Plate down; supports under the clevis |
 | tail_seg1 … tail_seg7, tail_seg8_spade | 1 each | As exported (belly down) |
 
-PRINT_MASS
+Solid mass of the new printed parts: about 262 g (neck mount 50, yoke 25, head 48, tail root 78, segments 62). The full robot is now about 1.37 kg solid, or about 820 g at 35 % infill.
 
 ### Bought parts (all new)
 
@@ -123,6 +135,6 @@ PRINT_MASS
 1. SG90 dimensions are nominal (M11). Measure your two servos before printing the neck mount and yoke. The horn
    screw holes in the head's left cheek (±7 mm) are PROV: match them to your horn.
 2. The SG90 has plastic gears and about 1–2° backlash. The head will have some visible play, mainly in yaw.
-3. The tail adds about TAIL_G g at the rear and the head assembly about HEAD_G g at the front. They nearly balance,
+3. The tail adds about 150 g at the rear and the head assembly about 90 g at the front. They nearly balance,
    but re-check the COM once the robot is weighed (M30).
-4. Overall length grows to about LEN_MM mm with the head and tail straight.
+4. Overall length grows to about 617 (214 wide, 278 tall) mm with the head and tail straight.
