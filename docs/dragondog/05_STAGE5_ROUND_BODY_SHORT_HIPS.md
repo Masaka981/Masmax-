@@ -39,11 +39,25 @@ As before, print the tolerance coupon and measure the PROV values in `out/params
    - station cap: (±71.5, ±38) and (±137.5, ±13);
    - tray-to-station: (±38, 12) and (±38, 52);
    - dorsal ridge tabs: x = −50…50 every 25 mm.
-9. **Joint limits from the new CAD sweep:** θ1 −40…**25**° (stage 4: −40…30; the closed pod reaches the
-   station side 5° sooner), θ2 **−35**…130° (stage 4: −25…130; more forward swing), θ3 −130…−20° (unchanged).
+9. **Joint limits from the new CAD sweep:** θ1 −40…30° (unchanged from stage 4; with the box-shaped closed pod it
+   was −40…25, and the rounded pod of revision b wins the 5° back), θ2 **−35**…130° (stage 4: −25…130; more forward swing), θ3 −130…−20° (unchanged).
    STAND (−15, 40, −80) and HOME are inside. Tail curl per direction (fraction of cable travel): up / down 100 %,
-   up-left / up-right 100 % (was 50 %), left / right 60 % (was 70 %), down-left / down-right 80 %. Updated in `kinematics.py` and `matlab/dragondog_params.m`.
+   up-left 50 % / up-right 50 %, left 70 % / right 70 %, down-left / down-right 80 % (rear legs checked at their wider θ1 range). Updated in `kinematics.py` and `matlab/dragondog_params.m`.
 10. Front pod front face is now at x ≈ 178 mm (bridge in front of the servo). The automated head-vs-leg check covers it.
+
+## 2b. Rounder shoulder pods (stage 5 revision b)
+
+The shoulder pod carrying the hip-pitch MG996R is no longer a box with R4 edges:
+
+- side profile (X-Z) is a rounded rectangle with **R10 corners** on a 25.1 mm tall pod, close to a full stadium (`POD_R`);
+- outer face edges R3 (`POD_R_OUT`, keeps the flat seat under the servo ears);
+- inner face edges R5 (`POD_R_IN`, leaves ≥ 1.8 mm wall at the servo-pocket corners);
+- the cheek bridge and the hip-cheek arm follow the same rounded nose;
+- hub-plate corners are R2.5; the rear pod's inboard beam has R5 corners.
+
+Mass drops by about 9 % (front pod 43.6 → 39.6 cm³, rear 48.1 → 44.6 cm³). Wall at the servo pocket stays ≥ 1.8 mm.
+**Flag:** the two cheek screws move from z = Z_A + 7 / Z_A − 5 to **Z_A ± 4.5** so the heat-set inserts keep ≥ 1.7 mm
+wall inside the rounded nose. Material was only removed, so clearances can only grow. The full build was rerun: the rounded edge lets abduction reach +30° again (box pod: +25°).
 
 ## 3. Abduction joint stack (from the body outward)
 

@@ -19,15 +19,15 @@ Each joint is swept from HOME in 5 deg steps, with the other two joints at HOME,
 
 | Joint | leg | collision-free (sweep) | limit used | first contact |
 |---|---|---|---|---|
-| theta1 | front | -60 .. 30 | -60 .. 25 | 35 deg: BODY x BRACKET |
-| theta1 | rear | -60 .. 30 | -60 .. 25 | 35 deg: BODY x BRACKET |
+| theta1 | front | -60 .. 35 | -60 .. 30 | 40 deg: BODY x BRACKET |
+| theta1 | rear | -60 .. 35 | -60 .. 30 | 40 deg: BODY x BRACKET |
 | theta2 | front | -40 .. 130 | -35 .. 130 | -45 deg: BRACKET x THIGH |
 | theta2 | rear | -40 .. 130 | -35 .. 130 | -45 deg: BRACKET x THIGH |
 | theta3 | front | -135 .. -20 | -130 .. -20 | -140 deg: THIGH x LINK |
 | theta3 | rear | -135 .. -20 | -130 .. -20 | -140 deg: THIGH x LINK |
-| theta1 (left + right legs together) | both | -45 .. 60 | -40 .. 25 | left and right legs meet beyond this |
+| theta1 (left + right legs together) | both | -45 .. 60 | -40 .. 30 | left and right legs meet beyond this |
 
-- **Final joint limits (deg), all four legs: theta1 -40..25, theta2 -35..130, theta3 -130..-20**
+- **Final joint limits (deg), all four legs: theta1 -40..30, theta2 -35..130, theta3 -130..-20**
 - PASS: combined check, 27 combinations of (min, HOME, max) of the final limits, front and rear leg: 54/54 collision-free
 - PASS: left vs right leg (front pair and rear pair) at the same theta1 limit (3 hip angles each): no contact
 
@@ -56,22 +56,28 @@ Tail: 10 segments, scale ratio 0.92 (log-spiral taper), +/-16 deg wedge stop per
 | direction | max curl (fraction of full cable travel) | tip bend |
 |---|---|---|
 | up | **100%** | 160 deg total |
-| up-left | **100%** | 160 deg total |
-| left | **60%** | 107 deg total |
+| up-left | **50%** | 92 deg total |
+| left | **70%** | 122 deg total |
 | down-left | **80%** | 135 deg total |
 | down | **100%** | 160 deg total |
 | down-right | **80%** | 135 deg total |
-| right | **60%** | 107 deg total |
-| up-right | **100%** | 160 deg total |
+| right | **70%** | 122 deg total |
+| up-right | **50%** | 92 deg total |
 
+    - up-left 100%: ('rear leg at a limit corner', ('RL', (30.0, 130.0, -130.0)))
+    - up-left 70%: ('rear leg at a limit corner', ('RL', (30.0, 130.0, -20.0)))
+    - up-left 60%: ('rear leg at a limit corner', ('RL', (30.0, 130.0, -20.0)))
     - left 100%: ('rear leg at a limit corner', ('RL', (0.0, 130.0, -130.0)))
-    - left 70%: ('rear leg at a limit corner', ('RL', (25.0, 130.0, -80.0)))
+    - left 80%: ('rear leg at a limit corner', ('RL', (0.0, 130.0, -80.0)))
     - down-left 100%: ('seg10', 'body/legs', 1.8)
     - down-left 90%: ('rear leg at a limit corner', ('RL', (-40.0, 130.0, -130.0)))
     - down-right 100%: ('seg10', 'body/legs', 1.8)
     - down-right 90%: ('rear leg at a limit corner', ('RR', (-40.0, 130.0, -130.0)))
     - right 100%: ('rear leg at a limit corner', ('RR', (0.0, 130.0, -130.0)))
-    - right 70%: ('rear leg at a limit corner', ('RR', (25.0, 130.0, -80.0)))
+    - right 80%: ('rear leg at a limit corner', ('RR', (0.0, 130.0, -80.0)))
+    - up-right 100%: ('rear leg at a limit corner', ('RR', (30.0, 130.0, -130.0)))
+    - up-right 70%: ('rear leg at a limit corner', ('RR', (30.0, 130.0, -20.0)))
+    - up-right 60%: ('rear leg at a limit corner', ('RR', (30.0, 130.0, -20.0)))
 - PASS: tail: full up-curl, at least half down-curl and at least 30 % of full curl in every other direction are collision-free (limits above go into joint_limits.md and must be applied in the firmware)
 - PASS: tail joints: every joint at 15.5 deg (just inside the stop) in 5 directions: segments, fins and mount clear of each other (the wedge faces close exactly at the stop)
 - PASS: pitch SG90: head 52 g (printed solid + 4 g LEDs/wires), centre of mass 31.4 mm from the pitch axis -> worst gravity torque 16.2 mN m = 9 % of stall (limit 40 %)
@@ -96,12 +102,12 @@ Tail: 10 segments, scale ratio 0.92 (log-spiral taper), +/-16 deg wedge stop per
 | abd_station_cap_rear | 1 | 30.2 | 72 x 98 x 13 |
 | abd_coupler_x4 | 4 | 3.0 | 20 x 20 x 11 |
 | abd_spacer_x4 | 4 | 0.2 | 11 x 11 x 4 |
-| shoulder_pod_FL | 1 | 54.1 | 66 x 99 x 34 |
-| shoulder_pod_FR | 1 | 54.1 | 66 x 99 x 34 |
-| shoulder_pod_RL | 1 | 59.6 | 77 x 99 x 34 |
-| shoulder_pod_RR | 1 | 59.6 | 77 x 99 x 34 |
-| hip_cheek_L_x2 | 2 | 10.4 | 60 x 27 x 8 |
-| hip_cheek_R_x2 | 2 | 10.4 | 60 x 27 x 8 |
+| shoulder_pod_FL | 1 | 49.1 | 66 x 99 x 34 |
+| shoulder_pod_FR | 1 | 49.1 | 66 x 99 x 34 |
+| shoulder_pod_RL | 1 | 55.3 | 77 x 99 x 34 |
+| shoulder_pod_RR | 1 | 55.3 | 77 x 99 x 34 |
+| hip_cheek_L_x2 | 2 | 10.0 | 60 x 27 x 8 |
+| hip_cheek_R_x2 | 2 | 10.0 | 60 x 27 x 8 |
 | thigh_L_x2 | 2 | 25.2 | 34 x 106 x 12 |
 | thigh_R_x2 | 2 | 25.2 | 34 x 106 x 12 |
 | shank_L_x2 | 2 | 12.0 | 30 x 101 x 8 |
@@ -133,4 +139,4 @@ Tail: 10 segments, scale ratio 0.92 (log-spiral taper), +/-16 deg wedge stop per
 | tail_seg08 | 1 | 2.4 | 20 x 15 x 17 |
 | tail_seg09 | 1 | 1.8 | 18 x 14 x 15 |
 | tail_seg10_spade | 1 | 3.2 | 17 x 28 x 44 |
-| **total printed, solid volume** | | **1409 g** | at ~35 % infill expect about 845 g |
+| **total printed, solid volume** | | **1388 g** | at ~35 % infill expect about 833 g |

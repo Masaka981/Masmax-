@@ -29,9 +29,8 @@ LEGS = {"FL": (1, 1), "FR": (1, -1), "RL": (-1, 1), "RR": (-1, -1)}
 
 # Joint limits (deg). Set from the CAD collision sweep and the parallelogram (build.py writes the final ones
 # into out/joint_limits.md); these defaults are the conservative design values.
-LIMITS = {"theta1": (-40.0, 25.0), "theta2": (-35.0, 130.0), "theta3": (-130.0, -20.0)}  # from CAD sweep (out/joint_limits.md)
-TAIL_LIMITS = {"up": 1.0, "up-left": 1.0, "left": 0.6, "down-left": 0.8, "down": 1.0, "down-right": 0.8, "right": 0.6,
-               "up-right": 1.0}  # max fraction of full cable travel per bend direction (CAD sweep, out/joint_limits.md)
+LIMITS = {"theta1": (-40.0, 30.0), "theta2": (-35.0, 130.0), "theta3": (-130.0, -20.0)}  # from CAD sweep (out/joint_limits.md)
+TAIL_LIMITS = {"up": 1.0, "up-left": 0.5, "left": 0.7, "down-left": 0.8, "down": 1.0, "down-right": 0.8, "right": 0.7, "up-right": 0.5}  # max fraction of full cable travel per bend direction (CAD sweep, out/joint_limits.md)
 
 
 def hip_origin(leg):

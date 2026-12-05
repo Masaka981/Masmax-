@@ -2,7 +2,7 @@
 
 | joint | min | max |
 |---|---|---|
-| theta1 | -40 | 25 |
+| theta1 | -40 | 30 |
 | theta2 | -35 | 130 |
 | theta3 | -130 | -20 |
 | head yaw | -45 | 45 |
@@ -14,10 +14,10 @@
 | direction | max |
 |---|---|
 | up | 100% |
-| up-left | 100% |
-| left | 60% |
+| up-left | 50% |
+| left | 70% |
 | down-left | 80% |
 | down | 100% |
 | down-right | 80% |
-| right | 60% |
-| up-right | 100% |
+| right | 70% |
+| up-right | 50% |

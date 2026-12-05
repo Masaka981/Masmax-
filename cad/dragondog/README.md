@@ -6,7 +6,7 @@
 ![hero](out/renders/hero_head_left_tail_curled.png)
 
 - **Stage 5 (current):** rounded superellipse (barrel) body with no sharp edges; 608 pair housed in the station end wall,
-  so the hip abduction joint is shorter (≈16.7 mm exposed, was 30.7); closed shoulder pods; electronics shelf.
+  so the hip abduction joint is shorter (≈16.7 mm exposed, was 30.7); closed, rounded (R10 capsule-profile) shoulder pods; electronics shelf.
   Design, flags and assembly: **`docs/dragondog/05_STAGE5_ROUND_BODY_SHORT_HIPS.md`**.
 - Stage 4: side shoulders, knees backward, continuum tail: `docs/dragondog/04_STAGE4_SIDE_SHOULDERS_TAIL.md`.
 - Leg joint mechanisms (stage 2): `docs/dragondog/02_3DOF_LEG_DESIGN.md`.

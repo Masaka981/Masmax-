@@ -128,6 +128,22 @@ YW0 = YS0 - 2.5                                                              # s
 PY1 = YS0 + SV_EAR_Z                                                         # pod outer face = ear seat (servo from outside)
 YB1 = 73.5                                                                   # rear beam outer face (< knee servo)
 BR_X = (CASE_X[1] + EX + POCKET_CLR + 0.5, PX1F)                             # cheek bridge, in front of the ears
+POD_R = 10.0            # stage 5b: corner radius of the pod side profile (X-Z); PZ = 12.55 -> nearly a stadium
+POD_R_OUT = 3.0         # outer (ear-seat) face edge radius: keeps the flat seat under the servo ears
+POD_R_IN = 5.0          # inner face edge radius: >= 1.8 mm wall left at the servo pocket corners
+
+
+def pod_prism(y0, y1):
+    """Rounded side profile of the shoulder pod (X-Z rounded rectangle, R = POD_R) extruded from y0 to y1."""
+    return box(PX0, PX1F, y0, y1, Z_A - PZ, Z_A + PZ).edges("|Y").fillet(POD_R)
+
+
+def _soft(w, sel, r):
+    """Fillet the selected edges (a face selector such as '>Y' means that face's edges); keep the part if OCC fails."""
+    try:
+        return (w.faces(sel).edges() if sel[0] in "<>" else w.edges(sel)).fillet(r)
+    except Exception:
+        return w
 X_HUB_R = 2 * X_H - X_HUB1                                                   # rear hub outer face, leg frame
 HUB_PLATE_T = 6.0
 
@@ -152,15 +168,13 @@ def shoulder_bracket(rear=False):
         hub = rear_frame(J2B(bracket_hub_J()))
         xp0, xp1 = X_HUB_R - HUB_PLATE_T, X_HUB_R
         plate = box(xp0, xp1, Y_A - 17.0, YB1, Z_A - PZ, Z_A + PZ)
-    plate = plate.union(xcyl(34.0, xp0, xp1, y=Y_A, z=Z_A))
-    pod = box(PX0, PX1F, YW0, PY1, Z_A - PZ, Z_A + PZ)
-    try:
-        pod = pod.edges("|X").fillet(4.0)
-    except Exception:
-        pass
+    plate = _soft(plate, "|Y", 2.5).union(xcyl(34.0, xp0, xp1, y=Y_A, z=Z_A))
+    pod = pod_prism(YW0, PY1)                                                        # stage 5b: rounded side profile
+    pod = _soft(pod, ">Y", POD_R_OUT)                                                # outer face (ear seat) edges
+    pod = _soft(pod, "<Y", POD_R_IN)                                                 # inner face edges
     if rear:
-        pod = pod.union(box(xp0 + 0.5, PX0 + 4.0, YW0, YB1, Z_A - PZ, Z_A + PZ))
-    bridge = box(BR_X[0], BR_X[1], PY1 - 2.0, Y_P0, Z_A - PZ, Z_A + PZ)
+        pod = pod.union(_soft(box(xp0 + 0.5, PX0 + 6.0, YW0, YB1, Z_A - PZ, Z_A + PZ), "|Y", 5.0))
+    bridge = box(BR_X[0], BR_X[1], PY1 - 2.0, Y_P0, Z_A - PZ, Z_A + PZ).intersect(pod_prism(PY1 - 2.1, Y_P0 + 0.1))
     w = cq.Workplane().add(hub).union(plate).union(pod).union(bridge)
     w = w.cut(box(CASE_X[0] - c, CASE_X[1] + c, YS0 - 0.01, YS0 + SV_H_CASE + 1,
                   Z_A - SV_W / 2 - c, Z_A + SV_W / 2 + c))                              # case window (from outside)
@@ -181,7 +195,7 @@ def shoulder_bracket(rear=False):
 
 
 CHEEK_SCREW_X = (BR_X[0] + BR_X[1]) / 2
-CHEEK_SCREW_Z = (Z_A + 7.0, Z_A - 5.0)
+CHEEK_SCREW_Z = (Z_A + 4.5, Z_A - 4.5)       # stage 5b: inside the R10 nose of the rounded pod (insert wall >= 1.7)
 
 
 def hip_cheek():
@@ -191,6 +205,8 @@ def hip_cheek():
         ch = ch.edges("|Y").fillet(1.5)
     except Exception:
         pass
+    ch = ch.intersect(pod_prism(Y_P0 - 0.1, Y_P1 + 0.1).union(ycyl(27.2, Y_P0 - 0.1, Y_P1 + 0.1, x=X_H, z=Z_A)))
+    ch = _soft(ch, ">Y", 1.5)
     ch = ch.cut(ycyl(BRG_OUTER_LAND, Y_P0 - 0.01, Y_BRG, x=X_H, z=Z_A))
     ch = ch.cut(ycyl(FIT_BRG_BORE, Y_BRG, Y_P1 + 0.01, x=X_H, z=Z_A))
     for zz in CHEEK_SCREW_Z:
