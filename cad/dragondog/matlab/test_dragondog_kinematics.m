@@ -14,3 +14,7 @@ fprintf('FK->IK round trip, %d samples: max error %.2e deg\n', n, worst);
 assert(worst < 1e-6);
 p = dragondog_fk(1, P.home, P);
 fprintf('FL foot at HOME: [%.1f %.1f %.1f] mm (CAD: 169.7 89.4 -98.0)\n', p);
+tip = dragondog_head_fk(0, 0, [95 0 -2.5], P);
+fprintf('Head nose tip at yaw = pitch = 0: [%.1f %.1f %.1f] mm (Python: 259.0 0.0 125.5)\n', tip);
+t2 = dragondog_head_fk(20, -10, [95 0 -2.5], P);
+fprintf('Head nose tip at yaw 20, pitch -10: [%.2f %.2f %.2f] mm (Python: 250.66 36.64 109.04)\n', t2);

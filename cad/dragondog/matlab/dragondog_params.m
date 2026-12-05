@@ -18,4 +18,7 @@ P.sign = [1 1; 1 -1; -1 1; -1 -1];
 P.lim = [-35 25; -45 105; -130 -20];
 P.home  = [0.0 35.0 -80.0];   % CAD reference pose
 P.stand = [-12 30 -60];                % recommended standing pose (lower servo torque)
+% head (2 x SG90): yaw about +Z through x = neck_x, pitch (+ = nose up) about Y through (pitch_x, pitch_z)
+P.neck_x = 150.0; P.pitch_x = 164.0; P.pitch_z = 128.0;
+P.head_lim = [-45 45; -30 25];         % [yaw; pitch], verified by the CAD sweep (out/joint_limits.md)
 end

@@ -112,6 +112,40 @@ def jacobian_leg(t1, t2, t3, h=1e-4):
     return J
 
 
+# ------------------------------------------------------------------ head (2-DOF: yaw then pitch, 2 x SG90)
+try:
+    NECK_X, PITCH_X, PITCH_Z = P.NECK_X, P.PITCH_X, P.PITCH_Z
+    HEAD_LIMITS = dict(P.HEAD_LIM)
+except Exception:
+    NECK_X, PITCH_X, PITCH_Z = 150.0, 164.0, 128.0
+    HEAD_LIMITS = {"yaw": (-45.0, 45.0), "pitch": (-30.0, 25.0)}
+
+
+def head_fk(yaw, pitch, a=0.0, b=0.0, c=0.0):
+    """Body-frame position of a head-frame point (a forward, b left, c up from the pitch axis).
+    yaw + = nose left (about +Z through x = NECK_X), pitch + = nose up (about the Y line through (PITCH_X, PITCH_Z)).
+    p = Tz(NECK_X) Rz(yaw) Tz(-NECK_X) * [ (PITCH_X, 0, PITCH_Z) + Ry(-pitch) (a, b, c) ]"""
+    py, pp = math.radians(yaw), math.radians(pitch)
+    x = PITCH_X + a * math.cos(pp) - c * math.sin(pp)
+    z = PITCH_Z + a * math.sin(pp) + c * math.cos(pp)
+    y = b
+    dx = x - NECK_X
+    return (NECK_X + dx * math.cos(py) - y * math.sin(py), dx * math.sin(py) + y * math.cos(py), z)
+
+
+def head_look_at(px, py, pz, a_eye=42.0, c_eye=6.5):
+    """Yaw/pitch that point the head's a-axis at a body-frame target (ignores the small eye offset in c)."""
+    yaw = math.degrees(math.atan2(py, px - NECK_X))
+    r = math.hypot(px - NECK_X, py) - (PITCH_X - NECK_X)
+    pitch = math.degrees(math.atan2(pz - PITCH_Z, r))
+    return yaw, pitch
+
+
+def head_to_servo(yaw, pitch, dirs=(1, 1), offs=(0.0, 0.0)):
+    """SG90 commands (0..180, 90 = head straight ahead and level)."""
+    return (90 + dirs[0] * yaw + offs[0], 90 + dirs[1] * pitch + offs[1])
+
+
 if __name__ == "__main__":
     import random
     random.seed(1)
@@ -127,3 +161,7 @@ if __name__ == "__main__":
             worst = max(worst, max(abs(a - b) for a, b in zip(t, q)))
     print(f"FK->IK round trip over all 4 legs: max angle error {worst:.2e} deg")
     assert worst < 1e-6
+    tip = head_fk(0, 0, 95, 0, -2.5)
+    print("head nose tip at yaw=pitch=0:", tuple(round(v, 1) for v in tip))
+    y, p = head_look_at(*head_fk(20, -10, 300, 0, 0))
+    print(f"head look-at round trip: yaw {y:.3f} (20), pitch {p:.3f} (-10)")
