@@ -91,9 +91,46 @@
 | BUCK_W | 26.00 | PROV | XL4015 module width (M26) |
 | HC05_L | 37.50 | PROV | HC-05 length (M27) |
 | HC05_W | 16.00 | PROV | HC-05 width (M27) |
-| PCB_X0 | -66.50 | PROV | PCB rear edge x (tray frame) |
+| Y_A | 33.00 | PROV | abduction axis lateral position |y| |
+| Z_A | 20.00 | DERIVED | abduction & hip-pitch axis height |
+| X_J0 | 87.50 | DERIVED | J-frame Yj=0 maps to this body x (front) |
+| STN_H | 61.00 | PROV | station / body height (standing abduction servos with ears) |
+| X_SV_BOT | 88.50 | DERIVED | abduction servo case bottom x |
+| STN_LEN | 55.50 | DERIVED | station length |
+| TRAY_LEN2 | 169.00 | DERIVED |  |
+| X_HUB1 | 170.70 | DERIVED | shoulder-bracket hub outer face |
+| HOLDER_WALL | 2.50 | PROV |  |
+| X_H | 183.25 | DERIVED | hip-pitch axis x (front) |
+| YS0 | 30.00 | PROV | hip-pitch servo case bottom |y| (sets abduction clearance) |
+| Y_T0 | 74.90 | DERIVED | thigh inner face = hip horn face |
+| THIGH_T | 10.00 | PROV | thigh plate thickness |
+| Y_T1 | 84.90 | DERIVED |  |
+| NOSE2 | 1.50 | PROV | inner-race nose on thigh (hip & knee) |
+| LIP | 1.00 | PROV | 608 retaining lip in cheek/shank |
+| Y_BRG | 86.40 | DERIVED | 608 inner face (hip cheek & knee) |
+| Y_P0 | 85.40 | DERIVED | cheek / shank plane inner face |
+| Y_P1 | 93.40 | DERIVED | cheek / shank plane outer face |
+| WASHER_T | 1.60 | STD | M6 washer DIN 433 (OD 11) |
+| NYLOC6_H | 6.00 | STD | M6 nyloc DIN 985 |
+| L2_BOLT | 25.00 | PROV | hip-pitch bolt M6x25 ISO 4017 / knee bolt M6x25 ISO 4762 |
+| KNEE_HEAD_D | 10.00 | STD | ISO 4762 M6 socket head dia |
+| KNEE_HEAD_H | 6.00 | STD | ISO 4762 M6 socket head height |
+| D_KS_NEAR | 24.50 | PROV | knee-servo case end distance from hip axis (clearance) |
+| D_KS | 34.50 | DERIVED | knee-servo axis distance from hip axis |
+| YK0 | 45.40 | DERIVED | knee servo case bottom y (ears on thigh inner face) |
+| Y_KHORN | 90.30 | DERIVED | knee horn outer face |
+| CRANK_T | 3.50 | PROV |  |
+| CRANK_R | 16.00 | PROV | parallelogram crank radius (servo and shank) |
+| BETA | 175.00 | PROV | shank crank angle from shank axis (deg) |
+| Y_CPL0 | 94.30 | DERIVED | coupler inner face |
+| COUPLER_T | 4.00 | PROV |  |
+| L2 | 75.00 | GIVEN | thigh: hip-pitch axis -> knee axis |
+| L3 | 80.00 | PROV | shank: knee axis -> foot centre (M13) |
+| FOOT_D | 20.00 | PROV | rubber foot cap diameter |
+| L1 | 56.40 | DERIVED | lateral hip link: abduction axis -> leg plane |
+| PCB_X0 | -73.50 | PROV | PCB rear edge x (tray frame) |
 | PCB_Y0 | -48.50 | PROV | PCB right edge y |
 | BUCK_PLANE_Y | 46.00 | PROV | buck PCB plane (vertical), solder side to wall |
-| HC05_X0 | 54.50 | PROV |  |
+| HC05_X0 | 61.50 | PROV |  |
 | HC05_Y0 | -45.50 | PROV |  |
 | GUIDE_SLOT | 2.00 | DERIVED | card-guide groove width |

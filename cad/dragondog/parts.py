@@ -112,96 +112,33 @@ def cartridge():
     return c
 
 
-def thigh():
-    """Hip hub + 75 mm thigh to the knee pivot. Knee-servo mount is added once
-    the knee linkage is measured (M12-M18); this version carries the hub,
-    beam and knee pivot only."""
-    R1, R2, L = HUB_D / 2, KNEE_BOSS_D / 2, THIGH_LEN
-    nz = (R1 - R2) / L
-    nx = math.sqrt(1 - nz * nz)
-    pts = [(nx * R1, nz * R1), (nx * R2, -L + nz * R2), (-nx * R2, -L + nz * R2), (-nx * R1, nz * R1)]
+def bracket_hub_J():
+    """Abduction output hub (J frame): becomes the root of the shoulder bracket."""
     T = Y_HUB1 - Y_HUB0
-    sk = (cq.Workplane("XZ", origin=(0, Y_HUB1, HIP_Z)).polyline(pts).close().extrude(T))
-    t = sk.union(ycyl(HUB_D, Y_HUB0, Y_HUB1, z=HIP_Z)).union(ycyl(KNEE_BOSS_D, Y_HUB0, Y_HUB1, z=HIP_Z - L))
-    # lightening window in the beam
-    win_pts = [(0.45 * nx * R1, -R1 - 4), (0.45 * nx * R2 + 2, -L + R2 + 6),
-               (-0.45 * nx * R2 - 2, -L + R2 + 6), (-0.45 * nx * R1, -R1 - 4)]
-    t = t.cut(cq.Workplane("XZ", origin=(0, Y_HUB1, HIP_Z)).polyline(win_pts).close().extrude(T))
-    t = t.union(ycyl(BRG_INNER_LAND, Y_CART_END, Y_HUB0, z=HIP_Z))           # outer inner-race nose
+    t = ycyl(HUB_D, Y_HUB0, Y_HUB1, z=HIP_Z)
+    t = t.union(ycyl(BRG_INNER_LAND, Y_CART_END, Y_HUB0, z=HIP_Z))
     t = t.cut(ycyl(6.4, Y_CART_END, Y_HUB1, z=HIP_Z))
     t = t.cut(ycyl(FIT_SLEEVE, Y_CART_END, Y_CART_END + SLEEVE_SOCKET, z=HIP_Z))
-    t = t.cut(yhex(M6_HEAD_AF + FIT_HEX, Y_HEAD, Y_HUB1 + 0.01, z=HIP_Z, rot=30))  # keyed bolt head
-    t = t.cut(ycyl(KNEE_PIN_HOLE, Y_HUB0, Y_HUB1, z=HIP_Z - L))
+    t = t.cut(yhex(M6_HEAD_AF + FIT_HEX, Y_HEAD, Y_HUB1 + 0.01, z=HIP_Z, rot=30))
+    del T
     return t
 
 
 # ----------------------------------------------------------------- printed: body
-def hip_station():
-    """Front hip station (both sides) in STATION-LOCAL x (axis at x=0)."""
-    xf, xb = ST_X_FRONT, -ST_X_BACK
-    s = box(xb, xf, -Y_WALL_OUT, Y_WALL_OUT, 0, STATION_H)
-    s = s.edges("|Z").fillet(3)
-    ear_x = (SV_EAR_LEN - SV_L) / 2
-    for side in (1, -1):
-        def m(w):
-            return w if side == 1 else w.mirror("XZ")
-        c = POCKET_CLR
-        z0 = HIP_Z - SV_W / 2 - c
-        pocket = box(-(SV_L - SV_SPLINE_OFF) - c, SV_SPLINE_OFF + c, Y_SV_BOTTOM, Y_SV_BOTTOM + SV_H_CASE + 0.5,
-                     z0, STATION_H + 1)
-        ys = Y_SV_BOTTOM + SV_EAR_Z
-        ear = box(-(SV_L - SV_SPLINE_OFF) - ear_x - c, SV_SPLINE_OFF + ear_x + c, ys - 0.1, ys + SV_EAR_T + 0.1,
-                  z0, STATION_H + 1)
-        horn_cav = ycyl(27.0, Y_SV_BOTTOM + SV_H_CASE, Y_WALL_IN, z=HIP_Z).union(
-            box(-13.5, 13.5, Y_SV_BOTTOM + SV_H_CASE, Y_WALL_IN, HIP_Z, STATION_H + 1))
-        wall_hole = ycyl(CPL_D + 1.5, Y_WALL_IN - 0.01, Y_WALL_OUT, z=HIP_Z)
-        counterbore = ycyl(SPIGOT_D + 2 * 0.1, Y_WALL_OUT - SPIGOT_L, Y_WALL_OUT + 0.01, z=HIP_Z)
-        cable = box(-ST_X_BACK - 1, 5, 4, Y_WALL_IN - 6, 3, z0 + 0.01)                 # under-servo channel
-        port = box(-36, -26, Y_SV_BOTTOM + 15, Y_WALL_OUT + 1, 3, z0 + 0.01)          # knee lead port
-        void = box(-34, -17, Y_SV_BOTTOM + SV_H_CASE + 1.5, Y_WALL_IN - 1.5, 4, STATION_H + 1)  # lightening
-        for cut in (pocket, ear, horn_cav, wall_hole, counterbore, cable, port, void):
-            s = s.cut(m(cut))
-        for sx in (-1, 1):
-            for sz in (-1, 1):
-                s = s.cut(m(ycyl(INSERT_M3_HOLE, Y_WALL_OUT - INSERT_M3_DEPTH, Y_WALL_OUT,
-                                 x=sx * CART_SCREW, z=HIP_Z + sz * CART_SCREW)))
-        for x in (xb + 3.5, xf - 3.5):                                                   # cap inserts
-            s = s.cut(m(zcyl(INSERT_M3_HOLE, STATION_H - INSERT_M3_DEPTH, STATION_H, x=x, y=45)))
-        for z in (10, 30):                                                               # tray inserts
-            s = s.cut(m(cq.Workplane("YZ", origin=(xb, 42, z)).circle(INSERT_M3_HOLE / 2).extrude(INSERT_M3_DEPTH)))
-    s = s.cut(box(xb - 1, -30, -15, 15, 3, HIP_Z - SV_W / 2 - POCKET_CLR + 0.01))       # cable to tray
-    return s
-
-
-def station_cap():
-    xf, xb = ST_X_FRONT, -ST_X_BACK
-    c = box(xb, xf, -Y_WALL_OUT, Y_WALL_OUT, STATION_H, STATION_H + CAP_T).edges("|Z").fillet(3)
-    for side in (1, -1):
-        presser = box(-(SV_L - SV_SPLINE_OFF) + 3, SV_SPLINE_OFF - 3, Y_SV_BOTTOM + 3, Y_SV_BOTTOM + SV_EAR_Z - 1,
-                      HIP_Z + SV_W / 2, STATION_H)
-        c = c.union(presser if side == 1 else presser.mirror("XZ"))
-        for x in (xb + 3.5, xf - 3.5):
-            c = c.cut(zcyl(M3_CLR, STATION_H, STATION_H + CAP_T, x=x, y=side * 45))
-    # windows over the horn/coupler so the lock-pin and coupler screws stay visible
-    for side in (1, -1):
-        c = c.cut(box(-8, 8, side * 40 - 5, side * 40 + 5, STATION_H, STATION_H + CAP_T))
-    return c
-
-
 def tray():
     """Electronics spine, between the two stations. Body X coordinates."""
-    L2 = TRAY_LEN / 2
-    H = STATION_H
+    L2 = TRAY_LEN2 / 2
+    H = STN_H
     t = box(-L2, L2, -Y_WALL_OUT, Y_WALL_OUT, 0, H)
     t = t.cut(box(-L2 + WALL, L2 - WALL, -Y_WALL_OUT + WALL, Y_WALL_OUT - WALL, WALL, H + 1))
     for sx in (-1, 1):                                       # end-wall screw holes + cable openings
         xw = sx * (L2 - WALL / 2)
-        for y in (-42, 42):
-            for z in (10, 30):
+        for y in (-48, 48):
+            for z in (10, 50):
                 t = t.cut(cq.Workplane("YZ", origin=(xw - WALL, y, z)).circle(M3_CLR / 2).extrude(2 * WALL))
         t = t.cut(box(xw - WALL, xw + WALL, -15, 15, WALL, 22))
     for i in range(7):                                       # floor vents
-        x = -L2 + 20 + i * (TRAY_LEN - 40) / 6
+        x = -L2 + 20 + i * (TRAY_LEN2 - 40) / 6
         t = t.cut(box(x - 2, x + 2, -30, 30, -1, WALL + 1))
     # PCB: drop-in on two edge ledges, held by two clamp bars (no PCB holes needed).
     x_p0 = PCB_X0
@@ -234,33 +171,33 @@ def tray():
 
 def top_cover():
     """Vented electronics cover with a low dorsal ridge."""
-    L2 = TRAY_LEN / 2
-    c = box(-L2, L2, -Y_WALL_OUT, Y_WALL_OUT, STATION_H, STATION_H + 3)
-    lip = box(-L2 + WALL + 0.3, L2 - WALL - 0.3, -Y_WALL_OUT + WALL + 0.3, Y_WALL_OUT - WALL - 0.3, STATION_H - 3,
-              STATION_H)
-    lip = lip.cut(box(-L2 + 2 * WALL, L2 - 2 * WALL, -Y_WALL_OUT + 2 * WALL, Y_WALL_OUT - 2 * WALL, STATION_H - 4,
-                      STATION_H + 1))
+    L2 = TRAY_LEN2 / 2
+    c = box(-L2, L2, -Y_WALL_OUT, Y_WALL_OUT, STN_H, STN_H + 3)
+    lip = box(-L2 + WALL + 0.3, L2 - WALL - 0.3, -Y_WALL_OUT + WALL + 0.3, Y_WALL_OUT - WALL - 0.3, STN_H - 3,
+              STN_H)
+    lip = lip.cut(box(-L2 + 2 * WALL, L2 - 2 * WALL, -Y_WALL_OUT + 2 * WALL, Y_WALL_OUT - 2 * WALL, STN_H - 4,
+                      STN_H + 1))
     c = c.union(lip)
     for i in range(9):                                        # vents over the bucks
         x = -L2 + 15 + i * 13
-        c = c.cut(box(x, x + 4, 12, 42, STATION_H - 1, STATION_H + 4))
+        c = c.cut(box(x, x + 4, 12, 42, STN_H - 1, STN_H + 4))
     for x0 in BUCK_X0:                                        # hold-down ribs over the bucks
         c = c.union(box(x0 + 5, x0 + BUCK_L - 5, BUCK_PLANE_Y - 0.5, BUCK_PLANE_Y + PCB_T + 0.5,
-                        WALL + 2 + BUCK_W + 0.5, STATION_H))
+                        WALL + 2 + BUCK_W + 0.5, STN_H))
     for x in RIDGE_TAB_X:                                     # slots for the separate dorsal ridge
-        c = c.cut(box(x - 6, x + 6, -2.1, 2.1, STATION_H - 1, STATION_H + 4))
+        c = c.cut(box(x - 6, x + 6, -2.1, 2.1, STN_H - 1, STN_H + 4))
     return c
 
 
 def dorsal_ridge():
     """Dragon dorsal spikes, separate part (keeps the cover support-free).
     Tabs push into the cover slots; print lying on its side."""
-    L2 = TRAY_LEN / 2
-    r = box(-L2 + 8, L2 - 8, -2, 2, STATION_H + 3, STATION_H + 6)
+    L2 = TRAY_LEN2 / 2
+    r = box(-L2 + 8, L2 - 8, -2, 2, STN_H + 3, STN_H + 6)
     for x in RIDGE_TAB_X:
-        r = r.union(box(x - 5.9, x + 5.9, -2, 2, STATION_H, STATION_H + 3))
+        r = r.union(box(x - 5.9, x + 5.9, -2, 2, STN_H, STN_H + 3))
         spike = (cq.Workplane("XZ", origin=(0, 2, 0))
-                 .polyline([(x - 11, STATION_H + 6), (x + 9, STATION_H + 6), (x - 7, STATION_H + 20)])
+                 .polyline([(x - 11, STN_H + 6), (x + 9, STN_H + 6), (x - 7, STN_H + 20)])
                  .close().extrude(4))
         r = r.union(spike)
     return r
