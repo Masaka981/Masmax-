@@ -4,7 +4,7 @@ function [q, ok] = dragondog_ik(leg, p, P)
 %   ok = false if out of reach or outside the joint limits (q is still returned when reachable).
 if nargin < 3, P = dragondog_params(); end
 s = P.sign(leg, :);
-x = s(1) * (p(1) - s(1) * P.XH);
+x = -(p(1) - s(1) * P.XH);                % u: backward from the hip axis
 y = s(2) * (p(2) - s(2) * P.YA);
 z = p(3) - P.ZA;
 q = [NaN NaN NaN]; ok = false;

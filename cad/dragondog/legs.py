@@ -15,7 +15,7 @@ import math
 import cadquery as cq
 from params import *  # noqa: F401,F403
 from parts import ycyl, box, yhex, zcyl, mg996r_dummy, bearing_608, hip_bolt, hip_nut, sleeve, coupler, \
-    spacer, cartridge, bracket_hub_J
+    spacer, cartridge, bracket_hub_J, plan_solid, CAP_SCREWS
 
 # --------------------------------------------------------------- J frame -> body (abduction)
 
@@ -37,10 +37,16 @@ ZS = Z_A - D_KS         # knee-servo axis z at zero pose
 
 
 # --------------------------------------------------------------- BODY: abduction station
-def abd_station():
-    """Front station: holds FL + FR abduction servos standing, output +X."""
+def abd_station(rear=False):
+    """Station (FL orientation, x > 0): holds the two abduction servos standing, output +X. Stage 4: streamlined plan
+    (narrows to W_STN beside the leg pods, rounded nose). rear=True: earlier narrowing, tail-mount inserts and the
+    four Bowden-sheath holes for the tail cables in the end wall; the tail drive cassette sits in the central well."""
     x0, x1 = X_SV_BOT - STN_END_WALL, BODY_LEN / 2
-    s = box(x0, x1, -Y_WALL_OUT, Y_WALL_OUT, 0, STN_H).edges("|Z").fillet(3)
+    s = plan_solid(x0, x1, 0, STN_H, rear)
+    try:
+        s = s.faces("<Z").edges().fillet(2.5)
+    except Exception:
+        pass
     c = POCKET_CLR
     ear_x0 = X_SV_BOT + SV_EAR_Z
     for sy in (1, -1):
@@ -50,8 +56,8 @@ def abd_station():
                 Z_A - SV_SPLINE_OFF - c, STN_H + 1),                                       # case
             box(ear_x0 - 0.1, ear_x0 + SV_EAR_T + 0.1, y - SV_W / 2 - c, y + SV_W / 2 + c,
                 Z_A - SV_SPLINE_OFF - (SV_EAR_LEN - SV_L) / 2 - c, STN_H + 1),             # ear slot
-            xcyl(27.0, X_SV_BOT + SV_H_CASE, X_J0 + Y_WALL_IN, y=y, z=Z_A),                # horn cavity
-            box(X_SV_BOT + SV_H_CASE, X_J0 + Y_WALL_IN, y - 13.5, y + 13.5, Z_A, STN_H + 1),
+            xcyl(HORN_D + 1.6, X_SV_BOT + SV_H_CASE, X_J0 + Y_WALL_IN, y=y, z=Z_A),        # horn cavity
+            box(X_SV_BOT + SV_H_CASE, X_J0 + Y_WALL_IN, y - HORN_D / 2 - 0.3, y + HORN_D / 2 + 0.3, Z_A, STN_H + 1),
             xcyl(CPL_D + 1.5, X_J0 + Y_WALL_IN - 0.01, x1 + 0.01, y=y, z=Z_A),            # wall hole
             xcyl(SPIGOT_D + 0.2, x1 - SPIGOT_L, x1 + 0.01, y=y, z=Z_A),                   # counterbore
         ]
@@ -61,85 +67,121 @@ def abd_station():
             for dz in (-1, 1):
                 s = s.cut(xcyl(INSERT_M3_HOLE, x1 - INSERT_M3_DEPTH, x1 + 0.01, y=y + dy * CART_SCREW,
                                z=Z_A + dz * CART_SCREW))
-    # central cable well (also lightening), front cable port for the leg leads, port to tray
+    # central cable well (also lightening; tail drive cassette in the rear one), leg-lead port low in the end wall
+    # (between the cartridges, under the tail), port to tray
     s = s.cut(box(X_SV_BOT, X_J0 + Y_WALL_IN, -Y_A + SV_W / 2 + 3, Y_A - SV_W / 2 - 3, 3, STN_H + 1))
-    s = s.cut(box(X_J0 + Y_WALL_IN - 1, x1 + 1, -9, 9, 38, 54))
+    s = s.cut(box(X_J0 + Y_WALL_IN - 1, x1 + 1, -9, 9, 4, 18))
     s = s.cut(box(x0 - 1, X_SV_BOT + 0.01, -9, 9, 3, 30))
     # inserts: cap (top) and tray (rear face)
+    for xx, yy in CAP_SCREWS:
+        s = s.cut(zcyl(INSERT_M3_HOLE, STN_H - INSERT_M3_DEPTH, STN_H + 0.01, x=xx, y=yy))
     for yy in (-48, 48):
-        for xx in (x0 + 3.5, x1 - 3.5):
-            s = s.cut(zcyl(INSERT_M3_HOLE, STN_H - INSERT_M3_DEPTH, STN_H + 0.01, x=xx, y=yy))
         for zz in (10, 50):
             s = s.cut(cq.Workplane("YZ", origin=(x0 - 0.01, yy, zz)).circle(INSERT_M3_HOLE / 2)
                       .extrude(INSERT_M3_DEPTH))
+    if rear:
+        for yy, zz in TAIL_MOUNT_SCREWS:
+            s = s.cut(xcyl(M3_CLR, X_J0 + Y_WALL_IN - 1, x1 + 0.01, y=yy, z=zz))
+        for yy, zz in tail_sheath_holes():
+            s = s.cut(xcyl(2.6, X_J0 + Y_WALL_IN - 1, x1 + 0.01, y=yy, z=zz))
     return s
 
 
-def abd_cap():
+TAIL_MOUNT_SCREWS = ((8.0, TAIL_Z - 11.0), (-8.0, TAIL_Z - 11.0), (8.0, TAIL_Z + 11.0), (-8.0, TAIL_Z + 11.0))
+
+
+def tail_sheath_holes():
+    r = TAIL_RC * TAIL_D0
+    return ((0.0, TAIL_Z + r), (r, TAIL_Z), (0.0, TAIL_Z - r), (-r, TAIL_Z))
+
+
+def abd_cap(rear=False):
     x0, x1 = X_SV_BOT - STN_END_WALL, BODY_LEN / 2
-    c = box(x0, x1, -Y_WALL_OUT, Y_WALL_OUT, STN_H, STN_H + CAP_T).edges("|Z").fillet(3)
+    c = plan_solid(x0, x1, STN_H, STN_H + CAP_T, rear)
     for sy in (1, -1):
         y = sy * Y_A
         c = c.union(box(X_SV_BOT + 2, X_SV_BOT + SV_EAR_Z - 1.5, y - SV_W / 2 + 2, y + SV_W / 2 - 2,
                         Z_A + SV_L - SV_SPLINE_OFF, STN_H))                                   # presser
-    for yy in (-48, 48):
-        for xx in (x0 + 3.5, x1 - 3.5):
-            c = c.cut(zcyl(M3_CLR, STN_H, STN_H + CAP_T + 0.01, x=xx, y=yy))
+    for xx, yy in CAP_SCREWS:
+        c = c.cut(zcyl(M3_CLR, STN_H, STN_H + CAP_T + 0.01, x=xx, y=yy))
     c = c.cut(box(X_SV_BOT + 10, X_J0 + Y_WALL_IN - 2, -8, 8, STN_H - 0.01, STN_H + CAP_T + 0.01))  # cable window
     return c
 
 
-# --------------------------------------------------------------- BRACKET
-HX0 = X_HUB1
-HX1 = X_H + SV_W / 2 + POCKET_CLR + HOLDER_WALL
-HZ0 = Z_A - SV_SPLINE_OFF - (SV_EAR_LEN - SV_L) / 2 - POCKET_CLR - 2.0
-HZ1 = Z_A + (SV_L - SV_SPLINE_OFF) + (SV_EAR_LEN - SV_L) / 2 + POCKET_CLR + 6.0
-BRIDGE_Z0 = HZ1 - 6.0
+# --------------------------------------------------------------- BRACKET (stage 4: Go2-style side pod)
+# Every leg is modelled in its LEG FRAME = body frame for the front legs, body frame shifted by +2 X_H for the rear
+# legs, so the hip-pitch axis is always at (X_H, *, Z_A). The hip-pitch servo lies flat, case towards +X (forward on
+# every leg), output +Y; the thigh swings backward freely because the pod reaches only 23 mm behind the hip axis.
+PZ = SV_W / 2 + POCKET_CLR + HOLDER_WALL                                   # pod half-height about Z_A
+EX = (SV_EAR_LEN - SV_L) / 2
+CASE_X = (X_H - SV_SPLINE_OFF, X_H + SV_L - SV_SPLINE_OFF)
+PX0 = CASE_X[0] - EX - POCKET_CLR - HOLDER_WALL                              # pod rear end
+PX1F = CASE_X[1] + EX + POCKET_CLR + HOLDER_WALL                             # pod front end (ear wall)
+EAR_PLATE_T = 5.0
+PY1 = YS0 + SV_EAR_Z + SV_EAR_T + EAR_PLATE_T                                # pod outer face (ear plate)
+YB1 = 73.5                                                                   # rear beam outer face (< knee servo)
+BR_X = (X_H + 19.0, X_H + 38.0)                                              # cheek bridge, ahead of the hip axis
+X_HUB_R = 2 * X_H - X_HUB1                                                   # rear hub outer face, leg frame
+HUB_PLATE_T = 4.5
 
 
-def shoulder_bracket():
-    """Rotates about the abduction axis. Holds the hip-pitch servo (standing, output +Y);
-    a top bridge carries the bolt-on hip cheek (outer 608)."""
-    b = J2B(bracket_hub_J())
+def rear_frame(s):
+    """FL-corner body-frame shape -> rear-leg frame (mirror about x = 0, shift by +2 X_H)."""
+    s = s.val() if isinstance(s, cq.Workplane) else s
+    return s.mirror("YZ").translate(cq.Vector(2 * X_H, 0, 0))
+
+
+def shoulder_bracket(rear=False):
+    """Pod around the flat hip-pitch servo + hub plate (front: ahead of the pod; rear: behind it, via an inboard
+    beam that passes under the knee servo) + bridge carrying the outer hip cheek. Rotates about the abduction axis."""
     c = POCKET_CLR
-    yi = YS0 - 3.0
-    holder = box(HX0, HX1, yi, YS0 + SV_H_CASE, HZ0, HZ1)
-    bridge = box(HX0 + 4, HX1, YS0 + SV_H_CASE - 1, Y_P1, BRIDGE_Z0, HZ1)
-    w = cq.Workplane().add(b).union(holder).union(bridge)
-    w = w.cut(box(X_H - SV_W / 2 - c, X_H + SV_W / 2 + c, yi - 1, YS0 + SV_H_CASE + 1,
-                  Z_A - SV_SPLINE_OFF - c, Z_A + SV_L - SV_SPLINE_OFF + c))               # case, open both sides
-    ez0 = Z_A - SV_SPLINE_OFF - (SV_EAR_LEN - SV_L) / 2 - c
-    ez1 = Z_A + (SV_L - SV_SPLINE_OFF) + (SV_EAR_LEN - SV_L) / 2 + c
-    w = w.cut(box(X_H - SV_W / 2 - c, X_H + SV_W / 2 + c, yi - 1, YS0 + SV_EAR_Z + SV_EAR_T + 0.1, ez0, ez1))  # ears in from -Y
-    for xx in (HX0, X_H + SV_W / 2):                                                        # bolt access (abduction stack)
-        w = w.cut(xcyl(12.5, xx, xx + HOLDER_WALL + 1.5, y=Y_A, z=Z_A))
-    for xx in (X_H - 7.0, X_H + 7.0):                                                       # inner-cap inserts (top)
-        w = w.cut(zcyl(INSERT_M3_HOLE, HZ1 - INSERT_M3_DEPTH, HZ1 + 0.01, x=xx, y=yi + 4.0))
-    for xx in (X_H - 7.5, X_H + 7.5):                                                       # cheek screws
-        w = w.cut(zcyl(M3_CLR, BRIDGE_Z0 - 0.01, HZ1 + 0.01, x=xx, y=(Y_P0 + Y_P1) / 2))
+    if not rear:
+        hub = J2B(bracket_hub_J())
+        xp0, xp1 = X_HUB1, X_HUB1 + HUB_PLATE_T
+        plate = box(xp0, xp1, Y_A - 17.0, PY1, Z_A - PZ, Z_A + PZ).union(xcyl(34.0, xp0, xp1, y=Y_A, z=Z_A))
+        pod = box(PX0, xp1, YS0, PY1, Z_A - PZ, Z_A + PZ)
+    else:
+        hub = rear_frame(J2B(bracket_hub_J()))
+        xp0, xp1 = X_HUB_R - HUB_PLATE_T, X_HUB_R
+        plate = box(xp0, xp1, Y_A - 17.0, YB1, Z_A - PZ, Z_A + PZ).union(xcyl(34.0, xp0, xp1, y=Y_A, z=Z_A))
+        pod = box(PX0, PX1F, YS0, PY1, Z_A - PZ, Z_A + PZ).union(box(xp0, PX0 + 1.0, YS0, YB1, Z_A - PZ, Z_A + PZ))
+    bridge = box(BR_X[0], BR_X[1], PY1 - 1.0, Y_P0, Z_A - 2.0, Z_A + PZ)
+    try:
+        pod = pod.edges("|X").fillet(3.0)
+    except Exception:
+        pass
+    w = cq.Workplane().add(hub).union(plate).union(pod).union(bridge)
+    w = w.cut(box(CASE_X[0] - c, CASE_X[1] + c, YS0 - 1, YS0 + SV_H_CASE + 1,
+                  Z_A - SV_W / 2 - c, Z_A + SV_W / 2 + c))                              # case window
+    w = w.cut(box(CASE_X[0] - EX - c, CASE_X[1] + EX + c, YS0 - 1, YS0 + SV_EAR_Z + SV_EAR_T + 0.1,
+                  Z_A - SV_W / 2 - c, Z_A + SV_W / 2 + c))                              # ears in from the inside
+    w = w.cut(ycyl(HORN_D + 2.0, PY1 - 1.5, Y_T0, x=X_H, z=Z_A))                         # horn clearance
+    w = w.cut(xcyl(12.5, xp0 - 0.01, xp1 + 0.01, y=Y_A, z=Z_A))                          # abduction bolt access
+    xc = (CASE_X[0] + CASE_X[1]) / 2
+    for dx in (-24.75, 24.75):                                                           # ear screws: inserts
+        for dz in (-5.0, 5.0):
+            w = w.cut(ycyl(INSERT_M3_HOLE, YS0 + SV_EAR_Z + SV_EAR_T - 0.01,
+                           YS0 + SV_EAR_Z + SV_EAR_T + INSERT_M3_DEPTH, x=xc + dx, z=Z_A + dz))
+    for xx in CHEEK_SCREW_X:                                                             # cheek screws: inserts
+        w = w.cut(ycyl(INSERT_M3_HOLE, Y_P0 - INSERT_M3_DEPTH, Y_P0 + 0.01, x=xx, z=Z_A + 7.5))
     return w
 
 
-def bracket_cap():
-    """Inner cover: pushes the hip-pitch servo outward against its ear ledges."""
-    yi = YS0 - 3.0
-    p = box(HX0 + 1, HX1, yi - 3.0, yi, HZ0 - 2.5, HZ1 + 3.0)
-    p = p.union(box(X_H - 6, X_H + 6, yi, YS0, Z_A - 5, Z_A + 25))                          # presser
-    p = p.union(box(HX0 + 1, HX1, yi - 3.0, yi + 8.0, HZ1, HZ1 + 3.0))                      # top tab
-    p = p.union(box(X_H - 9, X_H + 9, yi - 3.0, yi + 4.0, HZ0 - 2.5, HZ0))                  # bottom hook
-    for xx in (X_H - 7.0, X_H + 7.0):
-        p = p.cut(zcyl(M3_CLR, HZ1 - 0.01, HZ1 + 3.01, x=xx, y=yi + 4.0))
-    return p
+CHEEK_SCREW_X = (X_H + 25.0, X_H + 33.0)
 
 
 def hip_cheek():
-    """Bolt-on outer support of the hip-pitch joint: one 608, coaxial with the servo spline."""
-    yc = (Y_P0 + Y_P1) / 2
-    ch = ycyl(27.0, Y_P0, Y_P1, x=X_H, z=Z_A).union(box(X_H - 12.35, X_H + 12.35, Y_P0, Y_P1, Z_A, BRIDGE_Z0))
+    """Bolt-on outer support of the hip-pitch joint: one 608 coaxial with the servo spline; arm forward to the bridge."""
+    ch = ycyl(27.0, Y_P0, Y_P1, x=X_H, z=Z_A).union(box(X_H, BR_X[1], Y_P0, Y_P1, Z_A - 2.0, Z_A + PZ))
+    try:
+        ch = ch.edges("|Y").fillet(1.5)
+    except Exception:
+        pass
     ch = ch.cut(ycyl(BRG_OUTER_LAND, Y_P0 - 0.01, Y_BRG, x=X_H, z=Z_A))
     ch = ch.cut(ycyl(FIT_BRG_BORE, Y_BRG, Y_P1 + 0.01, x=X_H, z=Z_A))
-    for xx in (X_H - 7.5, X_H + 7.5):
-        ch = ch.cut(zcyl(INSERT_M3_HOLE, BRIDGE_Z0 - INSERT_M3_DEPTH, BRIDGE_Z0 + 0.01, x=xx, y=yc))
+    for xx in CHEEK_SCREW_X:
+        ch = ch.cut(ycyl(M3_CLR, Y_P0 - 0.01, Y_P1 + 0.01, x=xx, z=Z_A + 7.5))
+        ch = ch.cut(ycyl(6.0, Y_P1 - 3.0, Y_P1 + 0.01, x=xx, z=Z_A + 7.5))
     return ch
 
 
@@ -190,11 +232,9 @@ def knee_servo_dummy():
 
 
 def hip_servo_dummy():
-    """Hip-pitch servo, standing in the bracket, output +Y (spline end down)."""
-    case = box(X_H - SV_W / 2, X_H + SV_W / 2, YS0, YS0 + SV_H_CASE, Z_A - SV_SPLINE_OFF, Z_A + SV_L - SV_SPLINE_OFF)
-    ex = (SV_EAR_LEN - SV_L) / 2
-    ears = box(X_H - SV_W / 2, X_H + SV_W / 2, YS0 + SV_EAR_Z, YS0 + SV_EAR_Z + SV_EAR_T,
-               Z_A - SV_SPLINE_OFF - ex, Z_A + SV_L - SV_SPLINE_OFF + ex)
+    """Hip-pitch servo lying in the pod: long axis X (case towards +X), output +Y."""
+    case = box(CASE_X[0], CASE_X[1], YS0, YS0 + SV_H_CASE, Z_A - SV_W / 2, Z_A + SV_W / 2)
+    ears = box(CASE_X[0] - EX, CASE_X[1] + EX, YS0 + SV_EAR_Z, YS0 + SV_EAR_Z + SV_EAR_T, Z_A - SV_W / 2, Z_A + SV_W / 2)
     spline = ycyl(6.0, YS0 + SV_H_CASE, YS0 + SV_H_SPLINE, x=X_H, z=Z_A)
     horn = ycyl(HORN_D, Y_T0 - 2.0, Y_T0, x=X_H, z=Z_A)
     return case.union(ears).union(spline).union(horn)
@@ -304,19 +344,25 @@ def link_bushing(x, z):
 
 
 # --------------------------------------------------------------- one leg, grouped, at zero pose
-def leg_groups():
+CHAIN = ("THIGH", "SHANK", "CRANK", "LINK")
+
+
+def leg_groups(rear=False):
+    """Groups in the LEG FRAME. The knee chain (thigh, shank, crank, link) is the stage-2 chain mirrored about the
+    plane x = X_H, so the knee points BACKWARD on every leg (stage 4)."""
     hip_hw = pitch_hardware(Z_A, Y_T0 + CPL_RECESS + M6_HEAD_H)
     knee_hw = pitch_hardware(ZK, Y_T0 + KNEE_HEAD_H, socket=True)
     knee_hw.pop("608")
     dx, dz = cdir(BETA)
     ps = (X_H + CRANK_R * dx, ZS + CRANK_R * dz)
     pk = (X_H + CRANK_R * dx, ZK + CRANK_R * dz)
+    jt = (lambda s: rear_frame(J2B(s))) if rear else J2B
     G = {
-        "BODY": {"cartridge": J2B(cartridge()), "608a_in": J2B(bearing_608(Y_B1)), "608a_out": J2B(bearing_608(Y_B2)),
-                 "abd_servo": J2B(mg996r_dummy())},
-        "BRACKET": {"bracket": shoulder_bracket(), "bracket_cap": bracket_cap(), "hip_cheek": hip_cheek(),
-                    "hip_servo": hip_servo_dummy(), "abd_coupler": J2B(coupler()), "abd_spacer": J2B(spacer()),
-                    "abd_sleeve": J2B(sleeve()), "abd_bolt": J2B(hip_bolt()), "abd_nut": J2B(hip_nut()),
+        "BODY": {"cartridge": jt(cartridge()), "608a_in": jt(bearing_608(Y_B1)), "608a_out": jt(bearing_608(Y_B2)),
+                 "abd_servo": jt(mg996r_dummy())},
+        "BRACKET": {"bracket": shoulder_bracket(rear), "hip_cheek": hip_cheek(),
+                    "hip_servo": hip_servo_dummy(), "abd_coupler": jt(coupler()), "abd_spacer": jt(spacer()),
+                    "abd_sleeve": jt(sleeve()), "abd_bolt": jt(hip_bolt()), "abd_nut": jt(hip_nut()),
                     "608_hip": hip_hw.pop("608")},
         "THIGH": {"thigh": thigh3(), "knee_servo": knee_servo_dummy(),
                   **{f"hip_{k}": v for k, v in hip_hw.items()}, **{f"knee_{k}": v for k, v in knee_hw.items()}},
@@ -326,7 +372,12 @@ def leg_groups():
     }
     out = {}
     for g, d in G.items():
-        out[g] = {k: (v.val() if isinstance(v, cq.Workplane) else v) for k, v in d.items()}
+        out[g] = {}
+        for k, v in d.items():
+            v = v.val() if isinstance(v, cq.Workplane) else v
+            if g in CHAIN:
+                v = v.mirror("YZ", cq.Vector(X_H, 0, 0))
+            out[g][k] = v
     return out
 
 
@@ -335,10 +386,11 @@ def knee_hw_bearing():
 
 
 def pose_leg(groups, th1, th2, th3):
-    """Return {group: {name: shape}} posed (FL convention, degrees)."""
+    """Return {group: {name: shape}} posed (leg frame, degrees). Same meaning on every leg:
+    th1 + = foot away from the body, th2 + = thigh swings BACKWARD, th3 < 0 = knee flexed (knee points back)."""
     dx0, dz0 = cdir(BETA)
     dx1, dz1 = cdir(BETA + th3)
-    neg_y = cq.Vector(0, -1, 0)
+    pos_y = cq.Vector(0, 1, 0)                     # mirrored chain: rotation sense flips
 
     def rot(s, c, axis, ang):
         if abs(ang) < 1e-9:
@@ -350,13 +402,13 @@ def pose_leg(groups, th1, th2, th3):
         res[g] = {}
         for k, s in d.items():
             if g == "SHANK":
-                s = rot(s, cq.Vector(X_H, 0, ZK), neg_y, th3)
+                s = rot(s, cq.Vector(X_H, 0, ZK), pos_y, th3)
             elif g == "CRANK":
-                s = rot(s, cq.Vector(X_H, 0, ZS), neg_y, th3)
+                s = rot(s, cq.Vector(X_H, 0, ZS), pos_y, th3)
             elif g == "LINK":
-                s = s.translate(cq.Vector(CRANK_R * (dx1 - dx0), 0, CRANK_R * (dz1 - dz0)))
-            if g in ("THIGH", "SHANK", "CRANK", "LINK"):
-                s = rot(s, cq.Vector(X_H, 0, Z_A), neg_y, th2)
+                s = s.translate(cq.Vector(-CRANK_R * (dx1 - dx0), 0, CRANK_R * (dz1 - dz0)))
+            if g in CHAIN:
+                s = rot(s, cq.Vector(X_H, 0, Z_A), pos_y, th2)
             if g != "BODY":
                 s = rot(s, cq.Vector(0, Y_A, Z_A), cq.Vector(1, 0, 0), th1)
             res[g][k] = s

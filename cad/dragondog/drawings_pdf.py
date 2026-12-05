@@ -37,13 +37,14 @@ import parts  # noqa: E402
 import legs  # noqa: E402
 import kinematics as K  # noqa: E402
 import head_tail as H  # noqa: E402
+import tail as T  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
 REN = os.path.join(OUT, "renders")
 os.makedirs(REN, exist_ok=True)
 PDF = os.path.join(OUT, "DragonDog_CAD_Documentation.pdf")
 DATE = datetime.date.today().isoformat()
-REV = "C"          # A = stage 1, B = stage 2 (3-DOF legs), C = stage 3 (head + tail)
+REV = "D"          # A = stage 1, B = stage 2 (3-DOF legs), C = stage 3 (head + tail), D = stage 4
 PLA = 1.24e-3
 
 
@@ -61,42 +62,65 @@ def corner(s, sx, sy):
 
 # =========================================================================== model
 print("building model ...")
-B = {"station": S(legs.abd_station()), "cap": S(legs.abd_cap()), "tray": S(parts.tray()),
-     "cover": S(parts.top_cover()), "ridge": S(parts.dorsal_ridge()), "pcb_clamp": S(parts.pcb_clamp())}
+B = {"station_F": S(legs.abd_station(False)), "station_R": S(legs.abd_station(True)),
+     "cap_F": S(legs.abd_cap(False)), "cap_R": S(legs.abd_cap(True)), "tray": S(parts.tray()),
+     "cover": S(parts.top_cover()), "ridge": S(parts.dorsal_ridge()), "pcb_clamp": S(parts.pcb_clamp()),
+     "rump": S(parts.rump_fairing())}
 cx = P.PCB_X0 + P.PCB_L / 2
-BODY = {"F_station": B["station"], "R_station": corner(B["station"], -1, 1), "F_cap": B["cap"],
-        "R_cap": corner(B["cap"], -1, 1), "tray": B["tray"], "cover": B["cover"], "ridge": B["ridge"],
+BODY = {"F_station": B["station_F"], "R_station": corner(B["station_R"], -1, 1), "F_cap": B["cap_F"],
+        "R_cap": corner(B["cap_R"], -1, 1), "tray": B["tray"], "cover": B["cover"], "ridge": B["ridge"],
+        "rump": B["rump"],
         "pcb_clamp_R": B["pcb_clamp"], "pcb_clamp_F": B["pcb_clamp"].mirror("YZ", basePointVector=(cx, 0, 0))}
-G0 = legs.leg_groups()
+G0 = {1: legs.leg_groups(False), -1: legs.leg_groups(True)}
+
+
+def place(s, sx, sy):
+    if sx < 0:
+        s = s.translate(cq.Vector(-2 * P.X_H, 0, 0))
+    if sy < 0:
+        s = s.mirror("XZ")
+    return s
 
 
 def leg_at(name, t):
     sx, sy = K.LEGS[name]
-    posed = legs.pose_leg(G0, *t)
-    return {f"{name}_{k}": corner(v, sx, sy) for d in posed.values() for k, v in d.items()}
+    posed = legs.pose_leg(G0[sx], *t)
+    return {f"{name}_{k}": place(v, sx, sy) for d in posed.values() for k, v in d.items()}
 
 
 HG = H.head_groups()
-TL = H.tail_groups()
-TROOT = H.tail_root()
+TL = T.tail_groups()
+DRIVE = T.drive_parts()
+FULL = K.tail_cable_full()
 
 
-def robot(t_leg=P.HOME, yaw=0.0, pitch=0.0, tail=None):
+def tail_pose(frac, psi):
+    th, ps = K.tail_joint_angles(frac * FULL * math.cos(math.radians(psi)), frac * FULL * math.sin(math.radians(psi)))
+    return T.pose_tail(TL, th, ps)
+
+
+def robot(t_leg=P.HOME, yaw=0.0, pitch=0.0, tail=(0.0, 0.0)):
     a = dict(BODY)
     for n in K.LEGS:
         a.update(leg_at(n, t_leg))
     for g, d in H.pose_head(HG, yaw, pitch).items():
         for k, v in d.items():
             a[f"{g}_{k}"] = v
-    a["TAIL_root"] = TROOT
-    for k, v in H.pose_tail(TL, tail or [0.0] * P.TAIL_N).items():
+    for k, v in tail_pose(*tail).items():
         a["TAIL_" + k[5:]] = v
+    for k, v in DRIVE.items():
+        a["TDRV_" + k[5:]] = v
     return a
 
 
 ASM = robot()
-CURL = [8.0, 8.0, 10.0, 10.0, 12.0, 12.0, 12.0, 12.0]
+CURL = (0.75, 20.0)                 # 75 % of full cable travel, bend direction 20 deg towards the left of "up"
 SHOW = robot(yaw=25.0, pitch=10.0, tail=CURL)
+LIMS = {}
+for ln in open(os.path.join(OUT, "joint_limits.md")).read().splitlines():
+    m = re.match(r"\| ([\w ()/,-]+?) \| (-?[\d.]+%?) \| ?(-?[\d.]*%?) ?\|", ln)
+    if m:
+        LIMS[m.group(1).strip()] = (m.group(2), m.group(3))
 print("model ready")
 
 # =========================================================================== shaded renders (VTK, offscreen)
@@ -115,11 +139,11 @@ def colour(name):
         return BRASS
     if "foot" in n or "horn" in n:
         return (0.12, 0.12, 0.12)
-    if "ridge" in n:
+    if "ridge" in n or "drum" in n:
         return BRONZE
     if n.startswith(("head_", "tail_", "neck_", "yaw_")) or "head_l" in n or "head_r" in n:
         return GREEN2
-    if any(k in n for k in ("station", "cap", "tray", "cover", "clamp")):
+    if any(k in n for k in ("station", "cap", "tray", "cover", "clamp", "rump", "cassette")):
         return GREEN
     return GREY
 
@@ -229,11 +253,17 @@ hoff = {"neck_mount": (0, 0, 0), "yaw_servo": (0, 0, 32), "yaw_horn": (0, 0, 52)
 ex_items = [(f"{g}_{k}", v.translate(cq.Vector(*hoff[k]))) for g, d in H.pose_head(HG, 0, 0).items()
             for k, v in d.items()]
 R["head_ex"] = render(ex_items, "head_neck_exploded.png", (1.0, 0.45, 0.55), zoom=1.15)
-tail_items = [("TAIL_root", TROOT)] + [("TAIL_" + k[5:], v) for k, v in H.pose_tail(TL, CURL).items()]
-R["tail"] = render(tail_items, "tail_curled.png", (-0.6, 1.0, 1.1), zoom=1.2)
+tail_items = [("TAIL_" + k[5:], v) for k, v in tail_pose(*CURL).items()]
+tail_items += [("R_station", BODY["R_station"])] + [("TDRV_" + k[5:], v) for k, v in DRIVE.items()]
+tail_items += [(n_, v) for n_, v in leg_at("RL", P.HOME).items()]
+R["tail"] = render(tail_items, "tail_curled.png", (-0.75, 1.0, 0.8), zoom=1.2)
+R["tail_l"] = render([("TAIL_" + k[5:], v) for k, v in tail_pose(0.6, 90.0).items()] +
+                     [("R_station", BODY["R_station"]), ("R_cap", BODY["R_cap"]), ("rump", BODY["rump"])],
+                     "tail_left_curl.png", (-0.2, 0.25, 1.0), zoom=1.2)
 fl = {k: v for k, v in leg_at("FL", P.HOME).items()}
 fl.update({"F_station": BODY["F_station"], "F_cap": BODY["F_cap"]})
-R["leg"] = render(list(fl.items()), "leg_FL_HOME.png", (1.0, 1.0, 0.45), zoom=1.2)
+R["leg"] = render(list(fl.items()), "leg_FL_HOME.png", (0.55, 1.0, 0.45), zoom=1.2)
+R["top"] = render(list(SHOW.items()), "top_view_posed.png", (0.0, 0.0, 1.0), zoom=1.1, up=(0, 1, 0))
 print("renders done")
 
 # =========================================================================== HLR projection
@@ -299,16 +329,18 @@ def bbox2(lines_):
 # =========================================================================== sheet framework
 PW, PH = landscape(A3)
 c = canvas.Canvas(PDF, pagesize=(PW, PH))
-c.setTitle("DragonDog - CAD documentation, stage 3")
+c.setTitle("DragonDog - CAD documentation, stage 4")
 c.setAuthor("DragonDog project (generated with Claude Code)")
-c.setSubject("Quadruped dragon robot: 3-DOF legs, 2-DOF head, articulated tail")
+c.setSubject("Quadruped dragon robot: side shoulders, knees back, streamlined body, 2-DOF head, continuum tail")
 SHEETS = []
 SHEET_LIST = [("DD-000-00", "COVER SHEET AND DRAWING INDEX"), ("DD-100-01", "GENERAL ARRANGEMENT - HOME POSE"),
               ("DD-100-02", "PRESENTATION RENDERS"), ("DD-300-01", "HEAD AND NECK ASSEMBLY (2-DOF)"),
-              ("DD-400-01", "TAIL ASSEMBLY (PASSIVE, ARTICULATED)"), ("DD-200-01", "LEG ASSEMBLY, FRONT LEFT (3-DOF)"),
+              ("DD-400-01", "TAIL ASSEMBLY (2-AXIS CABLE-DRIVEN CONTINUUM)"),
+              ("DD-200-01", "LEG ASSEMBLY, FRONT LEFT (3-DOF, KNEE BACK)"),
+              ("DD-210-01", "PART DRAWINGS - SHOULDER PODS (FRONT / REAR)"),
               ("DD-310-01", "PART DRAWINGS - NECK MOUNT, YAW YOKE"), ("DD-320-01", "PART DRAWINGS - HEAD HALVES"),
-              ("DD-410-01", "PART DRAWINGS - TAIL ROOT, TAIL SEGMENT (TYPICAL)"),
-              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 3)"),
+              ("DD-410-01", "PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)"),
+              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 4)"),
               ("DD-900-02", "KINEMATICS, FRAMES AND SERVO MAPPING"),
               ("DD-900-01", "DESIGN VALIDATION AND PROVISIONAL VALUES")]
 INK = colors.Color(0.08, 0.10, 0.14)
@@ -381,7 +413,7 @@ def frame(title, number, scale="NTS", proj_sym=True, material="PLA (printed part
     field(x0, rows[0], "Units / tolerances", "mm  |  ISO 2768-m unless noted", 7.5)
     field(cols[0], rows[0], "Material", material, 7.2)
     field(cols[1], rows[0], "Drawing no.", number, 9, True)
-    field(cols[2], rows[0], "Revision", f"{REV}  (stage 3)", 9, True)
+    field(cols[2], rows[0], "Revision", f"{REV}  (stage 4)", 9, True)
     fs = 13
     while c.stringWidth(title, "Helvetica-Bold", fs) > 115 * mm:
         fs -= 0.5
@@ -389,7 +421,7 @@ def frame(title, number, scale="NTS", proj_sym=True, material="PLA (printed part
     c.drawString(x0 + 2 * mm, rows[1] + 12.5 * mm, title)
     c.setFont("Helvetica", 7.5)
     c.setFillColor(colors.Color(0.3, 0.33, 0.37))
-    c.drawString(x0 + 2 * mm, rows[1] + 4 * mm, "DRAGONDOG  -  quadruped dragon robot, 3-DOF legs / 2-DOF head / passive tail")
+    c.drawString(x0 + 2 * mm, rows[1] + 4 * mm, "DRAGONDOG  -  quadruped dragon robot, side shoulders / knees back / 2-DOF head / continuum tail")
     c.setFillColor(ACC)
     c.setFont("Helvetica-Bold", 15)
     c.drawCentredString(x0 + 150 * mm, rows[1] + 11 * mm, "DRAGONDOG")
@@ -680,7 +712,7 @@ c.drawString(DRAW_X0 + 4 * mm, DRAW_Y1 - 16 * mm, "DRAGONDOG")
 c.setFillColor(INK)
 c.setFont("Helvetica", 13)
 c.drawString(DRAW_X0 + 4 * mm, DRAW_Y1 - 24 * mm,
-             "Quadruped robotic dragon  |  CAD documentation set, revision C (stage 3)")
+             "Quadruped robotic dragon  |  CAD documentation set, revision D (stage 4)")
 image(R["hero"], DRAW_X0 + 2 * mm, DRAW_Y0 + 4 * mm, 255 * mm, DRAW_Y1 - DRAW_Y0 - 34 * mm, border=False)
 xr = DRAW_X0 + 262 * mm
 heading(xr, DRAW_Y1 - 10 * mm, "Robot at a glance")
@@ -688,11 +720,12 @@ hm = (HG["HEAD"]["head_L"].Volume() + HG["HEAD"]["head_R"].Volume()) * PLA
 facts = [["Item", "Value"],
          ["Main body (given)", f"{P.BODY_LEN:.0f} x {P.BODY_WID:.0f} x {P.STN_H + P.CAP_T:.0f} mm"],
          ["Envelope, HOME, head/tail straight", f"{BBA.xlen:.0f} x {BBA.ylen:.0f} x {BBA.zlen:.0f} mm"],
-         ["Legs", "4 x 3-DOF (abduction, hip pitch, knee), 12 x MG996R"],
+         ["Legs", "4 x 3-DOF, 12 x MG996R; side shoulders, all knees back"],
+         ["Hip axes / leg planes", f"x = +/-{P.X_H:.0f} (inside body) / y = +/-{P.Y_A + P.L1:.0f} mm"],
          ["Link lengths L1 / L2 / L3", f"{P.L1:.1f} / {P.L2:.0f} / {P.L3:.0f} mm"],
          ["Body-to-shoulder bearings", "2 x 608ZZ per abduction joint (16 x 608 total)"],
          ["Head", "2-DOF, yaw +/-45, pitch -30..+25 deg, 2 x SG90"],
-         ["Tail", f"passive, {P.TAIL_N} segments, +/-{P.TAIL_STOP:.0f} deg per joint"],
+         ["Tail", f"{P.TAIL_N}-segment cable continuum, up/down + left/right, 2 servos"],
          ["Printed parts", f"PLA, ~{sum(float(r[2]) * int(r[1]) for r in PP if not r[0].startswith('COUPON')):.0f} g solid"],
          ["Validation (build.py)", f"{len(VAL) - n_fail}/{len(VAL)} checks PASS"]]
 y = table(facts, xr, DRAW_Y1 - 14 * mm, [52 * mm, 70 * mm])
@@ -717,7 +750,7 @@ vf.sx, vf.sy = x_front, y_front
 vt.sx, vt.sy = x_front, y_front + hf / 2 + 30 * mm + ht / 2
 ve.sx, ve.sy = x_front + wf / 2 + 40 * mm + (ve.bb[1] - ve.bb[0]) * ve.f / 2, y_front
 frame("GENERAL ARRANGEMENT - HOME POSE", "DD-100-01", scale=f"1:{k}",
-      notes=["NOTES: 1. Pose HOME (theta1, theta2, theta3) = (0, 35, -80) deg on all legs; head straight; tail straight.",
+      notes=[f"NOTES: 1. Pose HOME (theta1, theta2, theta3) = {P.HOME} deg on all legs (knees back); head and tail straight.",
              "2. Body frame: origin on the centreline at the station underside, X forward, Y left, Z up.",
              "3. Dimensions in mm, computed from the CAD model. PROV values: see sheet DD-900-01."])
 for v in (vf, vt, ve):
@@ -736,9 +769,9 @@ leader(x1, y1, x1 + 12 * mm, y1 + 16 * mm, f"head pitch axis ({P.PITCH_X:.0f}, {
 xn, yn = vf.P((P.NECK_X, 0, P.NECK_Z0))
 axis_line((xn, yn - 4 * mm), (xn, vf.P((P.NECK_X, 0, 175))[1]))
 label(xn - 1 * mm, vf.P((P.NECK_X, 0, 178))[1], f"yaw axis x={P.NECK_X:.0f}", 6.5, anchor="r")
-xj, yj = vf.P(H.TAIL_J0)
+xj, yj = vf.P(T.J0_BODY)
 centre_mark(xj, yj)
-leader(xj, yj, xj - 10 * mm, yj + 18 * mm, f"tail joint 0, rise {P.TAIL_ANGLE:.0f} deg")
+leader(xj, yj, xj - 10 * mm, yj + 22 * mm, f"tail joint 0 (z {P.TAIL_Z:.0f})")
 # plan dims
 dimv(vt, (BBA.xmax, BBA.ymin, 0), (BBA.xmax, BBA.ymax, 0), 9 * mm, axis="v")
 lp = P.Y_A + P.L1
@@ -760,9 +793,10 @@ c.showPage()
 # =========================================================================== SHEET 3: renders
 frame("PRESENTATION RENDERS", "DD-100-02", proj_sym=False)
 gw, gh = (DRAW_X1 - DRAW_X0 - 6 * mm) / 2, (DRAW_Y1 - DRAW_Y0 - 14 * mm) / 2
-caps = [("hero", "Head turned 25 deg left / pitched 10 deg up, tail curled"), ("rear", "Rear three-quarter, same pose"),
-        ("head", "Head and neck: yaw yoke on the neck tube, pitch servo in the left arm"),
-        ("tail", "Tail: root on the rear station cap, 8 hinged segments, spade tip")]
+caps = [("hero", "Head 25 deg left / 10 deg up; tail curled up-left by its cables (75 % travel)"),
+        ("rear", "Rear three-quarter, same pose: side shoulder pods, knees back"),
+        ("side", "Right side, HOME: hip axes inside the body length, all four knees point backward"),
+        ("top", "Plan, same pose as the hero view: tapered streamlined body, dome and rump fairing")]
 for i, (kk, cap) in enumerate(caps):
     col, row = i % 2, i // 2
     x = DRAW_X0 + col * (gw + 6 * mm)
@@ -827,67 +861,81 @@ c.showPage()
 
 # =========================================================================== SHEET 5: tail assembly
 print("sheet tail ...")
-TSTR = [TROOT] + list(H.pose_tail(TL, [0.0] * P.TAIL_N).values())
-TCRL = [TROOT] + list(H.pose_tail(TL, [P.TAIL_STOP] * P.TAIL_N).values())
-TCRR = list(H.pose_tail(TL, [-P.TAIL_STOP] * P.TAIL_N).values())
-dl, dr, dt = (hlr(g, *VIEWS["top"]) for g in (TCRL[1:], TCRR, TSTR))
-ub = [f(bbox2(d["vis"])[i] for d in (dl, dr, dt)) for i, f in enumerate((min, max, min, max))]
-plan_h_avail = (DRAW_Y1 - DRAW_Y0 - 100 * mm) / mm
-k = next(kk for kk in (2, 2.5, 3, 4, 5) if (ub[3] - ub[2]) / kk < plan_h_avail - 14 and (ub[1] - ub[0]) / kk < 215)
-tt_ = View(None, "top", k, DRAW_X0 + 114 * mm, (DRAW_Y0 + 100 * mm + DRAW_Y1) / 2 + 3 * mm, data=dt)
-tt_.cx, tt_.cy = (ub[0] + ub[1]) / 2, (ub[2] + ub[3]) / 2
-tf_ = View(TSTR, "front", k, DRAW_X0 + 114 * mm, DRAW_Y0 + 48 * mm, label="SIDE ELEVATION (right), straight")
-frame("TAIL ASSEMBLY (PASSIVE, ARTICULATED)", "DD-400-01", scale=f"1:{k:g}",
-      notes=["NOTES: 1. Joint axes perpendicular to the tail plane: lateral swing only, the tail cannot droop.",
-             "2. Hard stops +/-12 deg per joint machined into each clevis. Friction set by the nyloc on each M3 pin.",
-             "3. Segments print belly down, pin axis vertical, no supports."])
-for dd in (dl, dr):
-    gv = View(None, "top", k, 0, 0, data=dd)
-    gv.cx, gv.cy, gv.sx, gv.sy = tt_.cx, tt_.cy, tt_.sx, tt_.sy
+REAR_END = [BODY["R_station"], BODY["R_cap"], BODY["rump"]]
+TSTR = list(tail_pose(0.0, 0.0).values())
+
+
+def tlim(name):
+    v = LIMS.get(name, ("100%", ""))[0]
+    return float(v.strip("%")) / 100.0
+
+
+GH_SIDE = [list(tail_pose(tlim("up"), 0.0).values()), list(tail_pose(tlim("down"), 180.0).values())]
+GH_PLAN = [list(tail_pose(tlim("left"), 90.0).values()), list(tail_pose(tlim("right"), 270.0).values())]
+ds = [hlr(g, *VIEWS["front"]) for g in GH_SIDE] + [hlr(TSTR + REAR_END, *VIEWS["front"])]
+dp = [hlr(g, *VIEWS["top"]) for g in GH_PLAN] + [hlr(TSTR + REAR_END, *VIEWS["top"])]
+ubs = [f(bbox2(d["vis"])[i] for d in ds) for i, f in enumerate((min, max, min, max))]
+ubp = [f(bbox2(d["vis"])[i] for d in dp) for i, f in enumerate((min, max, min, max))]
+avail_w, avail_h = 220.0, (DRAW_Y1 - DRAW_Y0) / mm - 34
+k = next(kk for kk in (2, 2.5, 3, 4, 5, 6) if max(ubs[1] - ubs[0], ubp[1] - ubp[0]) / kk < avail_w
+         and ((ubs[3] - ubs[2]) + (ubp[3] - ubp[2])) / kk < avail_h)
+hs, hp = (ubs[3] - ubs[2]) / k * mm, (ubp[3] - ubp[2]) / k * mm
+gapv = ((DRAW_Y1 - DRAW_Y0) - hs - hp) / 3
+xc = DRAW_X0 + 118 * mm
+ts_ = View(None, "front", k, xc, DRAW_Y0 + gapv + hs / 2, data=ds[-1])
+ts_.cx, ts_.cy = (ubs[0] + ubs[1]) / 2, (ubs[2] + ubs[3]) / 2
+tp_ = View(None, "top", k, xc, DRAW_Y0 + 2 * gapv + hs + hp / 2, data=dp[-1])
+tp_.cx, tp_.cy = (ubp[0] + ubp[1]) / 2, (ubp[2] + ubp[3]) / 2
+frame("TAIL ASSEMBLY (2-AXIS CABLE-DRIVEN CONTINUUM)", "DD-400-01", scale=f"1:{k:g}",
+      notes=[f"NOTES: 1. {P.TAIL_N} segments scaled by {P.TAIL_Q} each (log-spiral taper); ball joints with conical wedge "
+             f"faces: hard stop at {P.TAIL_STOP:.0f} deg in any direction.",
+             "2. 4 Dyneema cables (up/left/down/right) in PTFE sheaths from 2 drums in the rear station; tapered TPU core "
+             "(tip-first curl, restores straight).",
+             "3. Ghosts: the curl limits found by the build sweep (out/joint_limits.md); firmware must clamp to them."])
+for dd, view_ in ((ds[0], ts_), (ds[1], ts_), (dp[0], tp_), (dp[1], tp_)):
+    gv = View(None, view_.view, k, 0, 0, data=dd)
+    gv.cx, gv.cy, gv.sx, gv.sy = view_.cx, view_.cy, view_.sx, view_.sy
     gv.draw(lw=0.22, col=colors.Color(0.55, 0.62, 0.70), dash=(2, 1.2))
-tf_.draw(lw=0.45)
-tt_.draw(lw=0.45)
-label(tt_.sx, tt_.pt(0, ub[2])[1] - 8 * mm, "PLAN: straight, with full curls at the +/-12 deg stops (ghost)", 8, bold=True,
-      anchor="c")
-label(tt_.sx, tt_.pt(0, ub[2])[1] - 11.2 * mm, f"SCALE 1:{k:g}", 6.5, anchor="c")
-uj = lambda kk: np.array(H.tail_to_body(cq.Vertex.makeVertex(kk * P.TAIL_SEG_L, 0, 0)).Center().toTuple())  # noqa: E731
-J = [uj(i) for i in range(P.TAIL_N)]
-for j in J:
-    centre_mark(*tf_.P(j), 2 * mm)
-    centre_mark(*tt_.P(j), 2 * mm)
-dimv(tf_, J[0], J[1], 6 * mm, axis="h",
-     text=f"{P.TAIL_SEG_L * math.cos(math.radians(P.TAIL_ANGLE)):.1f} ({P.TAIL_SEG_L:.0f} along tail)")
-dimv(tf_, J[0], J[-1], 14 * mm, axis="h")
-x0j, y0j = tf_.P(J[0])
-x7, y7 = tf_.P(J[-1])
-c.setStrokeColor(DIMC)
-c.setLineWidth(0.25)
-c.line(x0j, y0j, x0j - 60 * mm, y0j)
-c.arc(x0j - 40 * mm, y0j - 40 * mm, x0j + 40 * mm, y0j + 40 * mm, 180 - P.TAIL_ANGLE, P.TAIL_ANGLE)
-label(x0j - 44 * mm, y0j + 3.5 * mm, f"{P.TAIL_ANGLE:.0f} deg", 7.5, col=DIMC)
-leader(x0j, y0j, x0j + 20 * mm, y0j - 22 * mm, "joint 0: root clevis (M3 pin)")
-tdata = [["Item", "Part", "Qty", "w x h at front joint (mm)", "M3 pin"]]
-pins = [30, 25, 25, 20, 20, 20, 16, 16]
-tdata.append(["1", "tail_root (on rear station cap, 4 x M3x14)", "1", f"{H.tw(0):.0f} x {H.th(0):.0f} clevis", "-"])
-for i in range(1, P.TAIL_N + 1):
-    u = (i - 1) * P.TAIL_SEG_L
-    tdata.append([str(i + 1), f"tail_seg{i}{' + spade' if i == P.TAIL_N else ''}", "1",
-                  f"{H.tw(u):.1f} x {H.th(u):.1f}", f"M3x{pins[i - 1]} + nyloc"])
-y = table(tdata, DRAW_X0 + 236 * mm, DRAW_Y1 - 4 * mm, [10 * mm, 66 * mm, 10 * mm, 36 * mm, 32 * mm])
-image(R["tail"], DRAW_X0 + 236 * mm, DRAW_Y0 + 2 * mm, 154 * mm, y - DRAW_Y0 - 10 * mm)
+ts_.draw(lw=0.45)
+tp_.draw(lw=0.45)
+label(xc, ts_.pt(0, ubs[2])[1] - 7 * mm, f"SIDE ELEVATION (right): straight; ghosts up {tlim('up'):.0%} / down "
+      f"{tlim('down'):.0%} of full cable travel", 8, bold=True, anchor="c")
+label(xc, tp_.pt(0, ubp[2])[1] - 7 * mm, f"PLAN: straight; ghosts left {tlim('left'):.0%} / right {tlim('right'):.0%}",
+      8, bold=True, anchor="c")
+J = [np.array(T.tail_to_body(cq.Vertex.makeVertex(T.s_joint(i), 0, 0)).Center().toTuple()) for i in range(P.TAIL_N + 1)]
+for j in J[:-1]:
+    centre_mark(*ts_.P(j), 1.8 * mm)
+    centre_mark(*tp_.P(j), 1.8 * mm)
+dimv(ts_, (-P.BODY_LEN / 2, 0, P.TAIL_Z), J[0], 8 * mm, axis="h", text=f"{P.TAIL_BASE_L:.0f}")
+dimv(ts_, J[0], J[-1], 8 * mm, axis="h", text=f"{T.s_joint(P.TAIL_N):.1f} joint 0 - joint {P.TAIL_N}")
+dimv(ts_, (J[0][0], 0, 0), (J[0][0], 0, P.TAIL_Z), -8 * mm, axis="v", text=f"{P.TAIL_Z:.0f}")
+tdata = [["Seg", "L (mm)", "D prox. (mm)", "knob r", "cable r", "g (solid)"]]
+tdata.append(["mount", f"{P.TAIL_BASE_L:.0f}", f"{T.d_joint(0):.1f}", "socket", f"{T.r_cable(0):.2f}",
+              f"{TL['mount'].Volume() * PLA:.1f}"])
+for j in range(1, P.TAIL_N + 1):
+    tdata.append([str(j) + (" spade" if j == P.TAIL_N else ""), f"{T.seg_len(j):.1f}", f"{T.d_joint(j - 1):.1f}",
+                  f"{T.r_knob(j - 1):.2f}", f"{T.r_cable(j - 1):.2f}", f"{TL[f'seg{j}'].Volume() * PLA:.1f}"])
+y = table(tdata, DRAW_X0 + 246 * mm, DRAW_Y1 - 4 * mm, [20 * mm, 18 * mm, 24 * mm, 18 * mm, 18 * mm, 18 * mm])
+drv = [["Drive", "Value"],
+       ["Servos", "2 x SG90-size (MG90S recommended) in the rear well"],
+       ["Drum radius", f"{P.TAIL_DRUM_R:.0f} mm, 2 grooves (antagonistic pair)"],
+       ["Full curl", f"{FULL:.1f} mm cable = {math.degrees(FULL / P.TAIL_DRUM_R):.0f} deg servo"],
+       ["Model", "w_k = q^(-3k) to the stops (tail_joint_angles)"]]
+y = table(drv, DRAW_X0 + 246 * mm, y - 4 * mm, [26 * mm, 90 * mm])
+image(R["tail"], DRAW_X0 + 246 * mm, DRAW_Y0 + 2 * mm, 144 * mm, y - DRAW_Y0 - 8 * mm)
 c.showPage()
 
 # =========================================================================== SHEET 6: leg assembly
 print("sheet leg ...")
-zero = legs.pose_leg(G0, 0, 0, 0)
+zero = legs.pose_leg(G0[1], 0, 0, 0)
 lsh = [v for d in zero.values() for v in d.values()]
 k = 1.5
 lf_ = View(lsh, "front", k, DRAW_X0 + 70 * mm, DRAW_Y0 + 105 * mm, label="FL LEG, SIDE ELEVATION, zero pose")
 le_ = View(lsh, "end", k, DRAW_X0 + 175 * mm, DRAW_Y0 + 105 * mm, label="FL LEG, FRONT VIEW, zero pose")
-frame("LEG ASSEMBLY, FRONT LEFT (3-DOF)", "DD-200-01", scale="1:1.5",
-      notes=["NOTES: 1. Zero pose: theta1 = theta2 = theta3 = 0 (thigh and shank vertical). FR/RL/RR are mirror images (A/B parts).",
-             "2. Knee driven by a 1:1 parallelogram from the thigh-mounted servo (crank R16, beta 175 deg).",
-             "3. Full leg drawings, BOM and assembly steps: docs/dragondog/02_3DOF_LEG_DESIGN.md."])
+frame("LEG ASSEMBLY, FRONT LEFT (3-DOF, KNEE BACK)", "DD-200-01", scale="1:1.5",
+      notes=["NOTES: 1. Zero pose: theta1 = theta2 = theta3 = 0. RL = FL shifted (same chain, rear pod); FR/RR mirror images (L/R parts).",
+             "2. Hip servo lies flat in the side pod, case forward; knee by 1:1 parallelogram (crank R16, beta 175 deg), knee bends back.",
+             "3. Stage-4 design: docs/dragondog/04_STAGE4_SIDE_SHOULDERS_TAIL.md; leg internals: 02_3DOF_LEG_DESIGN.md."])
 lf_.draw(lw=0.4)
 le_.draw(lw=0.4)
 hip = (P.X_H, P.Y_A + P.L1 * 0, P.Z_A)
@@ -903,10 +951,17 @@ dimv(le_, (P.X_H, P.Y_A, fo[2]), fo, -8 * mm, axis="h",
      text=f"L1 = {P.L1:.1f} lateral hip link")
 centre_mark(*le_.P(ab), 3 * mm)
 leader(*le_.P(ab), le_.P(ab)[0] + 30 * mm, le_.extent()[3] + 10 * mm, "abduction axis (2 x 608)")
+def lim_s(n_):
+    a_, b_ = LIMS.get(n_, ("?", "?"))
+    return f"{a_} .. {b_}"
+
+
 lim = [["Joint", "Axis", "Servo", "Bearing", "Limits (deg)"],
-       ["theta1 abduction", "X through (y 33, z 20)", "MG996R in station", "2 x 608 cartridge", "-35 .. +25"],
-       ["theta2 hip pitch", "Y through hip", "MG996R in bracket", "608 outer cheek", "-45 .. +105"],
-       ["theta3 knee", "Y through knee", "MG996R on thigh, parallelogram", "608 in shank", "-130 .. -20"]]
+       ["theta1 abduction", f"X through (y {P.Y_A:.0f}, z {P.Z_A:.0f})", "MG996R in station", "2 x 608 cartridge",
+        lim_s("theta1")],
+       ["theta2 hip pitch (+ back)", f"Y through x {P.X_H:.0f}", "MG996R flat in side pod", "608 outer cheek",
+        lim_s("theta2")],
+       ["theta3 knee (- = flexed)", "Y through knee", "MG996R on thigh, parallelogram", "608 in shank", lim_s("theta3")]]
 y = table(lim, DRAW_X0 + 236 * mm, DRAW_Y1 - 4 * mm, [30 * mm, 34 * mm, 38 * mm, 28 * mm, 24 * mm])
 image(R["leg"], DRAW_X0 + 236 * mm, DRAW_Y0 + 2 * mm, 154 * mm, y - DRAW_Y0 - 10 * mm)
 c.showPage()
@@ -946,12 +1001,20 @@ def part_sheet(title, number, items, notes):
     c.showPage()
 
 
+def pod_extra(vf2, vt2, ve2, bb):
+    centre_mark(*vf2.P((P.X_H, 0, P.Z_A)), 4 * mm)
+    leader(*vf2.P((P.X_H, 0, P.Z_A)), vf2.P((P.X_H, 0, P.Z_A))[0] - 14 * mm, vf2.extent()[3] + 8 * mm,
+           f"hip-pitch axis x {P.X_H:.0f}, z {P.Z_A:.0f}")
+    dimv(vt2, (legs.PX0, P.YS0, 0), (legs.PX0, legs.PY1, 0), -7 * mm, axis="v",
+         text=f"{legs.PY1 - P.YS0:.1f} (y {P.YS0:.0f}..{legs.PY1:.1f})")
+
+
 def neck_extra(vf2, vt2, ve2, bb):
-    x0 = P.X_SV_BOT - P.STN_END_WALL
-    dimv(vt2, (x0 + 3.5, -48, 0), (P.BODY_LEN / 2 - 3.5, -48, 0), -7 * mm,
-         axis="h", text=f"{P.BODY_LEN / 2 - 3.5 - x0 - 3.5:.1f}  (4 x d{P.M3_CLR})")
-    dimv(vt2, (x0 + 3.5, -48, 0), (x0 + 3.5, 48, 0), -7 * mm, axis="v",
-         text="96")
+    (xa, ya), _, (xb, yb), _ = parts.CAP_SCREWS
+    dimv(vt2, (xa, -ya, 0), (xb, -ya, 0), -7 * mm,
+         axis="h", text=f"{xb - xa:.1f}  (4 x d{P.M3_CLR})")
+    dimv(vt2, (xa, -ya, 0), (xa, ya, 0), -7 * mm, axis="v",
+         text=f"{2 * ya:.0f}")
     centre_mark(*vt2.P((P.NECK_X, 0, 0)), 4 * mm)
     leader(*vt2.P((P.NECK_X + (P.RING_ID + 3) / 2, 0, 0)), vt2.P((P.NECK_X, 0, 0))[0] + 22 * mm,
            vt2.P((P.NECK_X, 0, 0))[1] + 18 * mm, f"tube d{P.RING_ID + 3:.0f} / d{P.RING_ID:.0f}, top z {H.TUBE_TOP:.1f}")
@@ -976,6 +1039,14 @@ def head_extra(vf2, vt2, ve2, bb):
            vf2.extent()[3] + 6 * mm, "eye: socket + d5.2 LED hole")
 
 
+part_sheet("PART DRAWINGS - SHOULDER PODS (FRONT / REAR)", "DD-210-01",
+           [("1  SHOULDER_POD_FL (FR = mirror)", G0[1]["BRACKET"]["bracket"], 1.5, (0, 0, 190, 195), pod_extra),
+            ("2  SHOULDER_POD_RL (RR = mirror), leg frame", G0[-1]["BRACKET"]["bracket"], 1.5, (195, 0, 390, 195),
+             pod_extra)],
+           ["NOTES: 1. Leg-frame coordinates (rear pod shown shifted by +2 X_H). Hip MG996R lies flat, case forward, ears on "
+            "the 5 mm ear plate (4 x M3 inserts).",
+            "2. Hub plate bolts to the abduction hub (M6 head through the d12.5 access hole). Rear: beam runs inboard of the "
+            "knee servo. 3. Print ear plate down; supports in the case window."])
 part_sheet("PART DRAWINGS - NECK MOUNT, YAW YOKE", "DD-310-01",
            [("1  NECK_MOUNT", HG["NECK"]["neck_mount"], 1.25, (0, 0, 190, 195), neck_extra),
             ("3  YAW_YOKE", HG["YAW"]["yaw_yoke"], 1, (195, 0, 390, 195), yoke_extra)],
@@ -988,17 +1059,19 @@ part_sheet("PART DRAWINGS - HEAD HALVES", "DD-320-01",
            ["NOTES: 1. Shell wall 1.8 mm. Split at y = 0; print split face down, supports under horns and jaw.",
             "2. Left half: 3 x M3 heat-set inserts (split bosses), horn screw pilots d1.5 at +/-7 (PROV, match your horn).",
             "3. Right half: M3 insert in the pivot boss, 3 x d3.4 clearance + d6.2 counterbores for M3x12."])
-TS1 = TL["seg1"]
-part_sheet("PART DRAWINGS - TAIL ROOT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
-           [("1  TAIL_ROOT", TROOT, 1.25, (0, 0, 190, 195), None),
-            ("2  TAIL_SEG1 (typical; segs 2-8 scale down, seg 8 carries the spade)", TS1, 0.5, (195, 0, 390, 195), None)],
-           ["NOTES: 1. Tail root in body coordinates; segment in its local frame (u along the tail, v = pin axis).",
-            "2. Clevis slot = swept tongue envelope at +/-13 deg: gives the +/-12 deg hard stop with 1 deg margin.",
-            "3. Pin holes d3.2 for M3 screws; tongue r4; concave front r(R+0.8) clears the parent's round end."])
+part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
+           [("1  TAIL_MOUNT (local tail frame, u along the tail)", TL["mount"], 1, (0, 0, 190, 195), None),
+            ("2  TAIL_SEG1 (typical; segs 2-10 scale by 0.92^k, seg 10 carries the spade)", TL["seg1"], 0.5,
+             (195, 0, 390, 195), None)],
+           ["NOTES: 1. Local tail frame: u along the tail, v up. Knob r = 0.30 D, socket r + 0.25; wedge faces are cones "
+            f"with their apex on the joint centre, half-angle {P.TAIL_STOP / 2:.0f} deg.",
+            "2. 4 cable holes d1.8 at r = 0.36 D, slanted to follow the taper; core bore tapered (TPU core + 0.6). "
+            "Mount: 4 x M3 inserts from the well side; sheath stops d2.6.",
+            "3. Print segments knob up with supports under the fin, 3 walls, 50 % infill."])
 
 # =========================================================================== SHEET: BOM
-frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 3)", "DD-800-01", proj_sym=False)
-heading(DRAW_X0, DRAW_Y1 - 4 * mm, "Printed parts (PLA) - files in out/stl/ (A = FL & RR, B = FR & RL)")
+frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 4)", "DD-800-01", proj_sym=False)
+heading(DRAW_X0, DRAW_Y1 - 4 * mm, "Printed parts (PLA) - files in out/stl/ (L = left legs, R = right legs)")
 rows = [["File", "Qty", "g each (solid)", "Print size (mm)"]]
 for n_, q, g, sz in PP:
     rows.append([n_, q, g, sz])
@@ -1008,21 +1081,21 @@ table([rows[0]] + rows[half:], DRAW_X0 + 116 * mm, DRAW_Y1 - 8 * mm, [52 * mm, 1
 bought = [["Item", "Total", "Existing", "New", "Where"],
           ["MG996R servo", "12", "8", "4", "legs, 3 per leg"],
           ["SG90 micro servo", "2", "0", "2", "head yaw + pitch"],
+          ["MG90S micro servo (SG90 size)", "2", "0", "2", "tail drive UD + LR"],
           ["608ZZ bearing", "16", "0 usable", "16", "abduction 8, hip cheek 4, knee 4"],
           ["25T disc servo horn", "12", "some", "<= 12", "MG996R outputs"],
           ["M6x30 hex bolt ISO 4017 / M6 nut", "4 / 4", "", "4 / 4", "abduction stacks"],
-          ["M6x25 hex bolt ISO 4017", "4", "", "4", "hip pitch"],
-          ["M6x25 socket head ISO 4762", "4", "", "4", "knee pivots"],
+          ["M6x25 hex bolt / M6x25 socket head", "4 / 4", "", "4 / 4", "hip pitch / knee pivots"],
           ["M6 washer DIN 433 / M6 nyloc DIN 985", "8 / 8", "", "8 / 8", "hip + knee"],
           ["8 mm OD tube (ID >= 6.2)", "4x20.8 + 8x8.3 mm", "", "yes", "bearing seats"],
-          ["Brass tube 4 x 3.1 mm", "8 x 4.1 mm", "", "yes", "coupler bushings"],
-          ["Brass tube 4 x 3 mm", "1 x 4.3 mm", "", "yes", "head pitch pivot"],
-          ["M3 screws (8-14 mm), nuts, washers", "~85", "", "yes", "caps, ears, cranks, head"],
-          ["M3 socket + nyloc, 16-30 mm", "8 + 8", "", "yes", "tail joints"],
-          ["M3x4 heat-set inserts", "~72", "", "yes", "station, tray, caps, head"],
-          ["M2 screws / self-tapping", "48 + 8", "", "yes", "horns, SG90 ears"],
-          ["5 mm LED + resistor", "2", "", "optional", "dragon eyes"],
-          ["PCA9685 16-ch servo driver", "1", "", "recommended", "14-15 PWM channels"],
+          ["Brass tube 4 x 3.1 / 4 x 3 mm", "8 x 4.1 / 1 x 4.3", "", "yes", "coupler bushings / head pivot"],
+          ["Dyneema/PE braid 0.8 mm", "4 x 0.5 m", "", "yes", "tail cables"],
+          ["PTFE tube 2.5 OD x 1 ID", "4 x ~120 mm", "", "yes", "tail Bowden sheaths"],
+          ["TPU 95A core (printed, tapered)", "1", "", "yes", "tail spine"],
+          ["M3 screws (8-14 mm), nuts, washers", "~90", "", "yes", "caps, ears, cranks, head, tail"],
+          ["M3x4 heat-set inserts", "~90", "", "yes", "stations, pods, cheeks, head, tail"],
+          ["M2 screws / self-tapping", "48 + 16", "", "yes", "horns, SG90/MG90S ears"],
+          ["PCA9685 16-ch servo driver", "1 (+1)", "", "recommended", "16 PWM used; nozzle -> 2nd or MCU"],
           ["Servo supply 15-20 A (e.g. 2 x 10 A UBEC)", "1", "", "recommended", "XL4015s stay on logic"],
           ["Main PCB, 2 x XL4015, HC-05, foot caps", "", "yes", "", "existing electronics"]]
 heading(DRAW_X0 + 236 * mm, DRAW_Y1 - 4 * mm, "Bought / existing parts")
@@ -1035,29 +1108,32 @@ c.showPage()
 # =========================================================================== SHEET: kinematics
 frame("KINEMATICS, FRAMES AND SERVO MAPPING", "DD-900-02", proj_sym=False)
 xL, xR = DRAW_X0, DRAW_X0 + 200 * mm
-heading(xL, DRAW_Y1 - 4 * mm, "Leg forward kinematics (front-left; other legs mirrored)")
+heading(xL, DRAW_Y1 - 4 * mm, "Leg kinematics (all knees back; rear = front shifted, right = mirrored)")
 eq = [
     "Body frame B: origin on centreline at station underside; X fwd, Y left, Z up.",
-    f"Hip origin FL  H = (X_H, Y_A, Z_A) = ({P.X_H:.2f}, {P.Y_A:.1f}, {P.Z_A:.1f}) mm",
+    f"Hip origins  H_leg = (sx X_H, sy Y_A, Z_A),  X_H = {P.X_H:.1f}, Y_A = {P.Y_A:.1f}, Z_A = {P.Z_A:.1f}",
     f"L1 = {P.L1:.1f} (lateral hip link)   L2 = {P.L2:.0f} (thigh)   L3 = {P.L3:.0f} (shank)",
-    "",
-    "u = L2 sin t2 + L3 sin(t2 + t3)",
+    "t2 + = thigh swings BACKWARD; t3 < 0 = knee flexed, knee points back",
+    "u = L2 sin t2 + L3 sin(t2 + t3)          (backward)",
     "v = L2 cos t2 + L3 cos(t2 + t3)",
-    "p_FL = H + ( u ,  L1 cos t1 + v sin t1 ,  L1 sin t1 - v cos t1 )",
-    "p_leg = H_leg + diag(sx, sy, 1) * p_FL(t1, t2, t3),  (sx, sy): FL(+,+) FR(+,-) RL(-,+) RR(-,-)",
+    "q = ( u ,  L1 cos t1 + v sin t1 ,  L1 sin t1 - v cos t1 )",
+    "p_leg = H_leg + diag(-1, sy, 1) * q,  (sx, sy): FL(+,+) FR(+,-) RL(-,+) RR(-,-)",
+    "Inverse: (u, y, z) = (-(px - Hx), sy (py - Hy), pz - Hz), then",
+    "  v  = sqrt(y^2 + z^2 - L1^2),   t1 = atan2(z, y) - atan2(-v, L1)",
+    "  t3 = -acos((u^2 + v^2 - L2^2 - L3^2) / (2 L2 L3))",
+    "  t2 = atan2(u, v) - atan2(L3 sin t3, L2 + L3 cos t3)",
+    "Knee parallelogram: psi = t3 + beta, beta = 175 deg; 25 < psi < 155 deg",
+    "Servo map: s1 = 90 + t1,  s2 = 90 + (t2 - 40),  s3 = 90 + (psi - 90)",
     "",
-    "Inverse (closed form, knee-flexed branch, v > 0):",
-    "  v  = sqrt(y^2 + z^2 - L1^2)",
-    "  t1 = atan2(z, y) - atan2(-v, L1)",
-    "  t3 = -acos((x^2 + v^2 - L2^2 - L3^2) / (2 L2 L3))",
-    "  t2 = atan2(x, v) - atan2(L3 sin t3, L2 + L3 cos t3)",
-    "",
-    "Knee parallelogram: crank angle psi = t3 + beta, beta = 175 deg; keep 25 < psi < 155 deg",
-    "Servo map: s1 = 90 + t1,  s2 = 90 + (t2 - 35),  s3 = 90 + (psi - 90)   (dirs/offsets from calibration)",
+    "Tail (continuum, 2 cable pairs on 2 drums, drum r = %.0f mm):" % P.TAIL_DRUM_R,
+    "  d_up = R (s_UD - 90) pi/180,  d_left = R (s_LR - 90) pi/180",
+    "  d = |(d_up, d_left)|,  psi = atan2(d_left, d_up)  (0 up, 90 left)",
+    "  theta_k = min(stop, s q^(-3k)),  sum_k r_k theta_k = d,  r_k = 0.36 D0 q^k",
+    "  joints bend in plane psi; tail_fk chains L_k = L0 q^k from joint 0",
 ]
 txt = c.beginText(xL, DRAW_Y1 - 12 * mm)
-txt.setFont("Courier", 8.6)
-txt.setLeading(12)
+txt.setFont("Courier", 7.9)
+txt.setLeading(10.6)
 txt.setFillColor(INK)
 for ln in eq:
     txt.textLine(ln)
@@ -1076,9 +1152,10 @@ eqh = [
     "Servo map: s_yaw = 90 + yaw,  s_pitch = 90 + pitch",
     "",
     "Code: kinematics.py (fk, ik, jacobian_leg, joint_to_servo,",
-    "      head_fk, head_look_at, head_to_servo)",
+    "      head_fk, head_look_at, head_to_servo, tail_joint_angles,",
+    "      tail_fk, tail_servo_to_cable)",
     "MATLAB/Simulink: matlab/dragondog_fk.m, _ik.m, _servo.m,",
-    "      _head_fk.m, test_dragondog_kinematics.m",
+    "      _head_fk.m, _tail.m, test_dragondog_kinematics.m",
 ]
 txt = c.beginText(xR, DRAW_Y1 - 12 * mm)
 txt.setFont("Courier", 8.6)
@@ -1086,18 +1163,20 @@ txt.setLeading(12)
 for ln in eqh:
     txt.textLine(ln)
 c.drawText(txt)
-lims = [["Joint", "Min (deg)", "Max (deg)", "Set by"],
-        ["theta1 hip abduction", "-35", "+25", "left/right legs meet; CAD sweep"],
-        ["theta2 hip pitch", "-45", "+105", "CAD sweep + 27-corner check"],
-        ["theta3 knee", "-130", "-20", "parallelogram dead points (psi 45..155)"],
-        ["head yaw", "-45", "+45", "requested; sweep collision-free"],
-        ["head pitch", "-30", "+25", "requested; sweep collision-free"],
-        ["each tail joint (passive)", "-12", "+12", "hard stop in the clevis"]]
-heading(xL, DRAW_Y0 + 92 * mm, "Joint limits (out/joint_limits.md)")
-table(lims, xL, DRAW_Y0 + 88 * mm, [48 * mm, 22 * mm, 22 * mm, 80 * mm])
+lims = [["Joint / tail direction", "Min", "Max", "Set by"]]
+for k_, (a_, b_) in LIMS.items():
+    if k_.startswith("theta") or k_.startswith("head"):
+        lims.append([k_, a_, b_, "CAD sweep (build.py)"])
+    elif k_.startswith("each tail"):
+        lims.append([k_, a_, b_, "wedge faces close"])
+    else:
+        lims.append([f"tail curl {k_}", "0", a_, "fraction of full cable travel"])
+heading(xL, DRAW_Y0 + 104 * mm, "Joint limits (out/joint_limits.md)")
+table(lims, xL, DRAW_Y0 + 100 * mm, [56 * mm, 18 * mm, 18 * mm, 62 * mm])
 poses = [["Pose", "theta (deg)", "FL foot in body frame (mm)"],
          ["HOME (CAD reference)", str(P.HOME), str(tuple(round(v, 1) for v in K.fk("FL", *P.HOME)))],
-         ["STAND (recommended)", "(-12, 30, -60)", str(tuple(round(v, 1) for v in K.fk("FL", -12, 30, -60)))]]
+         ["STAND (recommended: foot under the abduction side)", "(-15, 40, -80)",
+          str(tuple(round(v, 1) for v in K.fk("FL", -15, 40, -80)))]]
 heading(xR, DRAW_Y0 + 92 * mm, "Reference poses")
 table(poses, xR, DRAW_Y0 + 88 * mm, [50 * mm, 40 * mm, 70 * mm])
 c.showPage()

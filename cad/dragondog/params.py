@@ -141,8 +141,11 @@ STN_LEN = p("STN_LEN", BODY_LEN / 2 - (X_SV_BOT - STN_END_WALL), "DERIVED", "sta
 TRAY_LEN2 = p("TRAY_LEN2", BODY_LEN - 2 * STN_LEN, "DERIVED")
 X_HUB1 = p("X_HUB1", X_J0 + Y_HUB1, "DERIVED", "shoulder-bracket hub outer face")
 HOLDER_WALL = p("HOLDER_WALL", 2.5, "PROV")
-X_H = p("X_H", X_HUB1 + HOLDER_WALL + SV_W / 2 + POCKET_CLR, "DERIVED", "hip-pitch axis x (front)")
-YS0 = p("YS0", 30.0, "PROV", "hip-pitch servo case bottom |y| (sets abduction clearance)")
+# stage 4 (Go2-style side shoulders): the hip-pitch servo lies flat (long axis X, case towards +X, output +Y)
+# in a pod BESIDE the body corner; the hip axis is inside the 280 mm body length on every leg.
+X_H = p("X_H", 132.0, "PROV", "hip-pitch axis |x| (stage 4: beside the body corner, was 183.25 in front of it)")
+W_STN = p("W_STN", 47.5, "PROV", "station half-width beside the leg pods (body narrows from 52.5 here)")
+YS0 = p("YS0", 60.0, "PROV", "hip-pitch servo case bottom |y| (pod clears the W_STN station wall over the abduction range)")
 # hip-pitch / knee stacks (left leg, along +Y)
 Y_T0 = p("Y_T0", YS0 + SV_H_SPLINE + HORN_ABOVE_SPLINE, "DERIVED", "thigh inner face = hip horn face")
 THIGH_T = p("THIGH_T", 10.0, "PROV", "thigh plate thickness")
@@ -171,7 +174,7 @@ L2 = p("L2", THIGH_LEN, "GIVEN", "thigh: hip-pitch axis -> knee axis")
 L3 = p("L3", 80.0, "PROV", "shank: knee axis -> foot centre (M13)")
 FOOT_D = p("FOOT_D", 20.0, "PROV", "rubber foot cap diameter")
 L1 = p("L1", (Y_P0 + Y_P1) / 2 - Y_A, "DERIVED", "lateral hip link: abduction axis -> leg plane")
-HOME = (0.0, 35.0, -80.0)   # theta1, theta2, theta3 (deg) standing pose used for checks/renders
+HOME = (0.0, 40.0, -80.0)   # theta1, theta2, theta3 (deg); stage 4 knee-back stance, foot under the hip axis
 PCB_X0 = p("PCB_X0", -(BODY_LEN / 2 - STN_LEN) + 3.0 + 8.0, "PROV", "PCB rear edge x (tray frame)")
 PCB_Y0 = p("PCB_Y0", -(BODY_WID / 2) + 3.0 + 1.0, "PROV", "PCB right edge y")
 PCB_PILLAR_X = (PCB_X0 - 4.0, PCB_X0 + PCB_L + 4.0)
@@ -213,9 +216,19 @@ HEAD_HW = p("HEAD_HW", 25.3, "PROV", "head half-width at the pitch axis (cheek f
 YOKE_ARM_IN = p("YOKE_ARM_IN", HEAD_HW + SG_HORN_T + (SG_H_SPL - SG_H), "DERIVED", "yoke arm inner face |y|")
 YOKE_ARM_OUT = p("YOKE_ARM_OUT", YOKE_ARM_IN + (SG_H - SG_EAR_Z - SG_EAR_T), "DERIVED", "arm outer face = ear seat")
 HEAD_WALL = p("HEAD_WALL", 1.8, "PROV", "head shell wall")
-TAIL_ANGLE = p("TAIL_ANGLE", 15.0, "PROV", "tail rise above horizontal (deg)")
-TAIL_N = p("TAIL_N", 8, "PROV", "articulated tail segments")
-TAIL_SEG_L = p("TAIL_SEG_L", 22.0, "PROV", "tail segment pitch")
-TAIL_STOP = p("TAIL_STOP", 12.0, "PROV", "tail joint stop +/- deg (lateral)")
-TAIL_RK = p("TAIL_RK", 4.0, "PROV", "tail tongue radius (M3 pin)")
+# ================================================================= TAIL (stage 4): 2-axis cable-driven continuum
+# SpiRob / octopus-arm inspired: tapered segments scaled by a constant ratio (logarithmic spiral), ball joints
+# with conical wedge gaps (hard stop per joint), 4 cables at 90 deg (up / left / down / right), tapered TPU core.
+TAIL_N = p("TAIL_N", 10, "PROV", "tail segments")
+TAIL_Q = p("TAIL_Q", 0.92, "PROV", "geometric scale ratio segment to segment (log-spiral taper)")
+TAIL_L0 = p("TAIL_L0", 24.0, "PROV", "first segment length (joint to joint)")
+TAIL_D0 = p("TAIL_D0", 26.0, "PROV", "tail diameter at joint 0")
+TAIL_STOP = p("TAIL_STOP", 16.0, "PROV", "max bend per joint (deg, any direction) = wedge gap angle")
+TAIL_RK = p("TAIL_RK", 0.30, "PROV", "ball-joint knob radius / local diameter")
+TAIL_RC = p("TAIL_RC", 0.36, "PROV", "cable radius / local diameter")
+TAIL_CORE_D0 = p("TAIL_CORE_D0", 6.0, "PROV", "TPU core diameter at the base (tapers with TAIL_Q)")
+TAIL_ANGLE = p("TAIL_ANGLE", 0.0, "PROV", "tail root axis rise above horizontal (deg)")
+TAIL_Z = p("TAIL_Z", 46.0, "PROV", "tail root axis height (between the rear cartridges)")
+TAIL_BASE_L = p("TAIL_BASE_L", 16.0, "PROV", "rear end wall -> joint 0")
+TAIL_DRUM_R = p("TAIL_DRUM_R", 12.0, "PROV", "tail servo cable drum radius")
 HEAD_LIM = {"yaw": (-45.0, 45.0), "pitch": (-30.0, 25.0)}   # requested; build.py verifies/clips

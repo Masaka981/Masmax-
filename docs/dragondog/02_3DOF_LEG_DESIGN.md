@@ -1,6 +1,6 @@
 # DragonDog: 3-DOF leg redesign (brief §13)
 
-**Status:** the CAD in `cad/dragondog/` is now at stage 3 (this leg design plus the head and tail of `03_HEAD_TAIL_DESIGN.md`). Every check in `cad/dragondog/out/validation.md` passes.
+**Status:** superseded in part by stage 4 (`04_STAGE4_SIDE_SHOULDERS_TAIL.md`): the hip-pitch servo now lies in a side pod, X_H = 132, L1 = 86.4, and all knees point backward. The joint mechanisms, servo choice and bearing concept described here still apply. The CAD in `cad/dragondog/` is at stage 4. Every check in `cad/dragondog/out/validation.md` passes.
 Values tagged PROV in `out/params.md` (servo, horn, shank length, electronics) are still placeholders until measured.
 **Only the tolerance coupon should be printed until those are confirmed.**
 

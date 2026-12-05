@@ -1,19 +1,20 @@
-"""DragonDog 3-DOF leg kinematics (pure Python, no CAD dependency).
+"""DragonDog kinematics (pure Python, no CAD dependency): 3-DOF legs, 2-DOF head, 2-axis continuum tail.
 
 Body frame B: origin on the body centreline at the underside of the hip stations,
 X forward, Y left, Z up (mm, degrees at the API, radians inside).
 
-Each leg is a mirror image of the front-left (FL) leg. Leg signs: sx = +1 front / -1 rear,
+LEGS (stage 4: Go2-style side shoulders, ALL KNEES POINT BACKWARD). Leg signs: sx = +1 front / -1 rear,
 sy = +1 left / -1 right. Joint angles mean the same thing on every leg:
   theta1 hip abduction  (+ = foot away from the body's sagittal plane)
-  theta2 hip pitch      (+ = thigh swings away from the body centre: forward on front legs, backward on rear)
-  theta3 knee           (0 = straight; negative = flexed, foot moves back towards the body centre)
+  theta2 hip pitch      (+ = thigh swings BACKWARD, on every leg)
+  theta3 knee           (0 = straight; negative = flexed, knee points backward, foot moves forward)
 Zero pose: thigh and shank straight down, leg plane vertical.
 
-FL forward kinematics (relative to the hip origin H = (X_H, Y_A, Z_A)):
-  p_leg = [ L2 sin t2 + L3 sin(t2+t3),  L1,  -(L2 cos t2 + L3 cos(t2+t3)) ]
-  p     = Rx(t1) * p_leg
-Other legs: p_B = H_B + diag(sx, sy, 1) * p_FL(t1, t2, t3).
+Leg-plane kinematics (fk_leg, relative to the hip origin, "u" positive = backward):
+  u = L2 sin t2 + L3 sin(t2+t3),  v = L2 cos t2 + L3 cos(t2+t3)
+  q = ( u,  L1 cos t1 + v sin t1,  L1 sin t1 - v cos t1 )
+Body frame: p_B = H_leg + diag(-1, sy, 1) * q,  H_leg = (sx X_H, sy Y_A, Z_A).
+Front and rear legs are the same mechanism shifted along X (not mirrored), so the knees of all four legs point back.
 """
 import math
 
@@ -22,7 +23,7 @@ try:
     L1, L2, L3 = P.L1, P.L2, P.L3
     X_H, Y_A, Z_A, BETA = P.X_H, P.Y_A, P.Z_A, P.BETA
 except Exception:  # standalone use
-    L1, L2, L3, X_H, Y_A, Z_A, BETA = 56.4, 75.0, 80.0, 183.25, 33.0, 20.0, 175.0
+    L1, L2, L3, X_H, Y_A, Z_A, BETA = 86.4, 75.0, 80.0, 132.0, 33.0, 20.0, 175.0
 
 LEGS = {"FL": (1, 1), "FR": (1, -1), "RL": (-1, 1), "RR": (-1, -1)}
 
@@ -37,7 +38,7 @@ def hip_origin(leg):
 
 
 def fk_leg(t1, t2, t3, l1=L1, l2=L2, l3=L3):
-    """FL-frame foot position relative to the hip origin. Angles in degrees."""
+    """Leg-plane foot position q = (u backward, lateral outward, z) relative to the hip origin. Angles in degrees."""
     a1, a2, a3 = (math.radians(a) for a in (t1, t2, t3))
     x = l2 * math.sin(a2) + l3 * math.sin(a2 + a3)
     v = l2 * math.cos(a2) + l3 * math.cos(a2 + a3)
@@ -50,8 +51,8 @@ def fk(leg, t1, t2, t3):
     """Foot position in the body frame."""
     sx, sy = LEGS[leg]
     hx, hy, hz = hip_origin(leg)
-    x, y, z = fk_leg(t1, t2, t3)
-    return (hx + sx * x, hy + sy * y, hz + z)
+    u, y, z = fk_leg(t1, t2, t3)
+    return (hx - u, hy + sy * y, hz + z)
 
 
 def ik_leg(x, y, z, l1=L1, l2=L2, l3=L3):
@@ -75,7 +76,7 @@ def ik(leg, px, py, pz):
     """Body-frame foot target -> joint angles for that leg."""
     sx, sy = LEGS[leg]
     hx, hy, hz = hip_origin(leg)
-    return ik_leg(sx * (px - hx), sy * (py - hy), pz - hz)
+    return ik_leg(-(px - hx), sy * (py - hy), pz - hz)
 
 
 def within_limits(t, limits=LIMITS):
@@ -88,7 +89,7 @@ def knee_crank_angle(t3):
     return t3 + BETA
 
 
-def joint_to_servo(t, dirs=(1, 1, 1), offs=(0.0, 0.0, 0.0), t2_neutral=35.0):
+def joint_to_servo(t, dirs=(1, 1, 1), offs=(0.0, 0.0, 0.0), t2_neutral=40.0):
     """Logical joint angles -> servo command angles (0..180, 90 = neutral). dirs/offs come from calibration.
     Servo 1: 90 at theta1 = 0. Servo 2: 90 at theta2 = t2_neutral. Servo 3: 90 when the crank is at 90 deg
     to the thigh (psi = 90), i.e. linear in theta3 because the knee servo rides on the thigh."""
@@ -117,7 +118,7 @@ try:
     NECK_X, PITCH_X, PITCH_Z = P.NECK_X, P.PITCH_X, P.PITCH_Z
     HEAD_LIMITS = dict(P.HEAD_LIM)
 except Exception:
-    NECK_X, PITCH_X, PITCH_Z = 150.0, 164.0, 128.0
+    NECK_X, PITCH_X, PITCH_Z = 150.0, 164.0, 136.0
     HEAD_LIMITS = {"yaw": (-45.0, 45.0), "pitch": (-30.0, 25.0)}
 
 
@@ -146,6 +147,91 @@ def head_to_servo(yaw, pitch, dirs=(1, 1), offs=(0.0, 0.0)):
     return (90 + dirs[0] * yaw + offs[0], 90 + dirs[1] * pitch + offs[1])
 
 
+# ------------------------------------------------------------------ tail (2-axis cable-driven continuum, 2 servos)
+try:
+    TAIL = dict(N=int(P.TAIL_N), Q=P.TAIL_Q, L0=P.TAIL_L0, D0=P.TAIL_D0, STOP=P.TAIL_STOP, RC=P.TAIL_RC,
+                Z=P.TAIL_Z, BASE_L=P.TAIL_BASE_L, ANGLE=P.TAIL_ANGLE, DRUM_R=P.TAIL_DRUM_R, X0=P.BODY_LEN / 2)
+except Exception:
+    TAIL = dict(N=10, Q=0.92, L0=24.0, D0=26.0, STOP=16.0, RC=0.36, Z=46.0, BASE_L=16.0, ANGLE=0.0, DRUM_R=12.0,
+                X0=140.0)
+
+
+def tail_cable_full():
+    """Cable displacement (mm) that brings every joint to its stop (full curl)."""
+    T = TAIL
+    return sum(T["RC"] * T["D0"] * T["Q"] ** k * math.radians(T["STOP"]) for k in range(T["N"]))
+
+
+def tail_joint_angles(d_up, d_left):
+    """Cable displacements (mm, + = up / left cable pulled in, its opposite paid out) -> joint bends.
+    Model: joint k carries the cable moment T * r_k (r_k = RC D0 Q^k) against the TPU core stiffness
+    k_k ~ d_k^4 ~ Q^(4k), so it bends in proportion to w_k = Q^(-3k) (tip-first curling, octopus-like) until it
+    reaches its wedge stop STOP; the cable displacement is sum r_k theta_k. Bends of the two cable pairs add as a
+    vector (the stops are cones), so all joints bend in the common direction psi.
+    Returns (thetas_deg[N], psi_deg) with psi 0 = up, 90 = left, 180 = down, 270 = right."""
+    T = TAIL
+    N, Q = T["N"], T["Q"]
+    r = [T["RC"] * T["D0"] * Q ** k for k in range(N)]
+    w = [Q ** (-3 * k) for k in range(N)]
+    stop = math.radians(T["STOP"])
+    d = math.hypot(d_up, d_left)
+    psi = math.degrees(math.atan2(d_left, d_up)) % 360.0
+    if d < 1e-12:
+        return [0.0] * N, 0.0
+    if d >= sum(ri * stop for ri in r):
+        return [T["STOP"]] * N, psi
+    lo, hi = 0.0, stop / min(w)
+    for _ in range(80):
+        s = (lo + hi) / 2
+        if sum(ri * min(stop, s * wi) for ri, wi in zip(r, w)) < d:
+            lo = s
+        else:
+            hi = s
+    return [math.degrees(min(stop, lo * wi)) for wi in w], psi
+
+
+def _rot(axis, ang, v):
+    """Rodrigues rotation of vector v about unit axis by ang (rad)."""
+    ax, ay, az = axis
+    c, s = math.cos(ang), math.sin(ang)
+    dot = ax * v[0] + ay * v[1] + az * v[2]
+    cr = (ay * v[2] - az * v[1], az * v[0] - ax * v[2], ax * v[1] - ay * v[0])
+    return tuple(v[i] * c + cr[i] * s + axis[i] * dot * (1 - c) for i in range(3))
+
+
+def tail_fk(thetas, psi):
+    """Body-frame positions of joints 0..N (joint N = distal end of the last segment) for joint bends thetas (deg)
+    in direction psi (deg). Tail root axis points backward, rising ANGLE deg; joint 0 is BASE_L behind the rear
+    end wall at height Z."""
+    T = TAIL
+    a = math.radians(T["ANGLE"])
+    d = (-math.cos(a), 0.0, math.sin(a))                 # tail axis
+    n = (math.sin(a), 0.0, math.cos(a))                  # up, perpendicular to the axis
+    left = (0.0, 1.0, 0.0)
+    pp = math.radians(psi)
+    b = tuple(math.cos(pp) * n[i] + math.sin(pp) * left[i] for i in range(3))
+    axis = (d[1] * b[2] - d[2] * b[1], d[2] * b[0] - d[0] * b[2], d[0] * b[1] - d[1] * b[0])
+    p = (-T["X0"] - T["BASE_L"], 0.0, T["Z"])
+    out = [p]
+    for k in range(T["N"]):
+        d = _rot(axis, math.radians(thetas[k]), d)
+        L = T["L0"] * T["Q"] ** k
+        p = tuple(p[i] + L * d[i] for i in range(3))
+        out.append(p)
+    return out
+
+
+def tail_servo_to_cable(s_ud, s_lr, dirs=(1, 1)):
+    """Tail servo commands (deg, 90 = neutral/straight) -> cable displacements (mm) on the drum."""
+    R = TAIL["DRUM_R"]
+    return (dirs[0] * R * math.radians(s_ud - 90.0), dirs[1] * R * math.radians(s_lr - 90.0))
+
+
+def tail_cable_to_servo(d_up, d_left, dirs=(1, 1)):
+    R = TAIL["DRUM_R"]
+    return (90.0 + dirs[0] * math.degrees(d_up / R), 90.0 + dirs[1] * math.degrees(d_left / R))
+
+
 if __name__ == "__main__":
     import random
     random.seed(1)
@@ -165,3 +251,9 @@ if __name__ == "__main__":
     print("head nose tip at yaw=pitch=0:", tuple(round(v, 1) for v in tip))
     y, p = head_look_at(*head_fk(20, -10, 300, 0, 0))
     print(f"head look-at round trip: yaw {y:.3f} (20), pitch {p:.3f} (-10)")
+    print(f"tail: full-curl cable travel {tail_cable_full():.1f} mm; drum {TAIL['DRUM_R']} mm -> "
+          f"{math.degrees(tail_cable_full() / TAIL['DRUM_R']):.0f} deg servo travel")
+    for frac in (0.25, 0.5, 1.0):
+        th, ps = tail_joint_angles(frac * tail_cable_full(), 0.0)
+        tip = tail_fk(th, ps)[-1]
+        print(f"  up-curl {frac:.0%}: joint bends {[round(t, 1) for t in th]}, tip {tuple(round(v, 1) for v in tip)}")

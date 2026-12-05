@@ -1,4 +1,5 @@
-"""DragonDog stage 3: 2-DOF dragon head (yaw + pitch, 2 x SG90) and passive articulated tail.
+"""DragonDog stage 3: 2-DOF dragon head (yaw + pitch, 2 x SG90). (The stage-3 passive tail was replaced in stage 4 by
+the actuated continuum tail in tail.py.)
 
 Body frame as everywhere else: X forward, Y left, Z up, origin on the centreline at the station underside.
 
@@ -9,15 +10,11 @@ HEAD / NECK joint groups
   yaw   + = nose to the left (+Y), right-hand about +Z
   pitch + = nose up
 
-TAIL (passive): a rigid root on the rear station cap carries TAIL_N segments, each hinged on an M3 pin whose
-axis is perpendicular to the tail plane (the plane rises TAIL_ANGLE deg towards the rear). The joints swing
-left/right only (+/- TAIL_STOP, hard stops machined into each clevis), so the tail cannot droop onto the rear
-legs. Each pin has a nyloc: its tightness sets the joint friction, so the tail holds whatever curl it is given.
 """
 import math
 import cadquery as cq
 from params import *  # noqa: F401,F403
-from parts import box, zcyl, ycyl
+from parts import box, zcyl, ycyl, plan_solid, CAP_SCREWS
 
 C = 0.3       # general printed-pocket clearance
 
@@ -137,7 +134,7 @@ def neck_mount():
     """One print: base plate on the front station cap (4 x M3 through the cap holes into the station inserts),
     yaw-servo housing and the lazy-susan tube the yaw yoke bears on."""
     x0, x1 = X_SV_BOT - STN_END_WALL, BODY_LEN / 2
-    plate = box(x0, x1, -Y_WALL_OUT, Y_WALL_OUT, NECK_Z0, NECK_Z0 + 3.0).edges("|Z").fillet(3)
+    plate = S(plan_solid(x0, x1, NECK_Z0, NECK_Z0 + 3.0))                                  # stage 4 body plan
     ex0 = NECK_X + SG_C_X - SG_EAR_LEN / 2 - 3.0
     ex1 = NECK_X + SG_C_X + SG_EAR_LEN / 2 + 3.0
     hous = box(ex0, ex1, -9.0, 9.0, NECK_Z0, YAW_EAR_Z)
@@ -152,9 +149,8 @@ def neck_mount():
                     YAW_SV_Z0 - 0.2, YAW_EAR_Z + 0.01)))                                   # servo pocket
     for s in (-1, 1):                                                                      # ear screws (M2 self-tap)
         m = m.cut(S(zcyl(1.6, YAW_EAR_Z - 8, YAW_EAR_Z + 0.01, x=NECK_X + SG_C_X + s * SG_EAR_HOLE)))
-    for yy in (-48, 48):                                                                   # cap screws M3 x 10
-        for xx in (x0 + 3.5, x1 - 3.5):
-            m = m.cut(S(zcyl(M3_CLR, NECK_Z0 - 0.01, NECK_Z0 + 3.01, x=xx, y=yy)))
+    for xx, yy in CAP_SCREWS:                                                              # cap screws M3 x 14
+        m = m.cut(S(zcyl(M3_CLR, NECK_Z0 - 0.01, NECK_Z0 + 3.01, x=xx, y=yy)))
     m = m.cut(S(box(YAW_CASE_X[0] - 6.0, YAW_CASE_X[0] + 1.0, -4.0, 4.0, NECK_Z0 - 0.01, YAW_SV_Z0 + 2)))  # yaw cable
     m = m.cut(S(box(X_SV_BOT + 12, x0 + 38, -6.0, 6.0, NECK_Z0 - 0.01, NECK_Z0 + 3.01)))   # head cable pass
     return m
@@ -324,133 +320,4 @@ def pose_head(groups, yaw, pitch):
     for g in ("YAW", "HEAD"):
         for k, s in out[g].items():
             out[g][k] = s.rotate(za, za + cq.Vector(0, 0, 1), yaw)
-    return out
-
-
-# ======================================================================== TAIL
-# local tail frame: u along the tail (X), w lateral (Y), v up from the tail plane (Z). Joint k at u = k * TAIL_SEG_L
-# (joint 0 = root clevis). tail_to_body() maps it onto the robot.
-TAIL_J0 = (-(BODY_LEN / 2) - 14.0, 0.0, 92.0)            # joint-0 position in the body frame
-TAIL_LEN = TAIL_N * TAIL_SEG_L
-
-
-def tw(u):
-    return 30.0 - 12.0 * u / TAIL_LEN
-
-
-def th(u):
-    return 24.0 - 12.0 * u / TAIL_LEN
-
-
-def tk(u):
-    return max(5.0, 0.4 * th(u))
-
-
-def tail_to_body(s):
-    s = S(s).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -TAIL_ANGLE)
-    s = s.mirror("YZ")
-    return s.translate(cq.Vector(*TAIL_J0))
-
-
-def _tail_body(u0, u1):
-    secs = [(u, tw(u) / 2, th(u) / 2, 0.0) for u in (u0, (u0 + u1) / 2, u1)]
-    return loft(secs)
-
-
-def _tongue_cut(k, ang_lim, clr):
-    """Space the child tongue + arm (child at joint k) sweeps through +/- ang_lim, in the local frame."""
-    uj = k * TAIL_SEG_L
-    R = tw(uj) / 2
-    t = tk(uj)
-    arm = U(zcyl(2 * (TAIL_RK + clr), -t / 2 - clr, t / 2 + clr, x=uj),
-            box(uj, uj + R + 3.0, -(TAIL_RK + clr), TAIL_RK + clr, -t / 2 - clr, t / 2 + clr))
-    out = arm
-    a = -ang_lim
-    while a <= ang_lim + 1e-9:
-        out = out.fuse(arm.rotate(cq.Vector(uj, 0, 0), cq.Vector(uj, 0, 1), a))
-        a += 2.0
-    return cl(out)
-
-
-def tail_segment(i):
-    """Segment i (1..TAIL_N) in the local frame: tongue at joint i-1, clevis at joint i (spade on the last)."""
-    uf, ur = (i - 1) * TAIL_SEG_L, i * TAIL_SEG_L
-    Rf = tw(uf) / 2
-    Rr = tw(ur) / 2
-    last = i == TAIL_N
-    hgt = th(uf) + 2
-    if last:
-        body = loft([(u, tw(u) / 2, th(u) / 2, 0.0) for u in (uf, (uf + ur) / 2, ur)] + [(ur + 8.0, 4.0, 3.0, 0.0)])
-    else:
-        plan = box(uf - 3.0, ur, -20, 20, -hgt, hgt).union(zcyl(2 * Rr, -hgt, hgt, x=ur))
-        body = _tail_body(uf - 3.0, ur + Rr).intersect(S(plan))
-    body = body.cut(S(zcyl(2 * (Rf + 0.8), -hgt, hgt, x=uf)))                       # concave front: clears parent
-    t = tk(uf)
-    tongue = U(zcyl(2 * TAIL_RK, -t / 2, t / 2, x=uf),
-               box(uf, uf + Rf + 3.0, -TAIL_RK, TAIL_RK, -t / 2, t / 2))
-    s = body.fuse(S(tongue))
-    s = s.cut(S(box(uf - 20, ur + 40, -30, 30, -hgt - 5, -0.4 * th(ur))))           # flat belly: prints unsupported
-    # dorsal fin between the joints (clear of the M3 screw heads)
-    top = th((uf + ur) / 2) / 2
-    fh = 11.0 - 6.0 * ur / TAIL_LEN
-    a0 = uf + Rf + 0.8
-    s = s.fuse(S(_fin(a0 + 1.0, ur - 4.5 if not last else ur + 2.0, top - 2.5, (a0 + 2.0, top + fh), t=2.4)))
-    s = s.cut(S(zcyl(3.2, -hgt, hgt, x=uf)))                                       # M3 pin
-    if not last:
-        s = s.cut(_tongue_cut(i, TAIL_STOP + 1.0, 0.3))
-        s = s.cut(S(zcyl(3.2, -hgt, hgt, x=ur)))
-    if last:
-        sp = (cq.Workplane("XY", origin=(0, 0, -2.0))
-              .polyline([(ur - 2, -5), (ur + 10, -17), (ur + 15, -9), (ur + 36, 0), (ur + 15, 9), (ur + 10, 17),
-                         (ur - 2, 5)]).close().extrude(4.0).edges("|Z").fillet(0.8))
-        s = s.fuse(S(sp))
-    return cl(s)
-
-
-def tail_root():
-    """Rigid root: plate on the rear station cap (4 x M3 through the cap holes) + pylon ending in clevis 0."""
-    x0, x1 = -(BODY_LEN / 2), -(X_SV_BOT - STN_END_WALL)
-    plate = S(box(x0, x1, -Y_WALL_OUT, Y_WALL_OUT, NECK_Z0, NECK_Z0 + 3.0).edges("|Z").fillet(3))
-    R0 = tw(0) / 2
-    hb = th(0) / 2 + 2.0
-    loc = _tail_body(-50.0, R0).intersect(S(box(-50.0, 0.0, -20, 20, -20, 20).union(zcyl(2 * R0, -20, 20))))
-    loc = loc.fuse(S(box(-50.0, -8.0, -tw(0) / 2 + 2, tw(0) / 2 - 2, -hb - 30, 0)))  # pylon down to the plate
-    loc = loc.cut(_tongue_cut(0, TAIL_STOP + 1.0, 0.3)).cut(S(zcyl(3.2, -40, 40, x=0.0)))
-    body = tail_to_body(loc).intersect(S(box(x0 - 60, x1, -40, 40, NECK_Z0 + 1.0, 200)))
-    r = plate.fuse(body)
-    fin = tail_to_body(_fin(-48, -8, th(0) / 2 - 2.5, (-42, th(0) / 2 + 12.0), t=2.4))
-    r = r.fuse(fin)
-    for yy in (-48, 48):
-        for xx in (x0 + 3.5, x1 - 3.5):
-            r = r.cut(S(zcyl(M3_CLR, NECK_Z0 - 0.01, NECK_Z0 + 3.01, x=xx, y=yy)))
-    return cl(r)
-
-
-def tail_pin(k):
-    """M3 screw (shank only, for interference) at joint k, local frame."""
-    uj = k * TAIL_SEG_L
-    hgt = th(uj) / 2 + 1.0
-    return S(zcyl(2.9, -hgt, hgt, x=uj))
-
-
-def tail_groups():
-    """{"root": shape, "seg1": ..., "pinK": ...} in the LOCAL frame (pose with pose_tail)."""
-    g = {"seg%d" % i: tail_segment(i) for i in range(1, TAIL_N + 1)}
-    for k in range(TAIL_N):
-        g["pin%d" % k] = tail_pin(k)
-    return g
-
-
-def pose_tail(local, angles):
-    """angles[k] = lateral swing of joint k (deg, + = towards +w in the local frame); returns body-frame shapes."""
-    out = {}
-    for name, s in local.items():
-        idx = int(name[3:]) if name.startswith("seg") else int(name[3:]) + 1
-        # segment i hangs on joints 0..i-1; pin k moves with segment k (its parent)
-        for k in reversed(range(idx)):
-            if name.startswith("pin") and k >= idx - 1:
-                continue
-            uj = k * TAIL_SEG_L
-            s = s.rotate(cq.Vector(uj, 0, 0), cq.Vector(uj, 0, 1), angles[k])
-        out["tail_" + name] = tail_to_body(s)
     return out

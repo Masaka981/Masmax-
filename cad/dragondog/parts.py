@@ -129,7 +129,7 @@ def tray():
     """Electronics spine, between the two stations. Body X coordinates."""
     L2 = TRAY_LEN2 / 2
     H = STN_H
-    t = box(-L2, L2, -Y_WALL_OUT, Y_WALL_OUT, 0, H)
+    t = box(-L2, L2, -Y_WALL_OUT, Y_WALL_OUT, 0, H).edges("|X and <Z").fillet(5.0)        # rounded belly
     t = t.cut(box(-L2 + WALL, L2 - WALL, -Y_WALL_OUT + WALL, Y_WALL_OUT - WALL, WALL, H + 1))
     for sx in (-1, 1):                                       # end-wall screw holes + cable openings
         xw = sx * (L2 - WALL / 2)
@@ -169,38 +169,100 @@ def tray():
     return t
 
 
+# ----------------------------------------------------------------- stage 4: streamlined body envelope
+CAP_SCREWS = ((X_SV_BOT - STN_END_WALL + 3.0, 48.0), (X_SV_BOT - STN_END_WALL + 3.0, -48.0),
+              (BODY_LEN / 2 - 2.5, 13.0), (BODY_LEN / 2 - 2.5, -13.0))   # station cap screws, FL orientation (x > 0)
+# dorsal line: outer top of the back = STN_H + DOME_H(x) (withers highest, rump lowest)
+DOME = ((-TRAY_LEN2 / 2, 6.0), (-45.0, 10.0), (0.0, 11.5), (45.0, 13.0), (TRAY_LEN2 / 2, 6.0))
+DOME_T = 3.0
+
+
+def dome_h(x):
+    for (x0, h0), (x1, h1) in zip(DOME, DOME[1:]):
+        if x0 <= x <= x1:
+            return h0 + (h1 - h0) * (x - x0) / (x1 - x0)
+    return DOME[0][1] if x < DOME[0][0] else DOME[-1][1]
+
+
+def _ell_wire(x, hw, hh, zc):
+    if hw >= hh:
+        return cq.Wire.makeEllipse(hw, hh, cq.Vector(x, 0, zc), cq.Vector(1, 0, 0), cq.Vector(0, 1, 0))
+    return cq.Wire.makeEllipse(hh, hw, cq.Vector(x, 0, zc), cq.Vector(1, 0, 0), cq.Vector(0, 0, 1))
+
+
+def dome_shell(secs, z0, t, x0, x1):
+    """Shell between an elliptic-section loft [(x, half-width, height above z0)] and the same loft lowered by t,
+    kept above z = z0 and between x0 and x1."""
+    outer = cq.Solid.makeLoft([_ell_wire(x, hw, hh, z0) for x, hw, hh in secs], True)
+    keep = cq.Solid.makeBox(x1 - x0, 200, 100, cq.Vector(x0, -100, z0))
+    sh = outer.cut(outer.translate(cq.Vector(0, 0, -t))).intersect(keep)
+    return sh, outer.intersect(keep)
+
+
+def plan_solid(x0, x1, z0, z1, rear=False):
+    """Station plan (FL orientation, x > 0): full width 52.5 at the tray, narrowing to W_STN beside the leg pods,
+    rounded nose. rear=True narrows earlier (the rear pods reach further inboard)."""
+    xn0, xn1 = (100.0, 108.0) if not rear else (88.9, 91.0)
+    W, Wf = W_STN, Y_WALL_OUT
+    pts = [(x0, -Wf), (xn0, -Wf), (xn1, -W), (x1, -W), (x1, W), (xn1, W), (xn0, Wf), (x0, Wf)]
+    s = cq.Workplane("XY", origin=(0, 0, z0)).polyline(pts).close().extrude(z1 - z0)
+    return s.edges("|Z").edges(">X").fillet(12.0)
+
+
 def top_cover():
-    """Vented electronics cover with a low dorsal ridge."""
+    """Domed back cover (stage 4: streamlined dorsal line) with the stage-1 lip, buck ribs, vents and ridge slots."""
     L2 = TRAY_LEN2 / 2
-    c = box(-L2, L2, -Y_WALL_OUT, Y_WALL_OUT, STN_H, STN_H + 3)
+    secs = [(x, Y_WALL_OUT, dome_h(x)) for x in (-L2, -45.0, 0.0, 45.0, L2)]
+    c, _ = dome_shell(secs, STN_H, DOME_T, -L2, L2)
+    c = cq.Workplane().add(c)
     lip = box(-L2 + WALL + 0.3, L2 - WALL - 0.3, -Y_WALL_OUT + WALL + 0.3, Y_WALL_OUT - WALL - 0.3, STN_H - 3,
-              STN_H)
+              STN_H + 0.01)
     lip = lip.cut(box(-L2 + 2 * WALL, L2 - 2 * WALL, -Y_WALL_OUT + 2 * WALL, Y_WALL_OUT - 2 * WALL, STN_H - 4,
                       STN_H + 1))
     c = c.union(lip)
     for i in range(9):                                        # vents over the bucks
         x = -L2 + 15 + i * 13
-        c = c.cut(box(x, x + 4, 12, 42, STN_H - 1, STN_H + 4))
+        c = c.cut(box(x, x + 4, 14, 40, STN_H - 1, STN_H + 20))
     for x0 in BUCK_X0:                                        # hold-down ribs over the bucks
         c = c.union(box(x0 + 5, x0 + BUCK_L - 5, BUCK_PLANE_Y - 0.5, BUCK_PLANE_Y + PCB_T + 0.5,
-                        WALL + 2 + BUCK_W + 0.5, STN_H))
+                        WALL + 2 + BUCK_W + 0.5, STN_H + 1.0))
     for x in RIDGE_TAB_X:                                     # slots for the separate dorsal ridge
-        c = c.cut(box(x - 6, x + 6, -2.1, 2.1, STN_H - 1, STN_H + 4))
+        c = c.cut(box(x - 6, x + 6, -2.1, 2.1, STN_H - 1, STN_H + 20))
     return c
 
 
 def dorsal_ridge():
-    """Dragon dorsal spikes, separate part (keeps the cover support-free).
+    """Dragon dorsal spikes riding on the dome crest (separate part, keeps the cover support-free).
     Tabs push into the cover slots; print lying on its side."""
     L2 = TRAY_LEN2 / 2
-    r = box(-L2 + 8, L2 - 8, -2, 2, STN_H + 3, STN_H + 6)
+    xs = [-L2 + 8 + i * (TRAY_LEN2 - 16) / 24 for i in range(25)]
+    top = [(x, STN_H + dome_h(x) + 0.4) for x in xs]
+    spine = [(x, z + 3.0) for x, z in top] + [(x, z) for x, z in reversed(top)]
+    r = cq.Workplane("XZ", origin=(0, 2, 0)).polyline(spine).close().extrude(4)
     for x in RIDGE_TAB_X:
-        r = r.union(box(x - 5.9, x + 5.9, -2, 2, STN_H, STN_H + 3))
+        zt = STN_H + dome_h(x)
+        r = r.union(box(x - 5.9, x + 5.9, -2, 2, zt - DOME_T, zt + 0.5))
+        h = 14.0 + 3.0 * (x + 60) / 120
         spike = (cq.Workplane("XZ", origin=(0, 2, 0))
-                 .polyline([(x - 11, STN_H + 6), (x + 9, STN_H + 6), (x - 7, STN_H + 20)])
+                 .polyline([(x - 11, zt + 2.5), (x + 9, zt + 2.5), (x - 7, zt + 2.5 + h)])
                  .close().extrude(4))
         r = r.union(spike)
     return r
+
+
+def rump_fairing():
+    """Streamlined rump over the rear station cap (world frame, x < 0); clamped by the 4 rear cap screws."""
+    x0, x1 = -(BODY_LEN / 2), -(X_SV_BOT - STN_END_WALL)
+    z0 = STN_H + CAP_T
+    secs = [(x0 + 0.5, 26.0, 1.0), (x0 + 8.0, 42.0, 4.0), (-115.0, W_STN, 6.5), (-93.0, W_STN + 1.0, 5.0),
+            (x1, Y_WALL_OUT, 3.0)]
+    sh, solid = dome_shell(secs, z0, 2.5, x0, x1)
+    foot = plan_solid(-x1, -x0, z0 - 1, z0 + 30, rear=True).val().mirror("YZ")
+    sh = sh.intersect(foot)
+    for xs, ys in CAP_SCREWS:
+        boss = zcyl(8.0, z0, z0 + 20, x=-xs, y=ys).val().intersect(solid)
+        sh = sh.fuse(boss).cut(zcyl(M3_CLR, z0 - 1, z0 + 21, x=-xs, y=ys).val())
+    return sh.clean()
 
 
 def pcb_clamp():

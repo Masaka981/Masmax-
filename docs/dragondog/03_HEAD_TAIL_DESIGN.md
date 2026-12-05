@@ -1,6 +1,6 @@
 # DragonDog stage 3: 2-DOF dragon head and articulated tail
 
-**Status:** development model. The head, neck and tail are modelled, kinematically described and collision-checked
+**Status:** the head and neck described here are current. **The passive tail (§4) is replaced in stage 4** by the actuated continuum tail of `04_STAGE4_SIDE_SHOULDERS_TAIL.md`. Development model. The head, neck and tail are modelled, kinematically described and collision-checked
 against the 3-DOF legs (`cad/dragondog/out/validation.md`, section 5). As with stage 2, print the coupon and
 measure the PROV values (SG90: **M11**) before printing the head parts.
 
