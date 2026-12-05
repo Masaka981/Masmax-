@@ -1,0 +1,99 @@
+# Parameters
+
+| Name | Value | Tag | Note |
+|---|---|---|---|
+| BODY_LEN | 280.00 | GIVEN | main body only (owner, Q3) |
+| BODY_WID | 105.00 | GIVEN | main body width |
+| THIGH_LEN | 75.00 | GIVEN | hip axis -> knee pivot (owner, Q2) |
+| PCB_L | 105.00 | GIVEN | main PCB long side |
+| PCB_W | 70.00 | GIVEN | main PCB short side |
+| BRG_D | 22.00 | STD | 608 outer diameter (M10) |
+| BRG_d | 8.00 | STD | 608 bore (M10) |
+| BRG_B | 7.00 | STD | 608 width (M10) |
+| BRG_INNER_LAND | 11.00 | PROV | max OD of parts touching the inner race only |
+| BRG_OUTER_LAND | 19.00 | PROV | housing shoulder ID: touches outer race only |
+| SV_L | 40.70 | STD | case length (M1) |
+| SV_W | 19.70 | STD | case width (M1) |
+| SV_H_CASE | 37.00 | PROV | case bottom -> case top (M2) |
+| SV_H_SPLINE | 42.90 | STD | case bottom -> spline top (M3) |
+| SV_EAR_LEN | 54.50 | STD | overall length across ears (M4) |
+| SV_EAR_T | 2.50 | PROV | ear thickness (M4) |
+| SV_EAR_Z | 27.00 | PROV | case bottom -> ear underside (M4) |
+| SV_SPLINE_OFF | 10.00 | PROV | spline centre -> nearest case end (M6) |
+| HORN_D | 24.00 | PROV | round disc horn diameter (M8) |
+| HORN_ABOVE_SPLINE | 2.00 | PROV | horn outer face above spline top (M8) |
+| HORN_SCREW_HEAD_H | 2.60 | PROV | horn centre-screw head height (M8) |
+| HORN_SCREW_HEAD_D | 6.00 | PROV | horn centre-screw head dia (M8) |
+| HORN_HOLE_R | 7.50 | PROV | radius of horn holes used by coupler screws (M8) |
+| M6_HEAD_AF | 10.00 | STD | ISO 4017 M6 hex head across flats |
+| M6_HEAD_H | 4.00 | STD | M6 hex head height |
+| M6_NUT_AF | 10.00 | STD | ISO 4032 M6 nut across flats |
+| M6_NUT_H | 5.20 | STD | ISO 4032 M6 nut height |
+| HIP_BOLT_L | 30.00 | PROV | hip bolt: M6x30 ISO 4017 (fully threaded OK) |
+| SLEEVE_OD | 8.00 | PROV | 8 mm OD metal tube = true bearing seat (ID >= 6.1) |
+| SLEEVE_ID | 6.20 | PROV | tube ID |
+| INSERT_M3_HOLE | 4.00 | PROV | M3 heat-set insert hole (coupon) |
+| INSERT_M3_DEPTH | 4.60 | PROV | M3x4 heat-set insert hole depth |
+| M3_CLR | 3.40 | STD | M3 clearance hole |
+| M2_CLR | 2.20 | STD | M2 clearance hole |
+| FIT_BRG_BORE | 22.10 | PROV | CAD bore for 608 press fit - set from coupon |
+| FIT_SLIDE | 0.25 | PROV | per-side clearance for sliding/locating fits |
+| FIT_HEX | 0.20 | PROV | added to hex across-flats for captive pockets |
+| FIT_SLEEVE | 8.10 | PROV | CAD hole for 8 mm sleeve ends |
+| WALL | 3.00 | PROV | general wall |
+| SERVO_CENTRE_GAP | 2.00 | PROV | rib between L/R hip servo backs |
+| Y_SV_BOTTOM | 1.00 | DERIVED |  |
+| Y_SPLINE_TOP | 43.90 | DERIVED |  |
+| Y_HORN | 45.90 | DERIVED | horn outer face |
+| STATION_WALL_T | 5.00 | PROV | station side wall (holds M3 inserts) |
+| Y_WALL_OUT | 52.50 | DERIVED |  |
+| Y_WALL_IN | 47.50 | DERIVED |  |
+| SPIGOT_D | 30.00 | PROV | cartridge locating spigot |
+| SPIGOT_L | 1.50 | PROV | spigot / counterbore depth |
+| CPL_RECESS | 2.90 | DERIVED | coupler recess over horn screw head |
+| CPL_FLOOR | 2.50 | PROV | coupler floor outboard of nut |
+| CPL_D | 20.00 | PROV | coupler OD |
+| NOSE | 0.50 | PROV | inner-race contact nose length |
+| Y_NUT0 | 48.80 | DERIVED | nut inner face |
+| Y_CPL_END | 56.50 | DERIVED |  |
+| Y_B1 | 57.00 | DERIVED | inner bearing inner face |
+| SHOULDER | 4.00 | PROV | housing shoulder between bearings |
+| PRELOAD | 0.10 | PROV | spacer shorter than shoulder by this |
+| Y_B2 | 68.00 | DERIVED | outer bearing inner face |
+| Y_CART_END | 75.00 | DERIVED | cartridge outer face = outer bearing outer face |
+| HUB_GAP | 0.80 | PROV | hub to cartridge end clearance |
+| Y_HUB0 | 75.80 | DERIVED |  |
+| Y_HEAD | 79.00 | DERIVED | bolt head bearing face (bolt end 0.2 into nut) |
+| Y_HUB1 | 83.20 | DERIVED | hub outer face |
+| SLEEVE_SOCKET | 1.50 | PROV | sleeve end socket depth in coupler/hub noses |
+| SLEEVE_L | 20.80 | DERIVED |  |
+| CART_FLANGE | 38.00 | PROV | square flange size |
+| CART_FLANGE_T | 3.00 | PROV |  |
+| CART_SCREW | 13.50 | PROV | flange screw offset (x,z) from axis |
+| CART_OD | 30.00 | PROV |  |
+| HIP_Z | 20.00 | PROV | hip axis height above station underside |
+| STATION_H | 40.00 | PROV |  |
+| POCKET_CLR | 0.20 | PROV | servo pocket per-side clearance |
+| STN_END_WALL | 4.00 | PROV |  |
+| ST_X_FRONT | 20.90 | DERIVED | station local: axis -> outer end face |
+| ST_X_BACK | 41.60 | DERIVED | station local: axis -> inner end face |
+| STATION_LEN | 62.50 | DERIVED |  |
+| HIP_X | 119.10 | DERIVED | hip axis x (front +, rear -) |
+| TRAY_LEN | 155.00 | DERIVED |  |
+| CAP_T | 3.00 | PROV | station top cap |
+| HUB_D | 34.00 | PROV |  |
+| KNEE_BOSS_D | 16.00 | PROV |  |
+| KNEE_PIN_HOLE | 4.10 | PROV | for 4 mm OD brass tube bushing (M18) |
+| HIP_SWING | 90.00 | PROV | +/- range checked in sweep |
+| PCB_T | 1.60 | PROV | PCB thickness (M24) |
+| PCB_UNDER | 5.00 | PROV | clearance below PCB for solder joints (M24) |
+| BUCK_L | 51.00 | PROV | XL4015 module length (M26) |
+| BUCK_W | 26.00 | PROV | XL4015 module width (M26) |
+| HC05_L | 37.50 | PROV | HC-05 length (M27) |
+| HC05_W | 16.00 | PROV | HC-05 width (M27) |
+| PCB_X0 | -66.50 | PROV | PCB rear edge x (tray frame) |
+| PCB_Y0 | -48.50 | PROV | PCB right edge y |
+| BUCK_PLANE_Y | 46.00 | PROV | buck PCB plane (vertical), solder side to wall |
+| HC05_X0 | 54.50 | PROV |  |
+| HC05_Y0 | -45.50 | PROV |  |
+| GUIDE_SLOT | 2.00 | DERIVED | card-guide groove width |

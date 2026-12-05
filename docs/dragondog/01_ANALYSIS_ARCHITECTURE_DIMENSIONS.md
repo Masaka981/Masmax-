@@ -1,6 +1,6 @@
 # DragonDog: Phases 1–3 Design Review
 
-**Status:** Phases 1–3 (analysis, architecture, dimensional verification) are done. Phase 4 (CAD) is **on hold** until the measurements in §3 are confirmed.
+**Status:** Phases 1–3 are done. **Owner decisions:** Q1 = **Option A**, Q2 = **75 mm is the thigh (hip axis → knee pivot)**, Q3 = **280 mm is the body only**. Phase 4, stage 1 (hip joints + body) is in `cad/dragondog/`. The remaining questions and measurements are still open.
 **Basis:** 17 photographs of the existing robot, the bearing photographs, the parameter table in the brief, and the firmware in this repository (`firmware/BooleanRobotDog`).
 
 Legend used throughout:
