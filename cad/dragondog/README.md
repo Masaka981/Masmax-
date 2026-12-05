@@ -7,6 +7,7 @@
 
 - Legs: design, kinematics, limits, BOM and assembly are in **`docs/dragondog/02_3DOF_LEG_DESIGN.md`**.
 - Head, neck and tail: design, head kinematics, loads, BOM additions and assembly are in **`docs/dragondog/03_HEAD_TAIL_DESIGN.md`**.
+- **Drawing set (PDF, 12 A3 sheets):** `out/DragonDog_CAD_Documentation.pdf`. It contains the general arrangement, head/neck, tail and leg assemblies, part drawings, BOM, kinematics and validation. Shaded renders are in `out/renders/`.
 - Stage 1 analysis and the measurement list: `docs/dragondog/01_ANALYSIS_ARCHITECTURE_DIMENSIONS.md`.
 
 ## Per leg
@@ -41,11 +42,13 @@ Limits: θ1 −35…+25°, θ2 −45…+105°, θ3 −130…−20°.
 | `kinematics.py` | Leg FK / IK / Jacobian / servo mapping; head FK, look-at and servo mapping (run it for the self-test) |
 | `matlab/` | The same kinematics for MATLAB/Simulink (`dragondog_head_fk.m` for the head) |
 | `build.py` | Builds everything and runs the checks. Exports STL/STEP and drawings. Checks: CAD vs kinematics, all-pairs interference, joint sweeps, left/right legs, workspace, head range sweep, tail curls, head/tail vs legs at every limit corner |
+| `drawings_pdf.py` | Generates the PDF drawing set: hidden-line projections (OCCT HLR) with dimensions computed from the model, title blocks, BOM, kinematics, validation, and shaded VTK renders |
+| `out/DragonDog_CAD_Documentation.pdf` | The drawing set |
 | `out/stl/` | Print-oriented STL. "A" = FL & RR, "B" = FR & RL |
 | `out/step/` | STEP for each part, plus the full assembly at HOME |
 | `out/views/` | Isometric views (straight and posed), head close-up, exploded head/neck, exploded FL leg, hip/knee section |
 
-Rebuild: `pip install cadquery==2.8.0 && python3 build.py` (about 10 min). Add `--quick` for coarser sweeps.
+Rebuild: `pip install cadquery==2.8.0 && python3 build.py` (about 15 min; add `--quick` for coarser sweeps), then `python3 drawings_pdf.py` (about 5 min; needs `reportlab`, `pypdf`, `vtk`, and on headless Linux `libosmesa6`).
 
 ## Print settings (provisional)
 

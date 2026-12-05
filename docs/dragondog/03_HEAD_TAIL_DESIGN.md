@@ -4,7 +4,9 @@
 against the 3-DOF legs (`cad/dragondog/out/validation.md`, section 5). As with stage 2, print the coupon and
 measure the PROV values (SG90: **M11**) before printing the head parts.
 
-![iso](../../cad/dragondog/out/views/iso_head_left_tail_curled.png)
+![render](../../cad/dragondog/out/renders/hero_head_left_tail_curled.png)
+
+**Drawing set:** `cad/dragondog/out/DragonDog_CAD_Documentation.pdf`: 12 A3 sheets covering the general arrangement, head/neck, tail and leg assemblies, part drawings, BOM, kinematics and validation.
 
 ## 1. What was added
 
