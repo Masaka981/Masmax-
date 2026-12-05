@@ -200,10 +200,10 @@ def tail_mount():
 
 
 # ------------------------------------------------------------------ drive cassette (static, in the rear well)
-WELL = (-(X_J0 + Y_WALL_IN), -X_SV_BOT, Y_A - SV_W / 2 - 3)   # x_min, x_max, half-width of the rear central well
+WELL = (-X_HSG0, -X_SV_BOT, Y_A - SV_W / 2 - 3)   # x_min, x_max, half-width of the rear central well
 DRUM_T = 8.0
-SERVO_A = (-101.0, 5.0)        # UD servo: (spline x, case-bottom z); spline at +y
-SERVO_B = (-122.5, 14.0)       # LR servo: raised so its drum runs above drum A; spline at -y
+SERVO_A = (-X_SV_BOT - 12.5, 5.0)   # UD servo: (spline x, case-bottom z); spline at +y
+SERVO_B = (-X_SV_BOT - 34.0, 14.0)  # LR servo: raised so its drum runs above drum A; spline at -y
 SPL_Y = -SG_C_X                # 5.35: spline offset from the case centre (case centred on y = 0)
 
 

@@ -48,7 +48,7 @@
 | STATION_WALL_T | 5.00 | PROV | station side wall (holds M3 inserts) |
 | Y_WALL_OUT | 52.50 | DERIVED |  |
 | Y_WALL_IN | 47.50 | DERIVED |  |
-| SPIGOT_D | 30.00 | PROV | cartridge locating spigot |
+| SPIGOT_D | 30.00 | PROV | locating spigot (stage 1-4 cartridge; unused since stage 5) |
 | SPIGOT_L | 1.50 | PROV | spigot / counterbore depth |
 | CPL_RECESS | 2.90 | DERIVED | coupler recess over horn screw head |
 | CPL_FLOOR | 2.50 | PROV | coupler floor outboard of nut |
@@ -60,8 +60,8 @@
 | SHOULDER | 4.00 | PROV | housing shoulder between bearings |
 | PRELOAD | 0.10 | PROV | spacer shorter than shoulder by this |
 | Y_B2 | 68.00 | DERIVED | outer bearing inner face |
-| Y_CART_END | 75.00 | DERIVED | cartridge outer face = outer bearing outer face |
-| HUB_GAP | 0.80 | PROV | hub to cartridge end clearance |
+| Y_CART_END | 75.00 | DERIVED | boss outer face = outer bearing outer face (stage 5: no cartridge) |
+| HUB_GAP | 0.80 | PROV | hub to boss end clearance |
 | Y_HUB0 | 75.80 | DERIVED |  |
 | Y_HEAD | 79.00 | DERIVED | bolt head bearing face (bolt end 0.2 into nut) |
 | Y_HUB1 | 83.20 | DERIVED | hub outer face |
@@ -74,12 +74,12 @@
 | HIP_Z | 20.00 | PROV | hip axis height above station underside |
 | STATION_H | 40.00 | PROV |  |
 | POCKET_CLR | 0.20 | PROV | servo pocket per-side clearance |
-| STN_END_WALL | 4.00 | PROV |  |
-| ST_X_FRONT | 20.90 | DERIVED | station local: axis -> outer end face |
-| ST_X_BACK | 41.60 | DERIVED | station local: axis -> inner end face |
-| STATION_LEN | 62.50 | DERIVED |  |
-| HIP_X | 119.10 | DERIVED | hip axis x (front +, rear -) |
-| TRAY_LEN | 155.00 | DERIVED |  |
+| STN_END_WALL | 6.00 | PROV | station inner end wall (stage 5: holds tray and cap inserts clear of the servo pockets) |
+| ST_X_FRONT | 22.90 | DERIVED | station local: axis -> outer end face |
+| ST_X_BACK | 43.60 | DERIVED | station local: axis -> inner end face |
+| STATION_LEN | 66.50 | DERIVED |  |
+| HIP_X | 117.10 | DERIVED | hip axis x (front +, rear -) |
+| TRAY_LEN | 147.00 | DERIVED |  |
 | CAP_T | 3.00 | PROV | station top cap |
 | HUB_D | 34.00 | PROV |  |
 | KNEE_BOSS_D | 16.00 | PROV |  |
@@ -93,12 +93,15 @@
 | HC05_W | 16.00 | PROV | HC-05 width (M27) |
 | Y_A | 33.00 | PROV | abduction axis lateral position |y| |
 | Z_A | 20.00 | DERIVED | abduction & hip-pitch axis height |
-| X_J0 | 87.50 | DERIVED | J-frame Yj=0 maps to this body x (front) |
+| J_INSET | 14.00 | PROV | stage 5: abduction stack moved into the station; the 608 pair sits in the station end wall |
+| X_J0 | 73.50 | DERIVED | J-frame Yj=0 maps to this body x (front) |
 | STN_H | 61.00 | PROV | station / body height (standing abduction servos with ears) |
-| X_SV_BOT | 88.50 | DERIVED | abduction servo case bottom x |
-| STN_LEN | 55.50 | DERIVED | station length |
-| TRAY_LEN2 | 169.00 | DERIVED |  |
-| X_HUB1 | 170.70 | DERIVED | shoulder-bracket hub outer face |
+| X_HSG0 | 127.50 | DERIVED | stage 5: thick station end wall (608 housings) starts here |
+| X_EW_IN | 135.00 | DERIVED | end wall inner face between the housings |
+| X_SV_BOT | 74.50 | DERIVED | abduction servo case bottom x |
+| STN_LEN | 71.50 | DERIVED | station length |
+| TRAY_LEN2 | 137.00 | DERIVED |  |
+| X_HUB1 | 156.70 | DERIVED | shoulder-bracket hub outer face |
 | HOLDER_WALL | 2.50 | PROV |  |
 | X_H | 132.00 | PROV | hip-pitch axis |x| (stage 4: beside the body corner, was 183.25 in front of it) |
 | W_STN | 47.50 | PROV | station half-width beside the leg pods (body narrows from 52.5 here) |
@@ -129,11 +132,13 @@
 | L3 | 80.00 | PROV | shank: knee axis -> foot centre (M13) |
 | FOOT_D | 20.00 | PROV | rubber foot cap diameter |
 | L1 | 86.40 | DERIVED | lateral hip link: abduction axis -> leg plane |
-| PCB_X0 | -73.50 | PROV | PCB rear edge x (tray frame) |
-| PCB_Y0 | -48.50 | PROV | PCB right edge y |
-| BUCK_PLANE_Y | 46.00 | PROV | buck PCB plane (vertical), solder side to wall |
-| HC05_X0 | 61.50 | PROV |  |
-| HC05_Y0 | -45.50 | PROV |  |
+| PCB_X0 | -52.50 | PROV | PCB rear edge x (stage 5: centred in the rounded tray) |
+| PCB_Y0 | -35.00 | PROV | PCB right edge y (centred) |
+| PCB_LIFT | 4.00 | PROV | stage 5: PCB raised above the curved belly floor |
+| SHELF_Z | 34.00 | PROV | stage 5: top of the electronics shelf (bucks + HC-05 above the PCB) |
+| SHELF_T | 2.50 | PROV | electronics shelf thickness |
+| HC05_X0 | 8.00 | PROV | HC-05 on the shelf, x of its rear edge (long side along X) |
+| HC05_Y0 | -8.00 | PROV |  |
 | GUIDE_SLOT | 2.00 | DERIVED | card-guide groove width |
 | SG_L | 22.50 | STD | SG90 case length (M11) |
 | SG_W | 11.80 | STD | SG90 case width (M11) |
@@ -166,6 +171,6 @@
 | TAIL_RC | 0.36 | PROV | cable radius / local diameter |
 | TAIL_CORE_D0 | 6.00 | PROV | TPU core diameter at the base (tapers with TAIL_Q) |
 | TAIL_ANGLE | 0.00 | PROV | tail root axis rise above horizontal (deg) |
-| TAIL_Z | 46.00 | PROV | tail root axis height (between the rear cartridges) |
+| TAIL_Z | 46.00 | PROV | tail root axis height (between the rear bosses) |
 | TAIL_BASE_L | 16.00 | PROV | rear end wall -> joint 0 |
 | TAIL_DRUM_R | 12.00 | PROV | tail servo cable drum radius |

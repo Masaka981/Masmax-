@@ -1,6 +1,6 @@
 # DragonDog stage 4: side-mounted shoulders, all knees backward, streamlined body, actuated continuum tail
 
-**Status:** development model. Every automated check passes (`cad/dragondog/out/validation.md`, see §8).
+**Status:** superseded in part by stage 5 (`05_STAGE5_ROUND_BODY_SHORT_HIPS.md`: round body, 608 pair in the station end wall, no cartridge, closed pods, electronics re-laid). The leg, shoulder and tail design below still applies.
 As before, print the tolerance coupon and measure the PROV values in `out/params.md` before printing structural parts.
 
 ![hero](../../cad/dragondog/out/renders/hero_head_left_tail_curled.png)

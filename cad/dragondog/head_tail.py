@@ -14,7 +14,7 @@ HEAD / NECK joint groups
 import math
 import cadquery as cq
 from params import *  # noqa: F401,F403
-from parts import box, zcyl, ycyl, plan_solid, CAP_SCREWS
+from parts import box, zcyl, ycyl, plan_solid, CAP_SCREWS, station_solid
 
 C = 0.3       # general printed-pocket clearance
 
@@ -134,7 +134,7 @@ def neck_mount():
     """One print: base plate on the front station cap (4 x M3 through the cap holes into the station inserts),
     yaw-servo housing and the lazy-susan tube the yaw yoke bears on."""
     x0, x1 = X_SV_BOT - STN_END_WALL, BODY_LEN / 2
-    plate = S(plan_solid(x0, x1, NECK_Z0, NECK_Z0 + 3.0))                                  # stage 4 body plan
+    plate = S(station_solid(x0, x1, NECK_Z0, NECK_Z0 + 3.0))                               # rounded body top
     ex0 = NECK_X + SG_C_X - SG_EAR_LEN / 2 - 3.0
     ex1 = NECK_X + SG_C_X + SG_EAR_LEN / 2 + 3.0
     hous = box(ex0, ex1, -9.0, 9.0, NECK_Z0, YAW_EAR_Z)
@@ -152,7 +152,7 @@ def neck_mount():
     for xx, yy in CAP_SCREWS:                                                              # cap screws M3 x 14
         m = m.cut(S(zcyl(M3_CLR, NECK_Z0 - 0.01, NECK_Z0 + 3.01, x=xx, y=yy)))
     m = m.cut(S(box(YAW_CASE_X[0] - 6.0, YAW_CASE_X[0] + 1.0, -4.0, 4.0, NECK_Z0 - 0.01, YAW_SV_Z0 + 2)))  # yaw cable
-    m = m.cut(S(box(X_SV_BOT + 12, x0 + 38, -6.0, 6.0, NECK_Z0 - 0.01, NECK_Z0 + 3.01)))   # head cable pass
+    m = m.cut(S(box(X_SV_BOT + 12, X_SV_BOT + 34, -6.0, 6.0, NECK_Z0 - 0.01, NECK_Z0 + 3.01)))   # head cable pass
     return m
 
 

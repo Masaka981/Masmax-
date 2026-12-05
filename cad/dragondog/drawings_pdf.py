@@ -44,7 +44,7 @@ REN = os.path.join(OUT, "renders")
 os.makedirs(REN, exist_ok=True)
 PDF = os.path.join(OUT, "DragonDog_CAD_Documentation.pdf")
 DATE = datetime.date.today().isoformat()
-REV = "D"          # A = stage 1, B = stage 2 (3-DOF legs), C = stage 3 (head + tail), D = stage 4
+REV = "E"          # A = stage 1, B = stage 2 (3-DOF legs), C = stage 3 (head + tail), D = stage 4, E = stage 5
 PLA = 1.24e-3
 
 
@@ -65,11 +65,11 @@ print("building model ...")
 B = {"station_F": S(legs.abd_station(False)), "station_R": S(legs.abd_station(True)),
      "cap_F": S(legs.abd_cap(False)), "cap_R": S(legs.abd_cap(True)), "tray": S(parts.tray()),
      "cover": S(parts.top_cover()), "ridge": S(parts.dorsal_ridge()), "pcb_clamp": S(parts.pcb_clamp()),
-     "rump": S(parts.rump_fairing())}
+     "rump": S(parts.rump_fairing()), "shelf": S(parts.elec_shelf())}
 cx = P.PCB_X0 + P.PCB_L / 2
 BODY = {"F_station": B["station_F"], "R_station": corner(B["station_R"], -1, 1), "F_cap": B["cap_F"],
         "R_cap": corner(B["cap_R"], -1, 1), "tray": B["tray"], "cover": B["cover"], "ridge": B["ridge"],
-        "rump": B["rump"],
+        "rump": B["rump"], "shelf": B["shelf"],
         "pcb_clamp_R": B["pcb_clamp"], "pcb_clamp_F": B["pcb_clamp"].mirror("YZ", basePointVector=(cx, 0, 0))}
 G0 = {1: legs.leg_groups(False), -1: legs.leg_groups(True)}
 
@@ -329,9 +329,9 @@ def bbox2(lines_):
 # =========================================================================== sheet framework
 PW, PH = landscape(A3)
 c = canvas.Canvas(PDF, pagesize=(PW, PH))
-c.setTitle("DragonDog - CAD documentation, stage 4")
+c.setTitle("DragonDog - CAD documentation, stage 5")
 c.setAuthor("DragonDog project (generated with Claude Code)")
-c.setSubject("Quadruped dragon robot: side shoulders, knees back, streamlined body, 2-DOF head, continuum tail")
+c.setSubject("Quadruped dragon robot: rounded barrel body, short housed hip joints, side shoulders, knees back, 2-DOF head, continuum tail")
 SHEETS = []
 SHEET_LIST = [("DD-000-00", "COVER SHEET AND DRAWING INDEX"), ("DD-100-01", "GENERAL ARRANGEMENT - HOME POSE"),
               ("DD-100-02", "PRESENTATION RENDERS"), ("DD-300-01", "HEAD AND NECK ASSEMBLY (2-DOF)"),
@@ -340,7 +340,7 @@ SHEET_LIST = [("DD-000-00", "COVER SHEET AND DRAWING INDEX"), ("DD-100-01", "GEN
               ("DD-210-01", "PART DRAWINGS - SHOULDER PODS (FRONT / REAR)"),
               ("DD-310-01", "PART DRAWINGS - NECK MOUNT, YAW YOKE"), ("DD-320-01", "PART DRAWINGS - HEAD HALVES"),
               ("DD-410-01", "PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)"),
-              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 4)"),
+              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 5)"),
               ("DD-900-02", "KINEMATICS, FRAMES AND SERVO MAPPING"),
               ("DD-900-01", "DESIGN VALIDATION AND PROVISIONAL VALUES")]
 INK = colors.Color(0.08, 0.10, 0.14)
@@ -413,7 +413,7 @@ def frame(title, number, scale="NTS", proj_sym=True, material="PLA (printed part
     field(x0, rows[0], "Units / tolerances", "mm  |  ISO 2768-m unless noted", 7.5)
     field(cols[0], rows[0], "Material", material, 7.2)
     field(cols[1], rows[0], "Drawing no.", number, 9, True)
-    field(cols[2], rows[0], "Revision", f"{REV}  (stage 4)", 9, True)
+    field(cols[2], rows[0], "Revision", f"{REV}  (stage 5)", 9, True)
     fs = 13
     while c.stringWidth(title, "Helvetica-Bold", fs) > 115 * mm:
         fs -= 0.5
@@ -712,7 +712,7 @@ c.drawString(DRAW_X0 + 4 * mm, DRAW_Y1 - 16 * mm, "DRAGONDOG")
 c.setFillColor(INK)
 c.setFont("Helvetica", 13)
 c.drawString(DRAW_X0 + 4 * mm, DRAW_Y1 - 24 * mm,
-             "Quadruped robotic dragon  |  CAD documentation set, revision D (stage 4)")
+             "Quadruped robotic dragon  |  CAD documentation set, revision E (stage 5)")
 image(R["hero"], DRAW_X0 + 2 * mm, DRAW_Y0 + 4 * mm, 255 * mm, DRAW_Y1 - DRAW_Y0 - 34 * mm, border=False)
 xr = DRAW_X0 + 262 * mm
 heading(xr, DRAW_Y1 - 10 * mm, "Robot at a glance")
@@ -796,7 +796,7 @@ gw, gh = (DRAW_X1 - DRAW_X0 - 6 * mm) / 2, (DRAW_Y1 - DRAW_Y0 - 14 * mm) / 2
 caps = [("hero", "Head 25 deg left / 10 deg up; tail curled up-left by its cables (75 % travel)"),
         ("rear", "Rear three-quarter, same pose: side shoulder pods, knees back"),
         ("side", "Right side, HOME: hip axes inside the body length, all four knees point backward"),
-        ("top", "Plan, same pose as the hero view: tapered streamlined body, dome and rump fairing")]
+        ("top", "Plan, same pose as the hero view: rounded barrel body, short housed abduction joints, rump")]
 for i, (kk, cap) in enumerate(caps):
     col, row = i % 2, i // 2
     x = DRAW_X0 + col * (gw + 6 * mm)
@@ -957,7 +957,7 @@ def lim_s(n_):
 
 
 lim = [["Joint", "Axis", "Servo", "Bearing", "Limits (deg)"],
-       ["theta1 abduction", f"X through (y {P.Y_A:.0f}, z {P.Z_A:.0f})", "MG996R in station", "2 x 608 cartridge",
+       ["theta1 abduction", f"X through (y {P.Y_A:.0f}, z {P.Z_A:.0f})", "MG996R in station", "2 x 608 in station end wall",
         lim_s("theta1")],
        ["theta2 hip pitch (+ back)", f"Y through x {P.X_H:.0f}", "MG996R flat in side pod", "608 outer cheek",
         lim_s("theta2")],
@@ -1070,7 +1070,7 @@ part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
             "3. Print segments knob up with supports under the fin, 3 walls, 50 % infill."])
 
 # =========================================================================== SHEET: BOM
-frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 4)", "DD-800-01", proj_sym=False)
+frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 5)", "DD-800-01", proj_sym=False)
 heading(DRAW_X0, DRAW_Y1 - 4 * mm, "Printed parts (PLA) - files in out/stl/ (L = left legs, R = right legs)")
 rows = [["File", "Qty", "g each (solid)", "Print size (mm)"]]
 for n_, q, g, sz in PP:

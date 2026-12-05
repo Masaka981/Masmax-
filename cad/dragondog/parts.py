@@ -80,9 +80,6 @@ def coupler():
         z = HIP_Z + HORN_HOLE_R * math.sin(math.radians(a))
         c = c.cut(ycyl(M2_CLR, Y_HORN, Y_CPL_END, x=x, z=z))
         c = c.cut(ycyl(4.0, Y_CPL_END - 1.6, Y_CPL_END, x=x, z=z))       # head counterbore
-    # neutral lock-pin hole (top, at neutral = thigh vertical)
-    lock_y = Y_WALL_OUT + CART_FLANGE_T / 2
-    c = c.cut(cq.Workplane("XY", origin=(0, lock_y, HIP_Z + CPL_D / 2 - 3.0)).circle(1.6).extrude(5))
     return c
 
 
@@ -90,26 +87,6 @@ def spacer():
     L = SHOULDER - PRELOAD
     y0 = Y_B1 + BRG_B + PRELOAD / 2
     return ycyl(BRG_INNER_LAND, y0, y0 + L, z=HIP_Z).cut(ycyl(SLEEVE_OD + 0.3, y0, y0 + L, z=HIP_Z))
-
-
-def cartridge():
-    """Two-608 bearing cartridge, flange-bolted to the hip station side wall."""
-    y_sp = Y_WALL_OUT - SPIGOT_L
-    y_fl = Y_WALL_OUT + CART_FLANGE_T
-    f = (cq.Workplane("XZ", origin=(0, y_fl, HIP_Z)).rect(CART_FLANGE, CART_FLANGE)
-         .extrude(CART_FLANGE_T).edges("|Y").fillet(4))
-    c = f.union(ycyl(SPIGOT_D, y_sp, Y_WALL_OUT, z=HIP_Z)).union(ycyl(CART_OD, Y_WALL_OUT, Y_CART_END, z=HIP_Z))
-    c = c.cut(ycyl(CPL_D + 1.5, y_sp, Y_B1, z=HIP_Z))                       # coupler clearance
-    c = c.cut(ycyl(FIT_BRG_BORE, Y_B1, Y_B1 + BRG_B, z=HIP_Z))              # inner 608 seat
-    c = c.cut(ycyl(BRG_OUTER_LAND, Y_B1 + BRG_B, Y_B2, z=HIP_Z))            # shoulder
-    c = c.cut(ycyl(FIT_BRG_BORE, Y_B2, Y_CART_END, z=HIP_Z))                # outer 608 seat
-    c = c.faces(">Y").edges("not %LINE").chamfer(0.4)                       # lead-in
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            c = c.cut(ycyl(M3_CLR, y_sp, y_fl, x=sx * CART_SCREW, z=HIP_Z + sz * CART_SCREW))
-    lock_y = Y_WALL_OUT + CART_FLANGE_T / 2                                  # lock pin through flange
-    c = c.cut(cq.Workplane("XY", origin=(0, lock_y, HIP_Z)).circle(1.6).extrude(CART_FLANGE / 2 + 1))
-    return c
 
 
 def bracket_hub_J():
@@ -124,151 +101,258 @@ def bracket_hub_J():
     return t
 
 
-# ----------------------------------------------------------------- printed: body
-def tray():
-    """Electronics spine, between the two stations. Body X coordinates."""
-    L2 = TRAY_LEN2 / 2
-    H = STN_H
-    t = box(-L2, L2, -Y_WALL_OUT, Y_WALL_OUT, 0, H).edges("|X and <Z").fillet(5.0)        # rounded belly
-    t = t.cut(box(-L2 + WALL, L2 - WALL, -Y_WALL_OUT + WALL, Y_WALL_OUT - WALL, WALL, H + 1))
-    for sx in (-1, 1):                                       # end-wall screw holes + cable openings
-        xw = sx * (L2 - WALL / 2)
-        for y in (-48, 48):
-            for z in (10, 50):
-                t = t.cut(cq.Workplane("YZ", origin=(xw - WALL, y, z)).circle(M3_CLR / 2).extrude(2 * WALL))
-        t = t.cut(box(xw - WALL, xw + WALL, -15, 15, WALL, 22))
-    for i in range(7):                                       # floor vents
-        x = -L2 + 20 + i * (TRAY_LEN2 - 40) / 6
-        t = t.cut(box(x - 2, x + 2, -30, 30, -1, WALL + 1))
-    # PCB: drop-in on two edge ledges, held by two clamp bars (no PCB holes needed).
-    x_p0 = PCB_X0
-    y_p0 = PCB_Y0
-    zg = WALL + PCB_UNDER
-    for ye in (y_p0, y_p0 + PCB_W - 3):
-        t = t.union(box(x_p0, x_p0 + PCB_L, ye, ye + 3, WALL, zg))
-    for xc in PCB_PILLAR_X:
-        for yc in PCB_PILLAR_Y:
-            t = t.union(box(xc - 3.5, xc + 3.5, yc - 3.5, yc + 3.5, WALL, zg + PCB_T))
-            t = t.cut(zcyl(INSERT_M3_HOLE, zg + PCB_T - INSERT_M3_DEPTH, zg + PCB_T + 1, x=xc, y=yc))
-    # 2 x buck converters standing on edge along the +Y wall (vertical = better convection,
-    # inductors face inward, vents above). Drop-in slotted posts.
-    yb = BUCK_PLANE_Y
-    for x0 in BUCK_X0:
-        t = t.union(box(x0, x0 + BUCK_L, yb - 1.5, yb + PCB_T + 1.5, WALL, WALL + 3))
-        t = t.cut(box(x0 - 0.5, x0 + BUCK_L + 0.5, yb - 0.2, yb + PCB_T + 0.2, WALL + 1, WALL + 4))
-        for xp, sx0, sx1 in ((x0 - 1, x0 - 0.5, x0 + 2.01), (x0 + BUCK_L + 1, x0 + BUCK_L - 2.01, x0 + BUCK_L + 0.5)):
-            t = t.union(box(xp - 3, xp + 3, yb - 3, Y_WALL_OUT - WALL, WALL, WALL + 1 + BUCK_W))
-            t = t.cut(box(sx0, sx1, yb - 0.2, yb + PCB_T + 0.2, WALL + 1, WALL + 2 + BUCK_W))
-    # HC-05 clip cradle at the front of the bay, away from the buck inductors
-    xh, yh = HC05_X0, HC05_Y0
-    cr = box(xh - 2, xh + HC05_W + 2, yh - 2, yh + HC05_L + 2, WALL, WALL + 8)
-    cr = cr.cut(box(xh, xh + HC05_W, yh, yh + HC05_L, WALL + 2, WALL + 9))
-    cr = cr.cut(box(xh + 3, xh + HC05_W - 3, yh + HC05_L - 1, yh + HC05_L + 3, WALL + 2, WALL + 9))  # pin/lead exit
-    t = t.union(cr)
-    # side cable channels (along each wall, above the floor)
-    return t
-
-
-# ----------------------------------------------------------------- stage 4: streamlined body envelope
-CAP_SCREWS = ((X_SV_BOT - STN_END_WALL + 3.0, 48.0), (X_SV_BOT - STN_END_WALL + 3.0, -48.0),
-              (BODY_LEN / 2 - 2.5, 13.0), (BODY_LEN / 2 - 2.5, -13.0))   # station cap screws, FL orientation (x > 0)
-# dorsal line: outer top of the back = STN_H + DOME_H(x) (withers highest, rump lowest)
-DOME = ((-TRAY_LEN2 / 2, 6.0), (-45.0, 10.0), (0.0, 11.5), (45.0, 13.0), (TRAY_LEN2 / 2, 6.0))
+# ----------------------------------------------------------------- stage 5: rounded (barrel) body envelope
+X_ST = BODY_LEN / 2 - STN_LEN              # station inner end |x| (tray end)
+ZC_ST = 32.0                               # section centre height in the stations
+CAP_SCREWS = ((X_ST + 3.0, 38.0), (X_ST + 3.0, -38.0),
+              (BODY_LEN / 2 - 2.5, 13.0), (BODY_LEN / 2 - 2.5, -13.0))  # station cap screws, FL orientation (x > 0)
+TRAY_SCREWS = ((38.0, 12.0), (-38.0, 12.0), (38.0, 52.0), (-38.0, 52.0))  # tray end wall -> station rear face (y, z)
+# dorsal line: outer top of the back = STN_H + dome_h(x) over the tray (withers highest)
+DOME = ((-TRAY_LEN2 / 2, 6.0), (-40.0, 10.0), (0.0, 11.5), (40.0, 13.0), (TRAY_LEN2 / 2, 6.0))
 DOME_T = 3.0
+RUMP = ((-BODY_LEN / 2, 2.0), (-132.0, 4.0), (-115.0, 6.5), (-93.0, 5.0), (-X_ST, 3.0))   # rump above the rear cap
+
+
+def _pw(tab, x):
+    for (x0, h0), (x1, h1) in zip(tab, tab[1:]):
+        if x0 <= x <= x1:
+            return h0 + (h1 - h0) * (x - x0) / (x1 - x0)
+    return tab[0][1] if x < tab[0][0] else tab[-1][1]
 
 
 def dome_h(x):
-    for (x0, h0), (x1, h1) in zip(DOME, DOME[1:]):
-        if x0 <= x <= x1:
-            return h0 + (h1 - h0) * (x - x0) / (x1 - x0)
-    return DOME[0][1] if x < DOME[0][0] else DOME[-1][1]
+    return _pw(DOME, x)
 
 
-def _ell_wire(x, hw, hh, zc):
-    if hw >= hh:
-        return cq.Wire.makeEllipse(hw, hh, cq.Vector(x, 0, zc), cq.Vector(1, 0, 0), cq.Vector(0, 1, 0))
-    return cq.Wire.makeEllipse(hh, hw, cq.Vector(x, 0, zc), cq.Vector(1, 0, 0), cq.Vector(0, 0, 1))
+def _sm(t):
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
 
 
-def dome_shell(secs, z0, t, x0, x1):
-    """Shell between an elliptic-section loft [(x, half-width, height above z0)] and the same loft lowered by t,
-    kept above z = z0 and between x0 and x1."""
-    outer = cq.Solid.makeLoft([_ell_wire(x, hw, hh, z0) for x, hw, hh in secs], True)
-    keep = cq.Solid.makeBox(x1 - x0, 200, 100, cq.Vector(x0, -100, z0))
-    sh = outer.cut(outer.translate(cq.Vector(0, 0, -t))).intersect(keep)
-    return sh, outer.intersect(keep)
+def narrow_x(rear):
+    """|x| range over which the station narrows from 52.5 to W_STN (room for the leg pods)."""
+    return (80.0, 88.0) if rear else (100.0, 108.0)
 
 
-def plan_solid(x0, x1, z0, z1, rear=False):
-    """Station plan (FL orientation, x > 0): full width 52.5 at the tray, narrowing to W_STN beside the leg pods,
-    rounded nose. rear=True narrows earlier (the rear pods reach further inboard)."""
-    xn0, xn1 = (100.0, 108.0) if not rear else (88.9, 91.0)
-    W, Wf = W_STN, Y_WALL_OUT
-    pts = [(x0, -Wf), (xn0, -Wf), (xn1, -W), (x1, -W), (x1, W), (xn1, W), (xn0, Wf), (x0, Wf)]
-    s = cq.Workplane("XY", origin=(0, 0, z0)).polyline(pts).close().extrude(z1 - z0)
-    return s.edges("|Z").edges(">X").fillet(12.0)
+def env_sec(x):
+    """Body section at world x: (half-width, centre z, lower half-height, upper half-height, n_lower, n_upper).
+    Each half is a superellipse |y/w|^n + |dz/h|^n = 1: n = 2 ellipse (round), large n = box with rounded corners.
+    Tray: round barrel (n ~3) in the middle, blending to the stations' n = 8 / 6 at its ends. Stations: corners
+    rounded as far as the standing abduction servos allow (n 8-10 low, 5-6 high)."""
+    ax = abs(x)
+    rear = x < 0
+    if ax >= X_ST - 1e-9:
+        xn0, xn1 = narrow_x(rear)
+        f = _sm((ax - xn0) / (xn1 - xn0))
+        w = Y_WALL_OUT - (Y_WALL_OUT - W_STN) * f
+        ztop = STN_H + CAP_T + (_pw(RUMP, x) if rear else 3.0)
+        n_lo = 8.0 + 2.0 * f
+        n_up = 6.0 - (1.0 * _sm((ax - X_ST) / 15.0) if rear else 0.0)
+        zc = ZC_ST
+    else:
+        t = _sm((X_ST - ax) / 35.0)
+        w = Y_WALL_OUT
+        ztop = STN_H + dome_h(x)
+        zc = ZC_ST + 2.0 * t
+        n_lo = 8.0 - 5.0 * t
+        n_up = 6.0 - 3.4 * t
+    return w, zc, zc, ztop - zc, n_lo, n_up
+
+
+def _sec_wire(x, dw=0.0, dh=0.0, dt=None, xe=None, npts=56):
+    """Closed spline of the body section evaluated at xe (default x), placed at x."""
+    w, zc, hl, hu, nl, nu = env_sec(x if xe is None else xe)
+    w, hl, hu = w - dw, hl - dh, hu - (dh if dt is None else dt)
+    pts = []
+    for i in range(npts):                       # polar parametrisation: even spacing round the corners
+        t = 2 * math.pi * (i + 0.5) / npts
+        c, s_ = math.cos(t), math.sin(t)
+        n = nu if s_ >= 0 else nl
+        h = hu if s_ >= 0 else hl
+        r = (abs(c / w) ** n + abs(s_ / h) ** n) ** (-1.0 / n)
+        pts.append(cq.Vector(x, r * c, zc + r * s_))
+    return cq.Wire.assembleEdges([cq.Edge.makeSpline(pts, periodic=True)])
+
+
+_ENV = {}
+_BRK = (80.0, 84.0, 88.0, 100.0, 104.0, 108.0, 115.0, 132.0)
+
+
+def envelope(x0, x1, dw=0.0, dh=0.0, dt=None, mirror=False):
+    """Loft of body sections between x0 < x1, shrunk by dw (sides) / dh (bottom) / dt (top; = dh if None).
+    mirror=True: sections of the rear body (evaluated at -x) placed at +x (rear station modelled FL-oriented)."""
+    key = (round(x0, 3), round(x1, 3), dw, dh, dt, mirror)
+    if key not in _ENV:
+        cand = set(_BRK) | {X_ST + 10, X_ST + 20, X_ST - 10, X_ST - 20, X_ST - 35}
+        cand |= {-v for v in cand}
+        brk = sorted({x0, x1} | {v for v in cand if x0 < v < x1})
+        station = min(abs(x0), abs(x1)) >= X_ST - 1e-6
+        xs = []
+        for a, b in zip(brk, brk[1:]):
+            step = 14.0
+            if station:                         # ruled loft: dense where the plan narrows, no overshoot
+                mid = (a + b) / 2
+                step = 2.0 if any(lo - 1 <= abs(mid) <= hi + 1 for lo, hi in (narrow_x(True), narrow_x(False))) \
+                    else 6.0
+            n = max(1, int(math.ceil((b - a) / step)))
+            xs += [a + (b - a) * i / n for i in range(n)]
+        xs.append(brk[-1])
+        wires = [_sec_wire(x, dw, dh, dt, xe=(-x if mirror else x)) for x in xs]
+        _ENV[key] = cq.Solid.makeLoft(wires, station)
+    return _ENV[key]
+
+
+def station_solid(x0, x1, z0, z1, rear=False):
+    """Station-zone body piece (FL orientation, x > 0): plan (narrowing, rounded nose) cut by the rounded section."""
+    lo = z0 - 1.0 if z0 <= 0.01 else z0                    # never coincide with the tangent bottom / top
+    hi = z1 + 1.0 if z1 >= STN_H + CAP_T + 2.9 else z1
+    pl = plan_solid(x0, x1, lo, hi, rear, grow=0.6).val()    # sides come from the envelope (no tangency)
+    E = envelope(-x1, -x0).mirror("YZ") if rear else envelope(x0, x1)
+    return cq.Workplane().add(pl.intersect(E))
+
+
+# ----------------------------------------------------------------- printed: body
+def tray():
+    """Electronics spine between the two stations (body X). Stage 5: round barrel section (dog chest / belly),
+    3 mm wall, PCB centred on raised ledges, shelf rails for the buck converters + HC-05 shelf."""
+    L2 = TRAY_LEN2 / 2
+    H = STN_H
+    E0 = envelope(-L2, L2)
+    t = E0.intersect(box(-L2, L2, -60, 60, -1, H).val())
+    t = t.cut(envelope(-L2 + WALL, L2 - WALL, WALL, WALL).intersect(box(-L2, L2, -60, 60, -1, H + 1).val()))
+    t = cq.Workplane().add(t)
+    zg = WALL + PCB_UNDER + PCB_LIFT
+    adds = []
+    x_p0, y_p0 = PCB_X0, PCB_Y0
+    for ye in (y_p0, y_p0 + PCB_W - 3):                                  # PCB edge ledges
+        adds.append(box(x_p0, x_p0 + PCB_L, ye, ye + 3, 0.5, zg))
+    for xc in PCB_PILLAR_X:
+        for yc in PCB_PILLAR_Y:
+            adds.append(box(xc - 3.5, xc + 3.5, yc - 3.5, yc + 3.5, 0.5, zg + PCB_T))
+    zr = SHELF_Z - SHELF_T
+    for sy in (-1, 1):                                                   # shelf rails along both walls
+        adds.append(box(-L2 + 2, L2 - 2, sy * 44.0 if sy > 0 else -60.0, 60.0 if sy > 0 else -44.0, zr - 6.0, zr))
+    add = cq.Compound.makeCompound([a_.val() for a_ in adds]).fuse().intersect(E0)
+    t = t.val().fuse(add)
+    tools = []
+    for xc in PCB_PILLAR_X:
+        for yc in PCB_PILLAR_Y:
+            tools.append(zcyl(INSERT_M3_HOLE, zg + PCB_T - INSERT_M3_DEPTH, zg + PCB_T + 1, x=xc, y=yc))
+    for xs_, ys_ in SHELF_SCREWS:
+        tools.append(zcyl(INSERT_M3_HOLE, zr - INSERT_M3_DEPTH, zr + 0.01, x=xs_, y=ys_))
+    for sx in (-1, 1):                                       # end-wall screw holes + cable openings
+        xw = sx * (L2 - WALL / 2)
+        for y, z in TRAY_SCREWS:
+            tools.append(cq.Workplane("YZ", origin=(xw - WALL, y, z)).circle(M3_CLR / 2).extrude(2 * WALL))
+        tools.append(box(xw - WALL, xw + WALL, -15, 15, WALL + 1, 22))
+    for i in range(7):                                       # floor vents
+        x = -L2 + 18 + i * (TRAY_LEN2 - 36) / 6
+        tools.append(box(x - 2, x + 2, -22, 22, -1, WALL + 3))
+    t = t.cut(cq.Compound.makeCompound([x_.val() for x_ in tools])).fix()
+    return cq.Workplane().add(t)
+
+
+SHELF_X = (-62.0, 62.0)
+SHELF_SCREWS = ((-56.0, 46.5), (-56.0, -46.5), (56.0, 46.5), (56.0, -46.5))
+
+
+def elec_shelf():
+    """Drop-in shelf above the PCB: both XL4015 bucks lying side by side (vents in the cover above them) and the HC-05
+    cradle; 4 x M3 into the tray rails. Print flat."""
+    z0 = SHELF_Z - SHELF_T
+    sh = envelope(SHELF_X[0], SHELF_X[1], WALL + 0.4, WALL + 0.4).intersect(
+        box(SHELF_X[0], SHELF_X[1], -60, 60, z0, SHELF_Z).val())
+    sh = cq.Workplane().add(sh)
+    for xs_, ys_ in SHELF_SCREWS:
+        sh = sh.cut(zcyl(M3_CLR, z0 - 1, SHELF_Z + 1, x=xs_, y=ys_))
+    for x0, y0 in BUCK_XY:                                    # 4 standoffs per buck (M3 self-tap, PROV hole pattern)
+        for px in (x0 + 3.0, x0 + BUCK_L - 3.0):
+            for py in (y0 + 3.0, y0 + BUCK_W - 3.0):
+                sh = sh.union(zcyl(6.5, SHELF_Z - 0.01, SHELF_Z + 5.0, x=px, y=py))
+                sh = sh.cut(zcyl(2.6, SHELF_Z - 2.0, SHELF_Z + 5.01, x=px, y=py))
+        for i in range(4):                                    # cooling slots under the buck
+            xx = x0 + 10 + i * 10
+            sh = sh.cut(box(xx, xx + 4, y0 + 7, y0 + BUCK_W - 7, z0 - 1, SHELF_Z + 1))
+    xh, yh = HC05_X0, HC05_Y0                                 # HC-05 clip cradle
+    cr = box(xh - 2, xh + HC05_L + 2, yh - 2, yh + HC05_W + 2, SHELF_Z - 0.01, SHELF_Z + 6)
+    cr = cr.cut(box(xh, xh + HC05_L, yh, yh + HC05_W, SHELF_Z + 1.5, SHELF_Z + 7))
+    cr = cr.cut(box(xh + HC05_L - 1, xh + HC05_L + 3, yh + 3, yh + HC05_W - 3, SHELF_Z + 1.5, SHELF_Z + 7))
+    sh = sh.union(cr)
+    for xx in (-4.0, 50.0):                                   # cable passes to the PCB
+        sh = sh.cut(box(xx, xx + 8, -18, 18, z0 - 1, SHELF_Z + 1))
+    return sh
 
 
 def top_cover():
-    """Domed back cover (stage 4: streamlined dorsal line) with the stage-1 lip, buck ribs, vents and ridge slots."""
+    """Rounded back cover: the upper part of the barrel section over the tray (3 mm), with a lip that drops
+    into the tray walls, vents over the bucks and slots for the dorsal ridge."""
     L2 = TRAY_LEN2 / 2
-    secs = [(x, Y_WALL_OUT, dome_h(x)) for x in (-L2, -45.0, 0.0, 45.0, L2)]
-    c, _ = dome_shell(secs, STN_H, DOME_T, -L2, L2)
-    c = cq.Workplane().add(c)
-    lip = box(-L2 + WALL + 0.3, L2 - WALL - 0.3, -Y_WALL_OUT + WALL + 0.3, Y_WALL_OUT - WALL - 0.3, STN_H - 3,
-              STN_H + 0.01)
-    lip = lip.cut(box(-L2 + 2 * WALL, L2 - 2 * WALL, -Y_WALL_OUT + 2 * WALL, Y_WALL_OUT - 2 * WALL, STN_H - 4,
-                      STN_H + 1))
-    c = c.union(lip)
-    for i in range(9):                                        # vents over the bucks
-        x = -L2 + 15 + i * 13
-        c = c.cut(box(x, x + 4, 14, 40, STN_H - 1, STN_H + 20))
-    for x0 in BUCK_X0:                                        # hold-down ribs over the bucks
-        c = c.union(box(x0 + 5, x0 + BUCK_L - 5, BUCK_PLANE_Y - 0.5, BUCK_PLANE_Y + PCB_T + 0.5,
-                        WALL + 2 + BUCK_W + 0.5, STN_H + 1.0))
+    keep = box(-L2, L2, -60, 60, STN_H, STN_H + 40).val()
+    c = envelope(-L2, L2).intersect(keep).cut(envelope(-L2, L2, DOME_T, DOME_T))
+    lip = (envelope(-L2 + WALL + 0.3, L2 - WALL - 0.3, WALL + 0.3, WALL + 0.3)
+           .cut(envelope(-L2 + WALL + 0.3, L2 - WALL - 0.3, WALL + 2.8, WALL + 2.8))
+           .intersect(box(-L2, L2, -60, 60, STN_H - 3, STN_H + 0.01).val()))
+    c = cq.Workplane().add(c.fuse(lip).clean())
+    for i in range(8):                                        # vents over the bucks
+        x = BUCK_XY[0][0] + 3 + i * 6
+        for y0, y1 in ((6.0, 27.0), (-27.0, -6.0)):
+            c = c.cut(box(x, x + 3.5, y0, y1, STN_H - 1, STN_H + 30))
     for x in RIDGE_TAB_X:                                     # slots for the separate dorsal ridge
-        c = c.cut(box(x - 6, x + 6, -2.1, 2.1, STN_H - 1, STN_H + 20))
+        c = c.cut(box(x - 6, x + 6, -2.1, 2.1, STN_H - 1, STN_H + 30))
     return c
 
 
 def dorsal_ridge():
-    """Dragon dorsal spikes riding on the dome crest (separate part, keeps the cover support-free).
+    """Dragon dorsal spikes riding on the cover crest (separate part, keeps the cover support-free).
     Tabs push into the cover slots; print lying on its side."""
     L2 = TRAY_LEN2 / 2
     xs = [-L2 + 8 + i * (TRAY_LEN2 - 16) / 24 for i in range(25)]
-    top = [(x, STN_H + dome_h(x) + 0.4) for x in xs]
+    top = [(x, STN_H + dome_h(x) + 0.8) for x in xs]
     spine = [(x, z + 3.0) for x, z in top] + [(x, z) for x, z in reversed(top)]
     r = cq.Workplane("XZ", origin=(0, 2, 0)).polyline(spine).close().extrude(4)
     for x in RIDGE_TAB_X:
         zt = STN_H + dome_h(x)
         r = r.union(box(x - 5.9, x + 5.9, -2, 2, zt - DOME_T, zt + 0.5))
-        h = 14.0 + 3.0 * (x + 60) / 120
+        h = 14.0 + 3.0 * (x + 50) / 100
         spike = (cq.Workplane("XZ", origin=(0, 2, 0))
-                 .polyline([(x - 11, zt + 2.5), (x + 9, zt + 2.5), (x - 7, zt + 2.5 + h)])
+                 .polyline([(x - 10, zt + 2.5), (x + 8, zt + 2.5), (x - 6, zt + 2.5 + h)])
                  .close().extrude(4))
         r = r.union(spike)
     return r
 
 
 def rump_fairing():
-    """Streamlined rump over the rear station cap (world frame, x < 0); clamped by the 4 rear cap screws."""
-    x0, x1 = -(BODY_LEN / 2), -(X_SV_BOT - STN_END_WALL)
+    """Rump over the rear station cap (world frame, x < 0): the top of the barrel section above the cap, 2.5 mm
+    shell, closed at the tail end; clamped by the 4 rear cap screws."""
+    x0, x1 = -(BODY_LEN / 2), -X_ST
     z0 = STN_H + CAP_T
-    secs = [(x0 + 0.5, 26.0, 1.0), (x0 + 8.0, 42.0, 4.0), (-115.0, W_STN, 6.5), (-93.0, W_STN + 1.0, 5.0),
-            (x1, Y_WALL_OUT, 3.0)]
-    sh, solid = dome_shell(secs, z0, 2.5, x0, x1)
+    keep = box(x0, x1, -60, 60, z0, z0 + 30).val()
+    E = envelope(x0, x1)
+    solid = E.intersect(keep)
+    sh = solid.cut(envelope(x0 + 2.5, x1 + 0.01, 2.5, 2.5))
     foot = plan_solid(-x1, -x0, z0 - 1, z0 + 30, rear=True).val().mirror("YZ")
     sh = sh.intersect(foot)
+    solid = solid.intersect(foot)
     for xs, ys in CAP_SCREWS:
         boss = zcyl(8.0, z0, z0 + 20, x=-xs, y=ys).val().intersect(solid)
         sh = sh.fuse(boss).cut(zcyl(M3_CLR, z0 - 1, z0 + 21, x=-xs, y=ys).val())
     return sh.clean()
 
 
+def plan_solid(x0, x1, z0, z1, rear=False, grow=0.0):
+    """Station plan (FL orientation, x > 0): full width 52.5 at the tray, narrowing to W_STN beside the leg pods,
+    rounded nose. rear=True narrows earlier (the rear pods reach further inboard)."""
+    xn0, xn1 = narrow_x(rear)
+    W, Wf = W_STN + grow, Y_WALL_OUT + grow
+    pts = [(x0, -Wf), (xn0, -Wf), (xn1, -W), (x1, -W), (x1, W), (xn1, W), (xn0, Wf), (x0, Wf)]
+    s = cq.Workplane("XY", origin=(0, 0, z0)).polyline(pts).close().extrude(z1 - z0)
+    return s.edges("|Z").edges(">X").fillet(12.0)
+
+
 def pcb_clamp():
     """Clamp bar pressing one short edge of the PCB (print 2)."""
     xc = PCB_PILLAR_X[0]
-    zg = WALL + PCB_UNDER + PCB_T
+    zg = WALL + PCB_UNDER + PCB_LIFT + PCB_T
     y0, y1 = PCB_PILLAR_Y[0] - 3.5, PCB_PILLAR_Y[1] + 3.5
     b = box(xc - 3.5, PCB_X0 + 2.5, y0, y1, zg, zg + 3)
     for yc in PCB_PILLAR_Y:

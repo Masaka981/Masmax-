@@ -16,7 +16,7 @@ P.beta = 175.000;  % knee parallelogram: shank crank angle from shank axis
 P.legs = {'FL','FR','RL','RR'};
 P.sign = [1 1; 1 -1; -1 1; -1 -1];
 % joint limits [min max] (deg), from the CAD collision sweep (out/joint_limits.md)
-P.lim = [-40 30; -25 130; -130 -20];
+P.lim = [-40 25; -35 130; -130 -20];
 P.home  = [0.0 40.0 -80.0];   % CAD reference pose
 P.stand = [-15 40 -80];                % recommended standing pose (lower servo torque)
 % head (2 x SG90): yaw about +Z through x = neck_x, pitch (+ = nose up) about Y through (pitch_x, pitch_z)
