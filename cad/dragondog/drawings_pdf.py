@@ -365,7 +365,7 @@ SHEET_LIST = [("DD-000-00", "COVER SHEET AND DRAWING INDEX"), ("DD-100-01", "GEN
               ("DD-460-01", "TAIL CABLE ROUTING AND DRUM WINDING"),
               ("DD-200-01", "LEG ASSEMBLY, FRONT LEFT (3-DOF, KNEE BACK)"),
               ("DD-250-01", "EXPLODED VIEW - LEG (FRONT LEFT), PART NUMBERS"),
-              ("DD-260-01", "MG996R MOUNTING (4 EAR HOLES) AND M3 NUT TRAPS"),
+              ("DD-260-01", "MG996R 4-HOLE MOUNTS, M3 NUT TRAPS"),
               ("DD-210-01", "PART DRAWINGS - SHOULDER PODS (FRONT / REAR)"),
               ("DD-310-01", "PART DRAWINGS - NECK MOUNT, YAW YOKE"), ("DD-320-01", "PART DRAWINGS - HEAD HALVES"),
               ("DD-410-01", "PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)"),
@@ -1348,11 +1348,11 @@ exploded_sheet("EXPLODED VIEW - LEG (FRONT LEFT), PART NUMBERS", "DD-250-01", LX
 
 # =========================================================================== stage 6: MG996R mounting + nut traps
 print("sheet MG996R mounting ...")
-frame("MG996R MOUNTING (4 EAR HOLES) AND M3 NUT TRAPS", "DD-260-01", scale="2:1 (servo)",
+frame("MG996R 4-HOLE MOUNTS, M3 NUT TRAPS", "DD-260-01", scale="2:1 (servo)",
       notes=["NOTES: 1. Servo dimensions from the two supplied MG996R drawings (case 40-40.8 x 20, ears 52.8-53.4, holes 47.8-48.2 x "
              "9.9-10.2, d4.4, ear 2.5 thick, ear underside 26.5-26.7 above the case bottom).",
-             "2. All 12 MG996R are now fixed through all 4 ear holes with M3 screws + M3 nuts (stage 5 used 2 inserts / a slot). "
-             "Printed holes d3.4: with the d4.4 ear holes the screws float +/-0.5 mm, enough for the 47.8-48.2 pitch spread.",
+             "2. All 12 MG996R are now fixed through all 4 ear holes with M3 screws + M3 nuts (stage 5 used 2 inserts / a slot).",
+             "   Printed holes d3.4: with the d4.4 ear holes the screws float +/-0.5 mm, enough for the 47.8-48.2 pitch spread.",
              "3. Nut traps: hex pockets AF 5.8 and side slots 5.8 x 2.7 (PROV) - print the coupon DD-900-10 and adjust M3_TRAP_AF / M3_TRAP_T."])
 # --- dimensioned servo (2:1), drawn from the parameters
 k2 = 0.5
@@ -1429,9 +1429,9 @@ fs = [["Joint", "Screw (DD-B16)", "Nut (DD-B17) / trap", "Where the nut goes", "
       ["Station cap", "M3x14 (front, rear inner) / M3x16 (rear outer)", "slots at z 55", "inner pair from the tray-side face, outer pair from the recess", "8 + 8"],
       ["Tray -> station", "M3x8", "hex pocket 3.5 deep", "servo side of the rear wall (before the servo)", "8 + 8"],
       ["PCB clamps / shelf / bucks", "M3x10 / M3x8 / M3x10", "side slots / rail slots / pockets", "pillars, tray rails, under the shelf", "4 + 4 + 8"],
-      ["Total", "96 M3 screws", "96 M3 nuts", "no heat-set inserts", ""],
       ["Head halves / pivot", "M3x10 / M3x16 button", "hex pockets", "inner end of the bosses", "3 + 1"],
-      ["Tail mount", "M3x10", "slots in the 6 mm flange", "from the flange side edges", "4"]]
+      ["Tail mount", "M3x10", "slots in the 6 mm flange", "from the flange side edges", "4"],
+["Total", "96 M3 screws", "96 M3 nuts", "no heat-set inserts", ""]]
 y_ = table(fs, xr0, DRAW_Y1 - 106 * mm, [30 * mm, 30 * mm, 46 * mm, 106 * mm, 20 * mm])
 para("<b>Still not M3:</b> M6 at the 12 pivot bolts (abduction, hip, knee: structural, through the 608s); M2 for the "
      "servo-horn screws (the stock MG996R / SG90 horns have M2-size holes) and for the SG90 / MG90S ear screws (their ears "

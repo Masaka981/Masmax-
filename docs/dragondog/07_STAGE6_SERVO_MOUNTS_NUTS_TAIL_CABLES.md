@@ -118,12 +118,30 @@ The winding steps are on sheet DD-460-01.
 
 ## 6. Validation
 
-Full build result: see `cad/dragondog/out/validation.md`. It covers:
-- CAD vs FK;
-- static interference of every part pair, including all new screws, nuts and ear bars;
-- leg, head and tail joint sweeps;
-- the new tail-cable section (cables clear of everything outside their grooves and holes, straight and at the curl
-  limit in 8 directions; cable travel within the drum wrap);
-- electronics packaging, mass and torque.
+Full build (`build.py`, about 4 h 10 min): **every check passes (FAIL = 0)**. Details: `cad/dragondog/out/validation.md`.
+
+- **CAD vs FK:** 0.0000 mm error at all four feet, the head and the tail.
+- **Static interference at HOME:** 192 bodies and 18 332 pairs, including all 96 M3 screws, the nuts, the 8 ear bars, the
+  cables, the eyelet and the liners. Result: **0 intersections**.
+- **Joint limits:** sweeps plus all 27 (min, HOME, max) corners, front and rear leg. **Flag, changed from stage 5:**
+
+  | Joint | Stage 5 | Stage 6 | Why |
+  |---|---|---|---|
+  | θ1 | −40…30 | −40…30 | unchanged |
+  | θ2 | −35…130 | **−30…130** | the sweep finds the first contact (pod group vs thigh) at −40°; with the 5° margin the limit is −30 |
+  | θ3 | −130…−20 | **−135…−20** | the thigh is now clear to −140° |
+
+  STAND (−15, 40, −80) and HOME stay inside. The walking box (60/60) and single-leg lift still pass. Updated in
+  `kinematics.py` and `matlab/dragondog_params.m`.
+- **Head:** 156/156 poses clear, and clear of the front legs at their limit corners.
+- **Tail:** the curl limits are the same as stage 5 (up/down 100 %, left/right 70 %, diagonals down 80 % / up 50 %).
+- **Tail cables:** 0 contacts, straight and at the curl limit in all 8 directions. Each cable stays clear of everything
+  except its own groove, anchor hole, eyelet, liner and segment holes.
+- **Cable travel:**
+  - pay-out up to 18.2 mm, against 36.4 mm allowed;
+  - take-up up to 18.1 mm, against 28.3 mm allowed;
+  - zero-pose wrap 200°.
+- **Packaging:** the PCB, both XL4015 and the HC-05 still fit.
+- **Torque:** the head and tail servos are within their limits.
 
 Joint limits: `out/joint_limits.md`.

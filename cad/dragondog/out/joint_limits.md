@@ -3,8 +3,8 @@
 | joint | min | max |
 |---|---|---|
 | theta1 | -40 | 30 |
-| theta2 | -35 | 130 |
-| theta3 | -130 | -20 |
+| theta2 | -30 | 130 |
+| theta3 | -135 | -20 |
 | head yaw | -45 | 45 |
 | head pitch | -30 | 25 |
 | each tail joint (wedge stop, any direction) | 0 | 16 |

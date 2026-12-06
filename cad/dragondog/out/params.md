@@ -13,12 +13,15 @@
 | BRG_INNER_LAND | 11.00 | PROV | max OD of parts touching the inner race only |
 | BRG_OUTER_LAND | 19.00 | PROV | housing shoulder ID: touches outer race only |
 | SV_L | 40.70 | STD | case length (M1) |
-| SV_W | 19.70 | STD | case width (M1) |
+| SV_W | 20.00 | STD | case width (user drawings: 20) |
 | SV_H_CASE | 37.00 | PROV | case bottom -> case top (M2) |
 | SV_H_SPLINE | 42.90 | STD | case bottom -> spline top (M3) |
-| SV_EAR_LEN | 54.50 | STD | overall length across ears (M4) |
-| SV_EAR_T | 2.50 | PROV | ear thickness (M4) |
-| SV_EAR_Z | 27.00 | PROV | case bottom -> ear underside (M4) |
+| SV_EAR_LEN | 53.40 | STD | overall length across ears (user drawing 2: 53.4; drawing 1: 52.8) |
+| SV_EAR_T | 2.50 | STD | ear thickness (user drawing 2) |
+| SV_EAR_Z | 26.70 | STD | case bottom -> ear underside (user drawing 2: 26.7; drawing 1: 26.5) |
+| SV_HOLE_L | 48.00 | STD | ear hole pitch along the case (drawings 47.8 / 48.2 -> mount holes slotted +/-0.4) |
+| SV_HOLE_W | 10.00 | STD | ear hole pitch across the case (drawings 10.2 / 9.9) |
+| SV_HOLE_D | 4.40 | STD | ear hole diameter (drawing 2); fixed with M3 screws + nuts |
 | SV_SPLINE_OFF | 10.00 | PROV | spline centre -> nearest case end (M6) |
 | HORN_D | 24.00 | PROV | round disc horn diameter (M8) |
 | HORN_ABOVE_SPLINE | 2.00 | PROV | horn outer face above spline top (M8) |
@@ -32,8 +35,12 @@
 | HIP_BOLT_L | 30.00 | PROV | hip bolt: M6x30 ISO 4017 (fully threaded OK) |
 | SLEEVE_OD | 8.00 | PROV | 8 mm OD metal tube = true bearing seat (ID >= 6.1) |
 | SLEEVE_ID | 6.20 | PROV | tube ID |
-| INSERT_M3_HOLE | 4.00 | PROV | M3 heat-set insert hole (coupon) |
-| INSERT_M3_DEPTH | 4.60 | PROV | M3x4 heat-set insert hole depth |
+| M3_NUT_AF | 5.50 | STD | ISO 4032 M3 nut across flats |
+| M3_NUT_H | 2.40 | STD | ISO 4032 M3 nut height |
+| M3_TRAP_AF | 5.80 | PROV | printed M3 nut trap across flats (coupon) |
+| M3_TRAP_T | 2.70 | PROV | printed M3 nut trap / slot thickness (coupon) |
+| M3_HEAD_D | 5.50 | STD | M3 socket head diameter (ISO 4762) |
+| M3_HEAD_H | 3.00 | STD | M3 socket head height |
 | M3_CLR | 3.40 | STD | M3 clearance hole |
 | M2_CLR | 2.20 | STD | M2 clearance hole |
 | FIT_BRG_BORE | 22.10 | PROV | CAD bore for 608 press fit - set from coupon |
@@ -75,11 +82,11 @@
 | STATION_H | 40.00 | PROV |  |
 | POCKET_CLR | 0.20 | PROV | servo pocket per-side clearance |
 | STN_END_WALL | 6.00 | PROV | station inner end wall (stage 5: holds tray and cap inserts clear of the servo pockets) |
-| ST_X_FRONT | 22.90 | DERIVED | station local: axis -> outer end face |
-| ST_X_BACK | 43.60 | DERIVED | station local: axis -> inner end face |
-| STATION_LEN | 66.50 | DERIVED |  |
-| HIP_X | 117.10 | DERIVED | hip axis x (front +, rear -) |
-| TRAY_LEN | 147.00 | DERIVED |  |
+| ST_X_FRONT | 22.35 | DERIVED | station local: axis -> outer end face |
+| ST_X_BACK | 43.05 | DERIVED | station local: axis -> inner end face |
+| STATION_LEN | 65.40 | DERIVED |  |
+| HIP_X | 117.65 | DERIVED | hip axis x (front +, rear -) |
+| TRAY_LEN | 149.20 | DERIVED |  |
 | CAP_T | 3.00 | PROV | station top cap |
 | HUB_D | 34.00 | PROV |  |
 | KNEE_BOSS_D | 16.00 | PROV |  |
@@ -121,12 +128,12 @@
 | KNEE_HEAD_H | 6.00 | STD | ISO 4762 M6 socket head height |
 | D_KS_NEAR | 24.50 | PROV | knee-servo case end distance from hip axis (clearance) |
 | D_KS | 34.50 | DERIVED | knee-servo axis distance from hip axis |
-| YK0 | 75.40 | DERIVED | knee servo case bottom y (ears on thigh inner face) |
-| Y_KHORN | 120.30 | DERIVED | knee horn outer face |
+| YK0 | 75.70 | DERIVED | knee servo case bottom y (ears on thigh inner face) |
+| Y_KHORN | 120.60 | DERIVED | knee horn outer face |
 | CRANK_T | 3.50 | PROV |  |
 | CRANK_R | 16.00 | PROV | parallelogram crank radius (servo and shank) |
 | BETA | 175.00 | PROV | shank crank angle from shank axis (deg) |
-| Y_CPL0 | 124.30 | DERIVED | coupler inner face |
+| Y_CPL0 | 124.60 | DERIVED | coupler inner face |
 | COUPLER_T | 4.00 | PROV |  |
 | L2 | 75.00 | GIVEN | thigh: hip-pitch axis -> knee axis |
 | L3 | 80.00 | PROV | shank: knee axis -> foot centre (M13) |
