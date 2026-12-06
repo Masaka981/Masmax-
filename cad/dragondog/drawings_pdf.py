@@ -38,13 +38,16 @@ import legs  # noqa: E402
 import kinematics as K  # noqa: E402
 import head_tail as H  # noqa: E402
 import tail as T  # noqa: E402
+import partnumbers as PN  # noqa: E402
+import exploded as EXP  # noqa: E402
+import release as REL  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
 REN = os.path.join(OUT, "renders")
 os.makedirs(REN, exist_ok=True)
 PDF = os.path.join(OUT, "DragonDog_CAD_Documentation.pdf")
 DATE = datetime.date.today().isoformat()
-REV = "E"          # A = stage 1, B = stage 2 (3-DOF legs), C = stage 3 (head + tail), D = stage 4, E = stage 5
+REV = "F"          # A..D = stages 1-4, E = stage 5, F = stage 5 release (part numbers, exploded views, carrot)
 PLA = 1.24e-3
 
 
@@ -124,28 +127,11 @@ for ln in open(os.path.join(OUT, "joint_limits.md")).read().splitlines():
 print("model ready")
 
 # =========================================================================== shaded renders (VTK, offscreen)
-GREEN, GREEN2 = (0.13, 0.40, 0.27), (0.20, 0.50, 0.34)
-GREY, DARK, METAL, BRASS, BRONZE = (0.36, 0.38, 0.40), (0.07, 0.07, 0.08), (0.74, 0.75, 0.78), (0.80, 0.60, 0.28), \
-    (0.72, 0.52, 0.20)
+METAL, BRASS = REL.METAL, REL.BRASS     # colour scheme shared with the release (carrot body, grey legs)
 
 
 def colour(name):
-    n = name.lower()
-    if "servo" in n:
-        return DARK
-    if any(k in n for k in ("608", "bolt", "nut", "nyloc", "washer", "pin", "screw")):
-        return METAL
-    if any(k in n for k in ("sleeve", "bush")):
-        return BRASS
-    if "foot" in n or "horn" in n:
-        return (0.12, 0.12, 0.12)
-    if "ridge" in n or "drum" in n:
-        return BRONZE
-    if n.startswith(("head_", "tail_", "neck_", "yaw_")) or "head_l" in n or "head_r" in n:
-        return GREEN2
-    if any(k in n for k in ("station", "cap", "tray", "cover", "clamp", "rump", "cassette")):
-        return GREEN
-    return GREY
+    return REL.colour_of(name)
 
 
 def render(items, fname, d, size=(2400, 1500), zoom=1.0, up=(0, 0, 1), edges=True):
@@ -334,9 +320,15 @@ c.setAuthor("DragonDog project (generated with Claude Code)")
 c.setSubject("Quadruped dragon robot: rounded barrel body, short housed hip joints, side shoulders, knees back, 2-DOF head, continuum tail")
 SHEETS = []
 SHEET_LIST = [("DD-000-00", "COVER SHEET AND DRAWING INDEX"), ("DD-100-01", "GENERAL ARRANGEMENT - HOME POSE"),
-              ("DD-100-02", "PRESENTATION RENDERS"), ("DD-300-01", "HEAD AND NECK ASSEMBLY (2-DOF)"),
+              ("DD-100-02", "PRESENTATION RENDERS"),
+              ("DD-100-03", "EXPLODED VIEW - COMPLETE ROBOT, SUB-ASSEMBLIES"),
+              ("DD-150-01", "EXPLODED VIEW - BODY / CHASSIS, PART NUMBERS"),
+              ("DD-300-01", "HEAD AND NECK ASSEMBLY (2-DOF)"),
+              ("DD-350-01", "EXPLODED VIEW - HEAD AND NECK, PART NUMBERS"),
               ("DD-400-01", "TAIL ASSEMBLY (2-AXIS CABLE-DRIVEN CONTINUUM)"),
+              ("DD-450-01", "EXPLODED VIEW - TAIL AND TAIL DRIVE, PART NUMBERS"),
               ("DD-200-01", "LEG ASSEMBLY, FRONT LEFT (3-DOF, KNEE BACK)"),
+              ("DD-250-01", "EXPLODED VIEW - LEG (FRONT LEFT), PART NUMBERS"),
               ("DD-210-01", "PART DRAWINGS - SHOULDER PODS (FRONT / REAR)"),
               ("DD-310-01", "PART DRAWINGS - NECK MOUNT, YAW YOKE"), ("DD-320-01", "PART DRAWINGS - HEAD HALVES"),
               ("DD-410-01", "PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)"),
@@ -344,7 +336,7 @@ SHEET_LIST = [("DD-000-00", "COVER SHEET AND DRAWING INDEX"), ("DD-100-01", "GEN
               ("DD-900-02", "KINEMATICS, FRAMES AND SERVO MAPPING"),
               ("DD-900-01", "DESIGN VALIDATION AND PROVISIONAL VALUES")]
 INK = colors.Color(0.08, 0.10, 0.14)
-ACC = colors.Color(0.10, 0.36, 0.25)
+ACC = colors.Color(0.78, 0.37, 0.05)          # burnt carrot accent
 DIMC = colors.Color(0.05, 0.25, 0.55)
 st_small = ParagraphStyle("s", fontName="Helvetica", fontSize=7.2, leading=8.6, textColor=INK)
 st_body = ParagraphStyle("b", fontName="Helvetica", fontSize=8.6, leading=11.2, textColor=INK)
@@ -630,7 +622,7 @@ def table(data, x, ytop, widths, head=True, style=st_small, zebra=True, extra=No
     if zebra:
         for i in range(1 if head else 0, len(data)):
             if i % 2 == 0:
-                ts.append(("BACKGROUND", (0, i), (-1, i), colors.Color(0.94, 0.96, 0.95)))
+                ts.append(("BACKGROUND", (0, i), (-1, i), colors.Color(0.995, 0.95, 0.90)))
     ts += extra or []
     t.setStyle(TableStyle(ts))
     w, h = t.wrapOn(c, sum(widths), 1000)
@@ -693,8 +685,8 @@ def printed_parts():
     rows = []
     sec = open(os.path.join(OUT, "validation.md")).read().split("## 7.")[1]
     for ln in sec.splitlines():
-        m = re.match(r"\| (\w+) \| (\d+) \| ([\d.]+) \| (.*) \|", ln)
-        if m:
+        m = re.match(r"\| (\w+) \| (\d+) \| ([\d.]+) \| ([\d x]+) \|", ln)
+        if m and m.group(1) in PN.PRINTED:
             rows.append(m.groups())
     return rows
 
@@ -704,6 +696,137 @@ PP = printed_parts()
 n_fail = sum(1 for s, _ in VAL if s == "FAIL")
 BBA = cq.Compound.makeCompound(list(ASM.values())).BoundingBox()
 
+# =========================================================================== exploded-view sheets (balloons + part numbers)
+def _unit(v):
+    v = np.array(v, dtype=float)
+    return tuple(v / np.linalg.norm(v))
+
+
+ISO = {"fr": (_unit((1, -1, 0.75)), _unit((1, 1, 0))),       # from front-right, above
+       "fl": (_unit((1, 1, 0.7)), _unit((-1, 1, 0))),        # from front-left, above
+       "rl": (_unit((-1, 1, 0.8)), _unit((-1, -1, 0)))}      # from rear-left, above
+for _k, _v in ISO.items():
+    VIEWS["iso_" + _k] = _v
+NICE_K = (0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10)
+
+
+def _spread(ys, top, bot, sp):
+    """Balloon y positions near the anchor ys (sorted high -> low), at least sp apart, inside [bot, top]."""
+    out = []
+    for y in ys:
+        y = min(y, top) if not out else min(y, out[-1] - sp)
+        out.append(y)
+    if out and out[-1] < bot:
+        d = bot - out[-1]
+        out = [y + d for y in out]
+        for i in range(len(out) - 2, -1, -1):
+            if out[i] < out[i + 1] + sp:
+                out[i] = out[i + 1] + sp
+    return out
+
+
+def exploded_sheet(title, number, items, iso, entries, notes, render_name, render_dir, table_title="PARTS LIST",
+                   render_items=None):
+    """items: {key: shape}. entries: list of (label, part no., description, [keys]) -> one balloon each,
+    anchored at the centroid of the first key's shape; qty = number of keys."""
+    shapes = list(items.values())
+    xl, xr_ = DRAW_X0 + 30 * mm, DRAW_X0 + 234 * mm                # drawing box inside the balloon ring
+    yb, yt = DRAW_Y0 + 24 * mm, DRAW_Y1 - 20 * mm
+    v1 = View(shapes, "iso_" + iso, 1, 0, 0)
+    wm, hm = (v1.bb[1] - v1.bb[0]), (v1.bb[3] - v1.bb[2])
+    k_ = next((kk for kk in NICE_K if wm / kk <= (xr_ - xl) / mm and hm / kk <= (yt - yb) / mm), NICE_K[-1])
+    v = View(shapes, "iso_" + iso, k_, (xl + xr_) / 2, (yb + yt) / 2, data=v1.d)
+    frame(title, number, scale=f"{sc(k_)} (isometric)", notes=notes, proj_sym=False)
+    v.draw(lw=0.4)
+    label((xl + xr_) / 2, yb - 8 * mm, f"EXPLODED ISOMETRIC VIEW   SCALE {sc(k_)}", 8, bold=True, anchor="c")
+    # balloons
+    anchors = []
+    for i, (lab, pn, desc, keys) in enumerate(entries):
+        cm = cq.Shape.centerOfMass(items[keys[0]]) if hasattr(items[keys[0]], "wrapped") else items[keys[0]].Center()
+        ax, ay = v.P((cm.x, cm.y, cm.z))
+        anchors.append((i, ax, ay))
+    # balloons on a rectangle around the drawing, ordered by angle from its centre (short, non-crossing leaders)
+    ex0, ex1, ey0, ey1 = v.extent()
+    mg = 11 * mm
+    rx0, rx1 = max(ex0 - mg, DRAW_X0 + 8 * mm), min(ex1 + mg, DRAW_X0 + 256 * mm)
+    ry0, ry1 = max(ey0 - mg, DRAW_Y0 + 6 * mm), min(ey1 + mg, DRAW_Y1 - 4 * mm)
+    ccx, ccy = (ex0 + ex1) / 2, (ey0 + ey1) / 2
+    W2, H2 = rx1 - rx0, ry1 - ry0
+    per = 2 * (W2 + H2)
+
+    def to_t(x, y):            # ray from the centre through (x, y) -> perimeter parameter t (0..per), from top-left
+        dx, dy = x - ccx, y - ccy
+        if abs(dx) < 1e-6 and abs(dy) < 1e-6:
+            dy = 1.0
+        sx_ = (W2 / 2) / abs(dx) if dx else 1e9
+        sy_ = (H2 / 2) / abs(dy) if dy else 1e9
+        k2 = min(sx_, sy_)
+        px, py = (rx0 + rx1) / 2 + dx * k2, (ry0 + ry1) / 2 + dy * k2
+        if sy_ <= sx_:                        # top or bottom edge
+            return px - rx0 if dy > 0 else W2 + H2 + (rx1 - px)
+        return W2 + (ry1 - py) if dx > 0 else 2 * W2 + H2 + (py - ry0)
+
+    def from_t(t):
+        t %= per
+        if t < W2:
+            return rx0 + t, ry1, "t"
+        if t < W2 + H2:
+            return rx1, ry1 - (t - W2), "r"
+        if t < 2 * W2 + H2:
+            return rx1 - (t - W2 - H2), ry0, "b"
+        return rx0, ry0 + (t - 2 * W2 - H2), "l"
+
+    ts = sorted(((to_t(ax, ay), i, ax, ay) for i, ax, ay in anchors))
+    sp = min(13 * mm, per / max(len(ts), 1))
+    tt = [t for t, *_ in ts]
+    for _ in range(200):                      # relax: keep neighbours at least sp apart along the perimeter
+        moved = False
+        for j in range(len(tt)):
+            nxt = tt[(j + 1) % len(tt)] + (per if j == len(tt) - 1 else 0)
+            gap = nxt - tt[j]
+            if len(tt) > 1 and gap < sp:
+                d = (sp - gap) / 2
+                tt[j] -= d
+                tt[(j + 1) % len(tt)] += d
+                moved = True
+        if not moved:
+            break
+    for (t0, i, ax, ay), t in zip(ts, tt):
+        bx, by, edge = from_t(t)
+        balloon(bx, by, entries[i][0], ax, ay)
+        pn = entries[i][1]
+        if edge == "l":
+            label(bx - 4.4 * mm, by - 1.0 * mm, pn, 6.2, bold=True, anchor="r")
+        elif edge == "r":
+            label(bx + 4.4 * mm, by - 1.0 * mm, pn, 6.2, bold=True, anchor="l")
+        elif edge == "t":
+            label(bx, by + 4.4 * mm, pn, 6.2, bold=True, anchor="c")
+        else:
+            label(bx, by - 6.8 * mm, pn, 6.2, bold=True, anchor="c")
+    # parts list
+    tx = DRAW_X0 + 268 * mm
+    heading(tx, DRAW_Y1 - 4 * mm, table_title)
+    rows = [["Item", "Part no.", "Description", "Qty"]] + [[e[0], e[1], e[2], str(len(e[3]))] for e in entries]
+    y_ = table(rows, tx, DRAW_Y1 - 8 * mm, [9 * mm, 21 * mm, 80 * mm, 10 * mm], style=st_small)
+    # shaded exploded render under the table
+    rp = render(render_items or list(items.items()), render_name, render_dir, size=(1600, 1200), zoom=1.1)
+    hh = y_ - 6 * mm - DRAW_Y0
+    if hh > 40 * mm:
+        image(rp, tx, DRAW_Y0 + 2 * mm, 120 * mm, hh - 2 * mm)
+    c.showPage()
+
+
+def entries_for(items, leg=None, prefer=None):
+    """Group the components of an exploded set by part number -> balloon entries, printed parts first."""
+    groups = {}
+    for k in items:
+        pn = PN.pn_of(k, leg)
+        if pn:
+            groups.setdefault(pn, []).append(k)
+    order = sorted(groups, key=lambda p: (p.startswith("DD-B"), p))
+    return [(str(i + 1), pn, PN.describe(pn), groups[pn]) for i, pn in enumerate(order)]
+
+
 # =========================================================================== SHEET 1: cover
 frame("COVER SHEET AND DRAWING INDEX", "DD-000-00", proj_sym=False)
 c.setFillColor(ACC)
@@ -712,7 +835,7 @@ c.drawString(DRAW_X0 + 4 * mm, DRAW_Y1 - 16 * mm, "DRAGONDOG")
 c.setFillColor(INK)
 c.setFont("Helvetica", 13)
 c.drawString(DRAW_X0 + 4 * mm, DRAW_Y1 - 24 * mm,
-             "Quadruped robotic dragon  |  CAD documentation set, revision E (stage 5)")
+             "Quadruped robotic dragon  |  CAD documentation set, revision F (stage 5 release)")
 image(R["hero"], DRAW_X0 + 2 * mm, DRAW_Y0 + 4 * mm, 255 * mm, DRAW_Y1 - DRAW_Y0 - 34 * mm, border=False)
 xr = DRAW_X0 + 262 * mm
 heading(xr, DRAW_Y1 - 10 * mm, "Robot at a glance")
@@ -805,6 +928,36 @@ for i, (kk, cap) in enumerate(caps):
     label(x + 2 * mm, y - 4 * mm, cap, 7.5)
 c.showPage()
 
+# =========================================================================== exploded: complete robot + body
+print("sheet exploded robot ...")
+_M = dict(body=BODY, G0=G0, HG=HG, TL=TL, DRIVE=DRIVE)
+RX = REL.robot_exploded(_M)
+_sub = {"DD-100-00": ("Body / chassis assembly (sheet DD-150-01)",
+                      [k for k in RX if not k[:3] in ("FL_", "FR_", "RL_", "RR_") and not k.startswith(("HEAD_", "TAIL_"))]),
+        "DD-200-01": ("Leg assembly, front left (sheet DD-250-01)", [k for k in RX if k.startswith("FL_")]),
+        "DD-200-02": ("Leg assembly, front right (mirror of DD-200-01)", [k for k in RX if k.startswith("FR_")]),
+        "DD-200-03": ("Leg assembly, rear left (pod DD-210-03)", [k for k in RX if k.startswith("RL_")]),
+        "DD-200-04": ("Leg assembly, rear right (pod DD-210-04)", [k for k in RX if k.startswith("RR_")]),
+        "DD-300-00": ("Head and neck assembly (sheet DD-350-01)", [k for k in RX if k.startswith("HEAD_")]),
+        "DD-400-00": ("Tail and tail drive assembly (sheet DD-450-01)", [k for k in RX if k.startswith("TAIL_")])}
+RXC = {}
+for pn_, (d_, ks) in _sub.items():
+    RXC[pn_] = cq.Compound.makeCompound([RX[k] for k in ks])
+exploded_sheet("EXPLODED VIEW - COMPLETE ROBOT, SUB-ASSEMBLIES", "DD-100-03", RXC, "fr",
+               [(str(i + 1), pn_, d_, [pn_]) for i, (pn_, (d_, ks)) in enumerate(_sub.items())],
+               ["NOTES: 1. Sub-assemblies pulled apart from HOME; legs show their joint groups separated. Balloon = assembly number.",
+                "2. Part numbers: DD-1xx body, DD-2xx legs, DD-3xx head, DD-4xx tail, DD-Bnn bought. Full list: sheet DD-800-01 and out/BOM.csv.",
+                "3. 3D files: out/assembly/DragonDog_EXPLODED.step / .glb (coloured, components named by part number)."],
+               "exploded_robot.png", (1.0, -1.1, 0.75), table_title="SUB-ASSEMBLIES", render_items=list(RX.items()))
+print("sheet exploded body ...")
+BX = EXP.body(BODY)
+exploded_sheet("EXPLODED VIEW - BODY / CHASSIS, PART NUMBERS", "DD-150-01", BX, "fr", entries_for(BX),
+               ["NOTES: 1. Assembly order: stations (with servos and 608 pairs, see DD-250-01) -> tray (4 x M3) -> PCB + clamps "
+                "-> shelf with bucks/HC-05 (4 x M3) -> top cover -> ridge -> caps -> rump.",
+                "2. Front and rear stations differ (rear: tail-drive well). Caps press the abduction servos down.",
+                "3. Files: out/step|stl|3mf/<part no>_<name>.*"],
+               "exploded_body.png", (1.0, -1.1, 0.8))
+
 # =========================================================================== SHEET 4: head and neck assembly
 print("sheet head ...")
 H0 = H.pose_head(HG, 0, 0)
@@ -858,6 +1011,15 @@ table(plist, DRAW_X0 + 268 * mm, DRAW_Y1 - 4 * mm, [10 * mm, 58 * mm, 12 * mm, 4
 image(R["head_ex"], DRAW_X0 + 268 * mm, DRAW_Y0 + 2 * mm, 124 * mm, 96 * mm)
 label(DRAW_X0 + 330 * mm, DRAW_Y0 - 2 * mm, "Exploded view (not to scale)", 6.5, anchor="c")
 c.showPage()
+
+# =========================================================================== exploded: head
+print("sheet exploded head ...")
+HX = EXP.head(HG)
+exploded_sheet("EXPLODED VIEW - HEAD AND NECK, PART NUMBERS", "DD-350-01", HX, "fl", entries_for(HX),
+               ["NOTES: 1. Order: yaw SG90 into the neck mount -> horn -> yaw yoke -> pitch SG90 -> head halves "
+                "(left on the pitch horn, right on the pivot bush + screw).",
+                "2. Neck mount bolts to the front station cap (4 x M3x14)."],
+               "exploded_head.png", (1.0, 0.8, 0.6))
 
 # =========================================================================== SHEET 5: tail assembly
 print("sheet tail ...")
@@ -925,6 +1087,15 @@ y = table(drv, DRAW_X0 + 246 * mm, y - 4 * mm, [26 * mm, 90 * mm])
 image(R["tail"], DRAW_X0 + 246 * mm, DRAW_Y0 + 2 * mm, 144 * mm, y - DRAW_Y0 - 8 * mm)
 c.showPage()
 
+# =========================================================================== exploded: tail
+print("sheet exploded tail ...")
+TX = EXP.tail(TL, DRIVE)
+exploded_sheet("EXPLODED VIEW - TAIL AND TAIL DRIVE, PART NUMBERS", "DD-450-01", TX, "rl", entries_for(TX),
+               ["NOTES: 1. Segments DD-420-01..10 thread onto the tapered TPU core (DD-B21); 4 cables (DD-B19) run in "
+                "PTFE sheaths (DD-B20) from the drums to the distal segment.",
+                "2. Drive cassette sits in the rear-station well: MG90S servos, horns, 12 mm drums (one per axis)."],
+               "exploded_tail.png", (-1.0, 1.0, 0.8))
+
 # =========================================================================== SHEET 6: leg assembly
 print("sheet leg ...")
 zero = legs.pose_leg(G0[1], 0, 0, 0)
@@ -965,6 +1136,16 @@ lim = [["Joint", "Axis", "Servo", "Bearing", "Limits (deg)"],
 y = table(lim, DRAW_X0 + 236 * mm, DRAW_Y1 - 4 * mm, [30 * mm, 34 * mm, 38 * mm, 28 * mm, 24 * mm])
 image(R["leg"], DRAW_X0 + 236 * mm, DRAW_Y0 + 2 * mm, 154 * mm, y - DRAW_Y0 - 10 * mm)
 c.showPage()
+
+# =========================================================================== exploded: leg
+print("sheet exploded leg ...")
+LX = EXP.leg(G0[1])
+exploded_sheet("EXPLODED VIEW - LEG (FRONT LEFT), PART NUMBERS", "DD-250-01", LX, "fl", entries_for(LX, "FL"),
+               ["NOTES: 1. Zero pose, leg frame. Right legs use the -02 mirror parts; rear legs pod DD-210-03/04,",
+                "    all other parts identical. The 608 pair (abduction) presses into station DD-110-01/02.",
+                "2. Order: abduction servo + coupler + 608s in the station -> hub/pod (M6x30) -> hip servo into the pod",
+                "    from outside -> thigh on the hip horn -> hip cheek (2 x M3) -> knee servo, crank, link, shank (M6x25)."],
+               "exploded_leg.png", (1.0, 1.0, 0.6))
 
 # =========================================================================== SHEETS 7-8: part drawings
 
@@ -1040,28 +1221,28 @@ def head_extra(vf2, vt2, ve2, bb):
 
 
 part_sheet("PART DRAWINGS - SHOULDER PODS (FRONT / REAR)", "DD-210-01",
-           [("1  SHOULDER_POD_FL (FR = mirror)", G0[1]["BRACKET"]["bracket"], 1.5, (0, 0, 190, 195), pod_extra),
-            ("2  SHOULDER_POD_RL (RR = mirror), leg frame", G0[-1]["BRACKET"]["bracket"], 1.5, (195, 0, 390, 195),
+           [("1  DD-210-01  SHOULDER POD FL (FR = mirror, DD-210-02)", G0[1]["BRACKET"]["bracket"], 1.5, (0, 0, 190, 195), pod_extra),
+            ("2  DD-210-03  SHOULDER POD RL (RR = mirror, DD-210-04), leg frame", G0[-1]["BRACKET"]["bracket"], 1.5, (195, 0, 390, 195),
              pod_extra)],
            ["NOTES: 1. Leg-frame coordinates (rear pod shown shifted by +2 X_H). Hip MG996R lies flat, case forward, ears on "
             "the 5 mm ear plate (4 x M3 inserts).",
             "2. Hub plate bolts to the abduction hub (M6 head through the d12.5 access hole). Rear: beam runs inboard of the "
             "knee servo. 3. Print ear plate down; supports in the case window."])
 part_sheet("PART DRAWINGS - NECK MOUNT, YAW YOKE", "DD-310-01",
-           [("1  NECK_MOUNT", HG["NECK"]["neck_mount"], 1.25, (0, 0, 190, 195), neck_extra),
-            ("3  YAW_YOKE", HG["YAW"]["yaw_yoke"], 1, (195, 0, 390, 195), yoke_extra)],
+           [("1  DD-310-01  NECK MOUNT", HG["NECK"]["neck_mount"], 1.25, (0, 0, 190, 195), neck_extra),
+            ("2  DD-310-02  YAW YOKE", HG["YAW"]["yaw_yoke"], 1, (195, 0, 390, 195), yoke_extra)],
            ["NOTES: 1. Body coordinates (mm). Hidden edges thin dashed. 2. M2 pilot holes d1.6 for SG90 ears (self-tapping).",
             "3. Print plate down. Yoke: supports under the servo window top only.",
             "4. Fits (SG90 pocket +0.3 per side) assume the coupon results; adjust after printing the coupon."])
 part_sheet("PART DRAWINGS - HEAD HALVES", "DD-320-01",
-           [("5a  HEAD_L (left half, horn side)", HG["HEAD"]["head_L"], 1.25, (0, 0, 190, 195), head_extra),
-            ("5b  HEAD_R (right half, pivot side)", HG["HEAD"]["head_R"], 1.25, (195, 0, 390, 195), head_extra)],
+           [("1  DD-320-01  HEAD HALF LEFT (horn side)", HG["HEAD"]["head_L"], 1.25, (0, 0, 190, 195), head_extra),
+            ("2  DD-320-02  HEAD HALF RIGHT (pivot side)", HG["HEAD"]["head_R"], 1.25, (195, 0, 390, 195), head_extra)],
            ["NOTES: 1. Shell wall 1.8 mm. Split at y = 0; print split face down, supports under horns and jaw.",
             "2. Left half: 3 x M3 heat-set inserts (split bosses), horn screw pilots d1.5 at +/-7 (PROV, match your horn).",
             "3. Right half: M3 insert in the pivot boss, 3 x d3.4 clearance + d6.2 counterbores for M3x12."])
 part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
-           [("1  TAIL_MOUNT (local tail frame, u along the tail)", TL["mount"], 1, (0, 0, 190, 195), None),
-            ("2  TAIL_SEG1 (typical; segs 2-10 scale by 0.92^k, seg 10 carries the spade)", TL["seg1"], 0.5,
+           [("1  DD-410-01  TAIL MOUNT (local tail frame, u along the tail)", TL["mount"], 1, (0, 0, 190, 195), None),
+            ("2  DD-420-01  TAIL SEGMENT 1 (typical; DD-420-02..10 scale by 0.92^k, -10 carries the spade)", TL["seg1"], 0.5,
              (195, 0, 390, 195), None)],
            ["NOTES: 1. Local tail frame: u along the tail, v up. Knob r = 0.30 D, socket r + 0.25; wedge faces are cones "
             f"with their apex on the joint centre, half-angle {P.TAIL_STOP / 2:.0f} deg.",
@@ -1071,38 +1252,23 @@ part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
 
 # =========================================================================== SHEET: BOM
 frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 5)", "DD-800-01", proj_sym=False)
-heading(DRAW_X0, DRAW_Y1 - 4 * mm, "Printed parts (PLA) - files in out/stl/ (L = left legs, R = right legs)")
-rows = [["File", "Qty", "g each (solid)", "Print size (mm)"]]
+heading(DRAW_X0, DRAW_Y1 - 4 * mm, "Printed parts (PLA) - files out/step|stl|3mf/<part no>_<name>.*")
+rows = [["Part no.", "Name", "Qty", "g each", "Print size (mm)"]]
 for n_, q, g, sz in PP:
-    rows.append([n_, q, g, sz])
+    rows.append([PN.PRINTED[n_][0], n_.replace("_x2", "").replace("_x4", ""), q, g, sz])
 half = (len(rows) + 1) // 2
-table(rows[:half], DRAW_X0, DRAW_Y1 - 8 * mm, [52 * mm, 10 * mm, 20 * mm, 30 * mm])
-table([rows[0]] + rows[half:], DRAW_X0 + 116 * mm, DRAW_Y1 - 8 * mm, [52 * mm, 10 * mm, 20 * mm, 30 * mm])
-bought = [["Item", "Total", "Existing", "New", "Where"],
-          ["MG996R servo", "12", "8", "4", "legs, 3 per leg"],
-          ["SG90 micro servo", "2", "0", "2", "head yaw + pitch"],
-          ["MG90S micro servo (SG90 size)", "2", "0", "2", "tail drive UD + LR"],
-          ["608ZZ bearing", "16", "0 usable", "16", "abduction 8, hip cheek 4, knee 4"],
-          ["25T disc servo horn", "12", "some", "<= 12", "MG996R outputs"],
-          ["M6x30 hex bolt ISO 4017 / M6 nut", "4 / 4", "", "4 / 4", "abduction stacks"],
-          ["M6x25 hex bolt / M6x25 socket head", "4 / 4", "", "4 / 4", "hip pitch / knee pivots"],
-          ["M6 washer DIN 433 / M6 nyloc DIN 985", "8 / 8", "", "8 / 8", "hip + knee"],
-          ["8 mm OD tube (ID >= 6.2)", "4x20.8 + 8x8.3 mm", "", "yes", "bearing seats"],
-          ["Brass tube 4 x 3.1 / 4 x 3 mm", "8 x 4.1 / 1 x 4.3", "", "yes", "coupler bushings / head pivot"],
-          ["Dyneema/PE braid 0.8 mm", "4 x 0.5 m", "", "yes", "tail cables"],
-          ["PTFE tube 2.5 OD x 1 ID", "4 x ~120 mm", "", "yes", "tail Bowden sheaths"],
-          ["TPU 95A core (printed, tapered)", "1", "", "yes", "tail spine"],
-          ["M3 screws (8-14 mm), nuts, washers", "~90", "", "yes", "caps, ears, cranks, head, tail"],
-          ["M3x4 heat-set inserts", "~90", "", "yes", "stations, pods, cheeks, head, tail"],
-          ["M2 screws / self-tapping", "48 + 16", "", "yes", "horns, SG90/MG90S ears"],
-          ["PCA9685 16-ch servo driver", "1 (+1)", "", "recommended", "16 PWM used; nozzle -> 2nd or MCU"],
-          ["Servo supply 15-20 A (e.g. 2 x 10 A UBEC)", "1", "", "recommended", "XL4015s stay on logic"],
-          ["Main PCB, 2 x XL4015, HC-05, foot caps", "", "yes", "", "existing electronics"]]
+W_ = [20 * mm, 41 * mm, 8 * mm, 14 * mm, 230 / 2 * mm - 83 * mm]
+table(rows[:half], DRAW_X0, DRAW_Y1 - 8 * mm, W_)
+table([rows[0]] + rows[half:], DRAW_X0 + 117 * mm, DRAW_Y1 - 8 * mm, W_)
+bought = [["Part no.", "Item", "Qty", "Where"]] + [[pn_, d_, str(q_), w_] for pn_, (d_, q_, w_) in PN.BOUGHT.items()]
 heading(DRAW_X0 + 236 * mm, DRAW_Y1 - 4 * mm, "Bought / existing parts")
-y = table(bought, DRAW_X0 + 236 * mm, DRAW_Y1 - 8 * mm, [56 * mm, 22 * mm, 16 * mm, 18 * mm, 42 * mm])
+y = table(bought, DRAW_X0 + 236 * mm, DRAW_Y1 - 8 * mm, [14 * mm, 62 * mm, 30 * mm, 48 * mm])
+y = para("Existing stock: 8 of the 12 MG996R, main PCB, 2 x XL4015, HC-05, foot caps. Everything else is new. "
+         "Assembly numbers: DD-100-00 body, DD-200-01..04 legs FL/FR/RL/RR, DD-300-00 head, DD-400-00 tail (sheet DD-100-03).",
+         DRAW_X0 + 236 * mm, y - 4 * mm, 154 * mm)
 para(f"Total printed mass about {sum(float(r[2]) * int(r[1]) for r in PP if not r[0].startswith('COUPON')):.0f} g "
      "as solid volume (about 60 % of that at 35 % gyroid infill). Print <b>COUPON_print_first</b> before anything else "
-     "and measure the PROV values (sheet DD-900-01) first.", DRAW_X0 + 236 * mm, y - 6 * mm, 154 * mm)
+     "and measure the PROV values (sheet DD-900-01) first.", DRAW_X0 + 236 * mm, y - 4 * mm, 154 * mm)
 c.showPage()
 
 # =========================================================================== SHEET: kinematics

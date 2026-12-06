@@ -11,7 +11,8 @@
 - Stage 4: side shoulders, knees backward, continuum tail: `docs/dragondog/04_STAGE4_SIDE_SHOULDERS_TAIL.md`.
 - Leg joint mechanisms (stage 2): `docs/dragondog/02_3DOF_LEG_DESIGN.md`.
 - Head and neck (stage 3): `docs/dragondog/03_HEAD_TAIL_DESIGN.md` (its passive tail is replaced).
-- **Drawing set (PDF, 13 A3 sheets, rev E):** `out/DragonDog_CAD_Documentation.pdf`. Shaded renders: `out/renders/`.
+- **Release files, part numbers, exploded views:** `docs/dragondog/06_RELEASE_FILES_PART_NUMBERS.md`.
+- **Drawing set (PDF, 18 A3 sheets, rev F, with exploded views and part numbers):** `out/DragonDog_CAD_Documentation.pdf`. Shaded renders: `out/renders/`.
 - Stage 1 analysis and measurement list: `docs/dragondog/01_ANALYSIS_ARCHITECTURE_DIMENSIONS.md`.
 
 ## Per leg
@@ -48,8 +49,11 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | `matlab/` | The same kinematics for MATLAB/Simulink (`dragondog_tail.m` for the tail) |
 | `build.py` | Builds everything, runs the checks, exports STL/STEP/views/limits |
 | `drawings_pdf.py` | Generates the PDF drawing set (HLR projections, dimensions from the model, BOM, kinematics, validation, VTK renders) |
-| `out/stl/` | Print-oriented STL |
-| `out/step/` | STEP for each part, plus the full assembly at HOME |
+| `out/step/` | STEP per printed part, named `<part no>_<name>.step` |
+| `out/stl/`, `out/3mf/` | Print-oriented STL and 3MF per part, same names |
+| `out/assembly/` | Coloured assembly STEP + GLB (HOME and exploded), sub-assembly STEPs (IGES/VRML/mesh via `release.py`) |
+| `out/BOM.csv`, `out/BOM.md` | Bill of materials with part numbers |
+| `partnumbers.py`, `exploded.py`, `release.py` | Part-number register, exploded layouts, release export |
 | `out/views/` | Isometric/side/rear views, exploded leg, head and tail, hip/knee section |
 
 Rebuild: `pip install cadquery==2.8.0 && python3 build.py` (about 55 min; add `--quick` for coarser sweeps), then

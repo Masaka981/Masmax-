@@ -1,7 +1,7 @@
 """Build, validate and export DragonDog, stage 5: rounded barrel body, short housed abduction joints, closed shoulder
 pods; Go2-style side shoulders, all knees backward (12 x MG996R), 2-DOF head (2 x SG90), 2-axis cable-driven continuum tail (2 x SG90-size servos).
 
-    python3 build.py   ->  out/stl, out/step, out/views, out/validation.md, out/params.md, out/joint_limits.md
+    python3 build.py   ->  out/stl, out/step, out/3mf, out/assembly, out/BOM.*, out/views, out/validation.md, out/params.md, out/joint_limits.md
 """
 import itertools
 import math
@@ -21,9 +21,8 @@ import head_tail as H  # noqa: E402
 import tail as T  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
-for d in ("stl", "step", "views"):
+for d in ("views",):
     os.makedirs(os.path.join(OUT, d), exist_ok=True)
-for d in ("stl", "step", "views"):
     for f in os.listdir(os.path.join(OUT, d)):
         os.remove(os.path.join(OUT, d, f))
 PLA = 1.24e-3
@@ -587,45 +586,12 @@ lines.append(f"- INFO: PWM channels: 12 leg + 2 head + 2 tail = 16 (+ nozzle = 1
 lines.append("")
 
 GF, GR = G0[1], G0[-1]
-PRINT = {
-    "abd_station_front": (B["station_F"], 0, 0, 1),
-    "abd_station_rear": (B["station_R"], 0, 0, 1),
-    "abd_station_cap_front": (B["cap_F"], 180, 0, 1),
-    "abd_station_cap_rear": (B["cap_R"], 180, 0, 1),
-    "abd_coupler_x4": (S(parts.coupler()), 90, 0, 4),
-    "abd_spacer_x4": (S(parts.spacer()), 90, 0, 4),
-    "shoulder_pod_FL": (GF["BRACKET"]["bracket"], 0, 0, 1),
-    "shoulder_pod_FR": (GF["BRACKET"]["bracket"].mirror("XZ"), 0, 0, 1),
-    "shoulder_pod_RL": (GR["BRACKET"]["bracket"], 0, 0, 1),
-    "shoulder_pod_RR": (GR["BRACKET"]["bracket"].mirror("XZ"), 0, 0, 1),
-    "hip_cheek_L_x2": (GF["BRACKET"]["hip_cheek"], -90, 0, 2),
-    "hip_cheek_R_x2": (GF["BRACKET"]["hip_cheek"].mirror("XZ"), 90, 0, 2),
-    "thigh_L_x2": (GF["THIGH"]["thigh"], -90, 0, 2),
-    "thigh_R_x2": (GF["THIGH"]["thigh"].mirror("XZ"), 90, 0, 2),
-    "shank_L_x2": (GF["SHANK"]["shank"], -90, 0, 2),
-    "shank_R_x2": (GF["SHANK"]["shank"].mirror("XZ"), 90, 0, 2),
-    "knee_crank_L_x2": (GF["CRANK"]["crank"], 90, 0, 2),
-    "knee_crank_R_x2": (GF["CRANK"]["crank"].mirror("XZ"), -90, 0, 2),
-    "knee_link_x4": (GF["LINK"]["link"], 90, 0, 4),
-    "tray": (B["tray"], 0, 0, 1),
-    "elec_shelf": (B["shelf"], 0, 0, 1),
-    "top_cover_dome": (B["cover"], 180, 0, 1),
-    "dorsal_ridge": (B["ridge"], 90, 0, 1),
-    "rump_fairing": (B["rump"], 180, 0, 1),
-    "pcb_clamp_x2": (B["pcb_clamp"], 0, 0, 2),
-    "COUPON_print_first": (S(parts.coupon()[0]), 0, 0, 1),
-    "neck_mount": (HG["NECK"]["neck_mount"], 0, 0, 1),
-    "yaw_yoke": (HG["YAW"]["yaw_yoke"], 0, 0, 1),
-    "head_L": (HG["HEAD"]["head_L"], 90, 0, 1),
-    "head_R": (HG["HEAD"]["head_R"], -90, 0, 1),
-    "tail_mount": (TL["mount"], 0, -90, 1),
-    "tail_cassette": (DRIVE["tail_cassette"], 0, 0, 1),
-    "tail_drum_x2": (DRIVE["tail_drum_UD"], 180, 0, 2),
-}
-for i in range(1, P.TAIL_N + 1):
-    PRINT[f"tail_seg{i:02d}{'_spade' if i == P.TAIL_N else ''}"] = (TL[f"seg{i}"], 0, 90, 1)
+import release  # noqa: E402
+import partnumbers as PN  # noqa: E402
+MODEL = dict(B=B, body=body, G0=G0, HG=HG, TL=TL, DRIVE=DRIVE)
+PRINT = release.print_parts(MODEL)
 lines += ["## 7. Printed parts (L = left legs FL & RL, R = right legs FR & RR; pods differ front/rear)", "",
-          "| Part file | qty | solid g each | size in print orientation (mm) |", "|---|---|---|---|"]
+          "| Part file | qty | solid g each | size in print orientation (mm) | part no. |", "|---|---|---|---|---|"]
 tot = 0.0
 
 
@@ -644,10 +610,7 @@ for n, (s, rx, ry, q) in PRINT.items():
     if not n.startswith("COUPON"):
         tot += g * q
     bb = o.BoundingBox()
-    lines.append(f"| {n} | {q} | {g:.1f} | {bb.xlen:.0f} x {bb.ylen:.0f} x {bb.zlen:.0f} |")
-    cq.exporters.export(cq.Workplane().add(o), os.path.join(OUT, "stl", n + ".stl"), tolerance=0.02,
-                        angularTolerance=0.1)
-    cq.exporters.export(cq.Workplane().add(s), os.path.join(OUT, "step", n + ".step"))
+    lines.append(f"| {n} | {q} | {g:.1f} | {bb.xlen:.0f} x {bb.ylen:.0f} x {bb.zlen:.0f} | {PN.PRINTED[n][0]} |")
 lines.append(f"| **total printed, solid volume** | | **{tot:.0f} g** | at ~35 % infill expect about {0.6 * tot:.0f} g |")
 
 open(os.path.join(OUT, "validation.md"), "w").write("\n".join(lines) + "\n")
@@ -665,17 +628,8 @@ with open(os.path.join(OUT, "joint_limits.md"), "w") as f:
         f.write(f"| {k} | {v:.0%} |\n")
 print("\n".join(lines))
 
-# ---------------------------------------------------------------- assembly STEP + views
-A = cq.Assembly(name="DragonDog_stage5")
-colors = {"servo": (0.12, 0.12, 0.12), "608": (0.72, 0.72, 0.76), "bolt": (0.5, 0.5, 0.55), "nut": (0.5, 0.5, 0.55),
-          "nyloc": (0.5, 0.5, 0.55), "washer": (0.6, 0.6, 0.6), "sleeve": (0.8, 0.6, 0.3), "bush": (0.8, 0.6, 0.3),
-          "pin": (0.5, 0.5, 0.55), "foot": (0.1, 0.1, 0.1), "horn": (0.2, 0.2, 0.2),
-          "HEAD_head": (0.25, 0.45, 0.3), "TAIL_seg": (0.25, 0.45, 0.3), "TAIL_mount": (0.25, 0.45, 0.3),
-          "ridge": (0.25, 0.45, 0.3), "pivot": (0.8, 0.6, 0.3), "drum": (0.8, 0.6, 0.3)}
-for n, s in asm.items():
-    col = next((c for k, c in colors.items() if k in n), (0.93, 0.93, 0.9))
-    A.add(cq.Workplane().add(s), name=n, color=cq.Color(*col))
-A.export(os.path.join(OUT, "step", "DragonDog_assembly_stage5_HOME.step"))
+# ---------------------------------------------------------------- release files (STEP/STL/3MF per part, assemblies)
+release.export_all(MODEL)
 
 
 def view(name, shapes, d, spin=180):

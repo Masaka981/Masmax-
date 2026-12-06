@@ -1,0 +1,68 @@
+part_no,description,sub_assembly,type,qty,mass_g_solid_each,print_size_mm,file_stem_or_use
+DD-110-01,"Abduction station, front (2 x MG996R, 4 x 608 seats)",BODY,printed (PLA),1,209.0,80 x 105 x 61,DD-110-01_abd_station_front
+DD-110-02,"Abduction station, rear (tail drive well)",BODY,printed (PLA),1,194.1,80 x 105 x 61,DD-110-02_abd_station_rear
+DD-111-01,"Station cap, front (servo presser)",BODY,printed (PLA),1,30.9,72 x 98 x 13,DD-111-01_abd_station_cap_front
+DD-111-02,"Station cap, rear (servo presser)",BODY,printed (PLA),1,30.2,72 x 98 x 13,DD-111-02_abd_station_cap_rear
+DD-211-01,"Abduction coupler (horn to hub, through 2 x 608)",LEG,printed (PLA),4,3.0,20 x 20 x 11,DD-211-01_abd_coupler_x4
+DD-211-02,Abduction spacer,LEG,printed (PLA),4,0.2,11 x 11 x 4,DD-211-02_abd_spacer_x4
+DD-210-01,"Shoulder pod, front left (hip-pitch MG996R)",LEG,printed (PLA),1,49.1,66 x 99 x 34,DD-210-01_shoulder_pod_FL
+DD-210-02,"Shoulder pod, front right",LEG,printed (PLA),1,49.1,66 x 99 x 34,DD-210-02_shoulder_pod_FR
+DD-210-03,"Shoulder pod, rear left (inboard beam)",LEG,printed (PLA),1,55.3,77 x 99 x 34,DD-210-03_shoulder_pod_RL
+DD-210-04,"Shoulder pod, rear right (inboard beam)",LEG,printed (PLA),1,55.3,77 x 99 x 34,DD-210-04_shoulder_pod_RR
+DD-212-01,"Hip cheek, left (outer 608 of hip pitch)",LEG,printed (PLA),2,10.0,60 x 27 x 8,DD-212-01_hip_cheek_L_x2
+DD-212-02,"Hip cheek, right",LEG,printed (PLA),2,10.0,60 x 27 x 8,DD-212-02_hip_cheek_R_x2
+DD-220-01,"Thigh, left (knee MG996R frame)",LEG,printed (PLA),2,25.2,34 x 106 x 12,DD-220-01_thigh_L_x2
+DD-220-02,"Thigh, right",LEG,printed (PLA),2,25.2,34 x 106 x 12,DD-220-02_thigh_R_x2
+DD-230-01,"Shank, left (knee 608, foot boss)",LEG,printed (PLA),2,12.0,30 x 101 x 8,DD-230-01_shank_L_x2
+DD-230-02,"Shank, right",LEG,printed (PLA),2,12.0,30 x 101 x 8,DD-230-02_shank_R_x2
+DD-221-01,"Knee crank, left (R16, parallelogram)",LEG,printed (PLA),2,2.0,24 x 33 x 4,DD-221-01_knee_crank_L_x2
+DD-221-02,"Knee crank, right",LEG,printed (PLA),2,2.0,24 x 33 x 4,DD-221-02_knee_crank_R_x2
+DD-222-01,Knee link (parallelogram coupler),LEG,printed (PLA),4,1.9,10 x 50 x 4,DD-222-01_knee_link_x4
+DD-120-01,"Belly tray (barrel section, PCB ledges)",BODY,printed (PLA),1,158.2,137 x 105 x 61,DD-120-01_tray
+DD-124-01,"Electronics shelf (2 x XL4015, HC-05)",BODY,printed (PLA),1,38.7,124 x 98 x 9,DD-124-01_elec_shelf
+DD-121-01,"Top cover, domed (vents, ridge slots)",BODY,printed (PLA),1,46.5,137 x 99 x 16,DD-121-01_top_cover_dome
+DD-122-01,Dorsal ridge (spines),BODY,printed (PLA),1,5.7,121 x 26 x 4,DD-122-01_dorsal_ridge
+DD-123-01,Rump fairing,BODY,printed (PLA),1,17.8,72 x 91 x 7,DD-123-01_rump_fairing
+DD-125-01,PCB clamp,BODY,printed (PLA),2,2.1,10 x 57 x 3,DD-125-01_pcb_clamp_x2
+DD-900-10,Tolerance coupon (print first),TEST,printed (PLA),1,92.1,150 x 70 x 9,DD-900-10_COUPON_print_first
+DD-310-01,Neck mount (yaw SG90),HEAD,printed (PLA),1,51.9,108 x 91 x 37,DD-310-01_neck_mount
+DD-310-02,"Yaw yoke (pitch SG90, pivot)",HEAD,printed (PLA),1,24.5,55 x 80 x 54,DD-310-02_yaw_yoke
+DD-320-01,"Head half, left",HEAD,printed (PLA),1,24.6,131 x 57 x 25,DD-320-01_head_L
+DD-320-02,"Head half, right",HEAD,printed (PLA),1,23.8,131 x 57 x 30,DD-320-02_head_R
+DD-410-01,Tail mount (on rear station end wall),TAIL,printed (PLA),1,10.3,32 x 29 x 15,DD-410-01_tail_mount
+DD-430-01,Tail drive cassette (2 x MG90S),TAIL,printed (PLA),1,22.8,52 x 40 x 27,DD-430-01_tail_cassette
+DD-430-02,"Tail cable drum, 12 mm",TAIL,printed (PLA),2,4.2,24 x 24 x 8,DD-430-02_tail_drum_x2
+DD-420-01,Tail segment 1,TAIL,printed (PLA),1,14.5,37 x 28 x 30,DD-420-01_tail_seg01
+DD-420-02,Tail segment 2,TAIL,printed (PLA),1,11.2,34 x 25 x 28,DD-420-02_tail_seg02
+DD-420-03,Tail segment 3,TAIL,printed (PLA),1,8.7,31 x 23 x 25,DD-420-03_tail_seg03
+DD-420-04,Tail segment 4,TAIL,printed (PLA),1,6.7,28 x 22 x 23,DD-420-04_tail_seg04
+DD-420-05,Tail segment 5,TAIL,printed (PLA),1,5.2,26 x 20 x 21,DD-420-05_tail_seg05
+DD-420-06,Tail segment 6,TAIL,printed (PLA),1,4.0,24 x 18 x 20,DD-420-06_tail_seg06
+DD-420-07,Tail segment 7,TAIL,printed (PLA),1,3.1,22 x 17 x 18,DD-420-07_tail_seg07
+DD-420-08,Tail segment 8,TAIL,printed (PLA),1,2.4,20 x 15 x 17,DD-420-08_tail_seg08
+DD-420-09,Tail segment 9,TAIL,printed (PLA),1,1.8,18 x 14 x 15,DD-420-09_tail_seg09
+DD-420-10,Tail segment 10 with spade tip,TAIL,printed (PLA),1,3.2,17 x 28 x 44,DD-420-10_tail_seg10_spade
+DD-B01,"Servo MG996R (metal gear, 25T spline)",BOUGHT,purchased,12,,,"legs: abduction, hip pitch, knee"
+DD-B02,Micro servo SG90,BOUGHT,purchased,2,,,head yaw + pitch
+DD-B03,"Micro servo MG90S (SG90 size, metal gear)",BOUGHT,purchased,2,,,tail drive UD + LR
+DD-B04,Ball bearing 608ZZ (8 x 22 x 7),BOUGHT,purchased,16,,,"abduction 8, hip cheek 4, knee 4"
+DD-B05,"Servo horn, 25T disc (MG996R) / SG90 horn",BOUGHT,purchased,12 + 4,,,servo outputs
+DD-B06,Hex bolt M6x30 ISO 4017,BOUGHT,purchased,4,,,abduction stacks
+DD-B07,Hex nut M6 ISO 4032,BOUGHT,purchased,4,,,abduction stacks
+DD-B08,Hex bolt M6x25 ISO 4017,BOUGHT,purchased,4,,,hip-pitch pivots
+DD-B09,Socket head M6x25 ISO 4762,BOUGHT,purchased,4,,,knee pivots
+DD-B10,Washer M6 DIN 433,BOUGHT,purchased,8,,,hip + knee pivots
+DD-B11,Nyloc nut M6 DIN 985,BOUGHT,purchased,8,,,hip + knee pivots
+DD-B12,"Sleeve, 8 mm OD tube (ID >= 6.2), cut to length",BOUGHT,purchased,4 x 20.8 + 8 x 8.3 mm,,,bearing inner races
+DD-B13,Brass tube 4 x 3.1 mm bushing,BOUGHT,purchased,8 x 4.1 mm + 1 x 4.3 mm,,,"knee link, head pivot"
+DD-B14,M3 pin screw + captive nut,BOUGHT,purchased,8,,,knee crank / link pins
+DD-B15,"Rubber foot cap, 20 mm",BOUGHT,purchased,4,,,feet
+DD-B16,"M3 screws 8-14 mm, nuts, washers",BOUGHT,purchased,~90,,,"caps, ears, cheeks, head, tail"
+DD-B17,M3x4 heat-set inserts,BOUGHT,purchased,~90,,,"stations, pods, cheeks, head, tail"
+DD-B18,M2 screws / self-tapping,BOUGHT,purchased,48 + 16,,,"horns, SG90/MG90S ears"
+DD-B19,Dyneema/PE braid 0.8 mm,BOUGHT,purchased,4 x 0.5 m,,,tail cables
+DD-B20,PTFE tube 2.5 OD x 1 ID,BOUGHT,purchased,4 x ~120 mm,,,tail Bowden sheaths
+DD-B21,TPU 95A tapered core (printed),BOUGHT,purchased,1,,,tail spine return spring
+DD-B22,PCA9685 16-ch servo driver (+1 recommended),BOUGHT,purchased,1 (+1),,,PWM
+DD-B23,Servo supply 15-20 A (e.g. 2 x 10 A UBEC),BOUGHT,purchased,1,,,servo power
+DD-B24,"Main PCB 105 x 70, 2 x XL4015, HC-05",BOUGHT,purchased,1,,,existing electronics
