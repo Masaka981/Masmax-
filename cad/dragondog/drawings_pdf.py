@@ -261,10 +261,12 @@ R["leg"] = render(list(fl.items()), "leg_FL_HOME.png", (0.55, 1.0, 0.45), zoom=1
 R["top"] = render(list(SHOW.items()), "top_view_posed.png", (0.0, 0.0, 1.0), zoom=1.1, up=(0, 1, 0))
 # ---- stage 6: MG996R 4-hole mounts
 FLB = legs.pose_leg(G0[1], 0, 0, 0)
-cutst = BODY["F_station"].intersect(cq.Solid.makeBox(120, 60, 80, cq.Vector(60, -30, -5)))   # y < Y_A: section
-abd_items = [("F_station", cutst)] + [(f"FL_{k}", FLB["BODY"][k]) for k in
-                                      ("abd_servo", "abd_ear_bar_lo", "abd_ear_bar_up", "abd_ear_screws", "608a_in", "608a_out")]
-R["m_abd"] = render(abd_items, "mount_abduction.png", (-0.45, -1.0, 0.55), zoom=1.3)
+SECB = cq.Solid.makeBox(85, 40, 80, cq.Vector(70, P.Y_A - 40, -5))          # section through the servo centre plane
+abd_items = [("F_station", BODY["F_station"].intersect(SECB))] + \
+    [(f"FL_{k}", FLB["BODY"][k].intersect(SECB)) for k in
+     ("abd_servo", "abd_ear_bar_lo", "abd_ear_bar_up", "abd_ear_screws", "608a_in", "608a_out")] + \
+    [("F_cap", BODY["F_cap"].intersect(SECB))]
+R["m_abd"] = render(abd_items, "mount_abduction.png", (-0.25, 1.0, 0.3), zoom=1.3)
 R["m_hip"] = render([(f"FL_{k}", FLB["BRACKET"][k]) for k in ("bracket", "hip_servo", "hip_ear_screws")],
                     "mount_hip.png", (0.35, 1.0, 0.6), zoom=1.3)
 R["m_knee"] = render([(f"FL_{k}", FLB["THIGH"][k]) for k in ("thigh", "knee_servo", "knee_ear_screws")],
@@ -272,8 +274,7 @@ R["m_knee"] = render([(f"FL_{k}", FLB["THIGH"][k]) for k in ("thigh", "knee_serv
 # ---- stage 6: tail cable routing
 CAB0 = T.cables()
 cab_items = [("R_station", BODY["R_station"])] + [("TDRV_" + k[5:], v) for k, v in DRIVE.items()] + \
-    [("TDRV_" + k[5:], v) for k, v in CAB0.items()] + [("TAIL_" + k[5:], v) for k, v in tail_pose(0.0, 0.0).items()
-                                                      if k in ("tail_mount", "tail_seg1", "tail_seg2")]
+    [("TDRV_" + k[5:], v) for k, v in CAB0.items()] + [("TAIL_" + k[5:], v) for k, v in tail_pose(0.0, 0.0).items()]
 TRANS = (lambda n: 0.22 if (n.startswith("TAIL_") or n == "R_station") else 1.0)
 R["cab_top"] = render(cab_items, "tail_cables_plan.png", (0.0, 0.0, 1.0), zoom=1.25, up=(0, 1, 0), alpha=TRANS)
 R["cab_iso"] = render(cab_items, "tail_cables_iso.png", (0.55, 0.9, 0.85), zoom=1.3, alpha=TRANS)
@@ -1223,13 +1224,15 @@ for kname, r_ in RT.items():
     c.circle(*pa_, 1.1 * mm, stroke=0, fill=1)
     run = [PL(p_[0], p_[1]) for p_ in r_["pts"]] + [PL(T.LINER_X[1], r_["hole"][0])]
     poly_(run, col, 1.1)
-    label(run[-1][0] - 1 * mm, run[-1][1] + 1.2 * mm, kname, 6.6, col=col, bold=True, anchor="r")
-label(pox, poy + 30 * mm, "PLAN OF THE TAIL DRIVE (1.5:1), cap and rump removed; tail to the left", 9, bold=True)
-label(pox, poy + 25.5 * mm, "dot = anchor (knot on the drum top), arrow = wrap sense from the anchor to the tangent point", 6.6)
+    if kname != "down":
+        label(run[-1][0] - 1 * mm, run[-1][1] + 1.2 * mm, "up / down" if kname == "up" else kname, 6.6, col=col,
+              bold=True, anchor="r")
+label(pox, poy + 46 * mm, "PLAN OF THE TAIL DRIVE (1.5:1), cap and rump removed; tail to the left", 9, bold=True)
+label(pox, poy + 41.5 * mm, "dot = anchor (knot on the drum top), arrow = wrap sense from the anchor to the tangent point", 6.6)
 # side elevation (x, z)
 poly_([SE(-140, 30), SE(-140, 64)], INK, 0.8)
 poly_([SE(-140, 61), SE(x1w, 61)], GREY, 0.5, dash=(2, 1.5))
-label(*SE(x1w - 22, 61.8), "cap underside z 61", 6.2, col=GREY)
+label(*SE(-134, 61.8), "cap underside z 61", 6.2, col=GREY)
 for dn, (xs_, zb_) in (("A", T.SERVO_A), ("B", T.SERVO_B)):
     z0d = zb_ + P.SG_H_SPL + P.SG_HORN_T
     x_a, z_a = SE(xs_ - P.TAIL_DRUM_R, z0d)
@@ -1247,7 +1250,10 @@ for kname, r_ in RT.items():
     col = CC[kname]
     run = [SE(p_[0], p_[2]) for p_ in r_["pts"]] + [SE(T.LINER_X[1], r_["hole"][1])]
     poly_(run, col, 1.1)
-    label(run[-1][0] - 1 * mm, run[-1][1] + 1.2 * mm, f"{kname} z {r_['hole'][1]:.1f}", 6.4, col=col, bold=True, anchor="r")
+    if kname != "right":
+        label(run[-1][0] - 1 * mm, run[-1][1] + 1.2 * mm,
+              (f"left / right z {r_['hole'][1]:.1f}" if kname == "left" else f"{kname} z {r_['hole'][1]:.1f}"),
+              6.4, col=col, bold=True, anchor="r")
 label(sox, soy - 12 * mm, "SIDE ELEVATION OF THE CABLE RUNS (1.5:1, from the left); servos below z 30 not drawn", 9, bold=True)
 # right column: renders, table, winding steps
 xr0 = DRAW_X0 + 158 * mm
@@ -1283,6 +1289,9 @@ steps = [
 yy = y_ - 4 * mm
 for st_ in steps:
     yy = para(st_, xr0, yy, wR) - 1.2 * mm
+if yy - DRAW_Y0 > 40 * mm:
+    image(R["cab_top"], xr0, DRAW_Y0 + 2 * mm, wR, yy - DRAW_Y0 - 8 * mm)
+    label(xr0, DRAW_Y0 - 2 * mm, "Plan: whole straight tail transparent; the 4 cables run through every segment", 6.6)
 c.showPage()
 
 # =========================================================================== SHEET 6: leg assembly
@@ -1350,14 +1359,6 @@ k2 = 0.5
 ox, oy = DRAW_X0 + 14 * mm, DRAW_Y1 - 70 * mm          # plan view origin (case bottom-left corner)
 
 
-def ln_(x0, y0, x1, y1, w=0.5, col=INK, dash=None):
-    c.setStrokeColor(col)
-    c.setLineWidth(w)
-    c.setDash(*(dash or ()))
-    c.line(x0, y0, x1, y1)
-    c.setDash()
-
-
 def rect_(x, y, w, h, lw=0.6):
     c.setStrokeColor(INK)
     c.setLineWidth(lw)
@@ -1366,10 +1367,11 @@ def rect_(x, y, w, h, lw=0.6):
 
 S2 = mm / k2
 ex_ = (P.SV_EAR_LEN - P.SV_L) / 2
+WP, HP = P.SV_EAR_LEN * S2, P.SV_W * S2
 # plan (looking at the ears): length along x, width along y
 px0 = ox + ex_ * S2
-rect_(px0, oy, P.SV_L * S2, P.SV_W * S2)
-rect_(ox, oy, P.SV_EAR_LEN * S2, P.SV_W * S2, 0.35)
+rect_(px0, oy, P.SV_L * S2, HP)
+rect_(ox, oy, WP, HP, 0.35)
 xs_c = px0 + P.SV_L / 2 * S2
 for dx in (-P.SV_HOLE_L / 2, P.SV_HOLE_L / 2):
     for dy in (-P.SV_HOLE_W / 2, P.SV_HOLE_W / 2):
@@ -1378,32 +1380,36 @@ for dx in (-P.SV_HOLE_L / 2, P.SV_HOLE_L / 2):
         c.circle(xs_c + dx * S2, oy + (P.SV_W / 2 + dy) * S2, P.SV_HOLE_D / 2 * S2)
         centre_mark(xs_c + dx * S2, oy + (P.SV_W / 2 + dy) * S2, 3.2 * mm)
 spx = px0 + (P.SV_L - P.SV_SPLINE_OFF) * S2
-c.circle(spx, oy + P.SV_W / 2 * S2, 3.0 * S2)
-centre_mark(spx, oy + P.SV_W / 2 * S2, 8 * mm)
-dim((ox, oy + P.SV_W * S2), (ox + P.SV_EAR_LEN * S2, oy + P.SV_W * S2), 14 * mm, f"{P.SV_EAR_LEN:.1f} (53.4 / 52.8)")
-dim((px0, oy + P.SV_W * S2), (px0 + P.SV_L * S2, oy + P.SV_W * S2), 7 * mm, f"{P.SV_L:.1f} case (40-40.8)")
-dim((xs_c - P.SV_HOLE_L / 2 * S2, oy), (xs_c + P.SV_HOLE_L / 2 * S2, oy), -8 * mm, f"{P.SV_HOLE_L:.0f} hole pitch (47.8-48.2)")
-dim((px0 + (P.SV_L - P.SV_SPLINE_OFF) * S2, oy), (px0 + P.SV_L * S2, oy), -15 * mm, f"{P.SV_SPLINE_OFF:.0f}")
+c.setStrokeColor(INK)
+c.circle(spx, oy + HP / 2, 3.0 * S2)
+centre_mark(spx, oy + HP / 2, 8 * mm)
+dim((ox, oy + HP), (ox + WP, oy + HP), oy + HP + 14 * mm, f"{P.SV_EAR_LEN:.1f} over ears (53.4 / 52.8)")
+dim((px0, oy + HP), (px0 + P.SV_L * S2, oy + HP), oy + HP + 7 * mm, f"{P.SV_L:.1f} case (40 / 40.8)")
+dim((xs_c - P.SV_HOLE_L / 2 * S2, oy), (xs_c + P.SV_HOLE_L / 2 * S2, oy), oy - 8 * mm,
+    f"{P.SV_HOLE_L:.0f} hole pitch (47.8 / 48.2)")
+dim((spx, oy), (px0 + P.SV_L * S2, oy), oy - 15 * mm, f"{P.SV_SPLINE_OFF:.0f} spline")
 hx = xs_c + P.SV_HOLE_L / 2 * S2
-dim((hx, oy + (P.SV_W / 2 - P.SV_HOLE_W / 2) * S2), (hx, oy + (P.SV_W / 2 + P.SV_HOLE_W / 2) * S2), 18 * mm,
-    f"{P.SV_HOLE_W:.0f} (9.9-10.2)", horiz=False)
-dim((ox + P.SV_EAR_LEN * S2, oy), (ox + P.SV_EAR_LEN * S2, oy + P.SV_W * S2), 30 * mm, f"{P.SV_W:.0f}", horiz=False)
-leader(xs_c - P.SV_HOLE_L / 2 * S2, oy + (P.SV_W / 2 + P.SV_HOLE_W / 2) * S2, ox - 4 * mm, oy + P.SV_W * S2 + 22 * mm,
-       f"4 x d{P.SV_HOLE_D}")
-label(ox, oy + P.SV_W * S2 + 30 * mm, "MG996R - PLAN ON THE EARS (2:1)", 9, bold=True)
+dim((hx, oy + (P.SV_W / 2 - P.SV_HOLE_W / 2) * S2), (hx, oy + (P.SV_W / 2 + P.SV_HOLE_W / 2) * S2), ox + WP + 8 * mm,
+    f"{P.SV_HOLE_W:.0f} (9.9/10.2)", horiz=False)
+dim((ox + WP, oy), (ox + WP, oy + HP), ox + WP + 17 * mm, f"{P.SV_W:.0f}", horiz=False)
+leader(xs_c - P.SV_HOLE_L / 2 * S2, oy + (P.SV_W / 2 + P.SV_HOLE_W / 2) * S2 + P.SV_HOLE_D * mm,
+       ox + 6 * mm, oy + HP + 20 * mm, f"4 x d{P.SV_HOLE_D} (M3 screw + nut)")
+label(ox, oy + HP + 24 * mm, "MG996R - PLAN ON THE EARS (2:1)", 9, bold=True)
 # side elevation under it
-sy0 = oy - 100 * mm
+HS = P.SV_H_SPLINE * S2
+sy0 = oy - 26 * mm - HS
 rect_(px0, sy0, P.SV_L * S2, P.SV_H_CASE * S2)
-rect_(ox, sy0 + P.SV_EAR_Z * S2, P.SV_EAR_LEN * S2, P.SV_EAR_T * S2, 0.5)
+rect_(ox, sy0 + P.SV_EAR_Z * S2, WP, P.SV_EAR_T * S2, 0.5)
 c.rect(spx - 3.0 * S2, sy0 + P.SV_H_CASE * S2, 6.0 * S2, (P.SV_H_SPLINE - P.SV_H_CASE) * S2)
-ax_ = ox + P.SV_EAR_LEN * S2
-dim((ax_, sy0), (ax_, sy0 + P.SV_EAR_Z * S2), 8 * mm, f"{P.SV_EAR_Z:.1f} (26.5-26.7)", horiz=False)
-dim((ax_, sy0), (ax_, sy0 + P.SV_H_CASE * S2), 20 * mm, f"{P.SV_H_CASE:.1f} case (PROV)", horiz=False)
-dim((px0, sy0), (px0, sy0 + P.SV_H_SPLINE * S2), -10 * mm, f"{P.SV_H_SPLINE:.1f} to spline top", horiz=False)
-dim((ox, sy0 + (P.SV_EAR_Z + P.SV_EAR_T) * S2), (ox, sy0 + P.SV_EAR_Z * S2), -22 * mm, f"{P.SV_EAR_T}", horiz=False)
+ax_ = ox + WP
+dim((ax_, sy0), (ax_, sy0 + P.SV_EAR_Z * S2), ax_ + 8 * mm, f"{P.SV_EAR_Z:.1f} (26.5/26.7)", horiz=False)
+dim((ax_, sy0), (ax_, sy0 + P.SV_H_CASE * S2), ax_ + 17 * mm, f"{P.SV_H_CASE:.1f} case", horiz=False)
+dim((px0, sy0), (px0, sy0 + HS), px0 - 8 * mm, f"{P.SV_H_SPLINE:.1f} to spline top", horiz=False)
+dim((ox, sy0 + P.SV_EAR_Z * S2), (ox, sy0 + (P.SV_EAR_Z + P.SV_EAR_T) * S2), ox - 4 * mm, f"{P.SV_EAR_T}",
+    horiz=False)
 label(ox, sy0 - 8 * mm, "MG996R - SIDE ELEVATION (2:1), 25T spline", 9, bold=True)
-label(ox, sy0 - 13 * mm, "Drawing 2 gives 38.4 case + 3.5 spline = 41.9 to the spline top; the model keeps 42.9 (datasheet,", 6.8)
-label(ox, sy0 - 17 * mm, "PROV M3) - measure your servos and set SV_H_SPLINE / SV_H_CASE in params.py.", 6.8)
+label(ox, sy0 - 13 * mm, "Drawing 2: 38.4 case + 3.5 spline = 41.9 to the spline top; the model keeps 42.9 (datasheet,", 6.8)
+label(ox, sy0 - 17 * mm, "PROV) - measure your servos and set SV_H_SPLINE / SV_H_CASE in params.py.", 6.8)
 # --- the three mounts (renders) + fastener schedule
 xr0 = DRAW_X0 + 150 * mm
 gw_ = (DRAW_X1 - xr0 - 8 * mm) / 3

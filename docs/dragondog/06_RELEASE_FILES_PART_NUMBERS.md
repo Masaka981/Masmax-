@@ -56,6 +56,7 @@ Each sheet has an isometric hidden-line exploded drawing with numbered balloons,
 | DD-110-02 | Abduction station, rear (tail drive well) | 1 | 194.1 | 80 x 105 x 61 | `DD-110-02_abd_station_rear` |
 | DD-111-01 | Station cap, front (servo presser) | 1 | 30.9 | 72 x 98 x 13 | `DD-111-01_abd_station_cap_front` |
 | DD-111-02 | Station cap, rear (servo presser) | 1 | 30.2 | 72 x 98 x 13 | `DD-111-02_abd_station_cap_rear` |
+| DD-113-01 | Abduction servo ear bar (stage 6, MG996R 4-hole mount) | 8 | (see BOM.csv) | 5 x 21 x 6.3 | `DD-113-01_abd_ear_bar_x8` |
 | DD-120-01 | Belly tray (barrel section, PCB ledges) | 1 | 158.2 | 137 x 105 x 61 | `DD-120-01_tray` |
 | DD-124-01 | Electronics shelf (2 x XL4015, HC-05) | 1 | 38.7 | 124 x 98 x 9 | `DD-124-01_elec_shelf` |
 | DD-121-01 | Top cover, domed (vents, ridge slots) | 1 | 46.5 | 137 x 99 x 16 | `DD-121-01_top_cover_dome` |
@@ -135,11 +136,11 @@ Each sheet has an isometric hidden-line exploded drawing with numbered balloons,
 | DD-B13 | Brass tube 4 x 3.1 mm bushing | 8 x 4.1 mm + 1 x 4.3 mm | knee link, head pivot |
 | DD-B14 | M3 pin screw + captive nut | 8 | knee crank / link pins |
 | DD-B15 | Rubber foot cap, 20 mm | 4 | feet |
-| DD-B16 | M3 screws 8-14 mm, nuts, washers | ~90 | caps, ears, cheeks, head, tail |
-| DD-B17 | M3x4 heat-set inserts | ~90 | stations, pods, cheeks, head, tail |
+| DD-B16 | M3 socket screws (stage 6: 28 x M3x8, 19 x M3x10, 32 x M3x12, 14 x M3x14, 3 x M3x16) | 96 | servo ears, caps, tray, cheeks, PCB, shelf, head, tail |
+| DD-B17 | M3 hex nuts ISO 4032 (stage 6, replace the heat-set inserts) | 96 | every M3 joint |
 | DD-B18 | M2 screws / self-tapping | 48 + 16 | horns, SG90/MG90S ears |
 | DD-B19 | Dyneema/PE braid 0.8 mm | 4 x 0.5 m | tail cables |
-| DD-B20 | PTFE tube 2.5 OD x 1 ID | 4 x ~120 mm | tail Bowden sheaths |
+| DD-B20 | PTFE tube 2.5 OD x 1 ID | 4 x 11.5 mm + 5 mm (stage 6) | tail cable liners + eyelet |
 | DD-B21 | TPU 95A tapered core (printed) | 1 | tail spine return spring |
 | DD-B22 | PCA9685 16-ch servo driver (+1 recommended) | 1 (+1) | PWM |
 | DD-B23 | Servo supply 15-20 A (e.g. 2 x 10 A UBEC) | 1 | servo power |
