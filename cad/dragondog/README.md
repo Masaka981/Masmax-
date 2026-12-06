@@ -59,9 +59,10 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | `out/BOM.csv`, `out/BOM.md` | Bill of materials with part numbers |
 | `partnumbers.py`, `exploded.py`, `release.py` | Part-number register, exploded layouts, release export |
 | `out/views/` | Isometric/side/rear views, exploded leg, head and tail, hip/knee section |
+| `animate.py`, `out/video/DragonDog_assembly_and_maneuvers.mp4` | 132 s MP4 (1280x720, 30 fps): exploded parts -> assembly (incl. tail cable threading), trot walk, turn in place, side steps, body pitch/roll/height/yaw, head and tail maneuvers, tail-drive cutaway. Poses come from the CAD posing code + `kinematics.ik` within the joint limits |
 
 Rebuild: `pip install cadquery==2.8.0 && python3 build.py` (several hours with the lofted body; add `--quick` for coarser sweeps), then
-`python3 drawings_pdf.py` (needs `reportlab`, `pypdf`, `vtk`, and on headless Linux `libosmesa6`).
+`python3 drawings_pdf.py` (needs `reportlab`, `pypdf`, `vtk`, and on headless Linux `libosmesa6`). Video: `python3 animate.py` (needs `vtk` and `ffmpeg`; about 10 min).
 
 ## Print settings (provisional)
 

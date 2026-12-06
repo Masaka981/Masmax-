@@ -8,3 +8,6 @@ android/.kotlin/
 firmware/test/host_test
 deliver/
 __pycache__/
+cad/dragondog/out/video/mesh_cache.pkl
+cad/dragondog/out/video/preview_*.png
+cad/dragondog/out/video/_part*
