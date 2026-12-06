@@ -30,6 +30,44 @@ def zcyl(d, z0, z1, x=0.0, y=0.0):
     return cq.Workplane("XY", origin=(x, y, z0)).circle(d / 2).extrude(z1 - z0)
 
 
+# ----------------------------------------------------------------- M3 nut traps (stage 6: nuts replace inserts)
+def _hexw(plane, origin, af, length, rot):
+    d = af / math.cos(math.radians(30))
+    return cq.Workplane(plane, origin=origin).transformed(rotate=(0, 0, rot)).polygon(6, d).extrude(length)
+
+
+def hex_pocket(axis, c, t0, t1, af=None, rot=0.0):
+    """Hex nut pocket (across flats af, default M3_TRAP_AF) along axis 'x'/'y'/'z' from t0 to t1 (t1 > t0),
+    centred at c = (the two other coordinates, in order (y,z) / (x,z) / (x,y))."""
+    af = M3_TRAP_AF if af is None else af
+    a, b = c
+    if axis == "x":
+        return _hexw("YZ", (t0, a, b), af, t1 - t0, rot)
+    if axis == "y":
+        return _hexw("XZ", (a, t1, b), af, t1 - t0, rot)
+    return _hexw("XY", (a, b, t0), af, t1 - t0, rot)
+
+
+def nut_slot(axis, centre, open_dir, reach, af=None, t=None):
+    """Rectangular M3 nut slot: nut axis along 'axis' (x/y/z) at centre (x, y, z), slot thickness t along the nut
+    axis, width af, running from the nut centre (plus half a hex) out along open_dir (e.g. '+z', '-x') to the
+    coordinate 'reach' on that axis, so the nut slides in from that face."""
+    af = M3_TRAP_AF if af is None else af
+    t = M3_TRAP_T if t is None else t
+    idx = {"x": 0, "y": 1, "z": 2}
+    lo = [centre[i] - af / 2 for i in range(3)]
+    hi = [centre[i] + af / 2 for i in range(3)]
+    ia = idx[axis]
+    lo[ia], hi[ia] = centre[ia] - t / 2, centre[ia] + t / 2
+    io, sg = idx[open_dir[1]], open_dir[0]
+    rc = af / 2 / math.cos(math.radians(30))          # closed end clears the hex corner
+    if sg == "+":
+        lo[io], hi[io] = centre[io] - rc, reach
+    else:
+        lo[io], hi[io] = reach, centre[io] + rc
+    return box(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
+
+
 # ----------------------------------------------------------------- reference (non-printed) models
 def mg996r_dummy():
     """Simplified MG996R: case, ears, spline, round horn. Left hip, spline +Y."""
@@ -42,6 +80,11 @@ def mg996r_dummy():
     spline = ycyl(6.0, Y_SV_BOTTOM + SV_H_CASE, Y_SPLINE_TOP, z=HIP_Z)
     horn = ycyl(HORN_D, Y_HORN - 2.0, Y_HORN, z=HIP_Z)
     screw = ycyl(HORN_SCREW_HEAD_D, Y_HORN, Y_HORN + HORN_SCREW_HEAD_H, z=HIP_Z)
+    xc = (xs[0] + xs[1]) / 2
+    for dx in (-SV_HOLE_L / 2, SV_HOLE_L / 2):                 # stage 6: the 4 ear holes (user drawings)
+        for dz in (-SV_HOLE_W / 2, SV_HOLE_W / 2):
+            ears = ears.cut(ycyl(SV_HOLE_D, Y_SV_BOTTOM + SV_EAR_Z - 0.1, Y_SV_BOTTOM + SV_EAR_Z + SV_EAR_T + 0.1,
+                                 x=xc + dx, z=HIP_Z + dz))
     del x0
     return case.union(ears).union(spline).union(horn).union(screw)
 
@@ -104,9 +147,11 @@ def bracket_hub_J():
 # ----------------------------------------------------------------- stage 5: rounded (barrel) body envelope
 X_ST = BODY_LEN / 2 - STN_LEN              # station inner end |x| (tray end)
 ZC_ST = 32.0                               # section centre height in the stations
+# stage 6 (M3 nuts instead of inserts): end-wall cap screws moved beside the central recess so their nut slots open
+# into it; tray screws moved to y = +/-30 so their hex pockets sit on the servo-side face of the station rear wall
 CAP_SCREWS = ((X_ST + 3.0, 38.0), (X_ST + 3.0, -38.0),
-              (BODY_LEN / 2 - 2.5, 13.0), (BODY_LEN / 2 - 2.5, -13.0))  # station cap screws, FL orientation (x > 0)
-TRAY_SCREWS = ((38.0, 12.0), (-38.0, 12.0), (38.0, 52.0), (-38.0, 52.0))  # tray end wall -> station rear face (y, z)
+              (132.2, 16.5), (132.2, -16.5))                           # station cap screws, FL orientation (x > 0)
+TRAY_SCREWS = ((30.0, 14.0), (-30.0, 14.0), (30.0, 52.0), (-30.0, 52.0))  # tray end wall -> station rear face (y, z)
 # dorsal line: outer top of the back = STN_H + dome_h(x) over the tray (withers highest)
 DOME = ((-TRAY_LEN2 / 2, 6.0), (-40.0, 10.0), (0.0, 11.5), (40.0, 13.0), (TRAY_LEN2 / 2, 6.0))
 DOME_T = 3.0
@@ -227,19 +272,25 @@ def tray():
     for ye in (y_p0, y_p0 + PCB_W - 3):                                  # PCB edge ledges
         adds.append(box(x_p0, x_p0 + PCB_L, ye, ye + 3, 0.5, zg))
     for xc in PCB_PILLAR_X:
-        for yc in PCB_PILLAR_Y:
-            adds.append(box(xc - 3.5, xc + 3.5, yc - 3.5, yc + 3.5, 0.5, zg + PCB_T))
+        for yc in PCB_PILLAR_Y:                                          # stage 6: longer inboard for the nut slot
+            sy = 1 if yc > 0 else -1
+            adds.append(box(xc - 3.5, xc + 3.5, min(yc - sy * 4.5, yc + sy * 3.5), max(yc - sy * 4.5, yc + sy * 3.5),
+                            0.5, zg + PCB_T))
     zr = SHELF_Z - SHELF_T
     for sy in (-1, 1):                                                   # shelf rails along both walls
         adds.append(box(-L2 + 2, L2 - 2, sy * 44.0 if sy > 0 else -60.0, 60.0 if sy > 0 else -44.0, zr - 6.0, zr))
     add = cq.Compound.makeCompound([a_.val() for a_ in adds]).fuse().intersect(E0)
     t = t.val().fuse(add)
     tools = []
-    for xc in PCB_PILLAR_X:
+    for xc in PCB_PILLAR_X:                                  # stage 6: M3 x 10 + nut in a side slot (no inserts)
         for yc in PCB_PILLAR_Y:
-            tools.append(zcyl(INSERT_M3_HOLE, zg + PCB_T - INSERT_M3_DEPTH, zg + PCB_T + 1, x=xc, y=yc))
-    for xs_, ys_ in SHELF_SCREWS:
-        tools.append(zcyl(INSERT_M3_HOLE, zr - INSERT_M3_DEPTH, zr + 0.01, x=xs_, y=ys_))
+            sy = 1 if yc > 0 else -1
+            tools.append(zcyl(M3_CLR, PCB_NUT_Z - 3.0, zg + PCB_T + 1, x=xc, y=yc))
+            tools.append(nut_slot("z", (xc, yc, PCB_NUT_Z), "+y" if sy > 0 else "-y", yc + sy * 5.0))
+    for xs_, ys_ in SHELF_SCREWS:                           # shelf: M3 x 10 + nut slid in from the rail inner face
+        sy = 1 if ys_ > 0 else -1
+        tools.append(zcyl(M3_CLR, zr - 6.0 - 0.01, zr + 0.01, x=xs_, y=ys_))
+        tools.append(nut_slot("z", (xs_, ys_, zr - 3.0), "-y" if sy > 0 else "+y", sy * (44.0 - 0.5)))
     for sx in (-1, 1):                                       # end-wall screw holes + cable openings
         xw = sx * (L2 - WALL / 2)
         for y, z in TRAY_SCREWS:
@@ -251,6 +302,8 @@ def tray():
     t = t.cut(cq.Compound.makeCompound([x_.val() for x_ in tools])).fix()
     return cq.Workplane().add(t)
 
+
+PCB_NUT_Z = 8.0                    # PCB pillar nut-slot height
 
 SHELF_X = (-62.0, 62.0)
 SHELF_SCREWS = ((-56.0, 46.5), (-56.0, -46.5), (56.0, 46.5), (56.0, -46.5))
@@ -265,11 +318,12 @@ def elec_shelf():
     sh = cq.Workplane().add(sh)
     for xs_, ys_ in SHELF_SCREWS:
         sh = sh.cut(zcyl(M3_CLR, z0 - 1, SHELF_Z + 1, x=xs_, y=ys_))
-    for x0, y0 in BUCK_XY:                                    # 4 standoffs per buck (M3 self-tap, PROV hole pattern)
-        for px in (x0 + 3.0, x0 + BUCK_L - 3.0):
-            for py in (y0 + 3.0, y0 + BUCK_W - 3.0):
-                sh = sh.union(zcyl(6.5, SHELF_Z - 0.01, SHELF_Z + 5.0, x=px, y=py))
-                sh = sh.cut(zcyl(2.6, SHELF_Z - 2.0, SHELF_Z + 5.01, x=px, y=py))
+    for x0, y0 in BUCK_XY:                                    # 4 standoffs per buck (PROV hole pattern); stage 6:
+        for px in (x0 + 3.0, x0 + BUCK_L - 3.0):              # M3 x 10 from the board into a nut pocket under the
+            for py in (y0 + 3.0, y0 + BUCK_W - 3.0):          # shelf (no self-tapping)
+                sh = sh.union(zcyl(7.5, SHELF_Z - 0.01, SHELF_Z + 5.0, x=px, y=py))
+                sh = sh.cut(zcyl(M3_CLR, z0 - 1.0, SHELF_Z + 5.01, x=px, y=py))
+                sh = sh.cut(hex_pocket("z", (px, py), z0 - 0.01, z0 + M3_TRAP_T))
         for i in range(4):                                    # cooling slots under the buck
             xx = x0 + 10 + i * 10
             sh = sh.cut(box(xx, xx + 4, y0 + 7, y0 + BUCK_W - 7, z0 - 1, SHELF_Z + 1))
@@ -380,15 +434,18 @@ def coupon():
         c = c.cut(cq.Workplane("XY", origin=(x, 45, T - 5.3)).polygon(6, dd).extrude(6))
         c = c.cut(zcyl(6.4, -1, T, x=x, y=45))
         feats.append(f"M6 hex AF {af:.1f} @ x={x}")
-    for i, d in enumerate((3.8, 4.0, 4.2)):                               # M3 heat-set inserts
-        x = 112 + i * 12
-        c = c.cut(zcyl(d, T - INSERT_M3_DEPTH, T + 1, x=x, y=45))
-        feats.append(f"M3 insert {d:.1f} @ x={x}")
-    # MG996R ear-slot gauge (slot widths for SV_EAR_T + clearance)
+    for i, af in enumerate((5.6, 5.8, 6.0)):                              # stage 6: M3 nut traps (pocket + slot)
+        x = 110 + i * 13
+        c = c.cut(zcyl(M3_CLR, -1, T + 1, x=x, y=40))
+        c = c.cut(hex_pocket("z", (x, 40), T - M3_TRAP_T, T + 1, af=af))
+        c = c.cut(nut_slot("z", (x, 54, 4.5), "+y", 70.1, af=af))
+        c = c.cut(zcyl(M3_CLR, -1, T + 1, x=x, y=54))
+        feats.append(f"M3 nut trap AF {af:.1f} (pocket y=40, side slot y=54) @ x={x}")
+    # nut-slot thickness gauge (M3_TRAP_T: the slot must take an M3 nut, 2.4 mm, without play)
     for i, w in enumerate((2.6, 2.7, 2.8, 2.9)):
         x = 12 + i * 12
         c = c.cut(box(x, x + w, 56, 70.1, 2, T + 1))
-        feats.append(f"ear slot {w:.1f} @ x={x}")
+        feats.append(f"nut-slot gauge {w:.1f} @ x={x}")
     # spigot/counterbore pair is checked with the cartridge itself
     # index notches along the front edge: count = feature index
     return c, feats

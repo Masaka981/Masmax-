@@ -28,7 +28,9 @@ def body(BODY):
 LEG_GROUP_OFF = {"BODY": (0, 0, 0), "BRACKET": (0, 45, 0), "THIGH": (-40, 120, 0), "SHANK": (-40, 185, -35),
                  "CRANK": (-40, 225, 0), "LINK": (-40, 262, 0)}
 LEG_PART_OFF = {"hip_cheek": (0, 85, 30), "hip_servo": (0, -60, 35), "knee_servo": (0, -75, 0),
-                "abd_servo": (-75, 0, 0), "abd_coupler": (-32, 0, 0), "abd_spacer": (-16, 0, 0),
+                "abd_servo": (-75, 0, 0), "abd_ear_bar_lo": (-100, 0, 0), "abd_ear_bar_up": (-100, 0, 0),
+                "abd_ear_screws": (-50, 0, 0), "hip_ear_screws": (0, 25, 35), "knee_ear_screws": (0, -105, 0),
+                "abd_coupler": (-32, 0, 0), "abd_spacer": (-16, 0, 0),
                 "608a_in": (-8, 0, 0), "608a_out": (8, 0, 0), "abd_bolt": (60, 0, 0), "abd_nut": (-55, 0, 0),
                 "abd_sleeve": (30, 0, 0), "hip_bolt": (0, 120, 0), "knee_bolt": (0, 120, 0),
                 "hip_nyloc": (0, -40, 0), "knee_nyloc": (0, -40, 0), "foot": (0, 0, -30)}
@@ -58,7 +60,8 @@ def head(HG):
 # ------------------------------------------------------------------ tail and tail drive
 DRIVE_OFF = {"tail_cassette": (0, 0, 0), "tail_servo_UD": (0, 0, 45), "tail_servo_LR": (0, 0, 45),
              "tail_horn_UD": (0, 0, 72), "tail_horn_LR": (0, 0, 72), "tail_drum_UD": (0, 0, 88),
-             "tail_drum_LR": (0, 0, 88)}
+             "tail_drum_LR": (0, 0, 88), "tail_eyelet": (0, 0, 70), "tail_liner_up": (-20, 0, 0),
+             "tail_liner_down": (-20, 0, 0), "tail_liner_left": (-20, 0, 0), "tail_liner_right": (-20, 0, 0)}
 
 
 def tail(TL, DRIVE):

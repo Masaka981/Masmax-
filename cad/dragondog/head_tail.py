@@ -14,7 +14,7 @@ HEAD / NECK joint groups
 import math
 import cadquery as cq
 from params import *  # noqa: F401,F403
-from parts import box, zcyl, ycyl, plan_solid, CAP_SCREWS, station_solid
+from parts import box, zcyl, ycyl, plan_solid, CAP_SCREWS, station_solid, hex_pocket
 
 C = 0.3       # general printed-pocket clearance
 
@@ -193,10 +193,10 @@ def yaw_yoke():
 
 
 def pivot_hw():
-    """Right side: brass bushing 4/3 x 4.3 in the arm, M3 x 10 button screw into the head-boss insert."""
+    """Right side: brass bushing 4/3 x 4.3 in the arm, M3 x 16 button screw into the M3 nut in the head boss."""
     bush = ycyl(4.0, -YOKE_ARM_OUT, -YOKE_ARM_IN, x=PITCH_X, z=PITCH_Z).cut(
         ycyl(3.0, -YOKE_ARM_OUT - 1, -YOKE_ARM_IN + 1, x=PITCH_X, z=PITCH_Z))
-    screw = U(ycyl(2.9, -YOKE_ARM_OUT, -YOKE_ARM_IN + 6.5, x=PITCH_X, z=PITCH_Z),
+    screw = U(ycyl(2.9, -YOKE_ARM_OUT, -YOKE_ARM_OUT + 16.0, x=PITCH_X, z=PITCH_Z),         # M3 x 16 -> nut
               ycyl(5.6, -YOKE_ARM_OUT - 1.6, -YOKE_ARM_OUT, x=PITCH_X, z=PITCH_Z))
     return {"pivot_bush": S(bush), "pivot_screw": screw}
 
@@ -255,6 +255,7 @@ def head_outer():
 
 def head_solid():
     h = head_outer()
+    ho = S(h)
     inner = loft([(2.0, 25.0 - HEAD_WALL, 15.0 - HEAD_WALL, 1.0)] +
                  [(a, hw - HEAD_WALL, hh - HEAD_WALL, cc) for a, hw, hh, cc in SKULL[1:3]] +
                  [(78.0,) + tuple(v - (HEAD_WALL if i < 2 else 0.0)
@@ -262,16 +263,17 @@ def head_solid():
     h = scut(h, inner, 'head')
     h = scut(h, S(ycyl(30.0 - 2 * HEAD_WALL, -CHEEK_Y + 3.0, CHEEK_Y - 3.0)), 'head')
     h = scut(h, loft([(a, hw - 1.6, hh - 1.6, cc) for a, hw, hh, cc in (interp(JAW, 36), interp(JAW, 68))]), 'head')
-    # cheeks: left horn disc (screws into the horn), right pivot boss (M3 insert)
+    # cheeks: left horn disc (screws into the horn), right pivot boss (M3 nut at its inner end)
     h = sfuse(h, S(ycyl(20.0, CHEEK_Y - 6.0, CHEEK_Y)), 'head')
     h = sfuse(h, S(ycyl(10.0, -(YOKE_ARM_IN - 0.5), -CHEEK_Y + 6.0)), 'head')
     h = scut(h, S(ycyl(6.5, CHEEK_Y - 7.0, CHEEK_Y + 0.01)), 'head')                                  # horn screw head + driver
     for s in (-1, 1):
         h = scut(h, S(ycyl(1.5, CHEEK_Y - 5.0, CHEEK_Y + 0.01, z=s * 7.0)), 'head')    # horn screws (PROV)
-    h = scut(h, S(ycyl(INSERT_M3_HOLE, -(YOKE_ARM_IN - 0.5) - 0.01, -(YOKE_ARM_IN - 0.5) + 6.0)), 'head')
-    # split bosses: left half heat-set insert, right half M3 x 12 screw from outside
+    h = scut(h, S(ycyl(M3_CLR, -(YOKE_ARM_IN - 0.5) - 0.01, -CHEEK_Y + 6.01)), 'head')         # stage 6: pivot screw
+    h = scut(h, S(hex_pocket("y", (0.0, 0.0), -CHEEK_Y + 6.0 - M3_TRAP_T, -CHEEK_Y + 6.01)), 'head')  # + nut
+    # split bosses (stage 6: Ø9): left half M3 nut pocket at the inner end, right half M3 x 10 screw from outside
     for a, c in SPLIT_BOSSES:
-        h = sfuse(h, S(ycyl(7.5, -6.5, 6.5, x=a, z=c)), 'head')
+        h = sfuse(h, S(ycyl(9.0, -6.5, 6.5, x=a, z=c)).intersect(ho), 'head')
     # eyes: socket + 5 mm LED; nostrils
     for side in (1, -1):
         h = scut(h, sphere(4.6, (42, side * 20.5, 6.5)), 'head')
@@ -288,9 +290,10 @@ def head_halves():
     L = h.intersect(S(box(-80, 150, 0.0, 80, -80, 80)))
     R = h.intersect(S(box(-80, 150, -80, 0.0, -80, 80)))
     for a, c in SPLIT_BOSSES:
-        L = L.cut(S(ycyl(INSERT_M3_HOLE, -0.01, INSERT_M3_DEPTH + 0.5, x=a, z=c)))
+        L = L.cut(S(ycyl(M3_CLR, -0.01, 6.6, x=a, z=c)))
+        L = L.cut(S(hex_pocket("y", (a, c), 6.5 - M3_TRAP_T, 6.6)))                          # nut from inside
         R = R.cut(S(ycyl(M3_CLR, -3.5, 0.01, x=a, z=c)))
-        R = R.cut(S(ycyl(6.2, -60.0, -3.5, x=a, z=c)))                                       # head of the M3 x 12
+        R = R.cut(S(ycyl(6.2, -60.0, -3.5, x=a, z=c)))                                       # head of the M3 x 10
     return cl(L), cl(R)
 
 

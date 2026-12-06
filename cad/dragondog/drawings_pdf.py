@@ -47,7 +47,7 @@ REN = os.path.join(OUT, "renders")
 os.makedirs(REN, exist_ok=True)
 PDF = os.path.join(OUT, "DragonDog_CAD_Documentation.pdf")
 DATE = datetime.date.today().isoformat()
-REV = "F"          # A..D = stages 1-4, E = stage 5, F = stage 5 release (part numbers, exploded views, carrot)
+REV = "G"          # A..D = stages 1-4, E = stage 5, F = stage 5 release, G = stage 6 (MG996R 4-hole mounts, M3 nuts, tail cables)
 PLA = 1.24e-3
 
 
@@ -134,7 +134,7 @@ def colour(name):
     return REL.colour_of(name)
 
 
-def render(items, fname, d, size=(2400, 1500), zoom=1.0, up=(0, 0, 1), edges=True):
+def render(items, fname, d, size=(2400, 1500), zoom=1.0, up=(0, 0, 1), edges=True, alpha=None, tess=0.12):
     if "--reuse-renders" in sys.argv and os.path.exists(os.path.join(REN, fname)):
         return os.path.join(REN, fname)
     import vtk
@@ -142,7 +142,7 @@ def render(items, fname, d, size=(2400, 1500), zoom=1.0, up=(0, 0, 1), edges=Tru
     ren = vtk.vtkRenderer()
     ren.SetBackground(1.0, 1.0, 1.0)
     for name, s in items:
-        vs, ts = s.tessellate(0.12, 0.2)
+        vs, ts = s.tessellate(tess, 0.2)
         if not ts:
             continue
         pts = vtk.vtkPoints()
@@ -169,8 +169,11 @@ def render(items, fname, d, size=(2400, 1500), zoom=1.0, up=(0, 0, 1), edges=Tru
         pr.SetAmbient(0.18)
         pr.SetSpecular(0.35 if colour(name) in (METAL, BRASS) else 0.18)
         pr.SetSpecularPower(40)
+        op = (alpha or {}).get(name, 1.0) if not callable(alpha) else alpha(name)
+        if op < 1.0:
+            pr.SetOpacity(op)
         ren.AddActor(ac)
-        if edges:
+        if edges and op >= 1.0:
             fe = vtk.vtkFeatureEdges()
             fe.SetInputData(pd)
             fe.BoundaryEdgesOff()
@@ -194,6 +197,12 @@ def render(items, fname, d, size=(2400, 1500), zoom=1.0, up=(0, 0, 1), edges=Tru
     win.SetOffScreenRendering(1)
     win.SetSize(int(size[0] * 1.6), int(size[1] * 1.6))      # supersampled (FXAA is black under OSMesa)
     win.AddRenderer(ren)
+    if alpha:
+        win.SetAlphaBitPlanes(1)
+        win.SetMultiSamples(0)
+        ren.SetUseDepthPeeling(1)
+        ren.SetMaximumNumberOfPeels(40)
+        ren.SetOcclusionRatio(0.05)
     ren.ResetCamera()
     cam = ren.GetActiveCamera()
     fp = np.array(cam.GetFocalPoint())
@@ -250,6 +259,31 @@ fl = {k: v for k, v in leg_at("FL", P.HOME).items()}
 fl.update({"F_station": BODY["F_station"], "F_cap": BODY["F_cap"]})
 R["leg"] = render(list(fl.items()), "leg_FL_HOME.png", (0.55, 1.0, 0.45), zoom=1.2)
 R["top"] = render(list(SHOW.items()), "top_view_posed.png", (0.0, 0.0, 1.0), zoom=1.1, up=(0, 1, 0))
+# ---- stage 6: MG996R 4-hole mounts
+FLB = legs.pose_leg(G0[1], 0, 0, 0)
+cutst = BODY["F_station"].intersect(cq.Solid.makeBox(120, 60, 80, cq.Vector(60, -30, -5)))   # y < Y_A: section
+abd_items = [("F_station", cutst)] + [(f"FL_{k}", FLB["BODY"][k]) for k in
+                                      ("abd_servo", "abd_ear_bar_lo", "abd_ear_bar_up", "abd_ear_screws", "608a_in", "608a_out")]
+R["m_abd"] = render(abd_items, "mount_abduction.png", (-0.45, -1.0, 0.55), zoom=1.3)
+R["m_hip"] = render([(f"FL_{k}", FLB["BRACKET"][k]) for k in ("bracket", "hip_servo", "hip_ear_screws")],
+                    "mount_hip.png", (0.35, 1.0, 0.6), zoom=1.3)
+R["m_knee"] = render([(f"FL_{k}", FLB["THIGH"][k]) for k in ("thigh", "knee_servo", "knee_ear_screws")],
+                     "mount_knee.png", (0.4, -1.0, 0.35), zoom=1.3)
+# ---- stage 6: tail cable routing
+CAB0 = T.cables()
+cab_items = [("R_station", BODY["R_station"])] + [("TDRV_" + k[5:], v) for k, v in DRIVE.items()] + \
+    [("TDRV_" + k[5:], v) for k, v in CAB0.items()] + [("TAIL_" + k[5:], v) for k, v in tail_pose(0.0, 0.0).items()
+                                                      if k in ("tail_mount", "tail_seg1", "tail_seg2")]
+TRANS = (lambda n: 0.22 if (n.startswith("TAIL_") or n == "R_station") else 1.0)
+R["cab_top"] = render(cab_items, "tail_cables_plan.png", (0.0, 0.0, 1.0), zoom=1.25, up=(0, 1, 0), alpha=TRANS)
+R["cab_iso"] = render(cab_items, "tail_cables_iso.png", (0.55, 0.9, 0.85), zoom=1.3, alpha=TRANS)
+th_c, ps_c = K.tail_joint_angles(1.0 * FULL, 0.0)
+CABC = T.cables(th_c, ps_c)
+curl_items = [("TAIL_" + k[5:], v) for k, v in T.pose_tail(TL, th_c, ps_c).items()] + \
+    [("TDRV_" + k[5:], v) for k, v in CABC.items()] + [("R_station", BODY["R_station"])] + \
+    [("TDRV_" + k[5:], v) for k, v in DRIVE.items()]
+R["cab_curl"] = render(curl_items, "tail_cables_curled_up.png", (0.05, 1.0, 0.2), zoom=1.15,
+                       alpha=(lambda n: 0.25 if (n.startswith("TAIL_") or n == "R_station") else 1.0))
 print("renders done")
 
 # =========================================================================== HLR projection
@@ -315,7 +349,7 @@ def bbox2(lines_):
 # =========================================================================== sheet framework
 PW, PH = landscape(A3)
 c = canvas.Canvas(PDF, pagesize=(PW, PH))
-c.setTitle("DragonDog - CAD documentation, stage 5")
+c.setTitle("DragonDog - CAD documentation, stage 6")
 c.setAuthor("DragonDog project (generated with Claude Code)")
 c.setSubject("Quadruped dragon robot: rounded barrel body, short housed hip joints, side shoulders, knees back, 2-DOF head, continuum tail")
 SHEETS = []
@@ -327,12 +361,14 @@ SHEET_LIST = [("DD-000-00", "COVER SHEET AND DRAWING INDEX"), ("DD-100-01", "GEN
               ("DD-350-01", "EXPLODED VIEW - HEAD AND NECK, PART NUMBERS"),
               ("DD-400-01", "TAIL ASSEMBLY (2-AXIS CABLE-DRIVEN CONTINUUM)"),
               ("DD-450-01", "EXPLODED VIEW - TAIL AND TAIL DRIVE, PART NUMBERS"),
+              ("DD-460-01", "TAIL CABLE ROUTING AND DRUM WINDING"),
               ("DD-200-01", "LEG ASSEMBLY, FRONT LEFT (3-DOF, KNEE BACK)"),
               ("DD-250-01", "EXPLODED VIEW - LEG (FRONT LEFT), PART NUMBERS"),
+              ("DD-260-01", "MG996R MOUNTING (4 EAR HOLES) AND M3 NUT TRAPS"),
               ("DD-210-01", "PART DRAWINGS - SHOULDER PODS (FRONT / REAR)"),
               ("DD-310-01", "PART DRAWINGS - NECK MOUNT, YAW YOKE"), ("DD-320-01", "PART DRAWINGS - HEAD HALVES"),
               ("DD-410-01", "PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)"),
-              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 5)"),
+              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 6)"),
               ("DD-900-02", "KINEMATICS, FRAMES AND SERVO MAPPING"),
               ("DD-900-01", "DESIGN VALIDATION AND PROVISIONAL VALUES")]
 INK = colors.Color(0.08, 0.10, 0.14)
@@ -405,7 +441,7 @@ def frame(title, number, scale="NTS", proj_sym=True, material="PLA (printed part
     field(x0, rows[0], "Units / tolerances", "mm  |  ISO 2768-m unless noted", 7.5)
     field(cols[0], rows[0], "Material", material, 7.2)
     field(cols[1], rows[0], "Drawing no.", number, 9, True)
-    field(cols[2], rows[0], "Revision", f"{REV}  (stage 5)", 9, True)
+    field(cols[2], rows[0], "Revision", f"{REV}  (stage 6)", 9, True)
     fs = 13
     while c.stringWidth(title, "Helvetica-Bold", fs) > 115 * mm:
         fs -= 0.5
@@ -835,7 +871,7 @@ c.drawString(DRAW_X0 + 4 * mm, DRAW_Y1 - 16 * mm, "DRAGONDOG")
 c.setFillColor(INK)
 c.setFont("Helvetica", 13)
 c.drawString(DRAW_X0 + 4 * mm, DRAW_Y1 - 24 * mm,
-             "Quadruped robotic dragon  |  CAD documentation set, revision F (stage 5 release)")
+             "Quadruped robotic dragon  |  CAD documentation set, revision G (stage 6: 4-hole servo mounts, M3 nuts, tail cables)")
 image(R["hero"], DRAW_X0 + 2 * mm, DRAW_Y0 + 4 * mm, 255 * mm, DRAW_Y1 - DRAW_Y0 - 34 * mm, border=False)
 xr = DRAW_X0 + 262 * mm
 heading(xr, DRAW_Y1 - 10 * mm, "Robot at a glance")
@@ -954,7 +990,8 @@ BX = EXP.body(BODY)
 exploded_sheet("EXPLODED VIEW - BODY / CHASSIS, PART NUMBERS", "DD-150-01", BX, "fr", entries_for(BX),
                ["NOTES: 1. Assembly order: stations (with servos and 608 pairs, see DD-250-01) -> tray (4 x M3) -> PCB + clamps "
                 "-> shelf with bucks/HC-05 (4 x M3) -> top cover -> ridge -> caps -> rump.",
-                "2. Front and rear stations differ (rear: tail-drive well). Caps press the abduction servos down.",
+                "2. Front and rear stations differ (rear: tail-drive well). Each abduction servo is bolted to 2 ear bars "
+                "DD-113-01 (sheet DD-260-01); the caps clamp the bars. All joints: M3 screws into M3 nuts.",
                 "3. Files: out/step|stl|3mf/<part no>_<name>.*"],
                "exploded_body.png", (1.0, -1.1, 0.8))
 
@@ -1003,8 +1040,8 @@ plist = [["Item", "Part", "Qty", "Source / file"],
          ["4", "SG90 servo, pitch", "1", "bought"],
          ["5", "head_L / head_R", "1 + 1", "printed: head_L.stl, head_R.stl"],
          ["6", "brass tube 4 x 3 x 4.3", "1", "bought"],
-         ["7", "M3x10 button head (pivot) + M3 insert", "1 + 1", "bought"],
-         ["8", "M3x12 + M3 inserts (head halves)", "3 + 3", "bought"],
+         ["7", "M3x16 button head (pivot) + M3 nut in the boss", "1 + 1", "bought"],
+         ["8", "M3x10 + M3 nuts (head halves)", "3 + 3", "bought"],
          ["9", "SG90 horns + M2 self-tapping", "2 + 8", "with servos"],
          ["10", "5 mm LEDs (eyes, optional)", "2", "bought"]]
 table(plist, DRAW_X0 + 268 * mm, DRAW_Y1 - 4 * mm, [10 * mm, 58 * mm, 12 * mm, 44 * mm])
@@ -1051,8 +1088,8 @@ tp_.cx, tp_.cy = (ubp[0] + ubp[1]) / 2, (ubp[2] + ubp[3]) / 2
 frame("TAIL ASSEMBLY (2-AXIS CABLE-DRIVEN CONTINUUM)", "DD-400-01", scale=f"1:{k:g}",
       notes=[f"NOTES: 1. {P.TAIL_N} segments scaled by {P.TAIL_Q} each (log-spiral taper); ball joints with conical wedge "
              f"faces: hard stop at {P.TAIL_STOP:.0f} deg in any direction.",
-             "2. 4 Dyneema cables (up/left/down/right) in PTFE sheaths from 2 drums in the rear station; tapered TPU core "
-             "(tip-first curl, restores straight).",
+             "2. 4 Dyneema cables (up/left/down/right) from 2 drums in the rear station through PTFE liners (routing: sheet "
+             "DD-460-01); tapered TPU core (tip-first curl, restores straight).",
              "3. Ghosts: the curl limits found by the build sweep (out/joint_limits.md); firmware must clamp to them."])
 for dd, view_ in ((ds[0], ts_), (ds[1], ts_), (dp[0], tp_), (dp[1], tp_)):
     gv = View(None, view_.view, k, 0, 0, data=dd)
@@ -1091,10 +1128,162 @@ c.showPage()
 print("sheet exploded tail ...")
 TX = EXP.tail(TL, DRIVE)
 exploded_sheet("EXPLODED VIEW - TAIL AND TAIL DRIVE, PART NUMBERS", "DD-450-01", TX, "rl", entries_for(TX),
-               ["NOTES: 1. Segments DD-420-01..10 thread onto the tapered TPU core (DD-B21); 4 cables (DD-B19) run in "
-                "PTFE sheaths (DD-B20) from the drums to the distal segment.",
+               ["NOTES: 1. Segments DD-420-01..10 thread onto the tapered TPU core (DD-B21); 4 cables (DD-B19) run from "
+                "the drums through PTFE liners (DD-B20) to knots in segment 10 (sheet DD-460-01).",
                 "2. Drive cassette sits in the rear-station well: MG90S servos, horns, 12 mm drums (one per axis)."],
                "exploded_tail.png", (-1.0, 1.0, 0.8))
+
+
+# =========================================================================== stage 6: tail cable routing
+print("sheet tail cables ...")
+frame("TAIL CABLE ROUTING AND DRUM WINDING", "DD-460-01", scale="1.5:1 (drive)",
+      notes=["NOTES: 1. Body coordinates (mm), tail straight, both drums at their zero (servo centre) position. Cable 0.8 mm "
+             "Dyneema/PE (DD-B19), PTFE liners 2.5 x 1 (DD-B20).",
+             "2. Drum A (up/down) is the high drum next to the body centre, drum B (left/right) the low drum next to the end wall; "
+             "the up/down cables pass over drum B.",
+             "3. Cable routes, clearances and cable travel are checked by build.py at the curl limit in 8 directions (validation sheet)."])
+RT = T.cable_routes()
+CC = {"up": colors.Color(0.10, 0.35, 0.90), "down": colors.Color(0.05, 0.60, 0.25),
+      "left": colors.Color(0.85, 0.15, 0.10), "right": colors.Color(0.65, 0.10, 0.75)}
+k3 = 1 / 1.5
+S3 = mm / k3
+X_REF = -140.0
+pox, poy = DRAW_X0 + 18 * mm, DRAW_Y1 - 62 * mm       # plan: body (x, y) -> sheet
+sox, soy = pox, DRAW_Y1 - 168 * mm                     # side elevation: body (x, z) -> sheet
+
+
+def PL(x, y):
+    return pox + (x - X_REF) * S3, poy + y * S3
+
+
+def SE(x, z):
+    return sox + (x - X_REF) * S3, soy + (z - 30.0) * S3
+
+
+def poly_(pts, col, w=1.0, dash=None):
+    c.setStrokeColor(col)
+    c.setLineWidth(w)
+    c.setDash(*(dash or ()))
+    pth = c.beginPath()
+    pth.moveTo(*pts[0])
+    for p_ in pts[1:]:
+        pth.lineTo(*p_)
+    c.drawPath(pth, stroke=1, fill=0)
+    c.setDash()
+
+
+x0w, x1w, hww = T.WELL
+GREY = colors.Color(0.55, 0.58, 0.62)
+# plan: end wall, recess, well, drums, eyelet, liners
+poly_([PL(-140, -22), PL(-140, 22)], INK, 0.8)
+poly_([PL(-135, -22), PL(-135, -14), PL(x0w, -14), PL(x0w, -hww), PL(x1w, -hww)], INK, 0.6)
+poly_([PL(-135, 22), PL(-135, 14), PL(x0w, 14), PL(x0w, hww), PL(x1w, hww)], INK, 0.6)
+label(*PL(-139.5, 23), "end wall", 6.2)
+for dn, (xs_, zb_), flip in (("A", T.SERVO_A, False), ("B", T.SERVO_B, True)):
+    cy_ = -T.SPL_Y if flip else T.SPL_Y
+    xc_, yc_ = PL(xs_, cy_)
+    c.setStrokeColor(INK)
+    c.setLineWidth(0.6)
+    c.circle(xc_, yc_, P.TAIL_DRUM_R * S3)
+    c.setDash(1.5, 1.2)
+    c.circle(xc_, yc_, (P.TAIL_DRUM_R - 0.8) * S3)
+    c.setDash()
+    centre_mark(xc_, yc_, 6 * mm)
+    label(xc_ + 2 * mm, yc_ - 6 * mm, f"drum {dn} ({'UD' if dn == 'A' else 'LR'})", 6.5, bold=True)
+ex0, ey0, ez0 = T.EYELET
+c.setFillColor(colors.Color(0.9, 0.9, 0.9))
+c.rect(*PL(ex0 - T.EYE_L, ey0 - 1.25), T.EYE_L * S3, 2.5 * S3, stroke=1, fill=1)
+leader(*PL(ex0 - T.EYE_L / 2, ey0 + 1.3), PL(ex0, 24)[0], PL(ex0, 24)[1], "PTFE eyelet (down cable)")
+for kname, r_ in RT.items():
+    hy, hz = r_["hole"]
+    c.setFillColor(colors.Color(0.95, 0.95, 0.95))
+    c.rect(*PL(T.LINER_X[0], hy - 1.25), (T.LINER_X[1] - T.LINER_X[0]) * S3, 2.5 * S3, stroke=1, fill=1)
+for kname, r_ in RT.items():
+    col = CC[kname]
+    (cx_, cy_), side = r_["centre"], r_["side"]
+    a0, a1 = r_["anchor_deg"], r_["tangent_deg"]
+    n_ = 40
+    arc = [PL(cx_ + T.R_CAB * math.cos(math.radians(a0 + (a1 - a0) * i / n_)),
+              cy_ + T.R_CAB * math.sin(math.radians(a0 + (a1 - a0) * i / n_))) for i in range(n_ + 1)]
+    poly_(arc, col, 1.4)
+    am = a0 + (a1 - a0) * 0.55
+    ax0, ay0 = PL(cx_ + T.R_CAB * math.cos(math.radians(am)), cy_ + T.R_CAB * math.sin(math.radians(am)))
+    tang = math.degrees(math.atan2(math.cos(math.radians(am)), -math.sin(math.radians(am)))) + (0 if side > 0 else 180)
+    ang_, sz_ = math.radians(tang), 2.6 * mm
+    c.setFillColor(col)
+    p_a = c.beginPath()
+    p_a.moveTo(ax0, ay0)
+    p_a.lineTo(ax0 - sz_ * math.cos(ang_ - 0.35), ay0 - sz_ * math.sin(ang_ - 0.35))
+    p_a.lineTo(ax0 - sz_ * math.cos(ang_ + 0.35), ay0 - sz_ * math.sin(ang_ + 0.35))
+    p_a.close()
+    c.drawPath(p_a, stroke=0, fill=1)
+    pa_ = PL(cx_ + T.ANCHOR_R * math.cos(math.radians(a0)), cy_ + T.ANCHOR_R * math.sin(math.radians(a0)))
+    poly_([pa_, arc[0]], col, 1.0)
+    c.setFillColor(col)
+    c.circle(*pa_, 1.1 * mm, stroke=0, fill=1)
+    run = [PL(p_[0], p_[1]) for p_ in r_["pts"]] + [PL(T.LINER_X[1], r_["hole"][0])]
+    poly_(run, col, 1.1)
+    label(run[-1][0] - 1 * mm, run[-1][1] + 1.2 * mm, kname, 6.6, col=col, bold=True, anchor="r")
+label(pox, poy + 30 * mm, "PLAN OF THE TAIL DRIVE (1.5:1), cap and rump removed; tail to the left", 9, bold=True)
+label(pox, poy + 25.5 * mm, "dot = anchor (knot on the drum top), arrow = wrap sense from the anchor to the tangent point", 6.6)
+# side elevation (x, z)
+poly_([SE(-140, 30), SE(-140, 64)], INK, 0.8)
+poly_([SE(-140, 61), SE(x1w, 61)], GREY, 0.5, dash=(2, 1.5))
+label(*SE(x1w - 22, 61.8), "cap underside z 61", 6.2, col=GREY)
+for dn, (xs_, zb_) in (("A", T.SERVO_A), ("B", T.SERVO_B)):
+    z0d = zb_ + P.SG_H_SPL + P.SG_HORN_T
+    x_a, z_a = SE(xs_ - P.TAIL_DRUM_R, z0d)
+    c.setStrokeColor(INK)
+    c.setLineWidth(0.6)
+    c.setFillColor(colors.Color(0.98, 0.88, 0.75))
+    c.rect(x_a, z_a, 2 * P.TAIL_DRUM_R * S3, T.DRUM_T * S3, stroke=1, fill=1)
+    for gz in T.GROOVE_DZ:
+        poly_([SE(xs_ - P.TAIL_DRUM_R, z0d + gz), SE(xs_ + P.TAIL_DRUM_R, z0d + gz)], GREY, 0.4, dash=(1.2, 1))
+    c.setFillColor(colors.Color(0.85, 0.85, 0.88))
+    xsv, zsv = SE(xs_ - P.SG_W / 2, max(zb_, 30.0))
+    c.rect(xsv, zsv, P.SG_W * S3, (z0d - P.SG_HORN_T - (P.SG_H_SPL - P.SG_H) - max(zb_, 30.0)) * S3, stroke=1, fill=1)
+    label(x_a + 1 * mm, z_a + T.DRUM_T * S3 + 1.5 * mm, f"drum {dn} z {z0d:.1f}-{z0d + T.DRUM_T:.1f}", 6.3)
+for kname, r_ in RT.items():
+    col = CC[kname]
+    run = [SE(p_[0], p_[2]) for p_ in r_["pts"]] + [SE(T.LINER_X[1], r_["hole"][1])]
+    poly_(run, col, 1.1)
+    label(run[-1][0] - 1 * mm, run[-1][1] + 1.2 * mm, f"{kname} z {r_['hole'][1]:.1f}", 6.4, col=col, bold=True, anchor="r")
+label(sox, soy - 12 * mm, "SIDE ELEVATION OF THE CABLE RUNS (1.5:1, from the left); servos below z 30 not drawn", 9, bold=True)
+# right column: renders, table, winding steps
+xr0 = DRAW_X0 + 158 * mm
+wR = DRAW_X1 - xr0
+image(R["cab_iso"], xr0, DRAW_Y1 - 74 * mm, wR * 0.5 - 2 * mm, 70 * mm)
+image(R["cab_curl"], xr0 + wR * 0.5 + 2 * mm, DRAW_Y1 - 74 * mm, wR * 0.5 - 2 * mm, 70 * mm)
+label(xr0, DRAW_Y1 - 78 * mm, "Drive with the station shown transparent: cables blue, liners/eyelet white", 6.6)
+label(xr0 + wR * 0.5 + 2 * mm, DRAW_Y1 - 78 * mm, "Full up-curl: cables run through all 10 segments to the knots", 6.6)
+ct = [["Cable", "Drum / groove", "Wrap (seen from above)", "Anchor", "Path", "Hole r in tail"]]
+for kname, r_ in RT.items():
+    path_ = ("tangent -> PTFE eyelet -> " if kname == "down" else "tangent -> ") + \
+        f"liner at end wall (y {r_['hole'][0]:.1f}, z {r_['hole'][1]:.1f}) -> mount -> seg 1..10 -> knot"
+    ct.append([kname, f"{'A (UD)' if r_['drum'] == 'UD' else 'B (LR)'} / {'upper' if r_['groove'] else 'lower'}",
+               f"{'CCW' if r_['side'] > 0 else 'CW'} {T.WRAP:.0f} deg", f"{r_['anchor_deg'] % 360:.0f} deg",
+               path_, f"{T.r_cable(0):.2f} -> {T.r_cable(P.TAIL_N):.2f}"])
+y_ = table(ct, xr0, DRAW_Y1 - 84 * mm, [14 * mm, 24 * mm, 30 * mm, 14 * mm, 120 * mm, 24 * mm])
+steps = [
+    "<b>Winding (per drum, tail straight, servo at its centre position, horn and drum fitted):</b>",
+    "1. Cut 2 cables of 500 mm. Tie a figure-8 stopper knot in one end, thread it from the drum top down the anchor hole "
+    "and out of the radial hole into its groove; pull the knot into the seat on the drum top.",
+    f"2. Lay the cable {T.WRAP:.0f} deg round the groove in the sense of the table (CCW = anticlockwise seen from above) "
+    "up to the tangent point, then lead it straight towards the end wall (the down cable first through the PTFE eyelet).",
+    "3. Push it into the PTFE liner in the end-wall hole at the same clock position as the tail hole (up = top, left = "
+    "robot left), through the tail mount and the holes of segments 1 to 10 in turn.",
+    "4. Pull it out of the knot exit of segment 10 with the tail held straight, tension it lightly (~2 N), tie a figure-8, "
+    "add a drop of CA glue and pull the knot into its seat. Trim.",
+    "5. Do the antagonist (other groove) the same way. Turning drum A anticlockwise (from above) takes in UP and pays out "
+    "DOWN: tail curls up; turning drum B anticlockwise takes in RIGHT and pays out LEFT: tail curls right. Check the "
+    "sense on the bench and set the servo signs in the firmware (kinematics.tail_servo_to_cable).",
+    f"6. Zero-pose wrap {T.WRAP:.0f} deg: at full curl (about {math.degrees(FULL / T.R_CAB):.0f} deg of drum) at least "
+    f"{T.WRAP - math.degrees(FULL / T.R_CAB):.0f} deg stays on the drum and no cable winds more than "
+    f"{T.WRAP + math.degrees(FULL / T.R_CAB):.0f} deg, so the 1.6 mm groove never overlaps itself."]
+yy = y_ - 4 * mm
+for st_ in steps:
+    yy = para(st_, xr0, yy, wR) - 1.2 * mm
+c.showPage()
 
 # =========================================================================== SHEET 6: leg assembly
 print("sheet leg ...")
@@ -1143,9 +1332,106 @@ LX = EXP.leg(G0[1])
 exploded_sheet("EXPLODED VIEW - LEG (FRONT LEFT), PART NUMBERS", "DD-250-01", LX, "fl", entries_for(LX, "FL"),
                ["NOTES: 1. Zero pose, leg frame. Right legs use the -02 mirror parts; rear legs pod DD-210-03/04,",
                 "    all other parts identical. The 608 pair (abduction) presses into station DD-110-01/02.",
-                "2. Order: abduction servo + coupler + 608s in the station -> hub/pod (M6x30) -> hip servo into the pod",
-                "    from outside -> thigh on the hip horn -> hip cheek (2 x M3) -> knee servo, crank, link, shank (M6x25)."],
+                "2. Order: abduction servo on its 2 ear bars (4 x M3x8) + coupler + 608s -> hub/pod (M6x30) -> hip servo into",
+                "    the pod (4 x M3x12) -> thigh on the hip horn -> hip cheek (2 x M3x14) -> knee servo (4 x M3x12), crank, link, shank."],
                "exploded_leg.png", (1.0, 1.0, 0.6))
+
+
+# =========================================================================== stage 6: MG996R mounting + nut traps
+print("sheet MG996R mounting ...")
+frame("MG996R MOUNTING (4 EAR HOLES) AND M3 NUT TRAPS", "DD-260-01", scale="2:1 (servo)",
+      notes=["NOTES: 1. Servo dimensions from the two supplied MG996R drawings (case 40-40.8 x 20, ears 52.8-53.4, holes 47.8-48.2 x "
+             "9.9-10.2, d4.4, ear 2.5 thick, ear underside 26.5-26.7 above the case bottom).",
+             "2. All 12 MG996R are now fixed through all 4 ear holes with M3 screws + M3 nuts (stage 5 used 2 inserts / a slot). "
+             "Printed holes d3.4: with the d4.4 ear holes the screws float +/-0.5 mm, enough for the 47.8-48.2 pitch spread.",
+             "3. Nut traps: hex pockets AF 5.8 and side slots 5.8 x 2.7 (PROV) - print the coupon DD-900-10 and adjust M3_TRAP_AF / M3_TRAP_T."])
+# --- dimensioned servo (2:1), drawn from the parameters
+k2 = 0.5
+ox, oy = DRAW_X0 + 14 * mm, DRAW_Y1 - 70 * mm          # plan view origin (case bottom-left corner)
+
+
+def ln_(x0, y0, x1, y1, w=0.5, col=INK, dash=None):
+    c.setStrokeColor(col)
+    c.setLineWidth(w)
+    c.setDash(*(dash or ()))
+    c.line(x0, y0, x1, y1)
+    c.setDash()
+
+
+def rect_(x, y, w, h, lw=0.6):
+    c.setStrokeColor(INK)
+    c.setLineWidth(lw)
+    c.rect(x, y, w, h)
+
+
+S2 = mm / k2
+ex_ = (P.SV_EAR_LEN - P.SV_L) / 2
+# plan (looking at the ears): length along x, width along y
+px0 = ox + ex_ * S2
+rect_(px0, oy, P.SV_L * S2, P.SV_W * S2)
+rect_(ox, oy, P.SV_EAR_LEN * S2, P.SV_W * S2, 0.35)
+xs_c = px0 + P.SV_L / 2 * S2
+for dx in (-P.SV_HOLE_L / 2, P.SV_HOLE_L / 2):
+    for dy in (-P.SV_HOLE_W / 2, P.SV_HOLE_W / 2):
+        c.setStrokeColor(INK)
+        c.setLineWidth(0.5)
+        c.circle(xs_c + dx * S2, oy + (P.SV_W / 2 + dy) * S2, P.SV_HOLE_D / 2 * S2)
+        centre_mark(xs_c + dx * S2, oy + (P.SV_W / 2 + dy) * S2, 3.2 * mm)
+spx = px0 + (P.SV_L - P.SV_SPLINE_OFF) * S2
+c.circle(spx, oy + P.SV_W / 2 * S2, 3.0 * S2)
+centre_mark(spx, oy + P.SV_W / 2 * S2, 8 * mm)
+dim((ox, oy + P.SV_W * S2), (ox + P.SV_EAR_LEN * S2, oy + P.SV_W * S2), 14 * mm, f"{P.SV_EAR_LEN:.1f} (53.4 / 52.8)")
+dim((px0, oy + P.SV_W * S2), (px0 + P.SV_L * S2, oy + P.SV_W * S2), 7 * mm, f"{P.SV_L:.1f} case (40-40.8)")
+dim((xs_c - P.SV_HOLE_L / 2 * S2, oy), (xs_c + P.SV_HOLE_L / 2 * S2, oy), -8 * mm, f"{P.SV_HOLE_L:.0f} hole pitch (47.8-48.2)")
+dim((px0 + (P.SV_L - P.SV_SPLINE_OFF) * S2, oy), (px0 + P.SV_L * S2, oy), -15 * mm, f"{P.SV_SPLINE_OFF:.0f}")
+hx = xs_c + P.SV_HOLE_L / 2 * S2
+dim((hx, oy + (P.SV_W / 2 - P.SV_HOLE_W / 2) * S2), (hx, oy + (P.SV_W / 2 + P.SV_HOLE_W / 2) * S2), 18 * mm,
+    f"{P.SV_HOLE_W:.0f} (9.9-10.2)", horiz=False)
+dim((ox + P.SV_EAR_LEN * S2, oy), (ox + P.SV_EAR_LEN * S2, oy + P.SV_W * S2), 30 * mm, f"{P.SV_W:.0f}", horiz=False)
+leader(xs_c - P.SV_HOLE_L / 2 * S2, oy + (P.SV_W / 2 + P.SV_HOLE_W / 2) * S2, ox - 4 * mm, oy + P.SV_W * S2 + 22 * mm,
+       f"4 x d{P.SV_HOLE_D}")
+label(ox, oy + P.SV_W * S2 + 30 * mm, "MG996R - PLAN ON THE EARS (2:1)", 9, bold=True)
+# side elevation under it
+sy0 = oy - 100 * mm
+rect_(px0, sy0, P.SV_L * S2, P.SV_H_CASE * S2)
+rect_(ox, sy0 + P.SV_EAR_Z * S2, P.SV_EAR_LEN * S2, P.SV_EAR_T * S2, 0.5)
+c.rect(spx - 3.0 * S2, sy0 + P.SV_H_CASE * S2, 6.0 * S2, (P.SV_H_SPLINE - P.SV_H_CASE) * S2)
+ax_ = ox + P.SV_EAR_LEN * S2
+dim((ax_, sy0), (ax_, sy0 + P.SV_EAR_Z * S2), 8 * mm, f"{P.SV_EAR_Z:.1f} (26.5-26.7)", horiz=False)
+dim((ax_, sy0), (ax_, sy0 + P.SV_H_CASE * S2), 20 * mm, f"{P.SV_H_CASE:.1f} case (PROV)", horiz=False)
+dim((px0, sy0), (px0, sy0 + P.SV_H_SPLINE * S2), -10 * mm, f"{P.SV_H_SPLINE:.1f} to spline top", horiz=False)
+dim((ox, sy0 + (P.SV_EAR_Z + P.SV_EAR_T) * S2), (ox, sy0 + P.SV_EAR_Z * S2), -22 * mm, f"{P.SV_EAR_T}", horiz=False)
+label(ox, sy0 - 8 * mm, "MG996R - SIDE ELEVATION (2:1), 25T spline", 9, bold=True)
+label(ox, sy0 - 13 * mm, "Drawing 2 gives 38.4 case + 3.5 spline = 41.9 to the spline top; the model keeps 42.9 (datasheet,", 6.8)
+label(ox, sy0 - 17 * mm, "PROV M3) - measure your servos and set SV_H_SPLINE / SV_H_CASE in params.py.", 6.8)
+# --- the three mounts (renders) + fastener schedule
+xr0 = DRAW_X0 + 150 * mm
+gw_ = (DRAW_X1 - xr0 - 8 * mm) / 3
+for i, (kk, cap1, cap2) in enumerate((
+        ("m_abd", "1  Abduction (station, section)", "2 ear bars DD-113-01, 4 x M3x8, nuts in the bars"),
+        ("m_hip", "2  Hip pitch (shoulder pod)", "4 x M3x12 from outside, nuts slid in from top/bottom"),
+        ("m_knee", "3  Knee (thigh)", "4 x M3x12 from the ear side, nuts slid in from the thigh sides"))):
+    x_ = xr0 + i * (gw_ + 4 * mm)
+    image(R[kk], x_, DRAW_Y1 - 92 * mm, gw_, 84 * mm)
+    label(x_, DRAW_Y1 - 97 * mm, cap1, 8, bold=True)
+    label(x_, DRAW_Y1 - 101 * mm, cap2, 6.6)
+fs = [["Joint", "Screw (DD-B16)", "Nut (DD-B17) / trap", "Where the nut goes", "Qty / robot"],
+      ["Abduction MG996R", "M3x8 socket", "hex pocket in the ear bar (-x face)", "bar on the bench, then servo + bars drop into the station slot; cap clamps", "16 + 16"],
+      ["Hip-pitch MG996R", "M3x12 socket", "slot 5.8 x 2.7, 7 mm under the ear seat", "from the pod top (upper holes) / bottom (lower holes)", "16 + 16"],
+      ["Knee MG996R", "M3x12 socket", "slot 5.8 x 2.7, 2.5 mm under the outer face", "from the thigh side faces", "16 + 16"],
+      ["Hip cheek", "M3x14 socket", "slot in the pod bridge", "from the bridge top / bottom", "8 + 8"],
+      ["Station cap", "M3x14 (front, rear inner) / M3x16 (rear outer)", "slots at z 55", "inner pair from the tray-side face, outer pair from the recess", "8 + 8"],
+      ["Tray -> station", "M3x8", "hex pocket 3.5 deep", "servo side of the rear wall (before the servo)", "8 + 8"],
+      ["PCB clamps / shelf / bucks", "M3x10 / M3x8 / M3x10", "side slots / rail slots / pockets", "pillars, tray rails, under the shelf", "4 + 4 + 8"],
+      ["Total", "96 M3 screws", "96 M3 nuts", "no heat-set inserts", ""],
+      ["Head halves / pivot", "M3x10 / M3x16 button", "hex pockets", "inner end of the bosses", "3 + 1"],
+      ["Tail mount", "M3x10", "slots in the 6 mm flange", "from the flange side edges", "4"]]
+y_ = table(fs, xr0, DRAW_Y1 - 106 * mm, [30 * mm, 30 * mm, 46 * mm, 106 * mm, 20 * mm])
+para("<b>Still not M3:</b> M6 at the 12 pivot bolts (abduction, hip, knee: structural, through the 608s); M2 for the "
+     "servo-horn screws (the stock MG996R / SG90 horns have M2-size holes) and for the SG90 / MG90S ear screws (their ears "
+     "take M2 only). An aluminium 25T horn with M3 holes can replace the stock horn later; the coupler and thigh hub holes "
+     "would then grow to d3.4. No heat-set inserts are left in the design.", xr0, y_ - 4 * mm, DRAW_X1 - xr0)
+c.showPage()
 
 # =========================================================================== SHEETS 7-8: part drawings
 
@@ -1225,7 +1511,7 @@ part_sheet("PART DRAWINGS - SHOULDER PODS (FRONT / REAR)", "DD-210-01",
             ("2  DD-210-03  SHOULDER POD RL (RR = mirror, DD-210-04), leg frame", G0[-1]["BRACKET"]["bracket"], 1.5, (195, 0, 390, 195),
              pod_extra)],
            ["NOTES: 1. Leg-frame coordinates (rear pod shown shifted by +2 X_H). Hip MG996R lies flat, case forward, ears on "
-            "the 5 mm ear plate (4 x M3 inserts).",
+            "the ear plate: 4 x M3x12 through the 4 ear holes, nuts in slots from the pod top/bottom.",
             "2. Hub plate bolts to the abduction hub (M6 head through the d12.5 access hole). Rear: beam runs inboard of the "
             "knee servo. 3. Print ear plate down; supports in the case window."])
 part_sheet("PART DRAWINGS - NECK MOUNT, YAW YOKE", "DD-310-01",
@@ -1238,8 +1524,8 @@ part_sheet("PART DRAWINGS - HEAD HALVES", "DD-320-01",
            [("1  DD-320-01  HEAD HALF LEFT (horn side)", HG["HEAD"]["head_L"], 1.25, (0, 0, 190, 195), head_extra),
             ("2  DD-320-02  HEAD HALF RIGHT (pivot side)", HG["HEAD"]["head_R"], 1.25, (195, 0, 390, 195), head_extra)],
            ["NOTES: 1. Shell wall 1.8 mm. Split at y = 0; print split face down, supports under horns and jaw.",
-            "2. Left half: 3 x M3 heat-set inserts (split bosses), horn screw pilots d1.5 at +/-7 (PROV, match your horn).",
-            "3. Right half: M3 insert in the pivot boss, 3 x d3.4 clearance + d6.2 counterbores for M3x12."])
+            "2. Left half: 3 x M3 nut pockets at the inner end of the d9 split bosses; horn screw pilots d1.5 at +/-7 (PROV).",
+            "3. Right half: M3 nut pocket in the pivot boss, 3 x d3.4 clearance + d6.2 counterbores for M3x10."])
 part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
            [("1  DD-410-01  TAIL MOUNT (local tail frame, u along the tail)", TL["mount"], 1, (0, 0, 190, 195), None),
             ("2  DD-420-01  TAIL SEGMENT 1 (typical; DD-420-02..10 scale by 0.92^k, -10 carries the spade)", TL["seg1"], 0.5,
@@ -1247,11 +1533,11 @@ part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
            ["NOTES: 1. Local tail frame: u along the tail, v up. Knob r = 0.30 D, socket r + 0.25; wedge faces are cones "
             f"with their apex on the joint centre, half-angle {P.TAIL_STOP / 2:.0f} deg.",
             "2. 4 cable holes d1.8 at r = 0.36 D, slanted to follow the taper; core bore tapered (TPU core + 0.6). "
-            "Mount: 4 x M3 inserts from the well side; sheath stops d2.6.",
+            "Mount: 6 mm flange, 4 x M3x10 from the well side into nuts slid in from the flange edges; liner stops d2.6.",
             "3. Print segments knob up with supports under the fin, 3 walls, 50 % infill."])
 
 # =========================================================================== SHEET: BOM
-frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 5)", "DD-800-01", proj_sym=False)
+frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 6)", "DD-800-01", proj_sym=False)
 heading(DRAW_X0, DRAW_Y1 - 4 * mm, "Printed parts (PLA) - files out/step|stl|3mf/<part no>_<name>.*")
 rows = [["Part no.", "Name", "Qty", "g each", "Print size (mm)"]]
 for n_, q, g, sz in PP:

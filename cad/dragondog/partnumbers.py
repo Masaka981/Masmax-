@@ -15,6 +15,7 @@ PRINTED = {
     "abd_station_rear":      ("DD-110-02", "Abduction station, rear (tail drive well)", "BODY"),
     "abd_station_cap_front": ("DD-111-01", "Station cap, front (servo presser)", "BODY"),
     "abd_station_cap_rear":  ("DD-111-02", "Station cap, rear (servo presser)", "BODY"),
+    "abd_ear_bar_x8":        ("DD-113-01", "Abduction servo ear bar (MG996R 4-hole mount, 2 x M3 nut)", "BODY"),
     "tray":                  ("DD-120-01", "Belly tray (barrel section, PCB ledges)", "BODY"),
     "top_cover_dome":        ("DD-121-01", "Top cover, domed (vents, ridge slots)", "BODY"),
     "dorsal_ridge":          ("DD-122-01", "Dorsal ridge (spines)", "BODY"),
@@ -42,7 +43,7 @@ PRINTED = {
     "head_R":                ("DD-320-02", "Head half, right", "HEAD"),
     "tail_mount":            ("DD-410-01", "Tail mount (on rear station end wall)", "TAIL"),
     "tail_cassette":         ("DD-430-01", "Tail drive cassette (2 x MG90S)", "TAIL"),
-    "tail_drum_x2":          ("DD-430-02", "Tail cable drum, 12 mm", "TAIL"),
+    "tail_drum_x2":          ("DD-430-02", "Tail cable drum, 12 mm (2 grooves, 2 cable anchors)", "TAIL"),
     "COUPON_print_first":    ("DD-900-10", "Tolerance coupon (print first)", "TEST"),
 }
 for _i in range(1, 11):
@@ -67,11 +68,14 @@ BOUGHT = {
     "DD-B13": ("Brass tube 4 x 3.1 mm bushing", "8 x 4.1 mm + 1 x 4.3 mm", "knee link, head pivot"),
     "DD-B14": ("M3 pin screw + captive nut", 8, "knee crank / link pins"),
     "DD-B15": ("Rubber foot cap, 20 mm", 4, "feet"),
-    "DD-B16": ("M3 screws 8-14 mm, nuts, washers", "~90", "caps, ears, cheeks, head, tail"),
-    "DD-B17": ("M3x4 heat-set inserts", "~90", "stations, pods, cheeks, head, tail"),
-    "DD-B18": ("M2 screws / self-tapping", "48 + 16", "horns, SG90/MG90S ears"),
+    "DD-B16": ("M3 socket screws ISO 4762: 28 x M3x8, 19 x M3x10, 32 x M3x12, 14 x M3x14, 2 x M3x16 + 1 x M3x16 button",
+               96, "servo ears (48), caps, tray, cheeks, PCB, shelf, bucks, head, tail mount"),
+    "DD-B17": ("M3 hex nuts ISO 4032 (in printed nut traps; replaces the heat-set inserts)", 96,
+               "one per M3 screw"),
+    "DD-B18": ("M2 screws: servo-horn screws + SG90/MG90S ear screws (self-tapping)", "48 + 16",
+               "horns (stock horn holes), SG90/MG90S ears"),
     "DD-B19": ("Dyneema/PE braid 0.8 mm", "4 x 0.5 m", "tail cables"),
-    "DD-B20": ("PTFE tube 2.5 OD x 1 ID", "4 x ~120 mm", "tail Bowden sheaths"),
+    "DD-B20": ("PTFE tube 2.5 OD x 1 ID", "4 x 11.5 mm + 1 x 5 mm", "tail cable liners + eyelet"),
     "DD-B21": ("TPU 95A tapered core (printed)", 1, "tail spine return spring"),
     "DD-B22": ("PCA9685 16-ch servo driver (+1 recommended)", "1 (+1)", "PWM"),
     "DD-B23": ("Servo supply 15-20 A (e.g. 2 x 10 A UBEC)", 1, "servo power"),
@@ -80,6 +84,8 @@ BOUGHT = {
 
 # ------------------------------------------------------------------ model component -> part number
 _COMP = [  # (substring in the component key, part number) - first match wins
+    ("ear_bar", "DD-113-01"), ("ear_screws", "DD-B16"), ("cable", "DD-B19"), ("liner", "DD-B20"),
+    ("eyelet", "DD-B20"),
     ("servo_UD", "DD-B03"), ("servo_LR", "DD-B03"), ("yaw_servo", "DD-B02"), ("pitch_servo", "DD-B02"),
     ("servo", "DD-B01"), ("608", "DD-B04"), ("horn", "DD-B05"), ("abd_bolt", "DD-B06"), ("abd_nut", "DD-B07"),
     ("hip_bolt", "DD-B08"), ("knee_bolt", "DD-B09"), ("washer", "DD-B10"), ("nyloc", "DD-B11"),

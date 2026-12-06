@@ -22,7 +22,7 @@ u -> backward (and up by TAIL_ANGLE), robot-left = local -w, v -> up.
 import math
 import cadquery as cq
 from params import *  # noqa: F401,F403
-from parts import box, zcyl
+from parts import box, zcyl, nut_slot
 from head_tail import S, cl, U, sg90, sg90_horn, SG_C_X, SG_EAR_HOLE
 
 C = 0.3
@@ -163,17 +163,27 @@ def tail_segment(j):
                          (u1 + 2.6 * d, 0.0), (u1 + 0.9 * d, 0.7 * d), (u1 + 0.4 * d, 1.25 * d),
                          (u1 - 2, 0.25 * d)]).close().extrude(3.2))
         s = s.fuse(S(sp))
-        s = s.cut(cq.Solid.makeCylinder(0.42 * d, 4.0, cq.Vector(u1 - 6.0, 0, 0), cq.Vector(1, 0, 0)))
+        for a in (0, 90, 180, 270):                  # stage 6: cable exits + knot seats (replace the inner pocket)
+            dv = cq.Vector(0, -math.sin(math.radians(a)), math.cos(math.radians(a)))
+            ue = u1 - KNOT_DU
+            ro = _outer_r(j, ue)
+            p0 = cq.Vector(ue, 0, 0) + dv * (r_cable(j) - 0.6)
+            s = s.cut(cq.Solid.makeCylinder(0.8, ro - r_cable(j) + 2.0, p0, dv))
+            s = s.cut(cq.Solid.makeCylinder(1.3, 3.5, cq.Vector(ue, 0, 0) + dv * (ro - 1.6), dv))   # knot seat
     return cl(s)
+
+
+KNOT_DU = 2.0                                             # cable exit (knot) distance before the last joint
 
 
 # ------------------------------------------------------------------ tail mount (static, on the rear end wall)
 MOUNT_FLANGE = (12.5, 30.0, 62.0)                         # half-width, z0, z1 of the end-wall flange
+MOUNT_FL_T = 6.0                                          # stage 6: flange 4 -> 6 mm (M3 nut slots)
 TAIL_MOUNT_SCREWS = ((8.0, 35.0), (-8.0, 35.0), (8.0, 57.0), (-8.0, 57.0))   # (y, z) body frame, M3 from the well
 
 
 def tail_mount():
-    """Flange on the rear end wall (4 x M3 from inside the station well into inserts) + root cone ending in the
+    """Flange on the rear end wall (4 x M3 x 10 from inside the station well into nuts in the 6 mm flange) + root cone ending in the
     socket and wedge face of joint 0; Bowden-sheath stops for the 4 cables; TPU-core anchor (M2 cross pin)."""
     L = TAIL_BASE_L
     rk = r_knob(0) + CLR_SOCK
@@ -183,7 +193,7 @@ def tail_mount():
     pts = [(-L + 4.0, 0.0), (-L + 4.0, R0 + 1.5), (ud - 2.0, R0 + 1.0), (ud, rho)] + \
         _arc(0.0, rk, 90 + math.degrees(W), 180)
     body = _revolve(pts)
-    fl = S(box(-L, -L + 4.0 + 0.01, -MOUNT_FLANGE[0], MOUNT_FLANGE[0],
+    fl = S(box(-L, -L + MOUNT_FL_T + 0.01, -MOUNT_FLANGE[0], MOUNT_FLANGE[0],
                MOUNT_FLANGE[1] - TAIL_Z, MOUNT_FLANGE[2] - TAIL_Z).edges("|X").fillet(3.0))
     m = body.fuse(fl)
     for a in (0, 90, 180, 270):                                           # cable + sheath stop
@@ -193,17 +203,20 @@ def tail_mount():
         m = m.cut(cq.Solid.makeCylinder(1.3, 6.0, cq.Vector(-L - 0.01, y, z), cq.Vector(1, 0, 0)))
     m = m.cut(cq.Solid.makeCylinder((TAIL_CORE_D0 + 0.6) / 2, L + 2, cq.Vector(-L + 3.0, 0, 0), cq.Vector(1, 0, 0)))
     m = m.cut(cq.Solid.makeCylinder(1.1, 40, cq.Vector(-L + 8.0, -20, 0), cq.Vector(0, 1, 0)))       # core pin
-    for y, z in TAIL_MOUNT_SCREWS:                                        # local: -w = robot left -> y_local = -y
-        m = m.cut(cq.Solid.makeCylinder(INSERT_M3_HOLE / 2, INSERT_M3_DEPTH, cq.Vector(-L - 0.01, -y, z - TAIL_Z),
-                                        cq.Vector(1, 0, 0)))
+    for y, z in TAIL_MOUNT_SCREWS:                       # local: -w = robot left -> y_local = -y. Stage 6: M3 x 10
+        yl, zl = -y, z - TAIL_Z                          # from the well + nut slid in from the flange side edge
+        m = m.cut(cq.Solid.makeCylinder(M3_CLR / 2, MOUNT_FL_T + 0.02, cq.Vector(-L - 0.01, yl, zl), cq.Vector(1, 0, 0)))
+        m = m.cut(nut_slot("x", (-L + MOUNT_FL_T / 2, yl, zl), "+y" if yl > 0 else "-y",
+                           (MOUNT_FLANGE[0] + 1.0) * (1 if yl > 0 else -1)).val())
     return cl(m)
 
 
 # ------------------------------------------------------------------ drive cassette (static, in the rear well)
 WELL = (-X_HSG0, -X_SV_BOT, Y_A - SV_W / 2 - 3)   # x_min, x_max, half-width of the rear central well
 DRUM_T = 8.0
-SERVO_A = (-X_SV_BOT - 12.5, 5.0)   # UD servo: (spline x, case-bottom z); spline at +y
-SERVO_B = (-X_SV_BOT - 34.0, 14.0)  # LR servo: raised so its drum runs above drum A; spline at -y
+SERVO_A = (-X_SV_BOT - 12.5, 23.0)  # UD servo: (spline x, case-bottom z); spline at +y. Stage 6: raised 5 -> 23 so
+                                    # drum A runs ABOVE the LR servo + drum B (its cables used to cross servo B)
+SERVO_B = (-X_SV_BOT - 34.0, 14.0)  # LR servo (near the end wall): spline at -y
 SPL_Y = -SG_C_X                # 5.35: spline offset from the case centre (case centred on y = 0)
 
 
@@ -213,14 +226,33 @@ def _place(s, x, z0, flip):
     return s.translate(cq.Vector(x, SPL_Y if not flip else -SPL_Y, z0 + SG_H_SPL))
 
 
-def drum(x, y, z0):
-    """Cable drum on the horn: two grooves (one per cable of the pair), cable anchor holes."""
+GROOVE_DZ = (2.0, 6.0)                   # groove heights above the drum bottom (lower, upper)
+CABLE_D = 0.8                            # Dyneema / PE braid
+R_CAB = TAIL_DRUM_R - 0.8 + CABLE_D / 2  # cable centre radius on the drum (groove floor 11.2)
+ANCHOR_R = 8.5                           # anchor hole radius in the drum
+WRAP = 200.0                             # wrap at zero pose (deg): >= 99 deg left at full pay-out, <= 301 at full take-up
+
+
+def drum(x, y, z0, anchors=()):
+    """Cable drum on the horn: two grooves (one per cable of the pair). Stage 6: per cable an anchor = radial hole
+    from the groove floor + vertical hole up to the top face (cable knotted on top). anchors: (deg, groove index)."""
     d = zcyl(2 * TAIL_DRUM_R, z0, z0 + DRUM_T, x=x, y=y)
-    for zg in (z0 + 2.0, z0 + 6.0):
-        d = d.cut(zcyl(2 * TAIL_DRUM_R + 2, zg - 0.6, zg + 0.6, x=x, y=y).cut(
-            zcyl(2 * TAIL_DRUM_R - 1.6, zg - 0.7, zg + 0.7, x=x, y=y)))
+    for dz in GROOVE_DZ:
+        zg = z0 + dz
+        d = d.cut(zcyl(2 * TAIL_DRUM_R + 2, zg - 0.8, zg + 0.8, x=x, y=y).cut(        # stage 6: groove 1.2 -> 1.6
+            zcyl(2 * TAIL_DRUM_R - 1.6, zg - 0.9, zg + 0.9, x=x, y=y)))                 # (cable leaves at <= 5 deg)
     d = d.cut(zcyl(7.4, z0 - 0.01, z0 + 1.6, x=x, y=y)).cut(zcyl(2.2, z0, z0 + DRUM_T + 0.01, x=x, y=y))
-    return S(d)
+    d = S(d)
+    for ang, gi in anchors:
+        c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        zg = z0 + GROOVE_DZ[gi]
+        d = d.cut(cq.Solid.makeCylinder(0.6, R_CAB - ANCHOR_R + 0.5, cq.Vector(x + c * ANCHOR_R, y + sn * ANCHOR_R, zg),
+                                        cq.Vector(c, sn, 0)))
+        d = d.cut(cq.Solid.makeCylinder(0.8, z0 + DRUM_T - zg + 0.6, cq.Vector(x + c * ANCHOR_R, y + sn * ANCHOR_R, zg - 0.6),
+                                        cq.Vector(0, 0, 1)))
+        d = d.cut(cq.Solid.makeCylinder(1.35, 1.5, cq.Vector(x + c * ANCHOR_R, y + sn * ANCHOR_R, z0 + DRUM_T - 1.3),
+                                        cq.Vector(0, 0, 1)))                                        # knot seat
+    return d
 
 
 def drive_parts():
@@ -237,15 +269,176 @@ def drive_parts():
         frame = frame.cut(box(x - SG_W / 2 - C, x + SG_W / 2 + C, -SG_L / 2 - C, SG_L / 2 + C, z0, z0 + 40))
         for s_ in (-1, 1):
             frame = frame.cut(zcyl(1.6, z0 + SG_EAR_Z - 8, z0 + SG_EAR_Z + 0.01, x=x, y=s_ * SG_EAR_HOLE))
-    # (the PTFE sheaths end in the stops in tail_mount; on the drum side they are clipped to the frame wall)
+    # stage 6: eyelet post for the DOWN cable (turns it from drum A's plane down past drum B), on tower A
+    ex, ey, ez = EYELET
+    post = box(ex - EYE_L, ex, ey - 2.6, min(hw - 0.4, ey + 2.6), zf, ez + 3.0).edges("|X").fillet(1.0)
+    frame = frame.union(post)
+    frame = frame.cut(cq.Solid.makeCylinder(EYE_OD / 2, EYE_L + 0.2, cq.Vector(ex - EYE_L - 0.1, ey, ez), cq.Vector(1, 0, 0)))
     out["tail_cassette"] = S(frame)
     out["tail_servo_UD"] = _place(sg90(), xa, za, False)
     out["tail_servo_LR"] = _place(sg90(), xb, zb, True)
     out["tail_horn_UD"] = _place(sg90_horn(), xa, za, False)
     out["tail_horn_LR"] = _place(sg90_horn(), xb, zb, True)
-    out["tail_drum_UD"] = drum(xa, SPL_Y, za + SG_H_SPL + SG_HORN_T)
-    out["tail_drum_LR"] = drum(xb, -SPL_Y, zb + SG_H_SPL + SG_HORN_T)
+    R = cable_routes()
+    anc = {k: [(r["anchor_deg"], r["groove"]) for r in R.values() if r["drum"] == k] for k in ("UD", "LR")}
+    out["tail_drum_UD"] = drum(xa, SPL_Y, za + SG_H_SPL + SG_HORN_T, anc["UD"])
+    out["tail_drum_LR"] = drum(xb, -SPL_Y, zb + SG_H_SPL + SG_HORN_T, anc["LR"])
+    out["tail_eyelet"] = _tube(cq.Vector(ex - EYE_L, ey, ez), cq.Vector(1, 0, 0), EYE_L)
+    for k, r in R.items():
+        out[f"tail_liner_{k}"] = _tube(cq.Vector(LINER_X[0], r["hole"][0], r["hole"][1]), cq.Vector(-1, 0, 0),
+                                       LINER_X[0] - LINER_X[1])
     return out
+
+
+# ------------------------------------------------------------------ stage 6: cables (how each thread runs)
+EYE_OD, EYE_ID, EYE_L = 2.5, 1.0, 5.0      # PTFE tube stub (same tube as the liners)
+EYELET = (-X_SV_BOT - 12.5 - 9.5, SPL_Y + R_CAB, SERVO_A[1] + SG_H_SPL + SG_HORN_T + GROOVE_DZ[0])  # exit face (x, y, z)
+LINER_X = (-X_EW_IN + 0.5, -(BODY_LEN / 2) - 6.0)   # PTFE liner: end-wall inner face -> sheath stop in the tail mount
+
+
+def _tube(p, d, L, od=EYE_OD, idd=EYE_ID):
+    return cq.Solid.makeCylinder(od / 2, L, p, d).cut(cq.Solid.makeCylinder(idd / 2, L, p, d))
+
+
+def _tangent(c, r, p, side):
+    """Tangent point on circle (centre c, radius r, plan) of the line to point p; side +1 = larger-y point."""
+    dx, dy = p[0] - c[0], p[1] - c[1]
+    dd = math.hypot(dx, dy)
+    phi, al = math.atan2(dy, dx), math.acos(r / dd)
+    t = [phi + al, phi - al]
+    pts = [(c[0] + r * math.cos(a), c[1] + r * math.sin(a), math.degrees(a)) for a in t]
+    return max(pts, key=lambda q: q[1]) if side > 0 else min(pts, key=lambda q: q[1])
+
+
+def cable_routes():
+    """The 4 cables at zero pose (body frame). Each: drum centre, groove, wrap sense, tangent point, anchor angle, the
+    straight runs to the end-wall hole and the hole (y, z). Drum A (UD, high, near the body centre), drum B (LR, low,
+    near the end wall). +y-side cables wrap CCW (seen from above), -y-side cables CW, so turning a drum pays one cable
+    of the pair out and takes the other in."""
+    xa, za = SERVO_A
+    xb, zb = SERVO_B
+    ca, cb = (xa, SPL_Y), (xb, -SPL_Y)
+    zda, zdb = za + SG_H_SPL + SG_HORN_T, zb + SG_H_SPL + SG_HORN_T
+    rr = TAIL_RC * TAIL_D0
+    holes = {"up": (0.0, TAIL_Z + rr), "left": (rr, TAIL_Z), "down": (0.0, TAIL_Z - rr), "right": (-rr, TAIL_Z)}
+    spec = {  # cable: drum, centre, drum bottom z, groove, side, via points before the hole
+        "up": ("UD", ca, zda, 1, -1, []),
+        "down": ("UD", ca, zda, 0, +1, [(EYELET[0] - EYE_L, EYELET[1], EYELET[2])]),
+        "left": ("LR", cb, zdb, 1, +1, []),
+        "right": ("LR", cb, zdb, 0, -1, []),
+    }
+    out = {}
+    for k, (dr, c, z0, gi, side, via) in spec.items():
+        zg = z0 + GROOVE_DZ[gi]
+        hy, hz = holes[k]
+        first = via[0] if via else (LINER_X[0], hy, hz)
+        tx, ty, tdeg = _tangent(c, R_CAB, first, side)
+        anchor = tdeg - side * WRAP
+        pts = [(tx, ty, zg)] + ([(EYELET[0], EYELET[1], EYELET[2])] if via else []) + via + [(LINER_X[0], hy, hz)]
+        out[k] = {"drum": dr, "centre": c, "z_groove": zg, "groove": gi, "side": side, "tangent_deg": tdeg,
+                  "anchor_deg": anchor, "top": z0 + DRUM_T, "pts": pts, "hole": (hy, hz),
+                  "angle": {"up": 0, "left": 90, "down": 180, "right": 270}[k]}
+    return out
+
+
+def _rot(p, c, ax, deg):
+    """Rotate point p about the axis through c with direction ax (right hand), like Shape.rotate."""
+    a = math.radians(deg)
+    v = p - c
+    k = ax.normalized()
+    return c + v * math.cos(a) + k.cross(v) * math.sin(a) + k * (k.dot(v) * (1 - math.cos(a)))
+
+
+def _seg_pt(j, P, thetas, psi):
+    """Local point P carried by segment j (joints 0..j-1 bent) -> body frame."""
+    ax = joint_axis(psi)
+    for k in reversed(range(j)):
+        if abs(thetas[k]) > 1e-9:
+            c = cq.Vector(s_joint(k), 0, 0)
+            P = _rot(P, c, ax, thetas[k])
+    return _l2b(P)
+
+
+def _l2b(P):
+    q = _rot(P, cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), -TAIL_ANGLE)
+    q = _rot(q, cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), 180)
+    return q + cq.Vector(*J0_BODY)
+
+
+def _rod(a, b, d=CABLE_D):
+    v = b - a
+    return cq.Solid.makeCylinder(d / 2, v.Length, a, v) if v.Length > 1e-6 else None
+
+
+def _ball(p, d=CABLE_D):
+    return cq.Solid.makeSphere(d / 2, p, angleDegrees1=-90, angleDegrees2=90)
+
+
+def cable_path(k, thetas=None, psi=0.0):
+    """Body-frame polyline of cable k from its tangent point on the drum to the knot, for a tail pose."""
+    thetas = thetas or [0.0] * TAIL_N
+    r = cable_routes()[k]
+    a = math.radians(r["angle"])
+    dv = cq.Vector(0, -math.sin(a), math.cos(a))
+    pts = [cq.Vector(*p) for p in r["pts"]]
+    L = TAIL_BASE_L
+    tw = math.tan(W)
+    pts.append(_l2b(cq.Vector(-L + 6.0, 0, 0) + dv * r_cable(0)))           # sheath stop end (mount, static)
+    pts.append(_l2b(cq.Vector(-r_cable(0) * tw, 0, 0) + dv * r_cable(0)))   # leaves the mount's wedge face
+    for j in range(1, TAIL_N + 1):
+        # the hole is straight from (s_j-1, r_j-1) to (s_j, r_j); the cable is inside it between the two wedge-face
+        # cones u = s_j-1 + rho tan W (proximal) and u = s_j - rho tan W (distal); across each joint it runs free
+        u0_, u1_, r0_, r1_ = s_joint(j - 1), s_joint(j), r_cable(j - 1), r_cable(j)
+        du, dr = u1_ - u0_, r1_ - r0_
+        t0 = r0_ * tw / (du - dr * tw)
+        t1 = (du - r0_ * tw) / (du + dr * tw)
+        if j == TAIL_N:
+            t1 = (du - KNOT_DU) / du
+        p0 = cq.Vector(u0_ + t0 * du, 0, 0) + dv * (r0_ + t0 * dr)
+        p1 = cq.Vector(u0_ + t1 * du, 0, 0) + dv * (r0_ + t1 * dr)
+        pts.append(_seg_pt(j, p0, thetas, psi))
+        pts.append(_seg_pt(j, p1, thetas, psi))
+    j = TAIL_N
+    ue = s_joint(j) - KNOT_DU
+    knot = _seg_pt(j, cq.Vector(ue, 0, 0) + dv * (_outer_r(j, ue) - 0.5), thetas, psi)
+    pts.append(knot)
+    return pts, knot
+
+
+def cable_solids(k, thetas=None, psi=0.0):
+    """Cable k as solids: anchor + wrap in the drum groove, straight runs, sheath/liner, through the tail, knot."""
+    r = cable_routes()[k]
+    (cx, cy), zg, side = r["centre"], r["z_groove"], r["side"]
+    parts_ = []
+    # anchor (vertical hole to the top face, knot on top) + radial leg + wrap arc in the groove
+    an = math.radians(r["anchor_deg"])
+    pa = cq.Vector(cx + ANCHOR_R * math.cos(an), cy + ANCHOR_R * math.sin(an), zg)
+    pw = cq.Vector(cx + R_CAB * math.cos(an), cy + R_CAB * math.sin(an), zg)
+    top = cq.Vector(pa.x, pa.y, r["top"] - 0.15)
+    parts_ += [_rod(pa, top), _rod(pa, pw), _ball(pa), _ball(pw), cq.Solid.makeSphere(1.1, top)]
+    a0 = r["anchor_deg"] if side > 0 else r["tangent_deg"]
+    arc = _arc_solid(R_CAB, WRAP).rotate(cq.Vector(0, 0, 0), cq.Vector(0, 0, 1), a0).translate(cq.Vector(cx, cy, zg))
+    parts_.append(arc)
+    pts, knot = cable_path(k, thetas, psi)
+    for p, q in zip(pts[:-1], pts[1:]):
+        rod = _rod(p, q)
+        if rod is not None:
+            parts_.append(rod)
+    for p in pts[1:-1]:
+        parts_.append(_ball(p))
+    parts_.append(cq.Solid.makeSphere(1.0, knot))                                  # figure-8 knot (CA-glued)
+    return cq.Compound.makeCompound([p_ for p_ in parts_ if p_ is not None])
+
+
+def _arc_solid(rc, deg):
+    """Torus segment: cable circle (CABLE_D) swept about Z at radius rc from angle 0 to deg (CCW)."""
+    prof = cq.Workplane("XZ").center(rc, 0).circle(CABLE_D / 2)
+    return S(prof.revolve(deg, (-rc, 0, 0), (-rc, 1, 0)))
+
+
+def cables(thetas=None, psi=0.0):
+    """{name: compound} of the 4 tail cables (body frame) for a tail pose."""
+    return {f"tail_cable_{k}": cable_solids(k, thetas, psi) for k in ("up", "left", "down", "right")}
 
 
 # ------------------------------------------------------------------ groups and posing

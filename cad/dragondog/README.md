@@ -1,27 +1,31 @@
-# DragonDog CAD: stage 5 (round barrel body, short stiff hip joints; side shoulders, knees backward, continuum tail)
+# DragonDog CAD: stage 6 (MG996R on all 4 ear holes, M3 nuts, tail cables; round barrel body, side shoulders, knees backward, continuum tail)
 
 **Status:** development model. Every automated check passes (`out/validation.md`).
 **Print only `COUPON_print_first.stl` until the PROV values in `out/params.md` are measured.**
 
 ![hero](out/renders/hero_head_left_tail_curled.png)
 
-- **Stage 5 (current):** rounded superellipse (barrel) body with no sharp edges; 608 pair housed in the station end wall,
+- **Stage 6 (current):** all 12 MG996R are fixed through their **4 ear holes** (48 × 10 mm, from the supplied drawings),
+  the abduction servos on 2 new ear bars (DD-113-01); **M3 screws + nuts everywhere** (96, no heat-set inserts; M6 at the pivots);
+  the **4 tail cables are modelled** from the drum anchor and groove wrap through the PTFE liners and all 10 segments to the knots.
+  Design, flags and winding: **`docs/dragondog/07_STAGE6_SERVO_MOUNTS_NUTS_TAIL_CABLES.md`**.
+- Stage 5: rounded superellipse (barrel) body with no sharp edges; 608 pair housed in the station end wall,
   so the hip abduction joint is shorter (≈16.7 mm exposed, was 30.7); closed, rounded (R10 capsule-profile) shoulder pods; electronics shelf.
   Design, flags and assembly: **`docs/dragondog/05_STAGE5_ROUND_BODY_SHORT_HIPS.md`**.
 - Stage 4: side shoulders, knees backward, continuum tail: `docs/dragondog/04_STAGE4_SIDE_SHOULDERS_TAIL.md`.
 - Leg joint mechanisms (stage 2): `docs/dragondog/02_3DOF_LEG_DESIGN.md`.
 - Head and neck (stage 3): `docs/dragondog/03_HEAD_TAIL_DESIGN.md` (its passive tail is replaced).
 - **Release files, part numbers, exploded views:** `docs/dragondog/06_RELEASE_FILES_PART_NUMBERS.md`.
-- **Drawing set (PDF, 18 A3 sheets, rev F, with exploded views and part numbers):** `out/DragonDog_CAD_Documentation.pdf`. Shaded renders: `out/renders/`.
+- **Drawing set (PDF, 20 A3 sheets, rev G: exploded views, part numbers, MG996R mounting DD-260-01, tail cable routing DD-460-01):** `out/DragonDog_CAD_Documentation.pdf`. Shaded renders: `out/renders/`.
 - Stage 1 analysis and measurement list: `docs/dragondog/01_ANALYSIS_ARCHITECTURE_DIMENSIONS.md`.
 
 ## Per leg
 
 | Joint | Servo | Bearing |
 |---|---|---|
-| Hip abduction (axis X) | MG996R standing in the body station | 2 × 608 in the station end wall and boss |
-| Hip pitch (axis Y) | MG996R **lying in the side pod** (long axis X, output outward) | 608 in the bolt-on hip cheek (two-sided) |
-| Knee (axis Y) | MG996R in the thigh, 1:1 parallelogram to the shank. **Knee points backward on all four legs** | 608 in the shank |
+| Hip abduction (axis X) | MG996R standing in the body station, bolted to 2 ear bars (4 × M3×8) | 2 × 608 in the station end wall and boss |
+| Hip pitch (axis Y) | MG996R **lying in the side pod** (long axis X, output outward), 4 × M3×12 + nuts | 608 in the bolt-on hip cheek (two-sided) |
+| Knee (axis Y) | MG996R in the thigh (4 × M3×12 + nuts), 1:1 parallelogram to the shank. **Knee points backward on all four legs** | 608 in the shank |
 
 Link lengths: L1 = 86.4 mm (stage 3: 56.4, flagged), L2 (thigh) = 75 mm, L3 (shank) = 80 mm (PROV).
 Hip axes at x = ±132 (inside the 280 mm body), leg planes at y = ±119.4.
@@ -32,7 +36,7 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | Part | Actuation | Range |
 |---|---|---|
 | Head yaw / pitch | 2 × SG90 (stage 3) | ±45° / −30…+25° |
-| Tail: 10 ball-jointed segments, log-spiral taper 0.92 | 4 cables, 2 × MG90S on 12 mm drums (UD and LR), tapered TPU core return | 16° stop per joint in any direction; per-direction limits in `out/joint_limits.md` |
+| Tail: 10 ball-jointed segments, log-spiral taper 0.92 | 4 cables, 2 × MG90S on 12 mm drums (UD high, LR low; 200° wrap), PTFE liners, knots in segment 10; tapered TPU core return | 16° stop per joint in any direction; per-direction limits in `out/joint_limits.md` |
 
 ![tail](out/views/iso_head_left_tail_curled.png)
 
@@ -44,7 +48,7 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | `parts.py` | Shared parts: body envelope (superellipse sections), abduction joint stack, tray, domed cover, electronics shelf, dorsal ridge, rump fairing, PCB clamp, coupon |
 | `legs.py` | Stations, shoulder pods, hip cheek, thigh, shank, knee crank and link; joint groups and posing |
 | `head_tail.py` | Neck mount, yaw yoke, head halves, SG90 dummies; head posing |
-| `tail.py` | Continuum tail: segments, tail mount, drive cassette and drums; tail posing |
+| `tail.py` | Continuum tail: segments, tail mount, drive cassette and drums, cable routes and cable solids for any pose; tail posing |
 | `kinematics.py` | Leg FK / IK / Jacobian / servo mapping; head FK and look-at; tail cable model and FK (run it for the self-test) |
 | `matlab/` | The same kinematics for MATLAB/Simulink (`dragondog_tail.m` for the tail) |
 | `build.py` | Builds everything, runs the checks, exports STL/STEP/views/limits |
@@ -56,7 +60,7 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | `partnumbers.py`, `exploded.py`, `release.py` | Part-number register, exploded layouts, release export |
 | `out/views/` | Isometric/side/rear views, exploded leg, head and tail, hip/knee section |
 
-Rebuild: `pip install cadquery==2.8.0 && python3 build.py` (about 55 min; add `--quick` for coarser sweeps), then
+Rebuild: `pip install cadquery==2.8.0 && python3 build.py` (several hours with the lofted body; add `--quick` for coarser sweeps), then
 `python3 drawings_pdf.py` (needs `reportlab`, `pypdf`, `vtk`, and on headless Linux `libosmesa6`).
 
 ## Print settings (provisional)
@@ -73,3 +77,4 @@ PLA, 0.2 mm layers, 4 perimeters, 35 % gyroid (tail segments ~50 %).
 | Head halves | Split face down | Supports under the horns and jaw |
 | Tail segments | Axis vertical, as exported | Socket end down |
 | Tail mount, cassette | As exported | |
+| Ear bars (DD-113-01, ×8) | Flat (5 mm thick) | Nut pockets up |

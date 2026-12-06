@@ -45,10 +45,16 @@ LEG_GREY = (0.33, 0.35, 0.37)        # leg printed parts
 DARK = (0.08, 0.08, 0.09)            # servos, horns, feet
 METAL = (0.74, 0.75, 0.78)
 BRASS = (0.80, 0.60, 0.28)
+CABLE = (0.10, 0.35, 0.90)           # stage 6: tail cables (blue, so the routing reads in every view)
+PTFE = (0.97, 0.97, 0.95)            # PTFE liners / eyelet
 
 
 def colour_of(key):
     n = key.lower()
+    if "cable" in n:
+        return CABLE
+    if "liner" in n or "eyelet" in n:
+        return PTFE
     if "servo" in n or "horn" in n or "foot" in n:
         return DARK
     if any(s in n for s in ("608", "bolt", "nut", "nyloc", "washer", "pin_", "screw")):
@@ -109,6 +115,7 @@ def print_parts(m):
         "abd_station_cap_rear": (B["cap_R"], 180, 0, 1),
         "abd_coupler_x4": (S(parts.coupler()), 90, 0, 4),
         "abd_spacer_x4": (S(parts.spacer()), 90, 0, 4),
+        "abd_ear_bar_x8": (GF["BODY"]["abd_ear_bar_lo"], 0, 90, 8),
         "shoulder_pod_FL": (GF["BRACKET"]["bracket"], 0, 0, 1),
         "shoulder_pod_FR": (GF["BRACKET"]["bracket"].mirror("XZ"), 0, 0, 1),
         "shoulder_pod_RL": (GR["BRACKET"]["bracket"], 0, 0, 1),
@@ -166,6 +173,8 @@ def robot_home(m, t=None):
     for k, v in T.pose_tail(m["TL"], [0.0] * P.TAIL_N, 0.0).items():
         a["TAIL_" + k[5:]] = v
     for k, v in m["DRIVE"].items():
+        a["TDRV_" + k[5:]] = v
+    for k, v in T.cables().items():
         a["TDRV_" + k[5:]] = v
     return a
 

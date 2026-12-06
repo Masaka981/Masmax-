@@ -15,7 +15,7 @@ import math
 import cadquery as cq
 from params import *  # noqa: F401,F403
 from parts import ycyl, box, yhex, zcyl, mg996r_dummy, bearing_608, hip_bolt, hip_nut, sleeve, coupler, \
-    spacer, bracket_hub_J, plan_solid, CAP_SCREWS, TRAY_SCREWS, station_solid
+    spacer, bracket_hub_J, plan_solid, CAP_SCREWS, TRAY_SCREWS, station_solid, hex_pocket, nut_slot
 
 # --------------------------------------------------------------- J frame -> body (abduction)
 
@@ -58,8 +58,7 @@ def abd_station(rear=False):
         cuts = [
             box(X_SV_BOT - c, X_SV_BOT + SV_H_CASE + 0.5, y - SV_W / 2 - c, y + SV_W / 2 + c,
                 Z_A - SV_SPLINE_OFF - c, STN_H + 1),                                       # case
-            box(ear_x0 - 0.1, ear_x0 + SV_EAR_T + 0.1, y - SV_W / 2 - c, y + SV_W / 2 + c,
-                Z_A - SV_SPLINE_OFF - (SV_EAR_LEN - SV_L) / 2 - c, STN_H + 1),             # ear slot
+            abd_slot(y),                                                                    # ear + ear-bar slot
             xcyl(HORN_D + 1.6, X_SV_BOT + SV_H_CASE, X_J0 + Y_HORN + 0.5, y=y, z=Z_A),     # horn cavity
             box(X_SV_BOT + SV_H_CASE, xb0, y - HORN_D / 2 - 0.3, y + HORN_D / 2 + 0.3, Z_A, STN_H + 1),  # drop-in slot
             xcyl(CPL_D + 3.0, X_J0 + Y_HORN, xb0 + 0.01, y=y, z=Z_A),                     # coupler bore (608 passes)
@@ -75,18 +74,78 @@ def abd_station(rear=False):
     s = s.cut(box(X_HSG0 - 0.01, X_EW_IN, -14.0, 14.0, 3, STN_H + 1))
     s = s.cut(box(X_EW_IN - 1, x1 + 1, -9, 9, 4, 18))
     s = s.cut(box(x0 - 1, X_SV_BOT + 0.01, -9, 9, 3, 30))
-    # inserts: cap (top) and tray (rear face)
+    # stage 6: M3 screws + nuts (no inserts). Cap screws: blind hole from the top + nut slot (rear pair slides in from
+    # the tray-side face, front pair from the central recess). Tray screws: through the rear end wall, hex pocket on
+    # the servo side (nut fitted before the servo, then held by the servo bottom).
     for xx, yy in CAP_SCREWS:
-        s = s.cut(zcyl(INSERT_M3_HOLE, STN_H - INSERT_M3_DEPTH, STN_H + 0.01, x=xx, y=yy))
+        s = s.cut(zcyl(M3_CLR, CAP_NUT_Z - 4.0, STN_H + 0.01, x=xx, y=yy))
+        if xx < X_SV_BOT:
+            s = s.cut(nut_slot("z", (xx, yy, CAP_NUT_Z), "-x", x0 - 0.01))
+        else:
+            s = s.cut(nut_slot("z", (xx, yy, CAP_NUT_Z), "-y" if yy > 0 else "+y", (14.0 - 0.01) * (1 if yy > 0 else -1)))
     for yy, zz in TRAY_SCREWS:
-        s = s.cut(cq.Workplane("YZ", origin=(x0 - 0.01, yy, zz)).circle(INSERT_M3_HOLE / 2)
-                  .extrude(INSERT_M3_DEPTH))
+        s = s.cut(xcyl(M3_CLR, x0 - 0.01, X_SV_BOT + 0.01, y=yy, z=zz))
+        s = s.cut(hex_pocket("x", (yy, zz), X_SV_BOT - TRAY_NUT_DEPTH, X_SV_BOT + 0.01))   # M3 x 8 from the tray
     if rear:
         for yy, zz in TAIL_MOUNT_SCREWS:
             s = s.cut(xcyl(M3_CLR, X_EW_IN - 1, x1 + 0.01, y=yy, z=zz))
         for yy, zz in tail_sheath_holes():
             s = s.cut(xcyl(2.6, X_EW_IN - 1, x1 + 0.01, y=yy, z=zz))
     return s
+
+
+# stage 6: the standing abduction MG996R is held by its 4 ear holes: 2 ear bars (one per ear tab) bolted to the ears
+# with M3 x 8 + nuts on the bench; servo + bars drop into the station slot together; the station cap presses the
+# upper bars, the lower bars sit on the slot floor (the ear tabs are clamped between bar and screw head)
+CAR_T = 5.0                                     # ear-bar thickness (under the ears, -x side)
+CAR_X0 = X_SV_BOT + SV_EAR_Z - CAR_T            # ear-bar -x face
+CAR_SLOT_X0 = CAR_X0 - 0.8                      # slot -x face (clears the M3 x 8 tips)
+CAR_SLOT_X1 = X_SV_BOT + SV_EAR_Z + SV_EAR_T + M3_HEAD_H + 0.6   # slot +x end: ears + screw heads
+CAR_HW = 10.5                                   # ear-bar half-width (y, about the servo); ears are +/-10
+CAR_SLOT_HW = CAR_HW + 0.2
+CAR_H = 6.3                                     # ear-bar height (z); hole 3.15 from either edge
+CAR_CH = 2.0                                    # ear-bar corner chamfer
+SLOT_FLOOR = 2.9                                # slot floor z (corners chamfered 1.2 mm: >= 2.2 mm wall)
+CAP_NUT_Z = 55.0                                # cap-screw nut slot height
+TRAY_NUT_DEPTH = 3.5                            # tray-screw nut pocket depth (nut seated 1.1 below the servo face)
+SV_ZC = Z_A - SV_SPLINE_OFF + SV_L / 2          # standing abduction servo: case centre z
+
+
+def abd_ear_holes(y):
+    """(y, z) of the 4 MG996R ear holes of the standing abduction servo centred at y."""
+    return [(y + dy, SV_ZC + dz) for dz in (-SV_HOLE_L / 2, SV_HOLE_L / 2) for dy in (-SV_HOLE_W / 2, SV_HOLE_W / 2)]
+
+
+def abd_slot(y):
+    """Station slot for the servo ears + ear bars + screw heads (YZ profile with chamfered bottom corners)."""
+    hw, ch = CAR_SLOT_HW, 1.2
+    pts = [(y - hw, STN_H + 1), (y - hw, SLOT_FLOOR + ch), (y - hw + ch, SLOT_FLOOR), (y + hw - ch, SLOT_FLOOR),
+           (y + hw, SLOT_FLOOR + ch), (y + hw, STN_H + 1)]
+    return cq.Workplane("YZ", origin=(CAR_SLOT_X0, 0, 0)).polyline(pts).close().extrude(CAR_SLOT_X1 - CAR_SLOT_X0)
+
+
+def abd_ear_bar(upper=False, y=Y_A):
+    """One ear bar: 2 x M3 clearance holes at the ear-hole pitch (10 mm), hex nut pockets on its -x face. The same
+    part is used under the lower and the upper ear tab (8 per robot); modelled in place (FL, servo at y)."""
+    zh = SV_ZC + (SV_HOLE_L / 2 if upper else -SV_HOLE_L / 2)
+    b = box(CAR_X0, CAR_X0 + CAR_T, y - CAR_HW, y + CAR_HW, zh - CAR_H / 2, zh + CAR_H / 2)
+    b = b.edges("|X").chamfer(CAR_CH)
+    for dy in (-SV_HOLE_W / 2, SV_HOLE_W / 2):
+        b = b.cut(xcyl(M3_CLR, CAR_X0 - 0.01, CAR_X0 + CAR_T + 0.01, y=y + dy, z=zh))
+        b = b.cut(hex_pocket("x", (y + dy, zh), CAR_X0 - 0.01, CAR_X0 + M3_TRAP_T))
+    return b
+
+
+def abd_ear_screws(y=Y_A):
+    """4 x M3 x 8 socket screws + nuts of one standing abduction servo (reference geometry)."""
+    xe = X_SV_BOT + SV_EAR_Z + SV_EAR_T
+    w = None
+    for yy, zz in abd_ear_holes(y):
+        sc = xcyl(M3_HEAD_D, xe, xe + M3_HEAD_H, y=yy, z=zz).union(xcyl(3.0, xe - 8.0, xe, y=yy, z=zz))
+        nut = hex_pocket("x", (yy, zz), CAR_X0 + 0.15, CAR_X0 + 0.15 + M3_NUT_H, af=M3_NUT_AF).cut(
+            xcyl(3.0, CAR_X0, CAR_X0 + 3, y=yy, z=zz))
+        w = sc.union(nut) if w is None else w.union(sc).union(nut)
+    return w
 
 
 BOSS_R = 15.25          # external 608 boss radius (bore 22.1 -> 4.2 mm wall)
@@ -106,8 +165,10 @@ def abd_cap(rear=False):
     c = station_solid(x0, x1, STN_H, STN_H + CAP_T, rear)
     for sy in (1, -1):
         y = sy * Y_A
-        c = c.union(box(X_SV_BOT + 2, X_SV_BOT + SV_EAR_Z - 1.5, y - SV_W / 2 + 2, y + SV_W / 2 - 2,
-                        Z_A + SV_L - SV_SPLINE_OFF, STN_H))                                   # presser
+        c = c.union(box(X_SV_BOT + 2, CAR_X0 - 0.6, y - SV_W / 2 + 2, y + SV_W / 2 - 2,
+                        Z_A + SV_L - SV_SPLINE_OFF + 0.2, STN_H))                             # presser (case end)
+        c = c.union(box(CAR_X0 + 0.3, CAR_X0 + CAR_T - 0.3, y - CAR_HW + 2.0, y + CAR_HW - 2.0,
+                        SV_ZC + SV_HOLE_L / 2 + CAR_H / 2 + 0.15, STN_H))                      # rib on the upper ear bar
     for xx, yy in CAP_SCREWS:
         c = c.cut(zcyl(M3_CLR, STN_H, STN_H + CAP_T + 0.01, x=xx, y=yy))
     c = c.cut(box(X_SV_BOT + 10, X_HSG0 - 2, -8, 8, STN_H - 0.01, STN_H + CAP_T + 0.01))  # cable window
@@ -183,17 +244,22 @@ def shoulder_bracket(rear=False):
     w = w.cut(ycyl(HORN_D + 2.0, PY1 + 0.5, Y_T0, x=X_H, z=Z_A))                         # horn clearance
     w = w.cut(xcyl(12.5, xp0 - 0.01, xp1 + 0.01, y=Y_A, z=Z_A))                          # abduction bolt access
     xc = (CASE_X[0] + CASE_X[1]) / 2
-    for dx in (-24.75, 24.75):                                                           # ear screws: inserts
-        for dz in (-5.0, 5.0):
-            w = w.cut(ycyl(INSERT_M3_HOLE, PY1 - INSERT_M3_DEPTH, PY1 + 0.01, x=xc + dx, z=Z_A + dz))
-    for zz in CHEEK_SCREW_Z:                                                             # cheek screws: inserts
-        w = w.cut(ycyl(INSERT_M3_HOLE, Y_P0 - INSERT_M3_DEPTH, Y_P0 + 0.01, x=CHEEK_SCREW_X, z=zz))
+    for dx, dz in ear_hole_offsets(across="z"):          # stage 6: 4 x M3 x 12 through the 4 ear holes + nut slots
+        w = w.cut(ycyl(M3_CLR, POD_NUT_Y - 3.5, PY1 + 0.01, x=xc + dx, z=Z_A + dz))         # (top / bottom face)
+        w = w.cut(nut_slot("y", (xc + dx, POD_NUT_Y, Z_A + dz), "+z" if dz > 0 else "-z",
+                           Z_A + (PZ + 1.0) * (1 if dz > 0 else -1)))
+    for zz in CHEEK_SCREW_Z:                             # cheek screws: M3 x 16 + nut slot from the bridge top/bottom
+        w = w.cut(ycyl(M3_CLR, CHEEK_NUT_Y - 3.0, Y_P0 + 0.01, x=CHEEK_SCREW_X, z=zz))
+        w = w.cut(nut_slot("y", (CHEEK_SCREW_X, CHEEK_NUT_Y, zz), "+z" if zz > Z_A else "-z",
+                           Z_A + (PZ + 1.0) * (1 if zz > Z_A else -1)))
     v = w.val()
     if not v.isValid():
         v = v.fix()
     return cq.Workplane().add(v)
 
 
+POD_NUT_Y = PY1 - 7.0                        # stage 6: ear-screw nut slots (M3 x 12 through ear 2.5 + 7 mm)
+CHEEK_NUT_Y = Y_P0 - 7.0                     # stage 6: cheek-screw nut slots in the bridge
 CHEEK_SCREW_X = (BR_X[0] + BR_X[1]) / 2
 CHEEK_SCREW_Z = (Z_A + 4.5, Z_A - 4.5)       # stage 5b: inside the R10 nose of the rounded pod (insert wall >= 1.7)
 
@@ -216,9 +282,12 @@ def hip_cheek():
 
 
 # --------------------------------------------------------------- THIGH
+THIGH_NUT_Y = Y_T1 - 2.5                     # stage 6: knee-servo ear-screw nut slots (clear of the knee-bolt head)
+
+
 def thigh3():
     """Thigh = hip hub (bolted to hip horn) + knee-servo frame + knee boss. Knee servo drops in
-    from the inner side, ears seated on the inner face, 4 x M3 into inserts."""
+    from the inner side, ears seated on the inner face, 4 x M3 x 12 through the ear holes into nuts."""
     t = ycyl(34.0, Y_T0, Y_T1, x=X_H, z=Z_A)
     t = t.union(box(X_H - 15.0, X_H + 15.0, Y_T0, Y_T1, ZK + 5, Z_A - 12))
     t = t.union(ycyl(28.0, Y_T0, Y_T1, x=X_H, z=ZK))
@@ -231,9 +300,10 @@ def thigh3():
     t = t.cut(box(X_H - SV_W / 2 - c, X_H + SV_W / 2 + c, Y_T0 - 0.01, Y_T1 + 0.01,
                   Z_A - D_KS - (SV_L - SV_SPLINE_OFF) - c, Z_A - D_KS + SV_SPLINE_OFF + c))   # knee servo window
     xc = Z_A - D_KS - (SV_L / 2 - SV_SPLINE_OFF)                                            # case centre z
-    for dz in (-24.75, 24.75):
-        for dx in (-5, 5):
-            t = t.cut(ycyl(INSERT_M3_HOLE, Y_T0 - 0.01, Y_T0 + INSERT_M3_DEPTH, x=X_H + dx, z=xc + dz))
+    for dx, dz in ear_hole_offsets(across="x"):    # stage 6: 4 x M3 x 12 through the ear holes, nuts slid in from the
+        t = t.cut(ycyl(M3_CLR, Y_T0 - 0.01, Y_T1 + 0.01, x=X_H + dx, z=xc + dz))           # thigh side faces
+        t = t.cut(nut_slot("y", (X_H + dx, THIGH_NUT_Y, xc + dz), "+x" if dx > 0 else "-x",
+                           X_H + 16.0 * (1 if dx > 0 else -1)))
     # hip hub: horn-screw recess, captive bolt head (from horn side), M2 x4 to horn, sleeve socket
     t = t.cut(ycyl(HORN_SCREW_HEAD_D + 1.0, Y_T0 - 0.01, Y_T0 + CPL_RECESS, x=X_H, z=Z_A))
     t = t.cut(yhex(M6_HEAD_AF + FIT_HEX, Y_T0 + CPL_RECESS - 0.01, Y_T0 + CPL_RECESS + M6_HEAD_H, x=X_H, z=Z_A, rot=30))
@@ -257,17 +327,63 @@ def knee_servo_dummy():
     ex = (SV_EAR_LEN - SV_L) / 2
     ears = box(X_H - SV_W / 2, X_H + SV_W / 2, YK0 + SV_EAR_Z, YK0 + SV_EAR_Z + SV_EAR_T,
                ZS - (SV_L - SV_SPLINE_OFF) - ex, ZS + SV_SPLINE_OFF + ex)
+    zc = ZS - (SV_L / 2 - SV_SPLINE_OFF)
+    for dx, dz in ear_hole_offsets(across="x"):
+        ears = ears.cut(ycyl(SV_HOLE_D, YK0 + SV_EAR_Z - 0.1, YK0 + SV_EAR_Z + SV_EAR_T + 0.1, x=X_H + dx, z=zc + dz))
     spline = ycyl(6.0, YK0 + SV_H_CASE, YK0 + SV_H_SPLINE, x=X_H, z=ZS)
     return case.union(ears).union(spline)
+
+
+def ear_hole_offsets(across):
+    """(dx, dz) of the 4 MG996R ear holes from the case centre; across = axis of the 10 mm (case width) pitch."""
+    a, b = SV_HOLE_W / 2, SV_HOLE_L / 2
+    return [(da, db) if across == "x" else (db, da) for da in (-a, a) for db in (-b, b)]
 
 
 def hip_servo_dummy():
     """Hip-pitch servo lying in the pod: long axis X (case towards +X), output +Y."""
     case = box(CASE_X[0], CASE_X[1], YS0, YS0 + SV_H_CASE, Z_A - SV_W / 2, Z_A + SV_W / 2)
     ears = box(CASE_X[0] - EX, CASE_X[1] + EX, YS0 + SV_EAR_Z, YS0 + SV_EAR_Z + SV_EAR_T, Z_A - SV_W / 2, Z_A + SV_W / 2)
+    xc = (CASE_X[0] + CASE_X[1]) / 2
+    for dx, dz in ear_hole_offsets(across="z"):
+        ears = ears.cut(ycyl(SV_HOLE_D, PY1 - 0.1, PY1 + SV_EAR_T + 0.1, x=xc + dx, z=Z_A + dz))
     spline = ycyl(6.0, YS0 + SV_H_CASE, YS0 + SV_H_SPLINE, x=X_H, z=Z_A)
     horn = ycyl(HORN_D, Y_T0 - 2.0, Y_T0, x=X_H, z=Z_A)
     return case.union(ears).union(spline).union(horn)
+
+
+def _screws(items):
+    w = None
+    for it in items:
+        w = it if w is None else w.union(it)
+    return w
+
+
+def hip_ear_screws():
+    """4 x M3 x 12 socket screws through the hip-servo ear holes + nuts in the pod slots (reference geometry)."""
+    xc = (CASE_X[0] + CASE_X[1]) / 2
+    ye = PY1 + SV_EAR_T
+    out = []
+    for dx, dz in ear_hole_offsets(across="z"):
+        x, z = xc + dx, Z_A + dz
+        out.append(ycyl(M3_HEAD_D, ye, ye + M3_HEAD_H, x=x, z=z).union(ycyl(3.0, ye - 12.0, ye, x=x, z=z)))
+        out.append(yhex(M3_NUT_AF, POD_NUT_Y - M3_NUT_H / 2, POD_NUT_Y + M3_NUT_H / 2, x=x, z=z, rot=30)
+                   .cut(ycyl(3.0, POD_NUT_Y - 2, POD_NUT_Y + 2, x=x, z=z)))
+    return _screws(out)
+
+
+def knee_ear_screws():
+    """4 x M3 x 12 socket screws through the knee-servo ear holes (heads on the ear, inner side) + nuts slid into
+    the thigh side slots (reference geometry)."""
+    zc = ZS - (SV_L / 2 - SV_SPLINE_OFF)
+    ye = YK0 + SV_EAR_Z
+    out = []
+    for dx, dz in ear_hole_offsets(across="x"):
+        x, z = X_H + dx, zc + dz
+        out.append(ycyl(M3_HEAD_D, ye - M3_HEAD_H, ye, x=x, z=z).union(ycyl(3.0, ye, ye + 12.0, x=x, z=z)))
+        out.append(yhex(M3_NUT_AF, THIGH_NUT_Y - M3_NUT_H / 2, THIGH_NUT_Y + M3_NUT_H / 2, x=x, z=z)
+                   .cut(ycyl(3.0, THIGH_NUT_Y - 2, THIGH_NUT_Y + 2, x=x, z=z)))
+    return _screws(out)
 
 
 def pitch_hardware(zc, head_face, socket=False):
@@ -387,14 +503,17 @@ def leg_groups(rear=False):
     ps = (X_H + CRANK_R * dx, ZS + CRANK_R * dz)
     pk = (X_H + CRANK_R * dx, ZK + CRANK_R * dz)
     jt = (lambda s: rear_frame(J2B(s))) if rear else J2B
+    fb = (lambda s: rear_frame(s)) if rear else (lambda s: s.val() if isinstance(s, cq.Workplane) else s)
     G = {
         "BODY": {"608a_in": jt(bearing_608(Y_B1)), "608a_out": jt(bearing_608(Y_B2)),
-                 "abd_servo": jt(mg996r_dummy())},
+                 "abd_servo": jt(mg996r_dummy()), "abd_ear_bar_lo": fb(abd_ear_bar(False)),
+                 "abd_ear_bar_up": fb(abd_ear_bar(True)), "abd_ear_screws": fb(abd_ear_screws())},
         "BRACKET": {"bracket": shoulder_bracket(rear), "hip_cheek": hip_cheek(),
-                    "hip_servo": hip_servo_dummy(), "abd_coupler": jt(coupler()), "abd_spacer": jt(spacer()),
+                    "hip_servo": hip_servo_dummy(), "hip_ear_screws": hip_ear_screws(),
+                    "abd_coupler": jt(coupler()), "abd_spacer": jt(spacer()),
                     "abd_sleeve": jt(sleeve()), "abd_bolt": jt(hip_bolt()), "abd_nut": jt(hip_nut()),
                     "608_hip": hip_hw.pop("608")},
-        "THIGH": {"thigh": thigh3(), "knee_servo": knee_servo_dummy(),
+        "THIGH": {"thigh": thigh3(), "knee_servo": knee_servo_dummy(), "knee_ear_screws": knee_ear_screws(),
                   **{f"hip_{k}": v for k, v in hip_hw.items()}, **{f"knee_{k}": v for k, v in knee_hw.items()}},
         "SHANK": {"shank": shank(), "foot": foot_dummy(), "608_knee": knee_hw_bearing(), "pin_k": pin(*pk, Y_P0)},
         "CRANK": {"knee_horn": knee_horn(), "crank": servo_crank(), "pin_s": pin(*ps, Y_KHORN)},
