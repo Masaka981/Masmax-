@@ -32,6 +32,7 @@ import head_tail as H  # noqa: E402
 import tail as T  # noqa: E402
 import partnumbers as PN  # noqa: E402
 import exploded as EX  # noqa: E402
+import wiring as W  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
 HEAVY = ("DragonDog_EXPLODED.step", "DragonDog_HOME.igs", "DragonDog_HOME.wrl", "DragonDog_HOME.stl", "SUB_body.step")
@@ -49,8 +50,21 @@ CABLE = (0.10, 0.35, 0.90)           # stage 6: tail cables (blue, so the routin
 PTFE = (0.97, 0.97, 0.95)            # PTFE liners / eyelet
 
 
+LEAD = (0.98, 0.80, 0.08)            # stage 7: servo leads / harness (yellow)
+BATT = (0.12, 0.30, 0.62)            # battery pack
+PCB_GREEN = (0.05, 0.45, 0.20)
+
+
 def colour_of(key):
     n = key.lower()
+    if "harness" in n:
+        return LEAD
+    if "battery" in n:
+        return BATT
+    if "hc05" in n:
+        return PCB_GREEN
+    if "dc_jack" in n:
+        return DARK
     if "cable" in n:
         return CABLE
     if "liner" in n or "eyelet" in n:
@@ -101,6 +115,7 @@ def build_model():
             "R_cap": corner(B["cap_R"], -1, 1), "tray": B["tray"], "cover": B["cover"], "ridge": B["ridge"],
             "rump": B["rump"], "shelf": B["shelf"], "pcb_clamp_R": B["pcb_clamp"],
             "pcb_clamp_F": B["pcb_clamp"].mirror("YZ", basePointVector=(cx, 0, 0))}
+    body.update(W.body_extras())                                      # stage 7
     G0 = {1: legs.leg_groups(False), -1: legs.leg_groups(True)}
     return dict(B=B, body=body, G0=G0, HG=H.head_groups(), TL=T.tail_groups(), DRIVE=T.drive_parts())
 
@@ -120,6 +135,7 @@ def print_parts(m):
         "shoulder_pod_FR": (GF["BRACKET"]["bracket"].mirror("XZ"), 0, 0, 1),
         "shoulder_pod_RL": (GR["BRACKET"]["bracket"], 0, 0, 1),
         "shoulder_pod_RR": (GR["BRACKET"]["bracket"].mirror("XZ"), 0, 0, 1),
+        "hip_lead_key_x4": (GF["BRACKET"]["hip_lead_key"], 0, 90, 4),
         "hip_cheek_L_x2": (GF["BRACKET"]["hip_cheek"], -90, 0, 2),
         "hip_cheek_R_x2": (GF["BRACKET"]["hip_cheek"].mirror("XZ"), 90, 0, 2),
         "thigh_L_x2": (GF["THIGH"]["thigh"], -90, 0, 2),
@@ -167,6 +183,9 @@ def robot_home(m, t=None):
         for g, d in legs.pose_leg(m["G0"][sx], *t).items():
             for k, v in d.items():
                 a[f"{name}_{k}"] = place(v, sx, sy)
+    if t == P.HOME:                                                   # stage 7: service loops (modelled at HOME)
+        for name, c in W.loops_home().items():
+            a[f"{name}_harness_loops"] = c
     for g, d in H.pose_head(m["HG"], 0, 0).items():
         for k, v in d.items():
             a[f"{g}_{k}"] = v

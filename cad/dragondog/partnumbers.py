@@ -20,7 +20,7 @@ PRINTED = {
     "top_cover_dome":        ("DD-121-01", "Top cover, domed (vents, ridge slots)", "BODY"),
     "dorsal_ridge":          ("DD-122-01", "Dorsal ridge (spines)", "BODY"),
     "rump_fairing":          ("DD-123-01", "Rump fairing", "BODY"),
-    "elec_shelf":            ("DD-124-01", "Electronics shelf (2 x XL4015, HC-05)", "BODY"),
+    "elec_shelf":            ("DD-124-01", "Electronics shelf (2 x XL4015, HC-05, battery bay)", "BODY"),
     "pcb_clamp_x2":          ("DD-125-01", "PCB clamp", "BODY"),
     "shoulder_pod_FL":       ("DD-210-01", "Shoulder pod, front left (hip-pitch MG996R)", "LEG"),
     "shoulder_pod_FR":       ("DD-210-02", "Shoulder pod, front right", "LEG"),
@@ -28,6 +28,7 @@ PRINTED = {
     "shoulder_pod_RR":       ("DD-210-04", "Shoulder pod, rear right (inboard beam)", "LEG"),
     "abd_coupler_x4":        ("DD-211-01", "Abduction coupler (horn to hub, through 2 x 608)", "LEG"),
     "abd_spacer_x4":         ("DD-211-02", "Abduction spacer", "LEG"),
+    "hip_lead_key_x4":       ("DD-213-01", "Hip lead key (refills the boot channel, locks the rear ear nuts)", "LEG"),
     "hip_cheek_L_x2":        ("DD-212-01", "Hip cheek, left (outer 608 of hip pitch)", "LEG"),
     "hip_cheek_R_x2":        ("DD-212-02", "Hip cheek, right", "LEG"),
     "thigh_L_x2":            ("DD-220-01", "Thigh, left (knee MG996R frame)", "LEG"),
@@ -80,11 +81,20 @@ BOUGHT = {
     "DD-B22": ("PCA9685 16-ch servo driver (+1 recommended)", "1 (+1)", "PWM"),
     "DD-B23": ("Servo supply 15-20 A (e.g. 2 x 10 A UBEC)", 1, "servo power"),
     "DD-B24": ("Main PCB 105 x 70, 2 x XL4015, HC-05", 1, "existing electronics"),
+    "DD-B25": ("Battery 2S1P 18650 Li-ion 7.4 V with 2S BMS (PROV, about 70 x 38 x 20; >= 15 A peak cells)", 1,
+               "shelf battery bay"),
+    "DD-B26": ("DC-022B panel jack 5.5 x 2.1 mm, M8 x 0.75 (charging port, 8 mm hole)", 1, "left tray flank"),
+    "DD-B27": ("Charger 8.4 V CC/CV 1-2 A, 5.5 x 2.1 plug, centre +", 1, "charging (off-board)"),
+    "DD-B28": ("Cable ties 2.5 mm x 100 mm (tie lugs and port slots)", 30, "lead routing"),
+    "DD-B29": ("Servo extension lead 150 mm (male-female, 3-pin)", 1, "head pitch SG90 (check after M25)"),
+    "DD-B30": ("Hook-and-loop strap 20 mm x 250 mm", 1, "battery bay"),
+    "DD-B31": ("Main power switch, panel, >= 15 A (recommended, position open: M25)", 1, "battery + line"),
 }
 
 # ------------------------------------------------------------------ model component -> part number
 _COMP = [  # (substring in the component key, part number) - first match wins
-    ("ear_bar", "DD-113-01"), ("ear_screws", "DD-B16"), ("cable", "DD-B19"), ("liner", "DD-B20"),
+    ("harness", "DD-B28"), ("battery", "DD-B25"), ("dc_jack", "DD-B26"), ("hc05", "DD-B24"),
+    ("lead_key", "DD-213-01"), ("ear_bar", "DD-113-01"), ("ear_screws", "DD-B16"), ("cable", "DD-B19"), ("liner", "DD-B20"),
     ("eyelet", "DD-B20"),
     ("servo_UD", "DD-B03"), ("servo_LR", "DD-B03"), ("yaw_servo", "DD-B02"), ("pitch_servo", "DD-B02"),
     ("servo", "DD-B01"), ("608", "DD-B04"), ("horn", "DD-B05"), ("abd_bolt", "DD-B06"), ("abd_nut", "DD-B07"),

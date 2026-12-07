@@ -1,15 +1,16 @@
 part_no,description,sub_assembly,type,qty,mass_g_solid_each,print_size_mm,file_stem_or_use
-DD-110-01,"Abduction station, front (2 x MG996R, 4 x 608 seats)",BODY,printed (PLA),1,204.1,80 x 105 x 61,DD-110-01_abd_station_front
-DD-110-02,"Abduction station, rear (tail drive well)",BODY,printed (PLA),1,188.8,80 x 105 x 61,DD-110-02_abd_station_rear
-DD-111-01,"Station cap, front (servo presser)",BODY,printed (PLA),1,29.7,72 x 98 x 13,DD-111-01_abd_station_cap_front
-DD-111-02,"Station cap, rear (servo presser)",BODY,printed (PLA),1,29.0,72 x 98 x 13,DD-111-02_abd_station_cap_rear
+DD-110-01,"Abduction station, front (2 x MG996R, 4 x 608 seats)",BODY,printed (PLA),1,201.1,80 x 105 x 61,DD-110-01_abd_station_front
+DD-110-02,"Abduction station, rear (tail drive well)",BODY,printed (PLA),1,186.3,80 x 105 x 61,DD-110-02_abd_station_rear
+DD-111-01,"Station cap, front (servo presser)",BODY,printed (PLA),1,29.2,72 x 98 x 13,DD-111-01_abd_station_cap_front
+DD-111-02,"Station cap, rear (servo presser)",BODY,printed (PLA),1,28.5,72 x 98 x 13,DD-111-02_abd_station_cap_rear
 DD-211-01,"Abduction coupler (horn to hub, through 2 x 608)",LEG,printed (PLA),4,3.0,20 x 20 x 11,DD-211-01_abd_coupler_x4
 DD-211-02,Abduction spacer,LEG,printed (PLA),4,0.2,11 x 11 x 4,DD-211-02_abd_spacer_x4
 DD-113-01,"Abduction servo ear bar (MG996R 4-hole mount, 2 x M3 nut)",BODY,printed (PLA),8,0.5,6 x 21 x 5,DD-113-01_abd_ear_bar_x8
-DD-210-01,"Shoulder pod, front left (hip-pitch MG996R)",LEG,printed (PLA),1,47.0,65 x 99 x 34,DD-210-01_shoulder_pod_FL
-DD-210-02,"Shoulder pod, front right",LEG,printed (PLA),1,47.0,65 x 99 x 34,DD-210-02_shoulder_pod_FR
-DD-210-03,"Shoulder pod, rear left (inboard beam)",LEG,printed (PLA),1,53.6,76 x 99 x 34,DD-210-03_shoulder_pod_RL
-DD-210-04,"Shoulder pod, rear right (inboard beam)",LEG,printed (PLA),1,53.6,76 x 99 x 34,DD-210-04_shoulder_pod_RR
+DD-210-01,"Shoulder pod, front left (hip-pitch MG996R)",LEG,printed (PLA),1,45.2,65 x 99 x 38,DD-210-01_shoulder_pod_FL
+DD-210-02,"Shoulder pod, front right",LEG,printed (PLA),1,45.2,65 x 99 x 38,DD-210-02_shoulder_pod_FR
+DD-210-03,"Shoulder pod, rear left (inboard beam)",LEG,printed (PLA),1,51.2,76 x 99 x 34,DD-210-03_shoulder_pod_RL
+DD-210-04,"Shoulder pod, rear right (inboard beam)",LEG,printed (PLA),1,51.2,76 x 99 x 34,DD-210-04_shoulder_pod_RR
+DD-213-01,"Hip lead key (refills the boot channel, locks the rear ear nuts)",LEG,printed (PLA),4,1.5,7 x 21 x 8,DD-213-01_hip_lead_key_x4
 DD-212-01,"Hip cheek, left (outer 608 of hip pitch)",LEG,printed (PLA),2,9.9,59 x 27 x 8,DD-212-01_hip_cheek_L_x2
 DD-212-02,"Hip cheek, right",LEG,printed (PLA),2,9.9,59 x 27 x 8,DD-212-02_hip_cheek_R_x2
 DD-220-01,"Thigh, left (knee MG996R frame)",LEG,printed (PLA),2,24.0,34 x 106 x 12,DD-220-01_thigh_L_x2
@@ -19,8 +20,8 @@ DD-230-02,"Shank, right",LEG,printed (PLA),2,12.0,30 x 101 x 8,DD-230-02_shank_R
 DD-221-01,"Knee crank, left (R16, parallelogram)",LEG,printed (PLA),2,2.0,24 x 33 x 4,DD-221-01_knee_crank_L_x2
 DD-221-02,"Knee crank, right",LEG,printed (PLA),2,2.0,24 x 33 x 4,DD-221-02_knee_crank_R_x2
 DD-222-01,Knee link (parallelogram coupler),LEG,printed (PLA),4,1.9,10 x 50 x 4,DD-222-01_knee_link_x4
-DD-120-01,"Belly tray (barrel section, PCB ledges)",BODY,printed (PLA),1,157.5,137 x 105 x 61,DD-120-01_tray
-DD-124-01,"Electronics shelf (2 x XL4015, HC-05)",BODY,printed (PLA),1,38.4,124 x 98 x 9,DD-124-01_elec_shelf
+DD-120-01,"Belly tray (barrel section, PCB ledges)",BODY,printed (PLA),1,156.8,137 x 105 x 61,DD-120-01_tray
+DD-124-01,"Electronics shelf (2 x XL4015, HC-05, battery bay)",BODY,printed (PLA),1,40.0,124 x 98 x 11,DD-124-01_elec_shelf
 DD-121-01,"Top cover, domed (vents, ridge slots)",BODY,printed (PLA),1,46.5,137 x 99 x 16,DD-121-01_top_cover_dome
 DD-122-01,Dorsal ridge (spines),BODY,printed (PLA),1,5.7,121 x 26 x 4,DD-122-01_dorsal_ridge
 DD-123-01,Rump fairing,BODY,printed (PLA),1,17.8,72 x 91 x 7,DD-123-01_rump_fairing
@@ -31,7 +32,7 @@ DD-310-02,"Yaw yoke (pitch SG90, pivot)",HEAD,printed (PLA),1,24.5,55 x 80 x 54,
 DD-320-01,"Head half, left",HEAD,printed (PLA),1,24.8,131 x 57 x 25,DD-320-01_head_L
 DD-320-02,"Head half, right",HEAD,printed (PLA),1,24.2,131 x 57 x 30,DD-320-02_head_R
 DD-410-01,Tail mount (on rear station end wall),TAIL,printed (PLA),1,10.2,32 x 29 x 15,DD-410-01_tail_mount
-DD-430-01,Tail drive cassette (2 x MG90S),TAIL,printed (PLA),1,37.1,52 x 39 x 53,DD-430-01_tail_cassette
+DD-430-01,Tail drive cassette (2 x MG90S),TAIL,printed (PLA),1,36.2,52 x 39 x 53,DD-430-01_tail_cassette
 DD-430-02,"Tail cable drum, 12 mm (2 grooves, 2 cable anchors)",TAIL,printed (PLA),2,4.1,24 x 24 x 8,DD-430-02_tail_drum_x2
 DD-420-01,Tail segment 1,TAIL,printed (PLA),1,14.5,37 x 28 x 30,DD-420-01_tail_seg01
 DD-420-02,Tail segment 2,TAIL,printed (PLA),1,11.2,34 x 25 x 28,DD-420-02_tail_seg02
@@ -67,3 +68,10 @@ DD-B21,TPU 95A tapered core (printed),BOUGHT,purchased,1,,,tail spine return spr
 DD-B22,PCA9685 16-ch servo driver (+1 recommended),BOUGHT,purchased,1 (+1),,,PWM
 DD-B23,Servo supply 15-20 A (e.g. 2 x 10 A UBEC),BOUGHT,purchased,1,,,servo power
 DD-B24,"Main PCB 105 x 70, 2 x XL4015, HC-05",BOUGHT,purchased,1,,,existing electronics
+DD-B25,"Battery 2S1P 18650 Li-ion 7.4 V with 2S BMS (PROV, about 70 x 38 x 20; >= 15 A peak cells)",BOUGHT,purchased,1,,,shelf battery bay
+DD-B26,"DC-022B panel jack 5.5 x 2.1 mm, M8 x 0.75 (charging port, 8 mm hole)",BOUGHT,purchased,1,,,left tray flank
+DD-B27,"Charger 8.4 V CC/CV 1-2 A, 5.5 x 2.1 plug, centre +",BOUGHT,purchased,1,,,charging (off-board)
+DD-B28,Cable ties 2.5 mm x 100 mm (tie lugs and port slots),BOUGHT,purchased,30,,,lead routing
+DD-B29,"Servo extension lead 150 mm (male-female, 3-pin)",BOUGHT,purchased,1,,,head pitch SG90 (check after M25)
+DD-B30,Hook-and-loop strap 20 mm x 250 mm,BOUGHT,purchased,1,,,battery bay
+DD-B31,"Main power switch, panel, >= 15 A (recommended, position open: M25)",BOUGHT,purchased,1,,,battery + line

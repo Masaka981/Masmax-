@@ -69,6 +69,41 @@ def nut_slot(axis, centre, open_dir, reach, af=None, t=None):
 
 
 # ----------------------------------------------------------------- reference (non-printed) models
+def rod_path(pts, d):
+    """Stage 7: a lead / bundle as a chain of cylinders (diameter d) with spheres at the corners (body or leg frame)."""
+    sol = []
+    for a, b in zip(pts[:-1], pts[1:]):
+        a, b = cq.Vector(*a), cq.Vector(*b)
+        v = b - a
+        if v.Length > 1e-6:
+            sol.append(cq.Solid.makeCylinder(d / 2, v.Length, a, v.normalized()))
+    for p_ in pts:
+        sol.append(cq.Solid.makeSphere(d / 2, cq.Vector(*p_), angleDegrees1=-90, angleDegrees2=90))
+    return cq.Compound.makeCompound(sol)
+
+
+def path_len(pts):
+    return sum(math.dist(a, b) for a, b in zip(pts[:-1], pts[1:]))
+
+
+def mg_boot(p_axis, p0, p_sign, h_axis, h0, w_axis, w0, clr=None):
+    """Stage 7: MG996R lead boot (owner's photos): on the spline end face, low on the case. p = protrusion axis (face at
+    p0, outward sign p_sign), h = axis from the case bottom (h0 = boot centre), w = across the case (w0 = centre).
+    clr=None: the boot itself (flange 1.5 + tapered nozzle); clr=c: its clearance envelope grown by c."""
+    def bx(pa, pb, hh, ww):
+        lo, hi = [0.0] * 3, [0.0] * 3
+        idx = {"x": 0, "y": 1, "z": 2}
+        for ax, a, b in ((p_axis, min(pa, pb), max(pa, pb)), (h_axis, h0 - hh / 2, h0 + hh / 2),
+                         (w_axis, w0 - ww / 2, w0 + ww / 2)):
+            lo[idx[ax]], hi[idx[ax]] = a, b
+        return box(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
+    if clr is not None:
+        return bx(p0 - p_sign * 0.5, p0 + p_sign * (MG_BOOT_P + clr), MG_BOOT_H + 2 * clr, MG_BOOT_W + 2 * clr)
+    fl = bx(p0 - p_sign * 0.3, p0 + p_sign * 1.5, MG_BOOT_H, MG_BOOT_W)
+    nz = bx(p0 + p_sign * 1.49, p0 + p_sign * MG_BOOT_P, MG_BOOT_H - 1.2, MG_BOOT_W - 1.6)
+    return fl.union(nz)
+
+
 def mg996r_dummy():
     """Simplified MG996R: case, ears, spline, round horn. Left hip, spline +Y."""
     x0 = -SV_SPLINE_OFF               # spline end of case (towards body end, +X local)
@@ -86,7 +121,8 @@ def mg996r_dummy():
             ears = ears.cut(ycyl(SV_HOLE_D, Y_SV_BOTTOM + SV_EAR_Z - 0.1, Y_SV_BOTTOM + SV_EAR_Z + SV_EAR_T + 0.1,
                                  x=xc + dx, z=HIP_Z + dz))
     del x0
-    return case.union(ears).union(spline).union(horn).union(screw)
+    boot = mg_boot("x", xs[1], 1, "y", Y_SV_BOTTOM + MG_BOOT_ZC, "z", HIP_Z)          # stage 7: lead boot
+    return case.union(ears).union(spline).union(horn).union(screw).union(boot)
 
 
 def bearing_608(y0):
@@ -296,11 +332,41 @@ def tray():
         for y, z in TRAY_SCREWS:
             tools.append(cq.Workplane("YZ", origin=(xw - WALL, y, z)).circle(M3_CLR / 2).extrude(2 * WALL))
         tools.append(box(xw - WALL, xw + WALL, -15, 15, WALL + 1, 22))
+    # stage 7: charging port, LEFT flank: 8 mm hole for a DC-022B 5.5 x 2.1 panel jack (M8 x 0.75 nut inside), flat
+    # spot faces both sides (2.4 mm panel), between the battery bay and the front leg, above the shelf
+    tools.append(charge_port_tool())
+    tools.append(rear_harness_ports())
     for i in range(7):                                       # floor vents
         x = -L2 + 18 + i * (TRAY_LEN2 - 36) / 6
         tools.append(box(x - 2, x + 2, -22, 22, -1, WALL + 3))
     t = t.cut(cq.Compound.makeCompound([x_.val() for x_ in tools])).fix()
     return cq.Workplane().add(t)
+
+
+def charge_port_tool():
+    """Stage 7: 8 mm through hole + outer and inner flat spot faces (one fused tool; y-axis, left flank)."""
+    v = cq.Vector(0, -1, 0)
+    hole = cq.Solid.makeCylinder(CHG_HOLE_D / 2, 15.0, cq.Vector(CHG_X, 60.0, CHG_Z), v)
+    so = cq.Solid.makeCylinder(CHG_SPOT_D / 2, 60.0 - CHG_Y_OUT, cq.Vector(CHG_X, 60.0, CHG_Z), v)
+    si = cq.Solid.makeCylinder(CHG_SPOT_D / 2, 6.0, cq.Vector(CHG_X, CHG_Y_IN, CHG_Z), v)
+    return cq.Workplane().add(hole.fuse(so).fuse(si).clean())
+
+
+HARN_PORT = (-60.0, 10.0, 10.0, 6.0)     # stage 7: rear-leg harness side ports of the tray: x, z, length (x), height
+
+
+def rear_harness_ports():
+    """Stage 7: one 10 x 6 slot in each tray flank near the rear end, low (belly curve): the rear legs' leads come in
+    here from under the rear pods (the rear well is full with the tail drive cassette)."""
+    x, z, L, h = HARN_PORT
+    out = None
+    for sy in (-1, 1):
+        v = cq.Vector(0, sy, 0)
+        t = cq.Solid.makeCylinder(h / 2, 22.0, cq.Vector(x - L / 2 + h / 2, sy * 36.0, z), v).fuse(
+            cq.Solid.makeCylinder(h / 2, 22.0, cq.Vector(x + L / 2 - h / 2, sy * 36.0, z), v)).fuse(
+            box(x - L / 2 + h / 2, x + L / 2 - h / 2, *sorted((sy * 36.0, sy * 58.0)), z - h / 2, z + h / 2).val())
+        out = t if out is None else out.fuse(t)
+    return cq.Workplane().add(out.clean())
 
 
 PCB_NUT_Z = 8.0                    # PCB pillar nut-slot height
@@ -327,13 +393,22 @@ def elec_shelf():
         for i in range(4):                                    # cooling slots under the buck
             xx = x0 + 10 + i * 10
             sh = sh.cut(box(xx, xx + 4, y0 + 7, y0 + BUCK_W - 7, z0 - 1, SHELF_Z + 1))
-    xh, yh = HC05_X0, HC05_Y0                                 # HC-05 clip cradle
-    cr = box(xh - 2, xh + HC05_L + 2, yh - 2, yh + HC05_W + 2, SHELF_Z - 0.01, SHELF_Z + 6)
-    cr = cr.cut(box(xh, xh + HC05_L, yh, yh + HC05_W, SHELF_Z + 1.5, SHELF_Z + 7))
-    cr = cr.cut(box(xh + HC05_L - 1, xh + HC05_L + 3, yh + 3, yh + HC05_W - 3, SHELF_Z + 1.5, SHELF_Z + 7))
+    xh, yh = HC05_X0, HC05_Y0                                 # HC-05 clip cradle; stage 7: turned across the body
+    cr = box(xh - 2, xh + HC05_W + 2, yh - 2, yh + HC05_L + 2, SHELF_Z - 0.01, SHELF_Z + 6)
+    cr = cr.cut(box(xh, xh + HC05_W, yh, yh + HC05_L, SHELF_Z + 1.5, SHELF_Z + 7))
+    cr = cr.cut(box(xh + 3, xh + HC05_W - 3, yh + HC05_L - 1, yh + HC05_L + 3, SHELF_Z + 1.5, SHELF_Z + 7))  # pin end
     sh = sh.union(cr)
-    for xx in (-4.0, 50.0):                                   # cable passes to the PCB
-        sh = sh.cut(box(xx, xx + 8, -18, 18, z0 - 1, SHELF_Z + 1))
+    # stage 7: battery bay (2S Li-ion pack + BMS, PROV size): 2 end stops + 2 strap slots (20 mm hook-and-loop strap
+    # around the pack, under the shelf); the cradle wall of the HC-05 is the front stop, the strap holds it at the rear
+    # (open rear edge = battery / BMS leads drop straight into the cable pass to the PCB)
+    xb0, xb1 = BATT_X0, BATT_X0 + BATT_W
+    for sy in (-1, 1):
+        y0 = sy * (BATT_L / 2 + 0.6)
+        sh = sh.union(box(xb0 + 4, xb1 - 4, min(y0, y0 + sy * 2.4), max(y0, y0 + sy * 2.4), SHELF_Z - 0.01, SHELF_Z + 8))
+        ys = sy * (BATT_L / 2 + 4.6)
+        sh = sh.cut(box(xb0 + 8, xb1 - 8, min(ys, ys + sy * 3.0), max(ys, ys + sy * 3.0), z0 - 1, SHELF_Z + 1))
+    for xx, y0, y1 in ((-4.0, -18, 18), (xh + 2, HC05_Y0 + HC05_L + 3, HC05_Y0 + HC05_L + 11)):   # cable passes to the PCB
+        sh = sh.cut(box(xx, xx + 8 if xx < 0 else xx + HC05_W - 4, y0, y1, z0 - 1, SHELF_Z + 1))
     return sh
 
 

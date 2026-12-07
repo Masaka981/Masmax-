@@ -41,13 +41,14 @@ import tail as T  # noqa: E402
 import partnumbers as PN  # noqa: E402
 import exploded as EXP  # noqa: E402
 import release as REL  # noqa: E402
+import wiring as W  # noqa: E402
 
 OUT = os.path.join(HERE, "out")
 REN = os.path.join(OUT, "renders")
 os.makedirs(REN, exist_ok=True)
 PDF = os.path.join(OUT, "DragonDog_CAD_Documentation.pdf")
 DATE = datetime.date.today().isoformat()
-REV = "G"          # A..D = stages 1-4, E = stage 5, F = stage 5 release, G = stage 6 (MG996R 4-hole mounts, M3 nuts, tail cables)
+REV = "H"          # A..D = stages 1-4, E = stage 5, F = stage 5 release, G = stage 6 (MG996R 4-hole mounts, M3 nuts, tail cables), H = stage 7 (wiring, battery, charging port)
 PLA = 1.24e-3
 
 
@@ -74,7 +75,10 @@ BODY = {"F_station": B["station_F"], "R_station": corner(B["station_R"], -1, 1),
         "R_cap": corner(B["cap_R"], -1, 1), "tray": B["tray"], "cover": B["cover"], "ridge": B["ridge"],
         "rump": B["rump"], "shelf": B["shelf"],
         "pcb_clamp_R": B["pcb_clamp"], "pcb_clamp_F": B["pcb_clamp"].mirror("YZ", basePointVector=(cx, 0, 0))}
+BODY.update(W.body_extras())                                   # stage 7: battery, HC-05, DC jack, static leads
 G0 = {1: legs.leg_groups(False), -1: legs.leg_groups(True)}
+BUDGET = W.loop_budget()
+LOOPS = W.loops_home(BUDGET)
 
 
 def place(s, sx, sy):
@@ -106,6 +110,8 @@ def robot(t_leg=P.HOME, yaw=0.0, pitch=0.0, tail=(0.0, 0.0)):
     a = dict(BODY)
     for n in K.LEGS:
         a.update(leg_at(n, t_leg))
+        if tuple(t_leg) == tuple(P.HOME):
+            a[f"{n}_harness_loops"] = LOOPS[n]
     for g, d in H.pose_head(HG, yaw, pitch).items():
         for k, v in d.items():
             a[f"{g}_{k}"] = v
@@ -285,6 +291,30 @@ curl_items = [("TAIL_" + k[5:], v) for k, v in T.pose_tail(TL, th_c, ps_c).items
     [("TDRV_" + k[5:], v) for k, v in DRIVE.items()]
 R["cab_curl"] = render(curl_items, "tail_cables_curled_up.png", (0.05, 1.0, 0.2), zoom=1.15,
                        alpha=(lambda n: 0.25 if (n.startswith("TAIL_") or n == "R_station") else 1.0))
+# ---- stage 7: wiring
+HIDE_W = ("cover", "ridge", "rump", "F_cap", "R_cap", "NECK_", "YAW_", "HEAD_", "TAIL_", "shelf", "battery", "hc05")
+TR_W = (lambda n: 0.18 if n in ("F_station", "R_station", "tray") else 1.0)
+w_items = [(k, v) for k, v in ASM.items() if not k.startswith(HIDE_W)]
+R["w_iso"] = render(w_items, "wiring_iso.png", (0.55, 1.0, 0.75), zoom=1.15, alpha=TR_W)
+R["w_plan"] = render(w_items, "wiring_plan.png", (0.0, 0.0, 1.0), zoom=1.1, up=(0, 1, 0), alpha=TR_W)
+FLH = {k: v for k, v in leg_at("FL", P.HOME).items()}
+pod_items = [(k, v) for k, v in FLH.items() if any(t_ in k for t_ in ("bracket", "hip_servo", "hip_lead_key",
+             "harness", "thigh", "knee_servo", "hip_ear", "knee_ear", "hip_cheek"))]
+pod_items += [("FL_harness_loops", LOOPS["FL"]), ("F_station", BODY["F_station"])]
+R["w_pod"] = render(pod_items, "wiring_pod_under.png", (-0.35, 0.75, -0.8), zoom=1.35,
+                    alpha=(lambda n: 0.25 if n == "F_station" else 1.0))
+KEYX = {"FL_hip_lead_key": cq.Vector(0, 30, 0)}
+key_items = [(f"FL_{k}", FLB["BRACKET"][k].translate(KEYX.get(f"FL_{k}", cq.Vector(0, 0, 0))))
+             for k in ("bracket", "hip_servo", "hip_lead_key", "harness_pod")]
+R["w_key"] = render(key_items, "wiring_hip_lead_key.png", (-0.8, 0.9, 0.35), zoom=1.45)
+bat_items = [(k, BODY[k]) for k in ("tray", "shelf", "battery", "hc05", "dc_jack", "harness_charge", "harness_batt_main",
+                                    "pcb_clamp_F", "pcb_clamp_R")]
+R["w_batt"] = render(bat_items, "wiring_battery_charge.png", (0.25, 1.0, 0.55), zoom=1.3,
+                     alpha=(lambda n: 0.3 if n == "tray" else 1.0))
+SECA = cq.Solid.makeBox(14, 60, 30, cq.Vector(70.5, 0, -2))      # section x 70.5..84.5 through the abduction boot
+abd_w = [("F_station", BODY["F_station"].intersect(SECA)), ("FL_abd_servo", FLB["BODY"]["abd_servo"].intersect(SECA)),
+         ("harness_front_abd_L", BODY["harness_front_abd_L"])]
+R["w_abd"] = render(abd_w, "wiring_abduction_boot.png", (-1.0, 0.35, 0.25), zoom=1.4)
 print("renders done")
 
 # =========================================================================== HLR projection
@@ -366,10 +396,11 @@ SHEET_LIST = [("DD-000-00", "COVER SHEET AND DRAWING INDEX"), ("DD-100-01", "GEN
               ("DD-200-01", "LEG ASSEMBLY, FRONT LEFT (3-DOF, KNEE BACK)"),
               ("DD-250-01", "EXPLODED VIEW - LEG (FRONT LEFT), PART NUMBERS"),
               ("DD-260-01", "MG996R 4-HOLE MOUNTS, M3 NUT TRAPS"),
+              ("DD-170-01", "WIRING: SERVO LEADS, BATTERY, CHARGING PORT"),
               ("DD-210-01", "PART DRAWINGS - SHOULDER PODS (FRONT / REAR)"),
               ("DD-310-01", "PART DRAWINGS - NECK MOUNT, YAW YOKE"), ("DD-320-01", "PART DRAWINGS - HEAD HALVES"),
               ("DD-410-01", "PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)"),
-              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 6)"),
+              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 7)"),
               ("DD-900-02", "KINEMATICS, FRAMES AND SERVO MAPPING"),
               ("DD-900-01", "DESIGN VALIDATION AND PROVISIONAL VALUES")]
 INK = colors.Color(0.08, 0.10, 0.14)
@@ -442,7 +473,7 @@ def frame(title, number, scale="NTS", proj_sym=True, material="PLA (printed part
     field(x0, rows[0], "Units / tolerances", "mm  |  ISO 2768-m unless noted", 7.5)
     field(cols[0], rows[0], "Material", material, 7.2)
     field(cols[1], rows[0], "Drawing no.", number, 9, True)
-    field(cols[2], rows[0], "Revision", f"{REV}  (stage 6)", 9, True)
+    field(cols[2], rows[0], "Revision", f"{REV}  (stage 7)", 9, True)
     fs = 13
     while c.stringWidth(title, "Helvetica-Bold", fs) > 115 * mm:
         fs -= 0.5
@@ -1439,6 +1470,60 @@ para("<b>Still not M3:</b> M6 at the 12 pivot bolts (abduction, hip, knee: struc
      "would then grow to d3.4. No heat-set inserts are left in the design.", xr0, y_ - 4 * mm, DRAW_X1 - xr0)
 c.showPage()
 
+# =========================================================================== stage 7: wiring
+print("sheet wiring ...")
+frame("WIRING: SERVO LEADS, BATTERY, CHARGING PORT", "DD-170-01", scale="NTS",
+      notes=["NOTES: 1. Leads (yellow) are modelled as 1.8 mm (1 lead) / 2.6 mm (2 leads) rods on their real paths; ribbon 4.0 x 1.4 "
+             "(PROV). Service loops are drawn at HOME.",
+             "2. MG996R boot (spline end face, low on the case) from the supplied photos: 4.6 high, 6.2 long; WIDTH 7.0 NOT VISIBLE - "
+             "measure (MG_BOOT_W). SG90 / MG90S lead end PROV.",
+             "3. Every lead crosses a joint only in a service loop between two tie points (2.5 mm ties, DD-B28); "
+             "loop = max(1.2 x longest chord, chord + 15).",
+             f"4. Charging port: d{P.CHG_HOLE_D:.0f} hole, left flank x {P.CHG_X:.0f} / z {P.CHG_Z:.0f}, DC-022B (DD-B26); "
+             "charge with the main switch OFF (8.4 V CC/CV, DD-B27)."])
+xA = DRAW_X0
+gw = 128 * mm
+image(R["w_iso"], xA, DRAW_Y1 - 84 * mm, gw, 80 * mm)
+label(xA, DRAW_Y1 - 88 * mm, "A  All leads at HOME (body shells translucent, cover / head / tail hidden)", 7.6, bold=True)
+image(R["w_plan"], xA, DRAW_Y1 - 168 * mm, gw, 74 * mm)
+label(xA, DRAW_Y1 - 172 * mm, "B  Plan: front well -> tray port; rear legs -> tray side ports; tail + rear abduction "
+      "beside tower A", 7.6, bold=True)
+xB = xA + gw + 6 * mm
+gw2 = 84 * mm
+image(R["w_pod"], xB, DRAW_Y1 - 62 * mm, gw2, 58 * mm)
+label(xB, DRAW_Y1 - 66 * mm, "C  Pod from below: drop notch, L1 / L2 / L3 tie lugs, knee loop", 7.2, bold=True)
+image(R["w_key"], xB, DRAW_Y1 - 126 * mm, gw2, 56 * mm)
+label(xB, DRAW_Y1 - 130 * mm, "D  Hip lead key DD-213-01 (pulled out 30 mm)", 7.2, bold=True)
+image(R["w_abd"], xB, DRAW_Y1 - 186 * mm, gw2 / 2 - 2 * mm, 50 * mm)
+image(R["w_batt"], xB + gw2 / 2, DRAW_Y1 - 186 * mm, gw2 / 2, 50 * mm)
+label(xB, DRAW_Y1 - 190 * mm, "E  Abduction boot recess + groove    F  Battery bay, HC-05, DC jack", 7.2, bold=True)
+xC = xB + gw2 + 6 * mm
+wC = DRAW_X1 - xC
+seq = [["Servo", "Boot / lead exit", "So the servo still goes in"],
+       ["Abduction MG996R", "boot points DOWN (spline end)", "floor recess under the boot; ribbon in a 5 x 3.4 groove under the "
+        "divider to the well"],
+       ["Hip MG996R", "boot at the REAR end, low", "boot channel through the pod rear wall, open to the outer face; then "
+        "the hip lead key refills it"],
+       ["Knee MG996R", "boot at the TOP end", "hangs inboard of the thigh, no conflict; pod corner relieved for the boot "
+        "swing theta2 30..130"],
+       ["SG90 yaw", "far end, low (PROV)", "lead threaded down the neck-plate slot before the servo is lowered"],
+       ["MG90S tail x 2", "far end, low (PROV)", "lead windows 4.4 x 6.6 in BOTH tower end walls; thread, then lower"]]
+y_ = table(seq, xC, DRAW_Y1 - 4 * mm, [20 * mm, 28 * mm, wC - 48 * mm])
+lb = [["Loop (joint)", "chord", "loop"]]
+for k_, b_ in BUDGET.items():
+    lb.append([W.LOOP_RANGE[k_][1].split(":")[0] + f" ({b_['joint']} {b_['lo']:.0f}..{b_['hi']:.0f})",
+               f"{b_['cmin']:.0f}..{b_['cmax']:.0f}", f"{b_['length']:.0f}"])
+y_ = table(lb, xC, y_ - 4 * mm, [wC - 30 * mm, 16 * mm, 14 * mm])
+ll = [["Lead", "route", "stock", "ext."]]
+for n_, l_, s_, e_ in W.lead_lengths(BUDGET):
+    ll.append([n_.replace(" (incl. 70 mm inside yoke / neck, PROV)", "*"), f"{l_:.0f}", f"{s_:.0f}", "150" if e_ else "-"])
+y_ = table(ll, xC, y_ - 4 * mm, [wC - 36 * mm, 12 * mm, 12 * mm, 12 * mm])
+para("<b>Power:</b> 2S Li-ion 18650 pack with BMS (DD-B25, PROV size, lies across the shelf, strap DD-B30) -> main switch "
+     "(DD-B31, recommended) -> PCB power input (PROV, M25). The DC jack feeds the BMS charge input, so the pack is charged "
+     "in place without opening the cover. A 2S LiPo instead of Li-ion needs a balance charger: then the jack is not used. "
+     "* pitch lead includes about 70 mm inside the yoke / neck (PROV).", xC, y_ - 4 * mm, wC)
+c.showPage()
+
 # =========================================================================== SHEETS 7-8: part drawings
 
 
@@ -1543,7 +1628,7 @@ part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
             "3. Print segments knob up with supports under the fin, 3 walls, 50 % infill."])
 
 # =========================================================================== SHEET: BOM
-frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 6)", "DD-800-01", proj_sym=False)
+frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 7)", "DD-800-01", proj_sym=False)
 heading(DRAW_X0, DRAW_Y1 - 4 * mm, "Printed parts (PLA) - files out/step|stl|3mf/<part no>_<name>.*")
 rows = [["Part no.", "Name", "Qty", "g each", "Print size (mm)"]]
 for n_, q, g, sz in PP:

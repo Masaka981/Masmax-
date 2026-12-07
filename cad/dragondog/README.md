@@ -1,11 +1,18 @@
-# DragonDog CAD: stage 6 (MG996R on all 4 ear holes, M3 nuts, tail cables; round barrel body, side shoulders, knees backward, continuum tail)
+# DragonDog CAD: stage 7 (wiring from every servo to the battery, charging port; MG996R on all 4 ear holes, M3 nuts, tail cables; round barrel body, side shoulders, knees backward, continuum tail)
 
 **Status:** development model. Every automated check passes (`out/validation.md`).
 **Print only `COUPON_print_first.stl` until the PROV values in `out/params.md` are measured.**
 
 ![hero](out/renders/hero_head_left_tail_curled.png)
 
-- **Stage 6 (current):** all 12 MG996R are fixed through their **4 ear holes** (48 × 10 mm, from the supplied drawings),
+- **Stage 7 (current):**
+  - **All 16 servo leads are routed and modelled** (yellow), from each servo's lead boot to the PCB.
+  - Leads cross joints only in **service loops** between tie points. The build sizes each loop from the joint limits.
+  - Every servo mount now has room for the lead boot, so each servo still goes in. The hip-pitch mount uses a new
+    **hip lead key**, DD-213-01.
+  - New **battery bay** on the shelf (HC-05 moved in front of it) and an **8 mm charging port** in the left flank.
+  - Design and flags: **`docs/dragondog/08_STAGE7_WIRING_BATTERY_CHARGING.md`**. Drawing sheet: DD-170-01.
+- Stage 6: all 12 MG996R are fixed through their **4 ear holes** (48 × 10 mm, from the supplied drawings),
   the abduction servos on 2 new ear bars (DD-113-01); **M3 screws + nuts everywhere** (96, no heat-set inserts; M6 at the pivots);
   the **4 tail cables are modelled** from the drum anchor and groove wrap through the PTFE liners and all 10 segments to the knots.
   Design, flags and winding: **`docs/dragondog/07_STAGE6_SERVO_MOUNTS_NUTS_TAIL_CABLES.md`**.
@@ -16,7 +23,7 @@
 - Leg joint mechanisms (stage 2): `docs/dragondog/02_3DOF_LEG_DESIGN.md`.
 - Head and neck (stage 3): `docs/dragondog/03_HEAD_TAIL_DESIGN.md` (its passive tail is replaced).
 - **Release files, part numbers, exploded views:** `docs/dragondog/06_RELEASE_FILES_PART_NUMBERS.md`.
-- **Drawing set (PDF, 20 A3 sheets, rev G: exploded views, part numbers, MG996R mounting DD-260-01, tail cable routing DD-460-01):** `out/DragonDog_CAD_Documentation.pdf`. Shaded renders: `out/renders/`.
+- **Drawing set (PDF, 21 A3 sheets, rev H: exploded views, part numbers, MG996R mounting DD-260-01, tail cable routing DD-460-01, wiring DD-170-01):** `out/DragonDog_CAD_Documentation.pdf`. Shaded renders: `out/renders/`.
 - Stage 1 analysis and measurement list: `docs/dragondog/01_ANALYSIS_ARCHITECTURE_DIMENSIONS.md`.
 
 ## Per leg
@@ -48,6 +55,7 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | `parts.py` | Shared parts: body envelope (superellipse sections), abduction joint stack, tray, domed cover, electronics shelf, dorsal ridge, rump fairing, PCB clamp, coupon |
 | `legs.py` | Stations, shoulder pods, hip cheek, thigh, shank, knee crank and link; joint groups and posing |
 | `head_tail.py` | Neck mount, yaw yoke, head halves, SG90 dummies; head posing |
+| `wiring.py` | Stage 7: servo-lead routes, service loops and their length budget, lead lengths, battery / HC-05 / DC-jack reference models |
 | `tail.py` | Continuum tail: segments, tail mount, drive cassette and drums, cable routes and cable solids for any pose; tail posing |
 | `kinematics.py` | Leg FK / IK / Jacobian / servo mapping; head FK and look-at; tail cable model and FK (run it for the self-test) |
 | `matlab/` | The same kinematics for MATLAB/Simulink (`dragondog_tail.m` for the tail) |

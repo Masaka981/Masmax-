@@ -15,7 +15,7 @@ import math
 import cadquery as cq
 from params import *  # noqa: F401,F403
 from parts import ycyl, box, yhex, zcyl, mg996r_dummy, bearing_608, hip_bolt, hip_nut, sleeve, coupler, \
-    spacer, bracket_hub_J, plan_solid, CAP_SCREWS, TRAY_SCREWS, station_solid, hex_pocket, nut_slot
+    spacer, bracket_hub_J, plan_solid, CAP_SCREWS, TRAY_SCREWS, station_solid, hex_pocket, nut_slot, mg_boot, rod_path
 
 # --------------------------------------------------------------- J frame -> body (abduction)
 
@@ -74,6 +74,12 @@ def abd_station(rear=False):
     s = s.cut(box(X_HSG0 - 0.01, X_EW_IN, -14.0, 14.0, 3, STN_H + 1))
     s = s.cut(box(X_EW_IN - 1, x1 + 1, -9, 9, 4, 18))
     s = s.cut(box(x0 - 1, X_SV_BOT + 0.01, -9, 9, 3, 30))
+    # stage 7 wiring: abduction-servo lead boot (points DOWN, leads the drop-in insertion) sits in a floor recess; the
+    # ribbon bends inboard in a 5 x 3 floor groove under the 3 mm divider into the central well. Tie slots in the floor
+    # of the leg-lead port (3 slots: left bundle between the centre and the left slot, right bundle likewise).
+    s = s.cut(abd_lead_recess())
+    for yy in (-7.5, 0.0, 7.5):
+        s = s.cut(box(X_EW_IN + 1.7, X_EW_IN + 3.3, yy - 1.6, yy + 1.6, -1.0, 4.01))
     # stage 6: M3 screws + nuts (no inserts). Cap screws: blind hole from the top + nut slot (rear pair slides in from
     # the tray-side face, front pair from the central recess). Tray screws: through the rear end wall, hex pocket on
     # the servo side (nut fitted before the servo, then held by the servo bottom).
@@ -92,6 +98,25 @@ def abd_station(rear=False):
         for yy, zz in tail_sheath_holes():
             s = s.cut(xcyl(2.6, X_EW_IN - 1, x1 + 0.01, y=yy, z=zz))
     return s
+
+
+def abd_lead_recess():
+    """Both abduction servos (FL orientation): boot clearance + 2 mm bend space below the nozzle + floor groove to the
+    central well (|y| < Y_A - SV_W / 2 - 3)."""
+    out = None
+    for sy in (1, -1):
+        env = J2B(mg_boot("x", SV_SPLINE_OFF, 1, "y", Y_SV_BOTTOM + MG_BOOT_ZC, "z", HIP_Z, clr=0.4))
+        bb = env.BoundingBox()
+        r = cq.Workplane().add(env).union(box(bb.xmin, bb.xmax, bb.ymin, bb.ymax, ABD_GROOVE_Z[0], bb.zmax))
+        yw = Y_A - SV_W / 2 - 3.0
+        g = box(bb.xmin + 0.2, bb.xmax - 0.2, yw - 3.0, Y_A + 1.0, *ABD_GROOVE_Z)       # built on +y, mirrored
+        r = r.union(g)
+        r = r if sy > 0 else r.mirror("XZ")
+        out = r if out is None else out.union(r)
+    return out
+
+
+ABD_GROOVE_Z = (1.6, 5.0)                       # stage 7: abduction lead groove (floor 1.6 mm thick under it)
 
 
 # stage 6: the standing abduction MG996R is held by its 4 ear holes: 2 ear bars (one per ear tab) bolted to the ears
@@ -171,7 +196,8 @@ def abd_cap(rear=False):
                         SV_ZC + SV_HOLE_L / 2 + CAR_H / 2 + 0.15, STN_H))                      # rib on the upper ear bar
     for xx, yy in CAP_SCREWS:
         c = c.cut(zcyl(M3_CLR, STN_H, STN_H + CAP_T + 0.01, x=xx, y=yy))
-    c = c.cut(box(X_SV_BOT + 10, X_HSG0 - 2, -8, 8, STN_H - 0.01, STN_H + CAP_T + 0.01))  # cable window
+    c = c.cut(box(X_SV_BOT + 10, X_EW_IN - 0.5, -8, 8, STN_H - 0.01, STN_H + CAP_T + 0.01))  # cable window (stage 7:
+    # extended over the end recess so the yaw-servo lead slot of the neck plate lands on it)
     return c
 
 
@@ -252,10 +278,133 @@ def shoulder_bracket(rear=False):
         w = w.cut(ycyl(M3_CLR, CHEEK_NUT_Y - 3.0, Y_P0 + 0.01, x=CHEEK_SCREW_X, z=zz))
         w = w.cut(nut_slot("y", (CHEEK_SCREW_X, CHEEK_NUT_Y, zz), "+z" if zz > Z_A else "-z",
                            Z_A + (PZ + 1.0) * (1 if zz > Z_A else -1)))
+    # stage 7 wiring: tie lugs under the pod / hub, hip-lead channel + drop notch (refilled by the hip lead key),
+    # relief for the knee-servo lead boot sweeping past the pod rear corner (theta2 30..130)
+    w = w.union(tie_lugs(rear))
+    w = w.cut(hip_lead_channel()).cut(knee_boot_sweep()).cut(tie_slots(rear))
     v = w.val()
     if not v.isValid():
         v = v.fix()
     return cq.Workplane().add(v)
+
+
+# --------------------------------------------------------------- stage 7: servo-lead provisions on the pod
+# The hip servo goes in from OUTSIDE (-y); its lead boot (rear end face, low on the case) leads the insertion, so it
+# sweeps a channel through the pod rear wall from the outer face to the inner wall. That channel crosses the two rear
+# ear-screw nut slots, so after the servo is in, the HIP LEAD KEY (printed) is slid into the channel above the boot:
+# it restores the rear wall and the nut-slot walls, holds the boot with 0.3 mm play (strain relief, no crushing) and is
+# itself locked by the rear ear-screw nuts and the servo ear. The ribbon turns down in the drop notch right behind the
+# nozzle and leaves the pod at its rear-bottom corner, into the corridor under the pod (y 58..74: inboard of the knee
+# servo and thigh, outboard of the body).
+HIP_CH_Z = MG_BOOT_W / 2 + 0.4                                   # channel half-height about Z_A (boot +0.4)
+HIP_CH_Y0 = YS0 + MG_BOOT_ZC - MG_BOOT_H / 2 - 0.4               # channel floor (inner end) y
+KEY_Y0 = YS0 + MG_BOOT_ZC + MG_BOOT_H / 2 + 0.3                  # key inner face: 0.3 above the boot
+DROP_X = (PX0 - 2.0, CASE_X[0] - MG_BOOT_P - 0.2)                # ribbon drop notch x (2 mm into the rear beam)
+DROP_Y = (HIP_CH_Y0, HIP_CH_Y0 + 8.2)                            # passes the 3-pin DuPont connector (7.6 x 2.6)
+LUG = 8.0                                                        # tie lug size (along x across the bundle)
+
+
+def hip_lead_channel():
+    ch = box(PX0 - 0.01, CASE_X[0] + 0.01, HIP_CH_Y0, PY1 + 0.01, Z_A - HIP_CH_Z, Z_A + HIP_CH_Z)
+    drop = box(DROP_X[0], DROP_X[1], DROP_Y[0], DROP_Y[1], Z_A - PZ - 1.0, Z_A + HIP_CH_Z - 0.01)
+    return ch.union(drop)
+
+
+def knee_boot_sweep(step=5.0, a1=135.0):
+    """Clearance envelope (+0.5) of the knee-servo lead boot swept about the hip axis over theta2 0..a1 (leg frame).
+    The knee chain is mirrored about x = X_H; rotating its boot by +theta2 about +Y matches pose_leg."""
+    env = mg_boot("z", ZS + SV_SPLINE_OFF, 1, "y", YK0 + MG_BOOT_ZC, "x", X_H, clr=0.5).val()
+    acc = None
+    n = int(round(a1 / step))
+    for i in range(n + 1):
+        e = env.rotate(cq.Vector(X_H, 0, Z_A), cq.Vector(X_H, 1, Z_A), i * step)
+        acc = e if acc is None else acc.fuse(e)
+    return cq.Workplane().add(acc.clean())
+
+
+def lug_points(rear=False):
+    """Tie-lug centres (leg frame). Both legs: L1 under the pod at the hip axis (knee loop end + hip lead). Front legs:
+    L2 under the pod front, L3 under the abduction hub = loop anchor next to the abduction axis (the loop goes to the
+    leg-lead port in the front end wall). Rear legs: L4 under the inboard end of the pod (the loop goes forward to the
+    side port of the tray: the rear well is full with the tail drive cassette)."""
+    if rear:
+        return {"L1": (X_H, 65.0, Z_A - PZ), "L4": (164.0, 62.0, Z_A - PZ)}
+    return {"L1": (X_H, 65.0, Z_A - PZ), "L2": (150.0, 65.0, Z_A - PZ), "L3": (X_HUB1 - 3.7, Y_A, None)}
+
+
+def tie_lugs(rear=False):
+    out = None
+    for k, (x, y, zt) in lug_points(rear).items():
+        if k == "L3":
+            b = box(x - 2.6, x + 2.6, y - 4.0, y + 4.0, -0.8, Z_A - 17.0 + 0.8)         # hangs under the hub disc
+        else:
+            b = box(x - LUG / 2, x + LUG / 2, y - 4.0, y + 4.0, zt - 3.0, zt + 0.5)
+        b = b.edges("|Y").fillet(1.0) if k != "L3" else b.edges("|X").fillet(1.0)
+        out = b if out is None else out.union(b)
+    return out
+
+
+def tie_slots(rear=False):
+    """3.2 x 1.6 slots for 2.5 mm cable ties, across the bundle direction."""
+    out = None
+    for k, (x, y, zt) in lug_points(rear).items():
+        if k == "L3":
+            s = box(x - 4.0, x + 4.0, y - 1.6, y + 1.6, 0.0, 1.6)
+        else:
+            s = box(x - 1.6, x + 1.6, y - 5.0, y + 5.0, zt - 2.3, zt - 0.7)
+        out = s if out is None else out.union(s)
+    return out
+
+
+def hip_lead_key(rear=False):
+    """HIP LEAD KEY (printed, 4 per robot, same part front/rear): fills the boot channel above the boot (leg frame,
+    modelled in place). Cut by the same ear-screw holes / nut slots and the knee-boot sweep as the pod."""
+    k = box(PX0 + 0.15, CASE_X[0] - 0.4, KEY_Y0, PY1, Z_A - HIP_CH_Z + 0.2, Z_A + HIP_CH_Z - 0.2)
+    k = k.edges("|Y and <X").chamfer(0.6)
+    xc = (CASE_X[0] + CASE_X[1]) / 2
+    for dx, dz in ear_hole_offsets(across="z"):
+        k = k.cut(ycyl(M3_CLR, POD_NUT_Y - 3.5, PY1 + 0.01, x=xc + dx, z=Z_A + dz))
+        k = k.cut(nut_slot("y", (xc + dx, POD_NUT_Y, Z_A + dz), "+z" if dz > 0 else "-z",
+                           Z_A + (PZ + 1.0) * (1 if dz > 0 else -1)))
+    k = k.cut(knee_boot_sweep())
+    del rear
+    return k
+
+
+# --------------------------------------------------------------- stage 7: lead routes fixed to the pod (BRACKET)
+LEAD_D1, LEAD_D2 = 1.8, 2.6           # modelled diameter: 1 lead (ribbon 4.0 x 1.4), 2 leads (2 ribbons stacked)
+Z_RUN = Z_A - PZ - 4.5                # bundle centre height under the pod (under the tie lugs)
+Z_HUB_RUN = -2.3                      # under the abduction-hub lug L3
+
+
+def hip_lead_tip():
+    """Lead start (modelled rod starts 1.0 beyond the nozzle tip so the model keeps 0.1 clearance)."""
+    return (CASE_X[0] - MG_BOOT_P - 1.0, YS0 + MG_BOOT_ZC, Z_A)
+
+
+def knee_lead_tip():
+    return (X_H, YK0 + MG_BOOT_ZC, ZS + SV_SPLINE_OFF + MG_BOOT_P + 1.0)
+
+
+def pod_routes(rear=False):
+    """Leg-frame polylines of the leads that are fixed to the pod: 'hip' (boot -> drop notch -> under the pod -> L1),
+    'bundle' (hip + knee lead from L1 to the loop anchor: L3 under the hub (front) or L4 at the pod's inboard end
+    (rear)). The knee lead joins at L1 through its own service loop (wiring.py)."""
+    xd = (DROP_X[0] + DROP_X[1]) / 2 + 0.5
+    h0 = hip_lead_tip()
+    hip = [h0, (xd, h0[1], Z_A - 2.0), (xd, h0[1] + 0.5, Z_A - PZ + (4.0 if not rear else 0.0)),
+           (X_H - 14.0, 64.5, Z_RUN), (X_H, 65.0, Z_RUN)]
+    if not rear:
+        bundle = [(X_H, 65.0, Z_RUN), (150.0, 65.0, Z_RUN), (X_HUB1 - 3.7, 60.0, Z_RUN - 0.5),
+                  (X_HUB1 - 3.7, 45.0, -0.5), (X_HUB1 - 3.7, 38.0, Z_HUB_RUN), (X_HUB1 - 3.7, Y_A, Z_HUB_RUN)]
+    else:
+        bundle = [(X_H, 65.0, Z_RUN), (150.0, 64.0, Z_RUN), (164.0, 62.0, Z_RUN)]
+    return {"hip": hip, "bundle": bundle}
+
+
+def pod_harness(rear=False):
+    r = pod_routes(rear)
+    return cq.Compound.makeCompound([rod_path(r["hip"], LEAD_D1), rod_path(r["bundle"], LEAD_D2)])
 
 
 POD_NUT_Y = PY1 - 7.0                        # stage 6: ear-screw nut slots (M3 x 12 through ear 2.5 + 7 mm)
@@ -331,7 +480,8 @@ def knee_servo_dummy():
     for dx, dz in ear_hole_offsets(across="x"):
         ears = ears.cut(ycyl(SV_HOLE_D, YK0 + SV_EAR_Z - 0.1, YK0 + SV_EAR_Z + SV_EAR_T + 0.1, x=X_H + dx, z=zc + dz))
     spline = ycyl(6.0, YK0 + SV_H_CASE, YK0 + SV_H_SPLINE, x=X_H, z=ZS)
-    return case.union(ears).union(spline)
+    boot = mg_boot("z", ZS + SV_SPLINE_OFF, 1, "y", YK0 + MG_BOOT_ZC, "x", X_H)          # stage 7: lead boot (top)
+    return case.union(ears).union(spline).union(boot)
 
 
 def ear_hole_offsets(across):
@@ -349,7 +499,8 @@ def hip_servo_dummy():
         ears = ears.cut(ycyl(SV_HOLE_D, PY1 - 0.1, PY1 + SV_EAR_T + 0.1, x=xc + dx, z=Z_A + dz))
     spline = ycyl(6.0, YS0 + SV_H_CASE, YS0 + SV_H_SPLINE, x=X_H, z=Z_A)
     horn = ycyl(HORN_D, Y_T0 - 2.0, Y_T0, x=X_H, z=Z_A)
-    return case.union(ears).union(spline).union(horn)
+    boot = mg_boot("x", CASE_X[0], -1, "y", YS0 + MG_BOOT_ZC, "z", Z_A)                # stage 7: lead boot (rear)
+    return case.union(ears).union(spline).union(horn).union(boot)
 
 
 def _screws(items):
@@ -512,7 +663,7 @@ def leg_groups(rear=False):
                     "hip_servo": hip_servo_dummy(), "hip_ear_screws": hip_ear_screws(),
                     "abd_coupler": jt(coupler()), "abd_spacer": jt(spacer()),
                     "abd_sleeve": jt(sleeve()), "abd_bolt": jt(hip_bolt()), "abd_nut": jt(hip_nut()),
-                    "608_hip": hip_hw.pop("608")},
+                    "608_hip": hip_hw.pop("608"), "hip_lead_key": hip_lead_key(rear), "harness_pod": pod_harness(rear)},
         "THIGH": {"thigh": thigh3(), "knee_servo": knee_servo_dummy(), "knee_ear_screws": knee_ear_screws(),
                   **{f"hip_{k}": v for k, v in hip_hw.items()}, **{f"knee_{k}": v for k, v in knee_hw.items()}},
         "SHANK": {"shank": shank(), "foot": foot_dummy(), "608_knee": knee_hw_bearing(), "pin_k": pin(*pk, Y_P0)},

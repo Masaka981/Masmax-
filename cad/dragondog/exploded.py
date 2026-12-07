@@ -20,8 +20,11 @@ BODY_OFF = {"tray": (0, 0, 0), "pcb_clamp_R": (0, 0, 28), "pcb_clamp_F": (0, 0, 
             "F_cap": (75, 0, 70), "R_cap": (-75, 0, 70), "rump": (-75, 0, 110)}
 
 
+BODY_OFF.update({"battery": (0, 0, 80), "hc05": (0, 0, 70), "dc_jack": (0, 45, 0)})   # stage 7
+
+
 def body(BODY):
-    return {k: _mv(v, BODY_OFF.get(k, (0, 0, 0))) for k, v in BODY.items()}
+    return {k: _mv(v, BODY_OFF.get(k, (0, 0, 0))) for k, v in BODY.items() if not k.startswith("harness")}
 
 
 # ------------------------------------------------------------------ one leg (leg frame of a left leg, zero pose)
@@ -33,7 +36,8 @@ LEG_PART_OFF = {"hip_cheek": (0, 85, 30), "hip_servo": (0, -60, 35), "knee_servo
                 "abd_coupler": (-32, 0, 0), "abd_spacer": (-16, 0, 0),
                 "608a_in": (-8, 0, 0), "608a_out": (8, 0, 0), "abd_bolt": (60, 0, 0), "abd_nut": (-55, 0, 0),
                 "abd_sleeve": (30, 0, 0), "hip_bolt": (0, 120, 0), "knee_bolt": (0, 120, 0),
-                "hip_nyloc": (0, -40, 0), "knee_nyloc": (0, -40, 0), "foot": (0, 0, -30)}
+                "hip_nyloc": (0, -40, 0), "knee_nyloc": (0, -40, 0), "foot": (0, 0, -30),
+                "hip_lead_key": (0, 60, 35)}
 
 
 def leg(G, th=(0.0, 0.0, 0.0)):

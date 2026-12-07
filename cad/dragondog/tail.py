@@ -255,6 +255,9 @@ def drum(x, y, z0, anchors=()):
     return d
 
 
+TW_LEAD = (4.4, 6.6)     # stage 7: tower lead window width x height (below the 8 mm deep M2 ear-screw pilot hole)
+
+
 def drive_parts():
     """{name: shape} in the body frame: cassette frame, 2 servos, 2 horns, 2 drums."""
     out = {}
@@ -269,6 +272,14 @@ def drive_parts():
         frame = frame.cut(box(x - SG_W / 2 - C, x + SG_W / 2 + C, -SG_L / 2 - C, SG_L / 2 + C, z0, z0 + 40))
         for s_ in (-1, 1):
             frame = frame.cut(zcyl(1.6, z0 + SG_EAR_Z - 8, z0 + SG_EAR_Z + 0.01, x=x, y=s_ * SG_EAR_HOLE))
+            # stage 7: lead window low in both tower end walls (the SG90/MG90S lead end is PROV): the lead is threaded
+            # out through it before the servo is lowered, so the lead never blocks the drop-in
+            frame = frame.cut(box(x - TW_LEAD[0] / 2, x + TW_LEAD[0] / 2, *sorted((s_ * (SG_L / 2 + C - 0.01),
+                                  s_ * (SG_EAR_LEN / 2 + 1.01))), z0 - 0.01, z0 + TW_LEAD[1]))
+    # stage 7: notches in the plate at the inner end of the well: the rear abduction leads come out of their floor
+    # grooves (|y| 19..34) here and rise between tower A and the end wall
+    for s_ in (-1, 1):
+        frame = frame.cut(box(x1 - 4.0, x1 - 0.39, *sorted((s_ * 12.0, s_ * (hw - 0.39))), zf - 0.01, zf + 2.01))
     # stage 6: eyelet post for the DOWN cable (turns it from drum A's plane down past drum B), on tower A
     ex, ey, ez = EYELET
     post = box(ex - EYE_L, ex, ey - 2.6, min(hw - 0.4, ey + 2.6), zf, ez + 3.0).edges("|X").fillet(1.0)

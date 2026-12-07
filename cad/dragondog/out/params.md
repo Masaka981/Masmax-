@@ -144,8 +144,8 @@
 | PCB_LIFT | 4.00 | PROV | stage 5: PCB raised above the curved belly floor |
 | SHELF_Z | 34.00 | PROV | stage 5: top of the electronics shelf (bucks + HC-05 above the PCB) |
 | SHELF_T | 2.50 | PROV | electronics shelf thickness |
-| HC05_X0 | 8.00 | PROV | HC-05 on the shelf, x of its rear edge (long side along X) |
-| HC05_Y0 | -8.00 | PROV |  |
+| HC05_X0 | 44.00 | PROV | stage 7: HC-05 moved in front of the battery, turned ACROSS the body (long side along Y): x of its rear edge |
+| HC05_Y0 | -18.75 | PROV | stage 7: HC-05 y of its right end (pins at the +Y end) |
 | GUIDE_SLOT | 2.00 | DERIVED | card-guide groove width |
 | SG_L | 22.50 | STD | SG90 case length (M11) |
 | SG_W | 11.80 | STD | SG90 case width (M11) |
@@ -181,3 +181,22 @@
 | TAIL_Z | 46.00 | PROV | tail root axis height (between the rear bosses) |
 | TAIL_BASE_L | 16.00 | PROV | rear end wall -> joint 0 |
 | TAIL_DRUM_R | 12.00 | PROV | tail servo cable drum radius |
+| MG_BOOT_ZC | 3.00 | PROV | MG996R lead boot centre above the case bottom (photos: 0..4.6) |
+| MG_BOOT_H | 4.60 | PROV | MG996R boot height (towards the spline axis), photos |
+| MG_BOOT_W | 7.00 | PROV | MG996R boot width (across the case): NOT visible in the photos, measure |
+| MG_BOOT_P | 6.20 | PROV | MG996R boot protrusion from the end face (flange 1.5 + nozzle 4.7) |
+| LEAD_W | 4.00 | PROV | servo lead ribbon width (3 x 22-26 AWG, bonded) |
+| LEAD_T | 1.40 | PROV | servo lead ribbon thickness |
+| LEAD_BEND_R | 3.00 | PROV | min. inside bend radius used for the lead routes |
+| SV_LEAD_LEN | 300.00 | PROV | MG996R lead length out of the boot (typ. 300; measure) |
+| SG_LEAD_LEN | 250.00 | PROV | SG90 / MG90S lead length (typ. 250; measure) |
+| BATT_L | 70.00 | PROV | battery 2S1P 18650 Li-ion + BMS: length (lies across the body, y) |
+| BATT_W | 38.00 | PROV | battery width (x) |
+| BATT_H | 20.00 | PROV | battery height (z) |
+| BATT_X0 | 4.00 | PROV | battery rear face x (front half of the shelf) |
+| CHG_HOLE_D | 8.00 | GIVEN | charging-port hole (owner): DC-022B 5.5 x 2.1 jack, M8 x 0.75 thread |
+| CHG_X | 55.00 | PROV | charging port x (left tray flank, between the battery and the front leg) |
+| CHG_Z | 45.00 | PROV | charging port axis height |
+| CHG_SPOT_D | 14.00 | PROV | spot face (flat) for the jack flange / nut, inside and outside |
+| CHG_Y_OUT | 52.00 | PROV | outer spot-face plane |y| (tray outer surface 52.2..52.5 there) |
+| CHG_Y_IN | 49.60 | PROV | inner spot-face plane |y|: 2.4 mm flat panel (DC-022B takes <= 4) |
