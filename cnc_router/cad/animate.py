@@ -20,6 +20,8 @@ SA_ORDER = [A.SA_FRAME, A.SA_BED, A.SA_GANTRY, A.SA_XCAR, A.SA_Z]
 XMID, YMID = P.X_MID, P.TRAVEL_Y / 2
 Z0 = P.Z_TIP_MIN + 3.0            # tool tip on the spoilboard surface
 ZUP = P.Z_TIP_MIN + P.TRAVEL_Z    # Z fully up
+SHEET_TOP = P.BED_TOP + P.SHEET[2]
+ZCUT, ZLIFT = SHEET_TOP - 6.0, SHEET_TOP + 20.0
 def ease(u): u = min(max(u, 0.0), 1.0); return u * u * (3 - 2 * u)
 def lerp(a, b, u): return a + (b - a) * u
 
@@ -83,13 +85,13 @@ def pose(t):
         cap = "Z axis: box on 12 roller units runs on the fixed RHS column, SFU1605 ball screw, NEMA 23"
     elif name == "cut":
         tx, ty = cut_path(u)
-        if u < 0.04: f = ease(u / 0.04); tx, ty = lerp(XMID, tx, f), lerp(YMID, ty, f); tz = lerp(ZUP, Z0 + 15, f)
-        elif 0.55 <= u < 0.62: tz = Z0 + 40
-        else: tz = Z0 + 15
-        if 0.04 <= u < 0.08: tz = lerp(Z0 + 40, Z0 + 15, ease((u - 0.04) / 0.04))
-        cap = "All axes together: tool following a cut path (simulated)"
+        if u < 0.04: f = ease(u / 0.04); tx, ty = lerp(XMID, tx, f), lerp(YMID, ty, f); tz = lerp(ZUP, ZCUT, f)
+        elif 0.55 <= u < 0.62: tz = ZLIFT
+        else: tz = ZCUT
+        
+        cap = "All axes together: cutting an 18 mm MDF sheet 6 mm deep (simulated tool path)"
     elif name == "park":
-        f = ease(u); tx, ty, tz = lerp(cut_path(1.0)[0], XMID, f), lerp(cut_path(1.0)[1], YMID, f), lerp(Z0 + 15, ZUP, f)
+        f = ease(u); tx, ty, tz = lerp(cut_path(1.0)[0], XMID, f), lerp(cut_path(1.0)[1], YMID, f), lerp(ZCUT, ZUP, f)
         cap = "Parked"
     tz = min(max(tz, P.Z_TIP_MIN), ZUP)
     return tx, ty, tz, prog, cap, name, u
@@ -112,7 +114,11 @@ for pos, inten, col in (((1.0, -1.4, 1.8), 0.85, (1.0, 0.97, 0.92)), ((-1.6, -0.
 # tool-path trace (red polyline drawn on the spoilboard during the cut segment)
 trace_pts = vtk.vtkPoints(); trace_lines = vtk.vtkCellArray(); trace = vtk.vtkPolyData(); trace.SetPoints(trace_pts); trace.SetLines(trace_lines)
 tm = vtk.vtkPolyDataMapper(); tm.SetInputData(trace); ta = vtk.vtkActor(); ta.SetMapper(tm)
-ta.GetProperty().SetColor(0.85, 0.1, 0.1); ta.GetProperty().SetLineWidth(4); ta.GetProperty().LightingOff(); ren.AddActor(ta)
+ta.GetProperty().SetColor(0.85, 0.1, 0.1); ta.GetProperty().SetLineWidth(6); ta.GetProperty().LightingOff(); ren.AddActor(ta)
+# 18 mm MDF sheet (1220 x 2440) on the spoilboard, shown from the cut segment on
+sh = vtk.vtkCubeSource(); sh.SetBounds(XMID - P.SHEET[0] / 2, XMID + P.SHEET[0] / 2, YMID - P.SHEET[1] / 2, YMID + P.SHEET[1] / 2, P.BED_TOP, SHEET_TOP)
+sm = vtk.vtkPolyDataMapper(); sm.SetInputConnection(sh.GetOutputPort()); sheet = vtk.vtkActor(); sheet.SetMapper(sm)
+sheet.GetProperty().SetColor(0.86, 0.72, 0.52); sheet.GetProperty().SetAmbient(0.25); sheet.VisibilityOff(); ren.AddActor(sheet)
 # captions
 def text(size, pos, bold=False):
     t = vtk.vtkTextActor(); tp = t.GetTextProperty(); tp.SetFontSize(size); tp.SetColor(0.08, 0.1, 0.15); tp.SetBold(bold); tp.SetFontFamilyToArial(); tp.SetBackgroundColor(1, 1, 1); tp.SetBackgroundOpacity(0.75)
@@ -167,15 +173,16 @@ for fr in range(N):
     insts = A.build(tx, ty, tz)
     assert len(insts) == len(actors)
     apply(insts, prog)
-    if name == "cut" and tz < Z0 + 20:
-        n = trace_pts.InsertNextPoint(tx, ty, P.BED_TOP + 0.8)
+    if name == "cut" and tz < SHEET_TOP:
+        n = trace_pts.InsertNextPoint(tx, ty, SHEET_TOP + 2.0)
         if n > 0 and last_name == "cutdown":
             ln = vtk.vtkLine(); ln.GetPointIds().SetId(0, n - 1); ln.GetPointIds().SetId(1, n); trace_lines.InsertNextCell(ln)
         last_name = "cutdown"; trace.Modified()
     else:
         last_name = name
+    sheet.SetVisibility(name in ("cut", "park"))
     cap.SetInput(caption)
-    pos_t.SetInput(f"X {tx:7.1f}   Y {ty:7.1f}   Z {tz - P.Z_TIP_MIN:6.1f} mm" if name not in ("hold_exploded", "assemble") else "")
+    pos_t.SetInput(f"X {tx:7.1f}   Y {ty:7.1f}   Z {tz - P.BED_TOP:6.1f} mm (tool tip above spoilboard)" if name not in ("hold_exploded", "assemble") else "")
     camera(t, name, u)
     win.Render()
     w2i.Modified(); w2i.Update()
