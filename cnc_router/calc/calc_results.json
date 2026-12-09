@@ -1,0 +1,414 @@
+{
+ "footprint": [
+  2077.0,
+  3318.5
+ ],
+ "tube": {
+  "A": 304.0,
+  "I": 73365.33333333333,
+  "Z": 3668.2666666666664,
+  "J": 109744.0,
+  "m": 2.3864
+ },
+ "twin": {
+  "A": 1688.0,
+  "Iy": 8419530.666666668,
+  "Iz": 571953.3680884677,
+  "J": 1772003.933456562,
+  "yc": 3.8033175355450237
+ },
+ "members": [
+  {
+   "pid": "FR-01",
+   "desc": "Side (Y) rail tube",
+   "qty": 2,
+   "L": 3278.5,
+   "span": 809.625,
+   "case": "250 N vertical/lateral at mid-span between leg stations",
+   "d_ss": 0.18837775233804782,
+   "d_ff": 0.047094438084511955,
+   "status": "PASS",
+   "fix": "-",
+   "note": "5 leg stations"
+  },
+  {
+   "pid": "FR-02a",
+   "desc": "Cross member, no centre leg (rejected layout)",
+   "qty": 0,
+   "L": 1530.0,
+   "span": 1570.0,
+   "case": "250 N at centre, side-to-side span",
+   "d_ss": 1.3736523636276898,
+   "d_ff": 0.34341309090692246,
+   "status": "FAIL",
+   "fix": "Centre leg under every cross member (applied: FIX_CENTRE_LEGS_ALL_CROSS)",
+   "note": ""
+  },
+  {
+   "pid": "FR-02",
+   "desc": "Cross member with centre leg (as built)",
+   "qty": 9,
+   "L": 1530.0,
+   "span": 785.0,
+   "case": "250 N at mid-span side-to-centre",
+   "d_ss": 0.17170654545346123,
+   "d_ff": 0.04292663636336531,
+   "status": "PASS",
+   "fix": "-",
+   "note": ""
+  },
+  {
+   "pid": "FR-03",
+   "desc": "Bed stringer",
+   "qty": 5,
+   "L": 2873.6875,
+   "span": 404.8125,
+   "case": "250 N between cross members",
+   "d_ss": 0.023547219042255978,
+   "d_ff": 0.005886804760563994,
+   "status": "PASS",
+   "fix": "-",
+   "note": ""
+  },
+  {
+   "pid": "FR-04",
+   "desc": "Leg, single leg unbraced (cantilever above stretcher)",
+   "qty": 19,
+   "L": 707.0,
+   "span": 590.0,
+   "case": "250 N horizontal at top, one leg alone",
+   "d_ss": 1.166417154332655,
+   "d_ff": 0.29160428858316373,
+   "status": "FAIL",
+   "fix": "Diagonal braces in end bays (applied, FR-08/FR-09); frame FE shows braced sway in section 4",
+   "note": ""
+  },
+  {
+   "pid": "FR-05",
+   "desc": "Lower stretcher (Y), outer rows",
+   "qty": 8,
+   "L": 769.625,
+   "span": 769.625,
+   "case": "250 N at mid-span (accidental, e.g. foot load)",
+   "d_ss": 0.1618137342238641,
+   "d_ff": 0.04045343355596603,
+   "status": "PASS",
+   "fix": "-",
+   "note": ""
+  },
+  {
+   "pid": "FR-06",
+   "desc": "Lower stretcher (Y), centre row",
+   "qty": 8,
+   "L": 364.8125,
+   "span": 364.8125,
+   "case": "250 N at mid-span",
+   "d_ss": 0.017234036662908583,
+   "d_ff": 0.004308509165727146,
+   "status": "PASS",
+   "fix": "-",
+   "note": ""
+  },
+  {
+   "pid": "FR-07",
+   "desc": "Lower tie (X), end stations",
+   "qty": 4,
+   "L": 745.0,
+   "span": 745.0,
+   "case": "250 N at mid-span",
+   "d_ss": 0.1467731783091242,
+   "d_ff": 0.03669329457728105,
+   "status": "PASS",
+   "fix": "-",
+   "note": ""
+  },
+  {
+   "pid": "FR-08",
+   "desc": "Diagonal brace, side planes (axial member)",
+   "qty": 4,
+   "L": 969.7539072491536,
+   "span": 969.7539072491536,
+   "case": "self-weight + 250 N at mid (accidental)",
+   "d_ss": 0.3237147548014774,
+   "d_ff": 0.08092868870036934,
+   "status": "PASS",
+   "fix": "-",
+   "note": "axial check below"
+  },
+  {
+   "pid": "FR-09",
+   "desc": "Diagonal brace, end planes (axial member)",
+   "qty": 4,
+   "L": 982.0005091648375,
+   "span": 982.0005091648375,
+   "case": "self-weight + 250 N at mid (accidental)",
+   "d_ss": 0.3361344456653226,
+   "d_ff": 0.08403361141633064,
+   "status": "PASS",
+   "fix": "-",
+   "note": ""
+  },
+  {
+   "pid": "FR-10a",
+   "desc": "Gantry beam, SINGLE tube (rejected)",
+   "qty": 0,
+   "L": 1870.0,
+   "span": 1570.0,
+   "case": "250 N at centre, vertical or horizontal",
+   "d_ss": 1.3736523636276898,
+   "d_ff": 0.34341309090692246,
+   "status": "FAIL",
+   "fix": "Twin-tube box beam (applied: FIX_TWIN_BEAM)",
+   "note": ""
+  },
+  {
+   "pid": "FR-10",
+   "desc": "Gantry beam tube pair + webs (as built), vertical load",
+   "qty": 2,
+   "L": 1870.0,
+   "span": 1570.0,
+   "case": "250 N at centre, vertical",
+   "d_ss": 0.011969605852337296,
+   "d_ff": 0.002992401463084324,
+   "status": "PASS",
+   "fix": "-",
+   "note": ""
+  },
+  {
+   "pid": "FR-10",
+   "desc": "Gantry beam tube pair + webs (as built), horizontal load",
+   "qty": 2,
+   "L": 1870.0,
+   "span": 1570.0,
+   "case": "250 N at centre, horizontal (Y)",
+   "d_ss": 0.1762004896981018,
+   "d_ff": 0.04405012242452545,
+   "status": "PASS",
+   "fix": "-",
+   "note": ""
+  },
+  {
+   "pid": "FR-11",
+   "desc": "Gantry foot tube",
+   "qty": 2,
+   "L": 400.0,
+   "span": 230.0,
+   "case": "250 N between Y blocks",
+   "d_ss": 0.00431878305375836,
+   "d_ff": 0.00107969576343959,
+   "status": "PASS",
+   "fix": "-",
+   "note": ""
+  },
+  {
+   "pid": "FR-12",
+   "desc": "Gantry upright stub",
+   "qty": 2,
+   "L": 71.0,
+   "span": 71.0,
+   "case": "250 N horizontal, cantilever",
+   "d_ss": 0.002032698231680721,
+   "d_ff": 0.0005081745579201802,
+   "status": "PASS",
+   "fix": "-",
+   "note": "gussets SM-04 carry most of it"
+  },
+  {
+   "pid": "FR-13",
+   "desc": "Z column tube (Z rail carrier)",
+   "qty": 2,
+   "L": 466.75,
+   "span": 70.0,
+   "case": "125 N (half of 250) cantilever below X carriage plate",
+   "d_ss": 0.0009740067970340215,
+   "d_ff": 0.00024350169925850537,
+   "status": "PASS",
+   "fix": "-",
+   "note": "welded to X carriage plate over 300 mm"
+  },
+  {
+   "pid": "FB-01",
+   "desc": "Y rail seat flat bar 40x8 (on FR-01)",
+   "qty": 2,
+   "L": 3278.5,
+   "span": 80.0,
+   "case": "250 N between M8 bolts (bar alone)",
+   "d_ss": 0.0078125,
+   "d_ff": 0.001953125,
+   "status": "PASS",
+   "fix": "-",
+   "note": "bar is bolted to tube every 80 mm"
+  }
+ ],
+ "mass_X": 29.6916944,
+ "mass_Y": 126.4469512,
+ "mass_Z": 7.2205900000000005,
+ "base_fe": {
+  "A": 0.044370006567153016,
+  "B": 0.13226207260543282,
+  "C": 0.03607282507060948,
+  "D": 0.010150351170011573,
+  "E": 0.052856357281422094
+ },
+ "gantry_fe": {
+  "single tube, rigid drive|centre|X": 0.11219844194575118,
+  "single tube, rigid drive|centre|Y": 0.5269043935624915,
+  "single tube, rigid drive|centre|Z": 0.8451148218656265,
+  "single tube, rigid drive|bed edge|X": 0.06992697105692783,
+  "single tube, rigid drive|bed edge|Y": 0.024895895638211138,
+  "single tube, rigid drive|bed edge|Z": 0.08983219472941813,
+  "twin beam, rigid drive|centre|X": 0.015068611737179414,
+  "twin beam, rigid drive|centre|Y": 0.10259816241528455,
+  "twin beam, rigid drive|centre|Z": 0.047294613330111424,
+  "twin beam, rigid drive|bed edge|X": 0.023070617060446698,
+  "twin beam, rigid drive|bed edge|Y": 0.0058414927351316615,
+  "twin beam, rigid drive|bed edge|Z": 0.02207944330318416,
+  "twin beam, direct-drive stepper stiffness|centre|X": 0.026788046362286717,
+  "twin beam, direct-drive stepper stiffness|centre|Y": 0.23587479360559468,
+  "twin beam, direct-drive stepper stiffness|centre|Z": 0.04731599552066171,
+  "twin beam, direct-drive stepper stiffness|bed edge|X": 0.02621749152196299,
+  "twin beam, direct-drive stepper stiffness|bed edge|Y": 0.22742926537575933,
+  "twin beam, direct-drive stepper stiffness|bed edge|Z": 0.022135151439844535,
+  "twin beam, with 3:1 reduction (adopted)|centre|X": 0.016802805489108747,
+  "twin beam, with 3:1 reduction (adopted)|centre|Y": 0.11744610493774942,
+  "twin beam, with 3:1 reduction (adopted)|centre|Z": 0.047315995359099944,
+  "twin beam, with 3:1 reduction (adopted)|bed edge|X": 0.023546124920259853,
+  "twin beam, with 3:1 reduction (adopted)|bed edge|Y": 0.03369145800506366,
+  "twin beam, with 3:1 reduction (adopted)|bed edge|Z": 0.022114994282584587
+ },
+ "tool_dY_direct": 0.23587479360559468,
+ "tool_budget": 0.13878826074023945,
+ "al": [
+  [
+   "Rail mount (seat under 35 mm rail)",
+   "250 N on 38 mm leg, 80 mm bolt pitch, leg bends as plate",
+   "0.523",
+   "\u2264 0.01 mm (rail seat)",
+   "FAIL - use steel flat bar 40x8 on tube (FB-01/FB-02/FB-03)"
+  ],
+  [
+   "NEMA 32 motor bracket",
+   "holding torque 8.5 Nm reacted over 40 mm \u2192 212 N at leg tip",
+   "0.414",
+   "\u2264 0.05 mm",
+   "FAIL - use 3 mm steel bracket SM-02/SM-07"
+  ],
+  [
+   "Spoilboard perimeter frame AL-01",
+   "lip only, MDF weight on stringers; 1450 span self + 20 N knock",
+   "0.015",
+   "\u2264 1 mm",
+   "PASS - fixed to cross members every \u2264 400 mm"
+  ],
+  [
+   "Y drag-chain tray AL-02",
+   "2 kg/m UDL, span 810 between leg stations",
+   "0.055",
+   "\u2264 2 mm (sag)",
+   "PASS"
+  ],
+  [
+   "X drag-chain tray AL-05 on beam top",
+   "1.5 kg/m, supported every 500 mm",
+   "0.007",
+   "\u2264 2 mm",
+   "PASS"
+  ],
+  [
+   "Rack / rail dust cover AL-03",
+   "self weight, span 500",
+   "0.002",
+   "\u2264 2 mm",
+   "PASS (cover only)"
+  ],
+  [
+   "Limit-switch bracket AL-04",
+   "20 N knock at 30 mm, 25 mm wide piece",
+   "0.080",
+   "\u2264 0.5 mm",
+   "PASS"
+  ],
+  [
+   "Vacuum plenum edge seal / clamp bar AL-06",
+   "hand clamp 200 N over 100 mm strip",
+   "0.059",
+   "\u2264 1 mm",
+   "PASS"
+  ]
+ ],
+ "Y_need_cons": 285.540874755887,
+ "Y_need_real": 174.71284927818,
+ "Y_avail_cut": 310.249002654604,
+ "Y_err_real": 0.13698700095132202,
+ "Y_err_worst": 0.2784079356109297,
+ "Y_fa": 103.92837907747654,
+ "Y_fr": 210.59827094370115,
+ "Y_vmax": 101.63367739256582,
+ "Y_ratio": 3.0,
+ "Y_avail_cut_r3": 806.0448896275961,
+ "Y_err_r3": 0.014987265990603009,
+ "Y_vmax_r3": 53.491409153982005,
+ "Y_belt_T": 178.6430849327846,
+ "X_nc": 676.0006159972758,
+ "X_nc_safe": 540.8004927978207,
+ "X_vmax": 5.408004927978207,
+ "X_T": 0.5897293078605406,
+ "X_F": 305.20973313032,
+ "Z_T": 0.2396103757851767,
+ "Z_Tav": 1.1,
+ "Z_mmax": 43.37275001489936,
+ "Z_back": 0.045094317252786016,
+ "psu_W": 710.4,
+ "spoil_defl": 0.18169378075107645,
+ "fails": [
+  [
+   "Footprint",
+   "overall size",
+   "2077 x 3318",
+   "1600 x 2850",
+   "ACCEPTED: target is not reachable with the fixed 1450 x 2700 travel; footprint set by geometry"
+  ],
+  [
+   "FR-02a Cross member, no centre leg (rejected layout)",
+   "250 N at centre, side-to-side span",
+   "1.37 mm",
+   "1.0 mm",
+   "Centre leg under every cross member (applied: FIX_CENTRE_LEGS_ALL_CROSS)"
+  ],
+  [
+   "FR-04 Leg, single leg unbraced (cantilever above stretcher)",
+   "250 N horizontal at top, one leg alone",
+   "1.17 mm",
+   "1.0 mm",
+   "Diagonal braces in end bays (applied, FR-08/FR-09); frame FE shows braced sway in section 4"
+  ],
+  [
+   "FR-10a Gantry beam, SINGLE tube (rejected)",
+   "250 N at centre, vertical or horizontal",
+   "1.37 mm",
+   "1.0 mm",
+   "Twin-tube box beam (applied: FIX_TWIN_BEAM)"
+  ],
+  [
+   "Y drive, direct",
+   "thrust with SF 2, tool at bed edge",
+   "155 N avail vs 286 N",
+   "SF 2",
+   "FIXED: 3:1 HTD5M reduction (adopted, see 7.2b)"
+  ],
+  [
+   "Y drive, direct",
+   "position error under cutting load",
+   "0.14-0.28 mm",
+   "\u2264 0.05 mm",
+   "FIXED by 3:1 reduction: 0.015-0.029 mm"
+  ],
+  [
+   "Y drive, direct",
+   "helical pinion loads on stepper bearings",
+   "axial 104 N, radial 211 N",
+   "\u224860 N / 220 N",
+   "FIXED: pinion on own shaft MC-01 in 2 flange bearings BP-23 (adopted)"
+  ]
+ ]
+}

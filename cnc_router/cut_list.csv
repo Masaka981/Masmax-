@@ -1,0 +1,30 @@
+part_number,description,stock,cut_length_mm,quantity,end_cut,total_length_mm
+FR-01,Side (Y) rail tube,S235 steel square tube 40x40x2,3278.5,2,square 90°,6557.0
+FR-02,Cross member (spoilboard grid),S235 steel square tube 40x40x2,1530.0,9,square 90°,13770.0
+FR-03,Bed stringer (on cross members),S235 steel square tube 40x40x2,2873.7,5,square 90°,14368.0
+FR-04,Leg,S235 steel square tube 40x40x2,707.0,19,square 90°,13433.0
+FR-05,"Lower stretcher (Y), outer rows",S235 steel square tube 40x40x2,769.6,8,square 90°,6157.0
+FR-06,"Lower stretcher (Y), centre row",S235 steel square tube 40x40x2,364.8,8,square 90°,2918.0
+FR-07,"Lower tie (X), end stations",S235 steel square tube 40x40x2,745.0,4,square 90°,2980.0
+FR-08,"Diagonal brace, side planes",S235 steel square tube 40x40x2,950.1,4,mitre to fit (see FR note),3800.0
+FR-09,"Diagonal brace, end planes",S235 steel square tube 40x40x2,930.1,4,mitre to fit (see FR note),3720.0
+FB-01,"Y rail seat, flat bar (drill & tap M8 @80)",S235 flat bar 40x8,3278.5,2,square 90°,6557.0
+FB-04,"Rack spacer, flat bar (tap M6 to suit rack)",S235 flat bar 30x8,3000.0,2,square 90°,6000.0
+AL-03,Rack chip cover,Al 6063 angle 38.1x38.1x2.5,3000.0,2,square 90°,6000.0
+AL-04,Y drag-chain tray (2 angles = channel),Al 6063 angle 38.1x38.1x2.5,1550.0,2,square 90°,3100.0
+FR-10,Gantry beam tube (twin beam),S235 steel square tube 40x40x2,1870.0,2,square 90°,3740.0
+FR-11,Gantry foot tube,S235 steel square tube 40x40x2,400.0,2,square 90°,800.0
+FR-12,Gantry upright stub,S235 steel square tube 40x40x2,71.0,2,square 90°,142.0
+FB-02,"X rail seat, flat bar (drill & tap M8 @80)",S235 flat bar 40x8,1870.0,2,square 90°,3740.0
+AL-05,X drag-chain tray on beam top,Al 6063 angle 38.1x38.1x2.5,825.0,1,square 90°,825.0
+FR-13,Z column tube,S235 steel square tube 40x40x2,466.8,2,square 90°,934.0
+FB-03,"Z rail seat, flat bar (drill & tap M5 @60)",S235 flat bar 40x8,466.8,2,square 90°,934.0
+FB-05,Z bearing seat bar for BK12/BF12 (tap 2x M5),S235 flat bar 40x8,70,2,square 90°,140
+AL-01,"Spoilboard edge frame, long side (in routed rebate)",Al 6063 angle 38.1x38.1x2.5,2628.8,2,square 90°,5258.0
+AL-02,"Spoilboard edge frame, short side (in routed rebate, 5 notches)",Al 6063 angle 38.1x38.1x2.5,1455.0,2,square 90°,2910.0
+
+"# stock bars needed (6 m lengths, 3 mm saw kerf, first-fit decreasing)"
+S235 steel square tube 40x40x2,13 bars of 6000 mm,,total cut 73533 mm,,waste 4467 mm,
+S235 flat bar 40x8,2 bars of 6000 mm,,total cut 11395 mm,,waste 605 mm,
+S235 flat bar 30x8,2 bars of 6000 mm,,total cut 6006 mm,,waste 5994 mm,
+Al 6063 angle 38.1x38.1x2.5,4 bars of 6000 mm,,total cut 18120 mm,,waste 5880 mm,
