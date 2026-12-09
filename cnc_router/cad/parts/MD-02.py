@@ -5,10 +5,12 @@ import params as P
 import lib
 DIAG_SIDE = math.hypot(P.STATIONS_Y[1]-P.STATIONS_Y[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
 ANG_SIDE = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.STATIONS_Y[1]-P.STATIONS_Y[0]))
-DIAG_END = math.hypot(P.X_MID-P.YRAIL_X, P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
-ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.YRAIL_X))
+DIAG_END = math.hypot(P.X_MID-P.LEG_ROWS_X[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
+ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.LEG_ROWS_X[0]))
+STIFF_L = math.hypot(P.GS_HALF-P.GS_TOP_HALF, P.GS_PLATE_TOP-P.GS_KNEE_Z)
 PART = dict(pn="MD-02", name="Spoilboard / bleeder board, MDF 18, edge rebate 2.6 x 36 for AL-01/02", material="MDF 18 mm (low density bleeder or std)", size=f"{P.BED_X:.0f} x {P.BED_Y:.0f} x 18 (3 pieces)", qty=1, source="Fabricate",
             subassy="SA-5 Spoilboard & vacuum table", kind="board", length=None)
+if PART["kind"] == "rhs": PART["kind"] = "tube"
 
 def make():
     return lib.box(0, 0, 0, P.BED_X, P.BED_Y, P.MDF_T).cut(lib.box(-1, -1, P.MDF_T - P.AL_T - 0.1, P.BED_X + 1, P.BED_Y + 1, P.MDF_T + 1).cut(lib.box(P.AL_LEG - P.AL_T + 0.5, P.AL_LEG - P.AL_T + 0.5, -1, P.BED_X - P.AL_LEG + P.AL_T - 0.5, P.BED_Y - P.AL_LEG + P.AL_T - 0.5, P.MDF_T + 2)))

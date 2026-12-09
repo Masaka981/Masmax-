@@ -5,10 +5,12 @@ import params as P
 import lib
 DIAG_SIDE = math.hypot(P.STATIONS_Y[1]-P.STATIONS_Y[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
 ANG_SIDE = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.STATIONS_Y[1]-P.STATIONS_Y[0]))
-DIAG_END = math.hypot(P.X_MID-P.YRAIL_X, P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
-ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.YRAIL_X))
+DIAG_END = math.hypot(P.X_MID-P.LEG_ROWS_X[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
+ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.LEG_ROWS_X[0]))
+STIFF_L = math.hypot(P.GS_HALF-P.GS_TOP_HALF, P.GS_PLATE_TOP-P.GS_KNEE_Z)
 PART = dict(pn="BP-17", name="Spindle clamp 65 mm (cast Al)", material="Al", size="65 mm bore, W100 H60", qty=1, source="Buy",
             subassy="SA-4 Z assembly", kind="bought", length=None)
+if PART["kind"] == "rhs": PART["kind"] = "tube"
 
 def make():
     return lib.clamp_z()

@@ -4,12 +4,13 @@ import params as P, registry as REG
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 
 ORDER = [  # sub-assembly, part numbers in build order
- ("SA-1 Frame", ["FR-01", "FR-02", "FR-03", "FR-04", "FR-05", "FR-06", "FR-07", "FR-08", "FR-09", "FB-01", "FB-04", "SM-13", "BP-18",
-                 "BP-01", "BP-09", "AL-03", "AL-04", "PP-04", "PP-08", "BP-19", "PP-05"]),
- ("SA-2 Y gantry", ["FR-10", "FR-11", "FR-12", "FB-02", "SM-14", "SM-12", "SM-04", "SM-07", "SM-08", "SM-01", "SM-02", "SM-03", "SM-15",
-                    "SM-16", "MC-01", "HW-10", "BP-02", "BP-03", "BP-06", "BP-20", "BP-21", "BP-22", "BP-23", "BP-08", "BP-10", "BP-13", "BP-14", "BP-15", "PP-02", "PP-07", "PP-06", "AL-05"]),
- ("SA-3 X carriage", ["SM-05", "SM-06", "FR-13", "FB-03", "FB-05", "BP-04", "BP-12"]),
- ("SA-4 Z assembly", ["SM-09", "SM-10", "SM-11", "BP-05", "BP-07", "BP-11", "BP-16", "BP-17", "PP-01", "PP-03"]),
+ ("SA-1 Frame", ["FR-01", "FR-14", "FR-02", "FR-03", "FR-04", "FR-05", "FR-06", "FR-07", "FR-08", "FR-09", "FB-04", "SM-13", "BP-18",
+                 "BP-09", "AL-04", "PP-04", "PP-08", "BP-19", "PP-05"]),
+ ("SA-2 Y gantry", ["SM-01", "FR-10", "SM-04", "SM-08", "SM-12", "SM-14", "SM-17", "FB-02", "SM-18", "BP-24", "HW-12",
+                    "SM-02", "SM-03", "SM-16", "MC-01", "HW-10", "BP-06", "BP-20", "BP-21", "BP-22", "BP-23", "BP-08", "PP-07", "PP-02",
+                    "FB-06", "BP-10", "BP-13", "BP-14", "BP-15", "SM-07", "SM-15", "AL-05", "PP-06"]),
+ ("SA-3 X carriage", ["SM-05", "SM-19", "SM-20", "SM-06", "BP-12"]),
+ ("SA-4 Z assembly", ["FR-13", "FB-03", "BP-11", "SM-10", "BP-07", "PP-03", "SM-09", "SM-21", "FB-05", "SM-11", "BP-16", "BP-17", "PP-01"]),
  ("SA-5 Spoilboard & vacuum table", ["MD-01", "MD-02", "AL-01", "AL-02"]),
 ]
 # items that are not in the CAD model (electrical, hardware, consumables)
@@ -32,19 +33,19 @@ EXTRA = [
  ("SA-6 Electrical", "EL-12", "Cable: 4-core 18 AWG shielded (motors), 3-core 0.5 mm² (sensors), 4x1.5 mm² shielded (spindle)", "Cu", "high-flex", 1, "Buy", "Local electrical"),
  ("SA-6 Electrical", "PP-09", "Electronics standoff 10 mm (see detail sheet)", "PETG", "D10 x 10", 24, "Print", "3D print"),
  ("SA-6 Electrical", "DC-01", "Dust extraction: 50 mm hose 3 m + 1.2 kW vacuum or cyclone + shop vac (MDF dust: use HEPA/fine filter)", "-", "50 mm", 1, "Buy", "Local hardware"),
- ("SA-7 Fasteners", "HW-02", "Socket cap screw M10x25 8.8 + spring washer (blocks HGW35CC)", "Steel 8.8", "M10x25", 32, "Buy", "Local fastener shop"),
- ("SA-7 Fasteners", "HW-03", "Socket cap screw M8x25 12.9 (rails HGR35 into tapped flat bar)", "Steel 12.9", "M8x25", 2 * math.ceil(P.YRAIL_L / 80) + 2 * math.ceil(P.XRAIL_L / 80) + 4, "Buy", "Local fastener shop"),
- ("SA-7 Fasteners", "HW-04", "Socket cap screw M5x16 8.8 (HGR20 rails, motor flanges, nut flanges, BK/BF)", "Steel 8.8", "M5x16", 60, "Buy", "Local fastener shop"),
- ("SA-7 Fasteners", "HW-05", "Socket cap screw M6x12/16 8.8 + nyloc (HGW20CC, brackets, clamp)", "Steel 8.8", "M6x16", 40, "Buy", "Local fastener shop"),
- ("SA-7 Fasteners", "HW-06", "Rivet nut M5 / M6 steel, for 3 mm sheet and tube walls", "Steel", "M5, M6", 30, "Buy", "Local fastener shop"),
- ("SA-7 Fasteners", "HW-07", "Hex bolt M8x30 8.8 + nut + 2 washers (SM-02 to SM-01) + shim washers 0.1/0.2/0.5", "Steel", "M8x30", 4, "Buy", "Local fastener shop"),
- ("SA-7 Fasteners", "HW-08", "M6 countersunk screw (racks into FB-04), M4 x 10 (AL covers), wood screws 4x40 (AL-01/02)", "Steel", "various", 1, "Buy", "Local fastener shop"),
- ("SA-7 Fasteners", "HW-11", "M10x30 bolt + nyloc (bearing 1) / M10x25 button head + nyloc (bearing 2), key 5x5x20 (x4)", "Steel 8.8", "M10", 8, "Buy", "Local fastener shop"),
- ("SA-7 Fasteners", "HW-09", "M5 hex standoff 55 mm (X motor)", "Steel", "M5x55", 4, "Buy", "Local / import"),
- ("SA-7 Consumables", "CS-01", "Thread locker medium (blue), grease NLGI 2 lithium for blocks/screws, light oil for racks", "-", "-", 1, "Buy", "Local hardware"),
+ ("SA-7 Fasteners", "HW-02", "Hex bolt M8x20 8.8 + nyloc + washer (roller-unit clevis bases, 2 per unit)", "Steel 8.8", "M8x20", 2 * P.RU_N + 8, "Buy", "Local fastener shop"),
+ ("SA-7 Fasteners", "HW-03", "Socket cap screw M10x25 8.8 (Z spine, tapped) / hex bolt M10x30-35 + nyloc (Y drive legs, flange bearings)", "Steel 8.8", "M10", 4 + 4 + 8, "Buy", "Local fastener shop"),
+ ("SA-7 Fasteners", "HW-04", "Socket cap screw M5x16 8.8 (motor flanges, ball-nut flanges, SM-15)", "Steel 8.8", "M5x16", 50, "Buy", "Local fastener shop"),
+ ("SA-7 Fasteners", "HW-05", "Socket cap screw M6x16 8.8 (BK12/BF12 into risers, racks into FB-04)", "Steel 8.8", "M6x16", 40, "Buy", "Local fastener shop"),
+ ("SA-7 Fasteners", "HW-06", "Rivet nut M5 / M6 steel (posts, chain adapters, covers)", "Steel", "M5, M6", 30, "Buy", "Local fastener shop"),
+ ("SA-7 Fasteners", "HW-07", "Hex bolt M8x16-25 8.8 + nyloc (X carriage box SM-20/SM-06, Z nut bracket SM-11, spindle clamp)", "Steel 8.8", "M8", 24, "Buy", "Local fastener shop"),
+ ("SA-7 Fasteners", "HW-08", "Wood screws 4x40 (AL-01/02), M4x10 (guards, covers), cable ties", "Steel", "various", 1, "Buy", "Local fastener shop"),
+ ("SA-7 Fasteners", "HW-11", "Keys 5x5x20 (pinion, pulleys), shim washers 0.1/0.2/0.5 for pinion mesh", "Steel", "5x5", 8, "Buy", "Local fastener shop"),
+ ("SA-7 Fasteners", "HW-13", "Steel shim stock 0.05 / 0.1 / 0.2 / 0.5 mm (rail-tube levelling at cross members, roller preload)", "Spring steel", "150 x 500 each", 1, "Buy", "Local / import"),
+ ("SA-7 Consumables", "CS-01", "Thread locker medium (blue), grease NLGI 2 for ball screws, light oil for racks and the tube running faces", "-", "-", 1, "Buy", "Local hardware"),
  ("SA-7 Consumables", "CS-02", "Primer + enamel paint, 4 L total; welding wire/rods", "-", "-", 1, "Buy", "Local hardware"),
 ]
-SUPPLIER = {"FR": "Local steel stockist (SHS 40x40x2, 6 m lengths)", "FB": "Local steel stockist (flat bar, 6 m)", "SM": "Local laser / plasma cutting + press-brake shop (DXF supplied)",
+SUPPLIER = {"FR": "Local steel stockist (SHS 40x40x2, RHS 100x50x3 - pick the straightest lengths, 6 m)", "FB": "Local steel stockist (flat bar, 6 m)", "SM": "Local laser / plasma cutting + press-brake shop (DXF supplied)",
             "AL": "Local aluminium / window-fabrication supplier", "BP": "Import (CNC parts supplier, e.g. AliExpress/Alibaba)", "PP": "3D print (own printer or local print service)",
             "MD": "Local timber / board merchant (1220x2440 MDF)", "MC": "Local machine shop (lathe + keyway)", "HW": "Local fastener shop / steel stockist"}
 
@@ -86,7 +87,9 @@ def write_csv():
         if i["pn"][:2] in ("FR", "FB", "AL"):
             m = REG.part(i["pn"]); L = m.PART["length"]
             rows.append((i["pn"], i["desc"], m.PART["material"], round(L, 1), i["qty"], "square 90°" if "Diagonal" not in i["desc"] else "mitre to fit (see FR note)"))
-    stock = {"S235 steel square tube 40x40x2": 6000.0, "S235 flat bar 40x8": 6000.0, "S235 flat bar 30x8": 6000.0, "Al 6063 angle 38.1x38.1x2.5": 6000.0}
+    stock = {"S235 steel square tube 40x40x2": 6000.0, "S235 rectangular hollow section 100x50x3": 6000.0, "S235 flat bar 30x8": 6000.0,
+             "S235 flat bar 60x8": 6000.0, "S235 flat bar 50x20": 6000.0, "S235 flat bar 40x10": 6000.0, "S235 flat bar 60x25": 6000.0,
+             "Al 6063 angle 38.1x38.1x2.5": 6000.0}
     with open(os.path.join(ROOT, "cut_list.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["part_number", "description", "stock", "cut_length_mm", "quantity", "end_cut", "total_length_mm"])

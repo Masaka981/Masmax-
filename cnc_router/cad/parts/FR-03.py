@@ -5,10 +5,12 @@ import params as P
 import lib
 DIAG_SIDE = math.hypot(P.STATIONS_Y[1]-P.STATIONS_Y[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
 ANG_SIDE = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.STATIONS_Y[1]-P.STATIONS_Y[0]))
-DIAG_END = math.hypot(P.X_MID-P.YRAIL_X, P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
-ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.YRAIL_X))
+DIAG_END = math.hypot(P.X_MID-P.LEG_ROWS_X[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
+ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.LEG_ROWS_X[0]))
+STIFF_L = math.hypot(P.GS_HALF-P.GS_TOP_HALF, P.GS_PLATE_TOP-P.GS_KNEE_Z)
 PART = dict(pn="FR-03", name="Bed stringer (on cross members)", material="S235 steel square tube 40x40x2", size=f"40x40x2 L={P.STRINGER_L:.0f}", qty=P.STRINGER_N, source="Fabricate",
             subassy="SA-1 Frame", kind="tube", length=P.STRINGER_L)
+if PART["kind"] == "rhs": PART["kind"] = "tube"
 
 def make():
     return lib.tube_x(P.STRINGER_L)

@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 SA_FRAME, SA_GANTRY, SA_XCAR, SA_Z, SA_BED = "SA-1 Frame", "SA-2 Y gantry", "SA-3 X carriage", "SA-4 Z assembly", "SA-5 Spoilboard & vacuum table"
 COLORS = {"FR": (0.35, 0.38, 0.42), "FB": (0.55, 0.55, 0.58), "SM": (0.15, 0.35, 0.65), "AL": (0.78, 0.80, 0.83),
-          "BP": (0.20, 0.20, 0.22), "PP": (0.95, 0.55, 0.10), "MD": (0.76, 0.62, 0.42), "MC": (0.6, 0.6, 0.6)}
+          "BP": (0.20, 0.20, 0.22), "PP": (0.95, 0.55, 0.10), "MD": (0.76, 0.62, 0.42), "MC": (0.6, 0.6, 0.6), "HW": (0.7, 0.7, 0.7)}
 
 I3 = np.eye(3)
 def Rz(deg):
@@ -66,27 +66,45 @@ def along(p0, p1, length, up=(0, 0, 1)):
     mid = (p0 + p1) / 2
     return R, mid - d * length / 2
 
+def cols(a, b, c):
+    """Rotation whose columns are the world images of local x, y, z."""
+    return np.column_stack([np.asarray(a, float), np.asarray(b, float), np.asarray(c, float)])
+R_YZ = cols((0, 1, 0), (0, 0, 1), (1, 0, 0))        # plate in the YZ plane, thickness +X
+R_XZ = cols((1, 0, 0), (0, 0, 1), (0, -1, 0))       # plate in the XZ plane, thickness -Y
+R_VERT = cols((0, 0, 1), (1, 0, 0), (0, 1, 0))      # bar/tube along +Z, width along X, thickness/height along +Y
+
+def roller(p, normal, travel, sa, ex=(0, 0, 0), tag="RU", head=None):
+    """One roller unit (SM-18 clevis + 2x BP-24 6200-2RS + HW-12 axle). p = contact point on the running face,
+    normal = from the face toward the unit, travel = direction of motion, head = world direction the (low) axle head
+    should face (toward the nearest obstruction)."""
+    n = np.asarray(normal, float); t = np.asarray(travel, float); ax = np.cross(t, n)
+    if head is not None and np.dot(ax, head) > 0: t = -t; ax = -ax
+    R = cols(ax, t, n); p = np.asarray(p, float)
+    e = np.asarray(ex, float) + 70 * n
+    out = [Inst("SM-18", R, p, sa, e, tag)]
+    for dx in (-P.BRG["B"] / 2 - 0.5, P.BRG["B"] / 2 + 0.5):
+        out.append(Inst("BP-24", R @ Ry(90), p + R @ np.array([dx, 0, P.RU["ax"]]), sa, e + 25 * n, tag))
+    out.append(Inst("HW-12", R @ Ry(90), p + R @ np.array([-P.RU["w"] / 2, 0, P.RU["ax"]]), sa, e + 45 * n, tag))
+    return out
+
 # ============================================================================ frame
 def frame():
     out = []
     zc = P.SIDE_TOP - P.TUBE / 2
-    xs = (P.YRAIL_X, P.BED_X - P.YRAIL_X)
-    for i, x in enumerate(xs):
-        side = -1 if i == 0 else 1
-        out.append(Inst("FR-01", TO_Y, (x, P.FRAME_Y0, zc), SA_FRAME, (0, 0, 0)))
-        out.append(Inst("FB-01", TO_Y, (x, P.FRAME_Y0, P.SIDE_TOP), SA_FRAME, (0, 0, 120)))
-        out.append(Inst("BP-01", TO_Y, (x, P.YRAIL_Y0, P.YRAIL_BASE), SA_FRAME, (0, 0, 260)))
-        if i == 0:
-            out.append(Inst("FB-04", M([[0, 0, -1], [1, 0, 0], [0, -1, 0]]), (P.SIDE_OUT, P.RACK_Y0, zc), SA_FRAME, (-120, 0, 0)))
+    for right in (False, True):
+        X = (lambda x: P.BED_X - x) if right else (lambda x: x)
+        so = 1 if right else -1                                  # outward sign
+        out.append(Inst("FR-01", TO_Y, (X(P.SIDE_X), P.FRAME_Y0, zc), SA_FRAME))
+        out.append(Inst("FR-14", TO_Y, (X(P.YRAIL_X), P.FRAME_Y0, P.YRAIL_BOT + P.RT["h"] / 2), SA_FRAME, (0, 0, 160)))
+        hz = P.HANGER["z0"] + P.HANGER["w"] / 2
+        if not right:
+            out.append(Inst("FB-04", M([[0, 0, 1], [1, 0, 0], [0, 1, 0]]), (P.SIDE_OUT, P.RACK_Y0, hz), SA_FRAME, (-120, 0, 0)))
             for k in range(P.RACK["n_seg"]):
-                out.append(Inst("BP-09", I3, (P.RACK_BACK_X, P.RACK_Y0 + k * P.RACK["seg_len"], zc - P.RACK["H"] / 2), SA_FRAME, (-240, 0, 0)))
-            out.append(Inst("AL-03", M([[0, 1, 0], [-1, 0, 0], [0, 0, 1]]), (-126.2, P.RACK_Y0 + P.RACK_L, zc + 16), SA_FRAME, (-240, 0, 160)))
+                out.append(Inst("BP-09", I3, (P.RACK_BACK_X, P.RACK_Y0 + k * P.RACK["seg_len"], P.RACK_Z0), SA_FRAME, (-240, 0, 0)))
         else:
-            xo = P.BED_X - P.SIDE_OUT
-            out.append(Inst("FB-04", M([[0, 0, 1], [1, 0, 0], [0, 1, 0]]), (xo, P.RACK_Y0, zc), SA_FRAME, (120, 0, 0)))
+            out.append(Inst("FB-04", M([[0, 0, -1], [1, 0, 0], [0, -1, 0]]), (P.BED_X - P.SIDE_OUT, P.RACK_Y0, hz), SA_FRAME, (120, 0, 0)))
             for k in range(P.RACK["n_seg"]):
-                out.append(Inst("BP-09", Rz(180), (P.BED_X - P.RACK_BACK_X, P.RACK_Y0 + (k + 1) * P.RACK["seg_len"], zc - P.RACK["H"] / 2), SA_FRAME, (240, 0, 0)))
-            out.append(Inst("AL-03", M([[0, -1, 0], [1, 0, 0], [0, 0, 1]]), (P.BED_X + 126.2, P.RACK_Y0, zc + 16), SA_FRAME, (240, 0, 160)))
+                out.append(Inst("BP-09", Rz(180), (P.BED_X - P.RACK_BACK_X, P.RACK_Y0 + (k + 1) * P.RACK["seg_len"], P.RACK_Z0), SA_FRAME, (240, 0, 0)))
     for y in P.CROSS_Y:
         out.append(Inst("FR-02", I3, (P.SIDE_IN, y, zc), SA_FRAME))
     for x in P.STRINGER_X:
@@ -102,9 +120,8 @@ def frame():
     for a, b in zip(ly, ly[1:]):
         out.append(Inst("FR-06", TO_Y, (P.X_MID, a + P.TUBE / 2, P.STRETCHER_Z), SA_FRAME, (0, 0, -100)))
     for y in (P.STATIONS_Y[0], P.STATIONS_Y[-1]):
-        out.append(Inst("FR-07", I3, (P.YRAIL_X + P.TUBE / 2, y, P.STRETCHER_Z), SA_FRAME, (0, 0, -100)))
+        out.append(Inst("FR-07", I3, (P.LEG_ROWS_X[0] + P.TUBE / 2, y, P.STRETCHER_Z), SA_FRAME, (0, 0, -100)))
         out.append(Inst("FR-07", I3, (P.X_MID + P.TUBE / 2, y, P.STRETCHER_Z), SA_FRAME, (0, 0, -100)))
-    import importlib
     L8 = REG.part("FR-08").DIAG_SIDE; L9 = REG.part("FR-09").DIAG_END
     s0, s1, sn1, sn = P.STATIONS_Y[0], P.STATIONS_Y[1], P.STATIONS_Y[-2], P.STATIONS_Y[-1]
     for x in (P.LEG_ROWS_X[0], P.LEG_ROWS_X[2]):
@@ -115,161 +132,178 @@ def frame():
         for x in (P.LEG_ROWS_X[0], P.LEG_ROWS_X[2]):
             R, t = along((x, y, P.STRETCHER_Z), (P.X_MID, y, zc), L9, up=(0, 1, 0))
             out.append(Inst("FR-09", R, t, SA_FRAME, (0, math.copysign(150, y - 1500), 0)))
-    # Y drag-chain tray (outboard right, below rack level, clear of the Y motor) + limit-switch brackets
-    xt0 = P.BED_X - P.PINION_X + P.NEMA32["sq"] / 2 + 8
+    # Y drag-chain tray (outboard right, below the Y motor)
+    xt0 = P.BED_X - P.PINION_X + P.NEMA34["sq"] / 2 + 8
     yt0 = (P.FRAME_Y0 + P.FRAME_Y1) / 2 - (P.TRAVEL_Y / 2 + 200) / 2
     out.append(Inst("AL-04", TO_Y, (xt0, yt0, P.YCHAIN_TRAY_Z), SA_FRAME, (200, 0, 0)))
     out.append(Inst("AL-04", Rz(-90), (xt0 + 2 * P.AL_LEG, yt0 + P.TRAVEL_Y / 2 + 200, P.YCHAIN_TRAY_Z), SA_FRAME, (260, 0, 0)))
-    # Y limit posts (PP-04) with bumper (PP-08) and sensor (BP-19) on the rail seat bars, front and rear, facing the foot-tube ends
-    pp4 = REG.part("PP-04"); zs = P.SIDE_TOP + P.FB_T + pp4.ZS; dxs = P.YLIM_POST["sensor_dx"]; bl = P.YLIM_POST["bump"]; D = P.YLIM_POST["D"]
-    for x in xs:
+    # Y limit posts (PP-04) on the rail tube top, bumper (PP-08) and sensor (BP-19) facing the side-box end plates
+    pp4 = REG.part("PP-04"); zs = P.YRAIL_TOP + pp4.ZS; dxs = P.YLIM_POST["sensor_dx"]; bl = P.YLIM_POST["bump"]; D = P.YLIM_POST["D"]
+    for x in (P.YRAIL_X, P.BED_X - P.YRAIL_X):
         fy = P.YLIM_FRONT_FACE - bl; ry = P.YLIM_REAR_FACE + bl
-        out.append(Inst("PP-04", I3, (x, fy - D, P.SIDE_TOP + P.FB_T), SA_FRAME, (0, -150, 0)))
+        out.append(Inst("PP-04", I3, (x, fy - D, P.YRAIL_TOP), SA_FRAME, (0, -150, 0)))
         out.append(Inst("PP-08", Rx(-90), (x - dxs, fy, zs), SA_FRAME, (0, -80, 0)))
         out.append(Inst("BP-19", Rx(-90), (x + dxs, fy - 48, zs), SA_FRAME, (0, -220, 0)))
-        out.append(Inst("PP-04", Rz(180), (x, ry + D, P.SIDE_TOP + P.FB_T), SA_FRAME, (0, 150, 0)))
+        out.append(Inst("PP-04", Rz(180), (x, ry + D, P.YRAIL_TOP), SA_FRAME, (0, 150, 0)))
         out.append(Inst("PP-08", Rx(90), (x + dxs, ry, zs), SA_FRAME, (0, 80, 0)))
         out.append(Inst("BP-19", Rx(90), (x - dxs, ry + 48, zs), SA_FRAME, (0, 220, 0)))
     return out
 
-# ============================================================================ Y gantry
+# ============================================================================ Y gantry (sheet-metal side boxes + twin RHS beam)
+def stiffener(p0, p1, xc, sa, ex):
+    """FB-02 30x8 flat bar welded perpendicular to the side plate along its sloped edge p0 -> p1 (both (y, z)), inside the plate."""
+    d = np.array([0, p1[0] - p0[0], p1[1] - p0[1]], float); L = np.linalg.norm(d); d /= L
+    n_in = np.array([0, d[2], -d[1]]) if p1[0] > p0[0] else np.array([0, -d[2], d[1]])
+    w = np.cross(n_in, d)
+    return Inst("FB-02", cols(d, w, n_in), (xc, p0[0], p0[1]), sa, ex)
+
 def gantry(ty):
     out = []
     ybf = ty + P.BEAM_FRONT_FROM_TOOL
-    foot_y0 = ybf - P.FOOT_FRONT_AHEAD
-    foot_c = foot_y0 + P.FOOT_L / 2
-    zmid = (P.BEAM_LO_C + P.BEAM_HI_C) / 2
-    up = (0, 0, 1)
+    fc = ybf + P.FOOT_C_FROM_BF
     E = lambda v: (np.array(v) + np.array([0, 0, 500]))
-    for zc in (P.BEAM_LO_C, P.BEAM_HI_C):
-        out.append(Inst("FR-10", I3, (P.BEAM_X0, ybf + P.TUBE / 2, zc), SA_GANTRY, E((0, 0, 0))))
-        out.append(Inst("FB-02", M([[1, 0, 0], [0, 0, -1], [0, 1, 0]]), (P.BEAM_X0, ybf, zc), SA_GANTRY, E((0, -120, 0))))
-        out.append(Inst("BP-02", M([[1, 0, 0], [0, 0, -1], [0, 1, 0]]), (P.XRAIL_X0, ybf - P.FB_T, zc), SA_GANTRY, E((0, -240, 0))))
-    out.append(Inst("SM-14", M([[1, 0, 0], [0, 0, -1], [0, 1, 0]]), (P.BEAM_X0, ybf + P.SM_T, P.BEAM_LO_C + P.TUBE / 2), SA_GANTRY, E((0, -60, 0))))
-    out.append(Inst("SM-12", M([[1, 0, 0], [0, 0, -1], [0, 1, 0]]), (P.SIDE_IN + P.SM_T, ybf + P.TUBE + P.SM_T, P.BEAM_LO_BOT), SA_GANTRY, E((0, 150, 0))))
-    out.append(Inst("SM-07", M([[0, 0, 1], [1, 0, 0], [0, 1, 0]]), (P.BEAM_X0 + P.BEAM_L, ybf - 75, P.BEAM_LO_BOT), SA_GANTRY, E((150, 0, 0))))
-    out.append(Inst("SM-08", M([[0, 0, -1], [-1, 0, 0], [0, 1, 0]]), (P.BEAM_X0, ybf + P.TUBE + P.SM_T, P.BEAM_LO_BOT), SA_GANTRY, E((-150, 0, 0))))
-    # X drive: screw, BK/BF on the front web, motor + coupler at +X end
-    ax_y, ax_z = ybf - P.BK12["h"], zmid
-    out.append(Inst("BP-10", Ry(90), (P.X_SCREW_X0, ax_y, ax_z), SA_GANTRY, E((0, -330, 0))))
-    out.append(Inst("BP-13", M([[0, 0, 1], [0, 1, 0], [-1, 0, 0]]), (P.XBK_X0, ybf, ax_z), SA_GANTRY, E((0, -260, 0)), tag="X"))
-    out.append(Inst("BP-14", M([[0, 0, 1], [0, 1, 0], [-1, 0, 0]]), (P.XBF_XC - P.BF12["L"] / 2, ybf, ax_z), SA_GANTRY, E((0, -260, 0)), tag="X"))
-    xm = P.BEAM_X0 + P.BEAM_L + P.SM_T + P.X_MOTOR_STANDOFF
-    out.append(Inst("BP-15", Ry(90), (P.BEAM_X0 + P.BEAM_L + 5, ax_y, ax_z), SA_GANTRY, E((200, 0, 0)), tag="X"))
-    out.append(Inst("BP-06", Ry(-90), (xm, ax_y, ax_z), SA_GANTRY, E((300, 0, 0)), tag="X"))
-    out.append(Inst("PP-02", Ry(90), (xm + P.NEMA32["L"], ax_y, ax_z), SA_GANTRY, E((420, 0, 0)), tag="X"))
-    # X drag-chain tray on top of the upper beam tube
-    out.append(Inst("AL-05", M([[-1, 0, 0], [0, -1, 0], [0, 0, 1]]), (P.X_MID - 20 + P.TRAVEL_X / 2 + 100, ybf + P.TUBE, P.BEAM_TOP), SA_GANTRY, E((0, 0, 150))))
-    for i, rx in enumerate((P.YRAIL_X, P.BED_X - P.YRAIL_X)):
-        right = i == 1
-        R180 = Rz(180) if right else I3
-        sx = -1 if right else 1          # mirror sign for X offsets
-        def wx(xl): return (P.BED_X - xl) if right else xl   # mirror a left-side world X to the right side
-        # foot, stub, carriage plate, blocks
-        out.append(Inst("FR-11", TO_Y, (rx, foot_y0, P.YCAR_TOP + P.TUBE / 2), SA_GANTRY, E((0, 0, -120))))
-        out.append(Inst("FR-12", TO_Z, (rx, ybf + P.TUBE / 2, P.FOOT_TUBE_TOP), SA_GANTRY, E((0, 0, -60))))
-        if not right:
-            out.append(Inst("SM-01", I3, (-180.0, foot_y0, P.YBLK_TOP), SA_GANTRY, E((0, 0, -200))))
-        else:
-            out.append(Inst("SM-01", Rz(180), (P.BED_X + 180.0, foot_y0 + P.FOOT_L, P.YBLK_TOP), SA_GANTRY, E((0, 0, -200))))
-        for by in (foot_c - P.BLOCK_PITCH_Y / 2, foot_c + P.BLOCK_PITCH_Y / 2):
-            out.append(Inst("BP-03", TO_Y, (rx, by, P.YRAIL_BASE), SA_GANTRY, E((0, 0, -300)), tag="Y"))
-        # gusset box
-        xo = rx - P.TUBE / 2 - P.SM_T if not right else rx + P.TUBE / 2 + P.SM_T     # outer plate outer face
-        xi = rx + P.TUBE / 2 + P.SM_T if not right else rx - P.TUBE / 2 - P.SM_T     # inner plate outer face
-        A = M([[0, 0, 1], [0, -1, 0], [1, 0, 0]]); B = M([[0, 0, -1], [0, 1, 0], [1, 0, 0]])
-        y_front, y_rear = ybf + P.TUBE, ybf + P.TUBE + P.GUSSET_D
-        if not right:
-            out.append(Inst("SM-04", A, (xo, y_rear, P.YCAR_TOP), SA_GANTRY, E((-150, 0, 0))))
-            out.append(Inst("SM-04", B, (xi, y_front, P.YCAR_TOP), SA_GANTRY, E((150, 0, 0))))
-        else:
-            out.append(Inst("SM-04", B, (xo, y_front, P.YCAR_TOP), SA_GANTRY, E((150, 0, 0))))
-            out.append(Inst("SM-04", A, (xi, y_rear, P.YCAR_TOP), SA_GANTRY, E((-150, 0, 0))))
-        # Y drive: motor bracket, gussets, motor, pinion, guard, cover
-        # Y drive (3:1 HTD5M reduction): upper plate SM-02 (bearing 1), lower plate SM-16 (bearing 2 + motor), pinion shaft MC-01
-        Rs = Rz(180) if right else I3
-        def W_(x, dy, z): return (P.BED_X - x if right else x, foot_c - dy if right else foot_c + dy, z)
-        out.append(Inst("SM-02", Rs, W_(-183.0, P.Y_SHELF_Y0, P.Y_SHELF_Z), SA_GANTRY, E((-150 * sx, 0, -150))))
-        out.append(Inst("SM-16", Rs, W_(-183.0, P.Y_SHELF_Y0, P.Y_LOWER_Z), SA_GANTRY, E((-150 * sx, 0, -420))))
-        for y0 in (-52.0, 55.0):
-            out.append(Inst("SM-03", Rs @ M([[1, 0, 0], [0, 0, -1], [0, 1, 0]]), W_(-180.0, y0 if not right else y0, 745.0), SA_GANTRY, E((-200 * sx, 0, -150))))
-        px = P.PINION_X
+    for z0 in (P.BEAM_LO_Z0, P.BEAM_HI_Z0):
+        out.append(Inst("FR-10", I3, (P.BEAM_X0, fc, z0 + P.RT["h"] / 2), SA_GANTRY, E((0, 0, 0))))
+    H0 = P.GS_STRIP_Z - P.GS_T
+    for right in (False, True):
+        X = (lambda x: P.BED_X - x) if right else (lambda x: x)
+        so = 1 if right else -1
+        Xp = lambda x0, x1: (P.BED_X - x1) if right else x0          # start x of a +X-thick plate spanning left x0..x1
+        Rr = Rz(180) if right else I3
+        ex = lambda d: E((so * d, 0, 0))
+        out.append(Inst("SM-01", R_YZ, (Xp(P.GS_OUT_OUT, P.GS_OUT_IN), fc - P.GS_HALF, H0), SA_GANTRY, ex(220)))
+        out.append(Inst("SM-04", Rr, (X(P.GS_OUT_IN), fc - P.GS_HALF * (-1 if right else 1), P.GS_TOP_Z), SA_GANTRY, E((0, 0, 160))))
+        out.append(Inst("SM-08", R_YZ, (Xp(P.GS_IN_OUT, P.GS_IN_IN), fc - P.GS_HALF, P.GS_INNER_Z0), SA_GANTRY, ex(-120)))
+        for yy in (fc - P.GS_HALF + P.GS_T, fc + P.GS_HALF):
+            out.append(Inst("SM-12", R_XZ, (Xp(P.GS_OUT_IN, P.GS_IN_OUT), yy, P.GS_END_Z0), SA_GANTRY, E((0, math.copysign(140, yy - fc), 80))))
+        out.append(Inst("SM-14", R_YZ, (Xp(P.GS_WEB_X, P.GS_WEB_X + P.GS_T), fc - P.GS_WEB_HALF, P.GS_TOP_Z + P.GS_T), SA_GANTRY, ex(-80)))
+        out.append(Inst("SM-17", Rr, (X(P.GS_OUT_IN), fc - 180.0 * (-1 if right else 1), H0), SA_GANTRY, E((0, 0, -140))))
+        xs = X(P.GS_OUT_IN + 15.0) if not right else X(P.GS_OUT_IN + 15.0)
+        out.append(stiffener((fc - P.GS_HALF, P.GS_KNEE_Z), (fc - P.GS_TOP_HALF, P.GS_PLATE_TOP), xs, SA_GANTRY, ex(120)))
+        out.append(stiffener((fc + P.GS_HALF, P.GS_KNEE_Z), (fc + P.GS_TOP_HALF, P.GS_PLATE_TOP), xs, SA_GANTRY, ex(120)))
+        # Y roller units: 4 on top (gravity), 2 inner, 2 outer (lateral), 2 anti-lift under the outboard overhang
+        tY = (0, 1, 0)
+        for dy in (-P.RU_STATION_Y, P.RU_STATION_Y):
+            y = fc + dy
+            for x in P.GS_TOP_RU_X:
+                out += roller((X(x), y, P.YRAIL_TOP), (0, 0, 1), tY, SA_GANTRY, E((0, 0, 0)))
+            out += roller((X(P.RAIL_IN), y, P.GS_SIDE_RU_Z), (-so, 0, 0), tY, SA_GANTRY, E((0, 0, 0)))
+            out += roller((X(P.RAIL_OUT), y, P.GS_SIDE_RU_Z), (so, 0, 0), tY, SA_GANTRY, E((0, 0, 0)))
+            out += roller((X(P.GS_ANTI_RU_X), y, P.YRAIL_BOT), (0, 0, -1), tY, SA_GANTRY, E((0, 0, -60)), head=(-so, 0, 0))
+        # Y drive (4:1 HTD 5M): shelf SM-02 (bearing 1, pinion on top), lower plate SM-16 (bearing 2 + motor), shaft MC-01
+        def W_(x, dy, z): return (P.BED_X - x if right else x, fc - dy if right else fc + dy, z)
+        px, C = P.PINION_X, P.Y_BELT_C
+        ed = lambda dz: E((so * 150, 0, dz))
+        out.append(Inst("SM-02", Rr, W_(P.Y_SHELF_X[0], P.Y_PLATE_Y[0], P.Y_SHELF_Z), SA_GANTRY, ed(-150)))
+        out.append(Inst("SM-16", Rr, W_(P.Y_LOWER_X[0], P.Y_PLATE_Y[0], P.Y_LOWER_Z), SA_GANTRY, ed(-420)))
+        Rg = Rr @ R_XZ
+        for yg in (P.Y_PLATE_Y[0] + P.Y_PLATE_T, P.Y_PLATE_Y[1]):
+            out.append(Inst("SM-03", Rg, W_(P.GS_OUT_OUT, yg, P.Y_SHELF_Z + P.Y_PLATE_T), SA_GANTRY, ed(-150)))
         for (sx_, sy_) in P.Y_SPACERS:
-            out.append(Inst("HW-10", I3, W_(-183.0 + sx_, P.Y_SHELF_Y0 + sy_, P.Y_LOWER_Z + P.SM_T), SA_GANTRY, E((-150 * sx, 0, -300))))
-        out.append(Inst("BP-23", Rs @ Rz(90), W_(px, 0.0, P.Y_SHELF_Z), SA_GANTRY, E((-300 * sx, 0, -200)), tag="Y"))
-        out.append(Inst("BP-23", Rs @ Rz(90 - P.Y_BRG2_ANG), W_(px, 0.0, P.Y_LOWER_Z), SA_GANTRY, E((-300 * sx, 0, -520)), tag="Y"))
-        out.append(Inst("MC-01", I3, W_(px, 0.0, P.Y_LOWER_Z - P.FL15["H"] - 4.0), SA_GANTRY, E((-380 * sx, 0, -330))))
-        out.append(Inst("BP-21", I3, W_(px, 0.0, P.Y_PUL_Z0), SA_GANTRY, E((-300 * sx, 0, -330))))
-        out.append(Inst("BP-22", Rs, W_(px, 0.0, P.Y_PUL_Z0 + 3.0), SA_GANTRY, E((-300 * sx, 0, -380))))
-        out.append(Inst("BP-20", I3, W_(px, P.Y_BELT_C, P.Y_PUL_Z0), SA_GANTRY, E((-300 * sx, 0, -330))))
-        out.append(Inst("BP-06", I3, W_(px, P.Y_BELT_C, P.Y_LOWER_Z), SA_GANTRY, E((-300 * sx, 0, -620)), tag="Y"))
-        out.append(Inst("PP-02", Rx(180), W_(px, P.Y_BELT_C, P.Y_LOWER_Z - P.NEMA32["L"]), SA_GANTRY, E((-300 * sx, 0, -760)), tag="Y"))
-        out.append(Inst("BP-08", I3, W_(px, 0.0, 748.0), SA_GANTRY, E((-260 * sx, 0, -80))))
-        out.append(Inst("PP-07", R180, W_(px, 0.0, 745.0), SA_GANTRY, E((-260 * sx, 0, 60))))
-    # X limit targets on the beam top (sensors ride on the X carriage plate)
-    out.append(Inst("SM-15", I3, (P.BEAM_X0, ybf + 7.0, P.BEAM_TOP), SA_GANTRY, E((0, 0, 200))))
-    out.append(Inst("SM-15", Rz(180), (P.BEAM_X0 + P.BEAM_L, ybf + P.TUBE, P.BEAM_TOP), SA_GANTRY, E((0, 0, 200))))
-    # chain end adapters (X chain fixed end on beam top, Y chain moving end on right foot)
-    out.append(Inst("PP-06", I3, (P.X_MID - 70, ybf + 20, P.BEAM_TOP), SA_GANTRY, E((0, 0, 200))))
-    out.append(Inst("PP-06", Rz(90), (P.BED_X - P.PINION_X + 60, foot_c - 200, P.YCHAIN_TRAY_Z + 150.0), SA_GANTRY, E((150, 0, -200))))
+            out.append(Inst("HW-10", I3, W_(sx_, sy_, P.Y_LOWER_Z + P.Y_PLATE_T), SA_GANTRY, ed(-300)))
+        out.append(Inst("BP-23", Rr @ Rz(90), W_(px, 0.0, P.Y_SHELF_Z), SA_GANTRY, ed(-220), tag="Y"))
+        out.append(Inst("BP-23", Rr @ Rz(90 - P.Y_BRG2_ANG), W_(px, 0.0, P.Y_LOWER_Z), SA_GANTRY, ed(-520), tag="Y"))
+        out.append(Inst("MC-01", I3, W_(px, 0.0, P.Y_LOWER_Z - P.FL15["H"] - 4.0), SA_GANTRY, E((so * 300, 0, -330))))
+        out.append(Inst("BP-21", I3, W_(px, 0.0, P.Y_PUL_Z0), SA_GANTRY, ed(-330)))
+        out.append(Inst("BP-22", Rr, W_(px, 0.0, P.Y_PUL_Z0 + 3.0), SA_GANTRY, ed(-380)))
+        out.append(Inst("BP-20", I3, W_(px, C, P.Y_PUL_Z0), SA_GANTRY, ed(-330)))
+        out.append(Inst("BP-06", I3, W_(px, C, P.Y_LOWER_Z), SA_GANTRY, ed(-620), tag="Y"))
+        out.append(Inst("PP-02", Rx(180), W_(px, C, P.Y_LOWER_Z - P.NEMA34["L"]), SA_GANTRY, ed(-760), tag="Y"))
+        out.append(Inst("BP-08", I3, W_(px, 0.0, P.Y_PINION_Z0), SA_GANTRY, ed(-60)))
+        out.append(Inst("PP-07", Rr, W_(px, 0.0, P.Y_SHELF_Z + P.Y_PLATE_T), SA_GANTRY, ed(60)))
+        # X limit targets on the side plates
+        out.append(Inst("SM-15", Rr, (X(P.GS_OUT_IN), fc - 20.0 * (-1 if right else 1), P.XLIM_TAB_Z), SA_GANTRY, E((-so * 120, 0, 120))))
+    # X drive: screw on BK12 (right) / BF12 (left) on risers, motor in the U-bracket welded to the right side plate
+    zt = P.BEAM_LO_Z0 + P.RT["h"]
+    R_BK = M([[0, 0, 1], [-1, 0, 0], [0, -1, 0]])
+    out.append(Inst("FB-06", I3, (P.XBF_X0, fc, zt), SA_GANTRY, E((0, 0, 60))))
+    out.append(Inst("FB-06", I3, (P.XBK_X0 - 10.0, fc, zt), SA_GANTRY, E((0, 0, 60))))
+    out.append(Inst("BP-14", R_BK, (P.XBF_XC - P.BF12["L"] / 2, fc, zt + P.XRISER["t"]), SA_GANTRY, E((0, 0, 160)), tag="X"))
+    out.append(Inst("BP-13", R_BK, (P.XBK_X0, fc, zt + P.XRISER["t"]), SA_GANTRY, E((0, 0, 160)), tag="X"))
+    out.append(Inst("BP-10", Ry(90), (P.X_SCREW_X0, fc, P.X_SCREW_Z), SA_GANTRY, E((0, -330, 0))))
+    out.append(Inst("BP-15", Ry(90), (P.X_COUPLER_X0, fc, P.X_SCREW_Z), SA_GANTRY, E((200, 0, 0)), tag="X"))
+    out.append(Inst("SM-07", R_YZ, (P.X_MOTOR_FACE - P.SM_T_HEAVY, fc - 60.0, P.X_SCREW_Z - 60.0), SA_GANTRY, E((300, 0, 0))))
+    out.append(Inst("BP-06", Ry(-90), (P.X_MOTOR_FACE, fc, P.X_SCREW_Z), SA_GANTRY, E((420, 0, 0)), tag="X"))
+    out.append(Inst("PP-02", Ry(90), (P.X_MOTOR_FACE + P.NEMA34["L"], fc, P.X_SCREW_Z), SA_GANTRY, E((540, 0, 0)), tag="X"))
+    # X drag-chain tray (2 angles) on the side-plate tops; chain ends: fixed on the tray, moving on SM-20; Y chain moving end on the right plate
+    out.append(Inst("AL-05", I3, (P.GS_OUT_OUT, fc - P.AL_LEG, P.GS_PLATE_TOP), SA_GANTRY, E((0, -60, 200))))
+    out.append(Inst("AL-05", Rz(180), (P.BED_X - P.GS_OUT_OUT, fc + P.AL_LEG, P.GS_PLATE_TOP), SA_GANTRY, E((0, 60, 200))))
+    out.append(Inst("PP-06", I3, (P.X_MID - 70, fc, P.GS_PLATE_TOP + P.AL_T), SA_GANTRY, E((0, 0, 300))))
+    out.append(Inst("PP-06", Ry(90), (P.BED_X - P.GS_OUT_OUT, fc + 185.0, 768.0), SA_GANTRY, E((150, 0, -200))))
     out.append(Inst("PP-06", Rz(90), (P.BED_X - P.PINION_X + 60, (P.FRAME_Y0 + P.FRAME_Y1) / 2, P.YCHAIN_TRAY_Z - 40.0), SA_GANTRY, E((150, 0, -260))))
     return out
 
-# ============================================================================ X carriage
+# ============================================================================ X carriage (bolted box of 6 mm plates around the beam)
 def xcarriage(tx, ty):
     out = []
     ybf = ty + P.BEAM_FRONT_FROM_TOOL
-    cb = ybf - P.FB_T - P.BLK35["H"]          # carriage back face
-    cf = cb - P.SM_T                          # carriage front face
+    fc = ybf + P.FOOT_C_FROM_BF
     E = lambda v: (np.array(v) + np.array([0, -450, 500]))
-    out.append(Inst("SM-05", M([[1, 0, 0], [0, 0, -1], [0, 1, 0]]), (tx - (P.X_CARRIAGE_W + 2) / 2, cb, P.XCAR_Z0), SA_XCAR, E((0, 0, 0))))
-    for bx in (tx - P.BLOCK_PITCH_X / 2, tx + P.BLOCK_PITCH_X / 2):
-        for bz in (P.BEAM_LO_C, P.BEAM_HI_C):
-            out.append(Inst("BP-03", M([[1, 0, 0], [0, 0, -1], [0, 1, 0]]), (bx, ybf - P.FB_T, bz), SA_XCAR, E((0, 120, 0)), tag="X"))
-    for sx in (-1, 1):
-        x = tx + sx * P.ZCOL_PITCH / 2
-        out.append(Inst("FR-13", TO_Z, (x, cf - P.TUBE / 2, P.ZCOL_Z0), SA_XCAR, E((0, -120, 0))))
-        out.append(Inst("FB-03", M([[0, -1, 0], [0, 0, -1], [1, 0, 0]]), (x, cf - P.TUBE, P.ZCOL_Z0), SA_XCAR, E((0, -220, 0))))
-        out.append(Inst("BP-04", M([[0, -1, 0], [0, 0, -1], [1, 0, 0]]), (x, cf - P.TUBE - P.FB_T, P.ZRAIL_Z0), SA_XCAR, E((0, -320, 0))))
-    out.append(Inst("SM-06", M([[0, 0, 1], [1, 0, 0], [0, 1, 0]]), (tx + 25, cb, (P.BEAM_LO_C + P.BEAM_HI_C) / 2 - 30), SA_XCAR, E((0, 120, -250))))
-    out.append(Inst("BP-12", Ry(90), (tx + 25, ybf - P.BK12["h"], (P.BEAM_LO_C + P.BEAM_HI_C) / 2), SA_XCAR, E((-150, 120, -250)), tag="X"))
-    # Z bearing seat bars + BK/BF (fixed to carriage)
-    zbf_c = P.ZBF_Z1 - P.BF12["L"] / 2; zbk_c = P.ZBK_Z0 + P.BK12["L"] / 2
-    out.append(Inst("PP-06", Rz(180), (tx - 120, cb + 20, P.XCAR_Z1), SA_XCAR, E((0, 0, 150))))
-    # limit sensors through SM-05: X sensors point back (+Y) at the SM-15 targets, Z sensors point forward (-Y) at the Z-plate back face
-    for sx in (-1, 1):
-        out.append(Inst("BP-19", Rx(-90), (tx + sx * P.XLIM_SENSOR_DX, cb + 4 + 3 - 60 + 60, P.XLIM_SENSOR_Z), SA_XCAR, E((0, 150, 0))))
-    for z in P.ZLIM_SENSOR_Z:
-        out.append(Inst("BP-19", Rx(90), (tx + P.ZLIM_SENSOR_DX, cf - (P.TUBE + P.FB_T + P.BLK20["H"]) + 4, z), SA_XCAR, E((0, -150, 0))))
-    for zc in (zbf_c, zbk_c):
-        out.append(Inst("FB-05", M([[1, 0, 0], [0, 0, -1], [0, 1, 0]]), (tx - 35, cf, zc), SA_XCAR, E((0, -100, 0))))
+    x0 = tx - P.XC_HALF_W
+    out.append(Inst("SM-05", R_XZ, (x0, ybf + P.XC_FRONT_Y[1], P.XC_BOT_Z[0]), SA_XCAR, E((0, -200, 0))))
+    out.append(Inst("SM-19", R_XZ, (x0, ybf + P.XC_REAR_Y[1], P.XC_BOT_Z[0]), SA_XCAR, E((0, 200, 0))))
+    out.append(Inst("SM-20", I3, (x0, ybf + P.XC_FRONT_Y[1], P.XC_TOP_Z[0]), SA_XCAR, E((0, 0, 200))))
+    out.append(Inst("SM-20", Rx(180), (x0, ybf + P.XC_REAR_Y[0], P.XC_BOT_Z[1]), SA_XCAR, E((0, 0, -200))))
+    xn = tx + P.X_NUT_DX - 2.0
+    out.append(Inst("SM-06", R_YZ, (xn, ybf + P.XC_FRONT_Y[1], P.BEAM_LO_Z0 + P.RT["h"] + 4.0), SA_XCAR, E((150, 0, 0))))
+    out.append(Inst("BP-12", Ry(90), (xn, fc, P.X_SCREW_Z), SA_XCAR, E((60, 0, 0)), tag="X"))
+    tX = (1, 0, 0)
+    for dx in (-P.XC_RU_DX, P.XC_RU_DX):
+        x = tx + dx
+        for yb in P.XC_RU_Y:
+            out += roller((x, ybf + yb, P.BEAM_TOP), (0, 0, 1), tX, SA_XCAR, E((0, 0, 100)))
+            out += roller((x, ybf + yb, P.BEAM_LO_Z0), (0, 0, -1), tX, SA_XCAR, E((0, 0, -100)))
+        for z0 in (P.BEAM_LO_Z0, P.BEAM_HI_Z0):
+            zc = z0 + P.RT["h"] / 2
+            out += roller((x, ybf, zc), (0, -1, 0), tX, SA_XCAR, E((0, -100, 0)))
+            out += roller((x, ybf + P.RT["b"], zc), (0, 1, 0), tX, SA_XCAR, E((0, 100, 0)))
+    for s in (-1, 1):
+        out.append(Inst("BP-19", I3, (tx + s * P.XLIM_SENSOR_DX, fc, P.XLIM_SENSOR_FACE_Z - 60.0), SA_XCAR, E((0, 0, 320))))
+    out.append(Inst("PP-06", I3, (tx, fc + 4, P.XC_TOP_Z[1]), SA_XCAR, E((0, 0, 380))))
+    yc = ybf + P.XC_FRONT_Y[0]
+    out.append(Inst("BP-19", Rx(90), (tx + P.ZLIM_SENSOR_DX, yc + 57.0, P.ZLIM_SENSOR_Z), SA_XCAR, E((0, -320, 0))))
     return out
 
-# ============================================================================ Z assembly
+# ============================================================================ Z axis (fixed RHS column + spine, moving roller box)
 def zassy(tx, ty, tz):
     out = []
     ybf = ty + P.BEAM_FRONT_FROM_TOOL
-    cf = ybf - P.FB_T - P.BLK35["H"] - P.SM_T
+    yc = ybf + P.XC_FRONT_Y[0]                 # X-carriage front plate, front face
     zb = tz + P.SPINDLE_BOT_FROM_TIP + P.CLAMP_UP
-    ax_y = cf - P.ZSCREW_Y_FROM_CF
-    nut_c = zb + P.ZPLATE_L - P.ZNUT_BELOW_TOP
-    E = lambda v: (np.array(v) + np.array([0, -900, 300]))
-    out.append(Inst("SM-09", M([[1, 0, 0], [0, 0, -1], [0, 1, 0]]), (tx - P.ZPLATE_W / 2, cf - P.TUBE - P.FB_T - P.BLK20["H"], zb), SA_Z, E((0, 0, 0))))
-    for sx in (-1, 1):
-        for bz in P.ZBLOCK_POS:
-            out.append(Inst("BP-05", M([[0, -1, 0], [0, 0, -1], [1, 0, 0]]), (tx + sx * P.ZCOL_PITCH / 2, cf - P.TUBE - P.FB_T, zb + bz), SA_Z, E((0, 120, 0))))
-    out.append(Inst("BP-17", I3, (tx, cf - P.TUBE - P.FB_T - P.BLK20["H"] - P.SM_T, zb), SA_Z, E((0, -150, 0))))
-    out.append(Inst("BP-16", I3, (tx, ty, tz + P.SPINDLE_BOT_FROM_TIP), SA_Z, E((0, -150, 250))))
-    out.append(Inst("PP-01", Rz(-90), (tx, ty, tz + P.SPINDLE_BOT_FROM_TIP), SA_Z, E((0, -150, -150))))
-    out.append(Inst("SM-11", I3, (tx - 25, cf - P.TUBE - P.FB_T - P.BLK20["H"], nut_c + 8), SA_Z, E((0, 150, 150))))
-    out.append(Inst("BP-12", Rx(180), (tx, ax_y, nut_c + 11), SA_Z, E((0, 150, 230)), tag="Z"))
-    out.append(Inst("BP-11", I3, (tx, ax_y, P.Z_SCREW_Z0), SA_Z, E((0, 250, 0))))
-    out.append(Inst("BP-14", I3, (tx, cf - P.FB_T, P.ZBF_Z1 - P.BF12["L"]), SA_Z, E((0, 330, -60)), tag="Z"))
-    out.append(Inst("BP-13", I3, (tx, cf - P.FB_T, P.ZBK_Z0), SA_Z, E((0, 330, 60)), tag="Z"))
-    out.append(Inst("SM-10", I3, (tx - 45, cf - 75, P.ZMOTOR_SHELF_Z), SA_Z, E((0, 0, 250))))
-    out.append(Inst("BP-15", I3, (tx, ax_y, P.ZBK_Z0 + P.BK12["L"] + 2), SA_Z, E((0, 0, 160)), tag="Z"))
-    out.append(Inst("BP-07", Rx(180), (tx, ax_y, P.ZMOTOR_SHELF_Z + P.SM_T), SA_Z, E((0, 0, 380))))
-    out.append(Inst("PP-03", I3, (tx, ax_y, P.ZMOTOR_SHELF_Z + P.SM_T + P.NEMA23["L"]), SA_Z, E((0, 0, 500))))
+    ys = yc + P.Z_SCREW_YC
+    Ef = lambda v: (np.array(v) + np.array([0, -650, 350]))      # fixed column group
+    E = lambda v: (np.array(v) + np.array([0, -1050, 350]))      # moving box group
+    # fixed: tube, spine, BK/BF, screw, coupler, motor shelf, motor
+    out.append(Inst("FR-13", R_VERT, (tx, yc + (P.ZT_BACK + P.ZT_FRONT) / 2, P.ZT_Z0), SA_Z, Ef((0, 0, 0))))
+    out.append(Inst("FB-03", R_VERT, (tx, yc + P.ZT_BACK, P.ZT_Z0), SA_Z, Ef((0, 150, 0))))
+    out.append(Inst("BP-14", I3, (tx, yc + P.ZT_FRONT, P.ZBF_Z0), SA_Z, Ef((0, -120, -60)), tag="Z"))
+    out.append(Inst("BP-13", I3, (tx, yc + P.ZT_FRONT, P.ZBK_Z0), SA_Z, Ef((0, -120, 60)), tag="Z"))
+    out.append(Inst("BP-11", I3, (tx, ys, P.Z_SCREW_Z0), SA_Z, Ef((0, -240, 0))))
+    out.append(Inst("BP-15", I3, (tx, ys, P.ZBK_Z1 + 5.0), SA_Z, Ef((0, -240, 140)), tag="Z"))
+    out.append(Inst("SM-10", I3, (tx - 45.0, ys - 35.0, P.ZT_Z1), SA_Z, Ef((0, 0, 220))))
+    out.append(Inst("BP-07", Rx(180), (tx, ys, P.ZT_Z1 + P.ZMOTOR_SHELF_T), SA_Z, Ef((0, 0, 360))))
+    out.append(Inst("PP-03", I3, (tx, ys, P.ZT_Z1 + P.ZMOTOR_SHELF_T + P.NEMA23["L"]), SA_Z, Ef((0, 0, 480))))
+    # moving box
+    yf = yc + P.ZB_FRONT[1]
+    out.append(Inst("SM-09", R_XZ, (tx - P.ZB_SIDE - P.SM_T_HEAVY, yf, zb), SA_Z, E((0, -150, 0))))
+    out.append(Inst("SM-21", R_YZ, (tx - P.ZB_SIDE - P.SM_T_HEAVY, yf, zb), SA_Z, E((-150, 0, 0))))
+    out.append(Inst("SM-21", cols((0, 1, 0), (0, 0, -1), (-1, 0, 0)), (tx + P.ZB_SIDE + P.SM_T_HEAVY, yf, zb + P.ZB_H), SA_Z, E((150, 0, 0))))
+    for zs in P.ZB_RU_Z:
+        for s in (-1, 1):
+            out.append(Inst("FB-05", R_VERT, (tx + s * P.ZB_RU_X, yf, zb + zs - 35.0), SA_Z, E((0, -90, 0))))
+    out.append(Inst("SM-11", I3, (tx - 30.0, yf, zb + P.ZB_NUT_Z), SA_Z, E((0, 60, 120))))
+    out.append(Inst("BP-12", Rx(180), (tx, ys, zb + P.ZB_NUT_Z + P.SM_T_HEAVY), SA_Z, E((0, 60, 200)), tag="Z"))
+    out.append(Inst("BP-17", I3, (tx, yc + P.ZB_FRONT[0], zb), SA_Z, E((0, -150, 0))))
+    out.append(Inst("BP-16", I3, (tx, ty, tz + P.SPINDLE_BOT_FROM_TIP), SA_Z, E((0, -300, 0))))
+    out.append(Inst("PP-01", Rz(-90), (tx, ty, tz + P.SPINDLE_BOT_FROM_TIP), SA_Z, E((0, -300, -200))))
+    tZ = (0, 0, 1)
+    ym = yc + (P.ZT_BACK + P.ZT_FRONT) / 2
+    for zs in P.ZB_RU_Z:
+        z = zb + zs
+        for s in (-1, 1):
+            out += roller((tx + s * P.ZB_RU_X, yc + P.ZT_FRONT, z), (0, -1, 0), tZ, SA_Z, E((0, 0, 0)))
+            out += roller((tx + s * P.ZB_RU_X, yc + P.ZT_BACK, z), (0, 1, 0), tZ, SA_Z, E((0, 0, 0)), head=(-s, 0, 0))
+            out += roller((tx + s * P.RT["b"] / 2, ym, z), (s, 0, 0), tZ, SA_Z, E((0, 0, 0)))
     return out
 
 def bed():
@@ -283,7 +317,10 @@ def bed():
 
 def build(tx=P.X_MID, ty=P.TRAVEL_Y / 2, tz=None):
     tz = P.Z_TIP_MIN + 60 if tz is None else tz
-    return frame() + bed() + gantry(ty) + xcarriage(tx, ty) + zassy(tx, ty, tz)
+    insts = frame() + bed() + gantry(ty) + xcarriage(tx, ty) + zassy(tx, ty, tz)
+    n_ru = sum(1 for i in insts if i.pn == "SM-18")
+    assert n_ru == P.RU_N, f"roller unit count {n_ru} != params.RU_N {P.RU_N}"
+    return insts
 
 def compound(insts, explode=0.0, sa_offsets=None):
     shapes = []
@@ -305,20 +342,21 @@ def interference(positions=None, tol=5.0):
     from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
     from OCP.GProp import GProp_GProps
     from OCP.BRepGProp import BRepGProp
-    skip = {frozenset(("BP-08", "BP-09")), frozenset(("BP-10", "BP-12")), frozenset(("BP-11", "BP-12")),
-            frozenset(("BP-10", "BP-13")), frozenset(("BP-10", "BP-14")), frozenset(("BP-11", "BP-13")), frozenset(("BP-11", "BP-14")),
-            frozenset(("BP-01", "BP-03")), frozenset(("BP-02", "BP-03")), frozenset(("BP-04", "BP-05")),
-            frozenset(("BP-10", "BP-15")), frozenset(("BP-11", "BP-15")), frozenset(("BP-06", "BP-15")), frozenset(("BP-07", "BP-15")),
-            frozenset(("BP-06", "BP-08")), frozenset(("BP-16", "BP-17")), frozenset(("BP-16", "PP-01")),
-            frozenset(("BP-10", "SM-06")),
-            frozenset(("MC-01", "BP-23")), frozenset(("MC-01", "BP-21")), frozenset(("MC-01", "BP-08")), frozenset(("BP-20", "BP-22")), frozenset(("BP-21", "BP-22")), frozenset(("BP-06", "BP-20")),
-            # welded frame nodes: diagonals are modelled on centre lines, ends are mitred/coped to fit at build
-            frozenset(("FR-01", "FR-08")), frozenset(("FR-02", "FR-09")), frozenset(("FR-04", "FR-08")), frozenset(("FR-04", "FR-09")),
-            frozenset(("FR-05", "FR-08")), frozenset(("FR-07", "FR-09")), frozenset(("FR-08", "FR-09")),
-            # tool at Z-min cuts 3 mm into the spoilboard by design
-            frozenset(("MD-02", "BP-16")), frozenset(("BP-11", "SM-11")), frozenset(("BP-11", "SM-10")), frozenset(("BP-10", "SM-07")), frozenset(("BP-06", "SM-02"))}
+    skip = {frozenset(p) for p in (
+        ("BP-08", "BP-09"), ("BP-10", "BP-12"), ("BP-11", "BP-12"), ("BP-10", "BP-13"), ("BP-10", "BP-14"), ("BP-11", "BP-13"), ("BP-11", "BP-14"),
+        ("BP-10", "BP-15"), ("BP-11", "BP-15"), ("BP-06", "BP-15"), ("BP-07", "BP-15"), ("BP-16", "BP-17"), ("BP-16", "PP-01"),
+        ("MC-01", "BP-23"), ("MC-01", "BP-21"), ("MC-01", "BP-08"), ("BP-20", "BP-22"), ("BP-21", "BP-22"), ("BP-06", "BP-20"),
+        ("BP-24", "HW-12"),                                  # axle through the bearing bore (line-to-line)
+        # welded frame nodes: diagonals are modelled on centre lines, ends are mitred/coped to fit at build
+        ("FR-01", "FR-08"), ("FR-02", "FR-09"), ("FR-04", "FR-08"), ("FR-04", "FR-09"), ("FR-05", "FR-08"), ("FR-07", "FR-09"), ("FR-08", "FR-09"),
+        ("FR-02", "FR-08"),
+        # tool at Z-min cuts 3 mm into the spoilboard by design
+        ("MD-02", "BP-16"))}
+    ot = 15.0                                   # overtravel checked: just short of the Y bumpers (16 mm)
     positions = positions or [(0, 0, P.Z_TIP_MIN), (P.TRAVEL_X, 0, P.Z_TIP_MIN), (0, P.TRAVEL_Y, P.Z_TIP_MAX),
-                              (P.TRAVEL_X, P.TRAVEL_Y, P.Z_TIP_MAX), (P.X_MID, P.TRAVEL_Y / 2, P.Z_TIP_MIN)]
+                              (P.TRAVEL_X, P.TRAVEL_Y, P.Z_TIP_MAX), (P.X_MID, P.TRAVEL_Y / 2, P.Z_TIP_MIN),
+                              (-P.OVERTRAVEL, -ot, P.Z_TIP_MAX), (P.TRAVEL_X + P.OVERTRAVEL, P.TRAVEL_Y + ot, P.Z_TIP_MIN + 40),
+                              (-P.OVERTRAVEL, P.TRAVEL_Y + ot, P.Z_TIP_MIN + 70), (P.TRAVEL_X + P.OVERTRAVEL, -ot, P.Z_TIP_MIN + 110)]
     report = []
     for pos in positions:
         insts = build(*pos)

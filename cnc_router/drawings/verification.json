@@ -3,22 +3,22 @@
   {
    "sheet": "CNC-01",
    "label": "overall width X",
-   "drawn": 2077.0,
-   "expected": 2077.0,
+   "drawn": 2016.0,
+   "expected": 2016.0,
    "ok": true
   },
   {
    "sheet": "CNC-01",
    "label": "overall height",
-   "drawn": 1579.0,
+   "drawn": 1541.0,
    "expected": null,
    "ok": null
   },
   {
    "sheet": "CNC-01",
    "label": "overall length Y",
-   "drawn": 3318.5,
-   "expected": 3318.5,
+   "drawn": 3346.5,
+   "expected": 3346.5,
    "ok": true
   },
   {
@@ -38,8 +38,8 @@
   {
    "sheet": "CNC-01",
    "label": "Y rail span",
-   "drawn": 1570.0,
-   "expected": 1570.0,
+   "drawn": 1650.0,
+   "expected": 1650.0,
    "ok": true
   },
   {
@@ -52,106 +52,127 @@
   {
    "sheet": "CNC-03",
    "label": "beam length",
-   "drawn": 1870.0,
-   "expected": 1870.0,
+   "drawn": 1826.1,
+   "expected": 1826.0,
    "ok": true
   },
   {
    "sheet": "CNC-03",
-   "label": "Y rail span",
-   "drawn": 1570.0,
-   "expected": 1570.0,
+   "label": "Y rail-tube centres",
+   "drawn": 1650.0,
+   "expected": 1650.0,
    "ok": true
   },
   {
    "sheet": "CNC-03",
-   "label": "beam depth (twin tube)",
-   "drawn": 220.0,
-   "expected": 220.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-03",
-   "label": "X rail length",
-   "drawn": 1818.0,
-   "expected": 1818.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-03",
-   "label": "X rail pitch",
-   "drawn": 180.0,
-   "expected": 180.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-03",
-   "label": "gantry foot length",
-   "drawn": 400.0,
-   "expected": 400.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-04",
-   "label": "carriage plate width",
-   "drawn": 330.0,
-   "expected": null,
-   "ok": null
-  },
-  {
-   "sheet": "CNC-04",
-   "label": "carriage plate height",
-   "drawn": 570.0,
-   "expected": 570.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-04",
-   "label": "X block pitch",
-   "drawn": 170.0,
-   "expected": 170.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-04",
-   "label": "Z rail pitch",
-   "drawn": 110.0,
-   "expected": 110.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-04",
-   "label": "Z column pitch",
-   "drawn": 110.0,
-   "expected": 110.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-05",
-   "label": "Z plate width",
+   "label": "beam tube pitch",
    "drawn": 200.0,
    "expected": 200.0,
    "ok": true
   },
   {
-   "sheet": "CNC-05",
-   "label": "Z plate length",
-   "drawn": 330.0,
-   "expected": 330.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-05",
-   "label": "tool tip to plate bottom",
-   "drawn": 75.0,
+   "sheet": "CNC-03",
+   "label": "side plate height",
+   "drawn": 564.0,
    "expected": null,
    "ok": null
   },
   {
+   "sheet": "CNC-03",
+   "label": "side box length (roller stations \u00b1120)",
+   "drawn": 420.0,
+   "expected": 420.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-03",
+   "label": "X screw length",
+   "drawn": 1845.1,
+   "expected": 1845.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-03",
+   "label": "X motor bracket depth",
+   "drawn": 61.3,
+   "expected": 61.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-04",
+   "label": "carriage box width",
+   "drawn": 220.0,
+   "expected": 220.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-04",
+   "label": "front plate height",
+   "drawn": 494.0,
+   "expected": 494.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-04",
+   "label": "roller station pitch X",
+   "drawn": 130.0,
+   "expected": 130.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-04",
+   "label": "box depth (front plate to rear plate)",
+   "drawn": 188.1,
+   "expected": 188.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-04",
+   "label": "box height (bottom to top plate)",
+   "drawn": 338.1,
+   "expected": 338.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-05",
+   "label": "Z box width",
+   "drawn": 188.0,
+   "expected": 188.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-05",
+   "label": "Z box height",
+   "drawn": 280.0,
+   "expected": 280.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-05",
+   "label": "Z column length",
+   "drawn": 540.1,
+   "expected": 540.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-05",
+   "label": "roller station pitch Z",
+   "drawn": 160.0,
+   "expected": 160.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-05",
+   "label": "tool tip to box bottom",
+   "drawn": 75.0,
+   "expected": 75.0,
+   "ok": true
+  },
+  {
    "sheet": "CNC-05",
    "label": "Z screw length",
-   "drawn": 298.1,
-   "expected": 298.0,
+   "drawn": 522.1,
+   "expected": 522.0,
    "ok": true
   },
   {
@@ -178,99 +199,99 @@
   {
    "sheet": "CNC-07",
    "label": "leg station span",
-   "drawn": 809.6,
-   "expected": 809.6,
+   "drawn": 816.6,
+   "expected": 816.6,
    "ok": true
   },
   {
    "sheet": "CNC-07",
    "label": "leg station span",
-   "drawn": 809.6,
-   "expected": 809.6,
+   "drawn": 816.6,
+   "expected": 816.6,
    "ok": true
   },
   {
    "sheet": "CNC-07",
    "label": "leg station span",
-   "drawn": 809.6,
-   "expected": 809.6,
+   "drawn": 816.6,
+   "expected": 816.6,
    "ok": true
   },
   {
    "sheet": "CNC-07",
    "label": "leg station span",
-   "drawn": 809.6,
-   "expected": 809.6,
+   "drawn": 816.6,
+   "expected": 816.6,
    "ok": true
   },
   {
    "sheet": "CNC-07",
    "label": "cross-member pitch",
-   "drawn": 404.8,
+   "drawn": 408.3,
    "expected": null,
    "ok": null
   },
   {
    "sheet": "CNC-07",
    "label": "cross-member pitch",
-   "drawn": 404.8,
+   "drawn": 408.3,
    "expected": null,
    "ok": null
   },
   {
    "sheet": "CNC-07",
    "label": "cross-member pitch",
-   "drawn": 404.8,
+   "drawn": 408.3,
    "expected": null,
    "ok": null
   },
   {
    "sheet": "CNC-07",
    "label": "cross-member pitch",
-   "drawn": 404.8,
+   "drawn": 408.3,
    "expected": null,
    "ok": null
   },
   {
    "sheet": "CNC-07",
    "label": "cross-member pitch",
-   "drawn": 404.8,
+   "drawn": 408.3,
    "expected": null,
    "ok": null
   },
   {
    "sheet": "CNC-07",
    "label": "cross-member pitch",
-   "drawn": 404.8,
+   "drawn": 408.3,
    "expected": null,
    "ok": null
   },
   {
    "sheet": "CNC-07",
    "label": "cross-member pitch",
-   "drawn": 404.8,
+   "drawn": 408.3,
    "expected": null,
    "ok": null
   },
   {
    "sheet": "CNC-07",
    "label": "cross-member pitch",
-   "drawn": 404.8,
+   "drawn": 408.3,
    "expected": null,
    "ok": null
   },
   {
    "sheet": "CNC-07",
    "label": "leg row span X",
-   "drawn": 785.0,
-   "expected": 785.0,
+   "drawn": 775.0,
+   "expected": 775.0,
    "ok": true
   },
   {
    "sheet": "CNC-07",
    "label": "leg row span X",
-   "drawn": 785.0,
-   "expected": 785.0,
+   "drawn": 775.0,
+   "expected": 775.0,
    "ok": true
   },
   {
@@ -325,71 +346,106 @@
   {
    "sheet": "CNC-07",
    "label": "frame (side tube) length Y",
-   "drawn": 3278.5,
-   "expected": 3278.5,
+   "drawn": 3306.5,
+   "expected": 3306.5,
    "ok": true
   },
   {
    "sheet": "CNC-07",
    "label": "side-rail centres",
-   "drawn": 1570.0,
-   "expected": 1570.0,
+   "drawn": 1650.0,
+   "expected": 1650.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-08",
+   "label": "clevis base length",
+   "drawn": 70.0,
+   "expected": 70.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-08",
+   "label": "rolling face to carrier plate",
+   "drawn": 38.0,
+   "expected": 38.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-08",
+   "label": "axle above rolling face",
+   "drawn": 15.0,
+   "expected": 15.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-08",
+   "label": "clevis width",
+   "drawn": 30.0,
+   "expected": 30.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-08",
+   "label": "base bolt pitch 2x M8",
+   "drawn": 54.0,
+   "expected": 54.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-01",
    "label": "SM-01 formed X",
-   "drawn": 177.0,
-   "expected": 177.0,
+   "drawn": 420.0,
+   "expected": 420.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-01",
    "label": "SM-01 formed Y",
-   "drawn": 400.0,
-   "expected": 400.0,
+   "drawn": 564.0,
+   "expected": 564.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-01",
    "label": "SM-01 formed Z (flange)",
-   "drawn": 50.0,
-   "expected": 50.0,
+   "drawn": 6.2,
+   "expected": 6.2,
    "ok": true
   },
   {
    "sheet": "CNC-SM-01",
    "label": "SM-01 flat extents vs DXF",
-   "drawn": "221.5 x 400.0",
-   "expected": "[221.50309679293088, 400.0]",
+   "drawn": "420.0 x 564.0",
+   "expected": "[420.0, 564.0]",
    "ok": null
   },
   {
    "sheet": "CNC-SM-02",
    "label": "SM-02 formed X",
-   "drawn": 93.0,
-   "expected": 93.0,
+   "drawn": 87.0,
+   "expected": 87.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-02",
    "label": "SM-02 formed Y",
-   "drawn": 215.0,
-   "expected": 215.0,
+   "drawn": 253.1,
+   "expected": 253.1,
    "ok": true
   },
   {
    "sheet": "CNC-SM-02",
    "label": "SM-02 formed Z (flange)",
-   "drawn": 97.1,
-   "expected": 97.1,
+   "drawn": 100.1,
+   "expected": 100.1,
    "ok": true
   },
   {
    "sheet": "CNC-SM-02",
    "label": "SM-02 flat extents vs DXF",
-   "drawn": "184.5 x 215.0",
-   "expected": "[184.50309679293088, 215.0]",
+   "drawn": "176.0 x 253.1",
+   "expected": "[176.00619358586175, 253.07991141193077]",
    "ok": null
   },
   {
@@ -416,71 +472,57 @@
   {
    "sheet": "CNC-SM-04",
    "label": "SM-04 formed X",
-   "drawn": 331.0,
-   "expected": 331.0,
+   "drawn": 182.0,
+   "expected": 182.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-04",
    "label": "SM-04 formed Y",
-   "drawn": 250.0,
-   "expected": 250.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-SM-04",
-   "label": "SM-04 formed Z (flange)",
-   "drawn": 23.1,
-   "expected": 23.1,
+   "drawn": 420.0,
+   "expected": 420.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-04",
    "label": "SM-04 flat extents vs DXF",
-   "drawn": "331.0 x 285.0",
-   "expected": "[331.0, 285.00619358586175]",
+   "drawn": "182.0 x 420.0",
+   "expected": "[182.0, 420.0]",
    "ok": null
   },
   {
    "sheet": "CNC-SM-05",
    "label": "SM-05 formed X",
-   "drawn": 330.0,
-   "expected": 330.0,
+   "drawn": 220.0,
+   "expected": 220.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-05",
    "label": "SM-05 formed Y",
-   "drawn": 570.0,
-   "expected": 570.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-SM-05",
-   "label": "SM-05 formed Z (flange)",
-   "drawn": 20.0,
-   "expected": 20.0,
+   "drawn": 494.0,
+   "expected": 494.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-05",
    "label": "SM-05 flat extents vs DXF",
-   "drawn": "359.0 x 570.0",
-   "expected": "[359.00619358586175, 570.0]",
+   "drawn": "220.0 x 494.0",
+   "expected": "[220.0, 494.0]",
    "ok": null
   },
   {
    "sheet": "CNC-SM-06",
    "label": "SM-06 formed X",
-   "drawn": 54.0,
-   "expected": 54.0,
+   "drawn": 176.1,
+   "expected": 176.1,
    "ok": true
   },
   {
    "sheet": "CNC-SM-06",
    "label": "SM-06 formed Y",
-   "drawn": 60.0,
-   "expected": 60.0,
+   "drawn": 142.0,
+   "expected": 142.0,
    "ok": true
   },
   {
@@ -493,85 +535,78 @@
   {
    "sheet": "CNC-SM-06",
    "label": "SM-06 flat extents vs DXF",
-   "drawn": "78.5 x 60.0",
-   "expected": "[78.50309679293088, 60.0]",
+   "drawn": "221.3 x 142.0",
+   "expected": "[221.34159144781563, 142.0]",
    "ok": null
   },
   {
    "sheet": "CNC-SM-07",
    "label": "SM-07 formed X",
-   "drawn": 118.0,
-   "expected": 118.0,
+   "drawn": 120.0,
+   "expected": 120.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-07",
    "label": "SM-07 formed Y",
-   "drawn": 220.0,
-   "expected": 220.0,
+   "drawn": 120.0,
+   "expected": 120.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-07",
    "label": "SM-07 formed Z (flange)",
-   "drawn": 20.2,
-   "expected": 20.2,
+   "drawn": 61.3,
+   "expected": 61.3,
    "ok": true
   },
   {
    "sheet": "CNC-SM-07",
    "label": "SM-07 flat extents vs DXF",
-   "drawn": "118.0 x 249.0",
-   "expected": "[118.0, 249.00619358586175]",
+   "drawn": "120.0 x 220.0",
+   "expected": "[120.0, 220.0123871717235]",
    "ok": null
   },
   {
    "sheet": "CNC-SM-08",
    "label": "SM-08 formed X",
-   "drawn": 46.0,
-   "expected": 46.0,
+   "drawn": 420.0,
+   "expected": 420.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-08",
    "label": "SM-08 formed Y",
-   "drawn": 220.0,
-   "expected": 220.0,
+   "drawn": 83.0,
+   "expected": 83.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-08",
    "label": "SM-08 flat extents vs DXF",
-   "drawn": "46.0 x 220.0",
-   "expected": "[46.0, 220.0]",
+   "drawn": "420.0 x 83.0",
+   "expected": "[420.0, 83.0]",
    "ok": null
   },
   {
    "sheet": "CNC-SM-09",
    "label": "SM-09 formed X",
-   "drawn": 200.0,
-   "expected": 200.0,
+   "drawn": 188.0,
+   "expected": 188.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-09",
    "label": "SM-09 formed Y",
-   "drawn": 330.0,
-   "expected": 330.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-SM-09",
-   "label": "SM-09 formed Z (flange)",
-   "drawn": 25.0,
-   "expected": 25.0,
+   "drawn": 280.0,
+   "expected": 280.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-09",
    "label": "SM-09 flat extents vs DXF",
-   "drawn": "239.0 x 330.0",
-   "expected": "[239.00619358586175, 330.0]",
+   "drawn": "188.0 x 280.0",
+   "expected": "[188.0, 280.0]",
    "ok": null
   },
   {
@@ -584,36 +619,36 @@
   {
    "sheet": "CNC-SM-10",
    "label": "SM-10 formed Y",
-   "drawn": 75.0,
-   "expected": 75.0,
+   "drawn": 110.0,
+   "expected": 110.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-10",
    "label": "SM-10 formed Z (flange)",
-   "drawn": 30.1,
-   "expected": 30.1,
+   "drawn": 6.3,
+   "expected": 6.3,
    "ok": true
   },
   {
    "sheet": "CNC-SM-10",
    "label": "SM-10 flat extents vs DXF",
-   "drawn": "90.0 x 99.5",
-   "expected": "[90.0, 99.50309679293088]",
+   "drawn": "90.0 x 110.0",
+   "expected": "[90.0, 110.0]",
    "ok": null
   },
   {
    "sheet": "CNC-SM-11",
    "label": "SM-11 formed X",
-   "drawn": 50.0,
-   "expected": 50.0,
+   "drawn": 60.0,
+   "expected": 60.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-11",
    "label": "SM-11 formed Y",
-   "drawn": 66.0,
-   "expected": 66.0,
+   "drawn": 44.0,
+   "expected": 44.0,
    "ok": true
   },
   {
@@ -626,29 +661,29 @@
   {
    "sheet": "CNC-SM-11",
    "label": "SM-11 flat extents vs DXF",
-   "drawn": "50.0 x 100.5",
-   "expected": "[50.0, 100.50309679293088]",
+   "drawn": "60.0 x 73.0",
+   "expected": "[60.0, 73.00619358586175]",
    "ok": null
   },
   {
    "sheet": "CNC-SM-12",
    "label": "SM-12 formed X",
-   "drawn": 1524.0,
-   "expected": 1524.0,
+   "drawn": 176.0,
+   "expected": 176.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-12",
    "label": "SM-12 formed Y",
-   "drawn": 220.0,
-   "expected": 220.0,
+   "drawn": 32.0,
+   "expected": 32.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-12",
    "label": "SM-12 flat extents vs DXF",
-   "drawn": "1524.0 x 220.0",
-   "expected": "[1524.0, 220.0]",
+   "drawn": "176.0 x 32.0",
+   "expected": "[176.0, 32.0]",
    "ok": null
   },
   {
@@ -675,99 +710,232 @@
   {
    "sheet": "CNC-SM-14",
    "label": "SM-14 formed X",
-   "drawn": 1870.0,
-   "expected": 1870.0,
+   "drawn": 300.0,
+   "expected": 300.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-14",
    "label": "SM-14 formed Y",
-   "drawn": 140.0,
-   "expected": 140.0,
+   "drawn": 76.0,
+   "expected": 76.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-14",
+   "label": "SM-14 formed Z (flange)",
+   "drawn": 6.2,
+   "expected": 6.2,
    "ok": true
   },
   {
    "sheet": "CNC-SM-14",
    "label": "SM-14 flat extents vs DXF",
-   "drawn": "1870.0 x 140.0",
-   "expected": "[1870.0, 140.0]",
+   "drawn": "300.0 x 76.0",
+   "expected": "[300.0, 76.0]",
    "ok": null
   },
   {
    "sheet": "CNC-SM-15",
    "label": "SM-15 formed X",
-   "drawn": 50.0,
-   "expected": 50.0,
+   "drawn": 83.0,
+   "expected": 83.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-15",
    "label": "SM-15 formed Y",
-   "drawn": 33.0,
-   "expected": 33.0,
+   "drawn": 40.0,
+   "expected": 40.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-15",
    "label": "SM-15 formed Z (flange)",
-   "drawn": 145.0,
-   "expected": 145.0,
+   "drawn": 30.0,
+   "expected": 30.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-15",
    "label": "SM-15 flat extents vs DXF",
-   "drawn": "50.0 x 174.3",
-   "expected": "[50.0, 174.3353978619539]",
+   "drawn": "109.3 x 40.0",
+   "expected": "[109.33539786195391, 40.0]",
    "ok": null
   },
   {
    "sheet": "CNC-SM-16",
    "label": "SM-16 formed X",
-   "drawn": 98.0,
-   "expected": 98.0,
+   "drawn": 102.0,
+   "expected": 102.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-16",
    "label": "SM-16 formed Y",
-   "drawn": 215.0,
-   "expected": 215.0,
+   "drawn": 253.1,
+   "expected": 253.1,
    "ok": true
   },
   {
    "sheet": "CNC-SM-16",
    "label": "SM-16 formed Z (flange)",
-   "drawn": 3.5,
-   "expected": 3.5,
+   "drawn": 6.5,
+   "expected": 6.5,
    "ok": true
   },
   {
    "sheet": "CNC-SM-16",
    "label": "SM-16 flat extents vs DXF",
-   "drawn": "98.0 x 215.0",
-   "expected": "[98.0, 215.0]",
+   "drawn": "102.0 x 253.1",
+   "expected": "[102.0, 253.07991141193077]",
+   "ok": null
+  },
+  {
+   "sheet": "CNC-SM-17",
+   "label": "SM-17 formed X",
+   "drawn": 76.0,
+   "expected": 76.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-17",
+   "label": "SM-17 formed Y",
+   "drawn": 360.0,
+   "expected": 360.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-17",
+   "label": "SM-17 flat extents vs DXF",
+   "drawn": "76.0 x 360.0",
+   "expected": "[76.0, 360.0]",
+   "ok": null
+  },
+  {
+   "sheet": "CNC-SM-18",
+   "label": "SM-18 formed X",
+   "drawn": 30.1,
+   "expected": 30.1,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-18",
+   "label": "SM-18 formed Y",
+   "drawn": 76.0,
+   "expected": 76.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-18",
+   "label": "SM-18 formed Z (flange)",
+   "drawn": 34.0,
+   "expected": 34.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-18",
+   "label": "SM-18 flat extents vs DXF",
+   "drawn": "83.3 x 76.0",
+   "expected": "[83.34159144781566, 76.0]",
+   "ok": null
+  },
+  {
+   "sheet": "CNC-SM-19",
+   "label": "SM-19 formed X",
+   "drawn": 220.0,
+   "expected": 220.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-19",
+   "label": "SM-19 formed Y",
+   "drawn": 338.0,
+   "expected": 338.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-19",
+   "label": "SM-19 flat extents vs DXF",
+   "drawn": "220.0 x 338.0",
+   "expected": "[220.0, 338.0]",
+   "ok": null
+  },
+  {
+   "sheet": "CNC-SM-20",
+   "label": "SM-20 formed X",
+   "drawn": 220.0,
+   "expected": 220.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-20",
+   "label": "SM-20 formed Y",
+   "drawn": 176.1,
+   "expected": 176.1,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-20",
+   "label": "SM-20 formed Z (flange)",
+   "drawn": 30.0,
+   "expected": 30.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-20",
+   "label": "SM-20 flat extents vs DXF",
+   "drawn": "220.0 x 214.0",
+   "expected": "[220.0, 214.0123871717235]",
+   "ok": null
+  },
+  {
+   "sheet": "CNC-SM-21",
+   "label": "SM-21 formed X",
+   "drawn": 142.0,
+   "expected": 142.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-21",
+   "label": "SM-21 formed Y",
+   "drawn": 280.0,
+   "expected": 280.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-21",
+   "label": "SM-21 formed Z (flange)",
+   "drawn": 78.0,
+   "expected": 78.0,
+   "ok": true
+  },
+  {
+   "sheet": "CNC-SM-21",
+   "label": "SM-21 flat extents vs DXF",
+   "drawn": "209.0 x 280.0",
+   "expected": "[209.00619358586175, 280.0]",
    "ok": null
   },
   {
    "sheet": "CNC-PP-01",
    "label": "PP-01 X",
-   "drawn": 175.4,
-   "expected": 175.4,
+   "drawn": 151.0,
+   "expected": 151.0,
    "ok": true
   },
   {
    "sheet": "CNC-PP-01",
    "label": "PP-01 Z",
-   "drawn": 63.2,
-   "expected": 63.2,
+   "drawn": 63.0,
+   "expected": 63.0,
    "ok": true
   },
   {
    "sheet": "CNC-PP-01",
    "label": "PP-01 Y",
-   "drawn": 131.1,
-   "expected": 131.1,
+   "drawn": 120.8,
+   "expected": 120.8,
    "ok": true
   },
   {
@@ -822,8 +990,8 @@
   {
    "sheet": "CNC-PP-04",
    "label": "PP-04 Z",
-   "drawn": 83.0,
-   "expected": 83.0,
+   "drawn": 34.0,
+   "expected": 34.0,
    "ok": true
   },
   {
@@ -885,8 +1053,8 @@
   {
    "sheet": "CNC-PP-07",
    "label": "PP-07 Z",
-   "drawn": 30.1,
-   "expected": 30.1,
+   "drawn": 33.1,
+   "expected": 33.1,
    "ok": true
   },
   {
@@ -939,73 +1107,66 @@
    "ok": true
   },
   {
-   "sheet": "CNC-D-FB-01",
-   "label": "FB-01 length",
-   "drawn": 3278.5,
-   "expected": 3278.5,
-   "ok": "True"
-  },
-  {
-   "sheet": "CNC-D-FB-01",
+   "sheet": "CNC-D-FB-02",
    "label": "FB-02 length",
-   "drawn": 1870.0,
-   "expected": 1870.0,
+   "drawn": 441.2,
+   "expected": 441.2,
    "ok": "True"
   },
   {
-   "sheet": "CNC-D-FB-01",
+   "sheet": "CNC-D-FB-02",
    "label": "FB-03 length",
-   "drawn": 466.8,
-   "expected": 466.8,
+   "drawn": 540.0,
+   "expected": 540.0,
    "ok": "True"
   },
   {
-   "sheet": "CNC-D-FB-01",
+   "sheet": "CNC-D-FB-02",
    "label": "FB-04 length",
    "drawn": 3000.0,
    "expected": 3000.0,
    "ok": "True"
   },
   {
-   "sheet": "CNC-D-FB-01",
+   "sheet": "CNC-D-FB-02",
    "label": "FB-05 length",
    "drawn": 70.0,
    "expected": 70,
    "ok": "True"
   },
   {
-   "sheet": "CNC-D-FR-10",
+   "sheet": "CNC-D-FB-02",
+   "label": "FB-06 length",
+   "drawn": 36.0,
+   "expected": 36.0,
+   "ok": "True"
+  },
+  {
+   "sheet": "CNC-D-FR-14",
+   "label": "FR-14 length",
+   "drawn": 3306.5,
+   "expected": 3306.5,
+   "ok": "True"
+  },
+  {
+   "sheet": "CNC-D-FR-14",
    "label": "FR-10 length",
-   "drawn": 1870.0,
-   "expected": 1870.0,
+   "drawn": 1826.0,
+   "expected": 1826.0,
    "ok": "True"
   },
   {
-   "sheet": "CNC-D-FR-10",
-   "label": "FR-11 length",
-   "drawn": 400.0,
-   "expected": 400.0,
-   "ok": "True"
-  },
-  {
-   "sheet": "CNC-D-FR-10",
-   "label": "FR-12 length",
-   "drawn": 71.0,
-   "expected": 71.0,
-   "ok": "True"
-  },
-  {
-   "sheet": "CNC-D-FR-10",
+   "sheet": "CNC-D-FR-14",
    "label": "FR-13 length",
-   "drawn": 466.8,
-   "expected": 466.8,
+   "drawn": 540.0,
+   "expected": 540.0,
    "ok": "True"
   },
   {
-   "sheet": "CNC-D-FR-10",
+   "sheet": "CNC-D-FR-14",
    "label": "MC-01 length",
-   "drawn": 129.5,
-   "expected": 129.5,
+   "drawn": 133.5,
+   "expected": 133.5,
    "ok": "True"
   },
   {
@@ -1024,13 +1185,6 @@
   },
   {
    "sheet": "CNC-D-AL-01",
-   "label": "AL-03 length",
-   "drawn": 3000.0,
-   "expected": 3000.0,
-   "ok": "True"
-  },
-  {
-   "sheet": "CNC-D-AL-01",
    "label": "AL-04 length",
    "drawn": 1550.0,
    "expected": 1550.0,
@@ -1039,14 +1193,16 @@
   {
    "sheet": "CNC-D-AL-01",
    "label": "AL-05 length",
-   "drawn": 825.0,
-   "expected": 825.0,
+   "drawn": 1838.0,
+   "expected": 1838.0,
    "ok": "True"
   }
  ],
  "balloons": {
   "CNC-03": {
    "expected": [
+    20,
+    21,
     22,
     23,
     24,
@@ -1077,45 +1233,53 @@
     49,
     50,
     51,
-    52,
-    53
+    52
    ],
    "missing_visible": [
-    22,
-    49,
-    24,
+    21,
+    20,
+    29,
+    30,
+    35,
+    40,
+    38,
+    39,
     37,
-    42,
-    43,
-    41,
+    48,
     51
    ]
   },
   "CNC-04": {
    "expected": [
-    20,
-    39,
+    18,
+    28,
+    29,
+    30,
     52,
+    53,
     54,
     55,
     56,
-    57,
-    58,
-    59,
-    60
+    57
    ],
    "missing_visible": [
-    39,
-    56,
-    60,
-    20
+    57,
+    28,
+    29,
+    30
    ]
   },
   "CNC-05": {
    "expected": [
+    28,
+    29,
+    30,
+    46,
     47,
     48,
-    49,
+    57,
+    58,
+    59,
     60,
     61,
     62,
@@ -1129,8 +1293,10 @@
     70
    ],
    "missing_visible": [
-    60,
-    49
+    47,
+    48,
+    57,
+    29
    ]
   },
   "CNC-06": {
@@ -1161,17 +1327,14 @@
     15,
     16,
     17,
-    18,
-    19,
-    20
+    18
    ],
    "missing_visible": [
-    11,
-    16,
-    4,
-    8,
+    14,
+    5,
     9,
-    19
+    10,
+    17
    ]
   }
  },
@@ -1189,35 +1352,33 @@
     6,
     7,
     8,
-    10,
+    9,
     11,
     12,
     13,
-    14,
+    15,
     16,
-    17,
-    18,
+    20,
+    21,
     22,
-    23,
     24,
     26,
     27,
     28,
-    29,
-    30,
     31,
-    32,
-    35,
+    33,
+    36,
     38,
-    40,
     42,
-    50,
+    43,
+    49,
     51,
     53,
-    54,
+    55,
     61,
-    67,
-    69,
+    63,
+    64,
+    68,
     70,
     72,
     73,
@@ -1255,8 +1416,8 @@
     16,
     17,
     18,
-    19,
     20,
+    21,
     22,
     23,
     24,
@@ -1314,6 +1475,8 @@
    "title": "Sub-assembly SA-2: Y gantry",
    "size": "A2",
    "balloons": [
+    20,
+    21,
     22,
     23,
     24,
@@ -1344,26 +1507,25 @@
     49,
     50,
     51,
-    52,
-    53
+    52
    ],
-   "ndims": 6
+   "ndims": 7
   },
   {
    "dwg": "CNC-04",
    "title": "Sub-assembly SA-3: X carriage",
    "size": "A2",
    "balloons": [
-    20,
-    39,
+    18,
+    28,
+    29,
+    30,
     52,
+    53,
     54,
     55,
     56,
-    57,
-    58,
-    59,
-    60
+    57
    ],
    "ndims": 5
   },
@@ -1372,9 +1534,15 @@
    "title": "Sub-assembly SA-4: Z axis",
    "size": "A2",
    "balloons": [
+    28,
+    29,
+    30,
+    46,
     47,
     48,
-    49,
+    57,
+    58,
+    59,
     60,
     61,
     62,
@@ -1387,7 +1555,7 @@
     69,
     70
    ],
-   "ndims": 4
+   "ndims": 6
   },
   {
    "dwg": "CNC-06",
@@ -1423,11 +1591,20 @@
     15,
     16,
     17,
-    18,
-    19,
-    20
+    18
    ],
    "ndims": 23
+  },
+  {
+   "dwg": "CNC-08",
+   "title": "Roller unit (linear guide): SM-18 + 2x 6200-2RS + M10 axle",
+   "size": "A3",
+   "balloons": [
+    28,
+    29,
+    30
+   ],
+   "ndims": 5
   },
   {
    "dwg": "CNC-E01",
@@ -1438,70 +1615,70 @@
   },
   {
    "dwg": "CNC-SM-01",
-   "title": "SM-01 Y carriage plate",
+   "title": "SM-01 Gantry side plate",
    "size": "A3",
    "balloons": [],
    "ndims": 5
   },
   {
    "dwg": "CNC-SM-02",
-   "title": "SM-02 Y drive upper plate",
+   "title": "SM-02 Y drive shelf",
    "size": "A3",
    "balloons": [],
    "ndims": 5
   },
   {
    "dwg": "CNC-SM-03",
-   "title": "SM-03 Motor bracket gusset",
+   "title": "SM-03 Y drive shelf gusset",
    "size": "A3",
    "balloons": [],
    "ndims": 4
   },
   {
    "dwg": "CNC-SM-04",
-   "title": "SM-04 Gantry side gusset",
+   "title": "SM-04 Side-box top plate",
    "size": "A3",
    "balloons": [],
-   "ndims": 5
+   "ndims": 4
   },
   {
    "dwg": "CNC-SM-05",
-   "title": "SM-05 X carriage plate",
+   "title": "SM-05 X carriage front plate",
    "size": "A3",
    "balloons": [],
-   "ndims": 5
+   "ndims": 4
   },
   {
    "dwg": "CNC-SM-06",
-   "title": "SM-06 X ball-nut bracket",
+   "title": "SM-06 X ball-nut plate",
    "size": "A3",
    "balloons": [],
    "ndims": 5
   },
   {
    "dwg": "CNC-SM-07",
-   "title": "SM-07 X motor end plate",
+   "title": "SM-07 X motor U-bracket",
    "size": "A3",
    "balloons": [],
    "ndims": 5
   },
   {
    "dwg": "CNC-SM-08",
-   "title": "SM-08 Beam end cap",
+   "title": "SM-08 Side-box inner plate",
    "size": "A3",
    "balloons": [],
    "ndims": 4
   },
   {
    "dwg": "CNC-SM-09",
-   "title": "SM-09 Z plate",
+   "title": "SM-09 Z box front plate",
    "size": "A3",
    "balloons": [],
-   "ndims": 5
+   "ndims": 4
   },
   {
    "dwg": "CNC-SM-10",
-   "title": "SM-10 Z motor bracket",
+   "title": "SM-10 Z motor shelf",
    "size": "A3",
    "balloons": [],
    "ndims": 5
@@ -1515,7 +1692,7 @@
   },
   {
    "dwg": "CNC-SM-12",
-   "title": "SM-12 Beam rear web",
+   "title": "SM-12 Side-box end plate",
    "size": "A3",
    "balloons": [],
    "ndims": 4
@@ -1529,10 +1706,10 @@
   },
   {
    "dwg": "CNC-SM-14",
-   "title": "SM-14 Beam front web strip",
+   "title": "SM-14 Side-box web",
    "size": "A3",
    "balloons": [],
-   "ndims": 4
+   "ndims": 5
   },
   {
    "dwg": "CNC-SM-15",
@@ -1549,6 +1726,41 @@
    "ndims": 5
   },
   {
+   "dwg": "CNC-SM-17",
+   "title": "SM-17 Anti-lift strip",
+   "size": "A3",
+   "balloons": [],
+   "ndims": 4
+  },
+  {
+   "dwg": "CNC-SM-18",
+   "title": "SM-18 Roller clevis",
+   "size": "A3",
+   "balloons": [],
+   "ndims": 5
+  },
+  {
+   "dwg": "CNC-SM-19",
+   "title": "SM-19 X carriage rear plate",
+   "size": "A3",
+   "balloons": [],
+   "ndims": 4
+  },
+  {
+   "dwg": "CNC-SM-20",
+   "title": "SM-20 X carriage top/bottom plate",
+   "size": "A3",
+   "balloons": [],
+   "ndims": 5
+  },
+  {
+   "dwg": "CNC-SM-21",
+   "title": "SM-21 Z box side plate",
+   "size": "A3",
+   "balloons": [],
+   "ndims": 5
+  },
+  {
    "dwg": "CNC-PP-01",
    "title": "PP-01 Dust shoe",
    "size": "A3",
@@ -1557,7 +1769,7 @@
   },
   {
    "dwg": "CNC-PP-02",
-   "title": "PP-02 NEMA 32 rear cover",
+   "title": "PP-02 NEMA 34 (86HS78) rear cover",
    "size": "A3",
    "balloons": [],
    "ndims": 3
@@ -1612,25 +1824,25 @@
    "ndims": 3
   },
   {
-   "dwg": "CNC-D-FB-01",
-   "title": "Machined stock details: FB-01, FB-02, FB-03, FB-04, FB-05",
+   "dwg": "CNC-D-FB-02",
+   "title": "Machined stock details: FB-02, FB-03, FB-04, FB-05, FB-06",
    "size": "A3",
    "balloons": [],
    "ndims": 5
   },
   {
-   "dwg": "CNC-D-FR-10",
-   "title": "Machined stock details: FR-10, FR-11, FR-12, FR-13, MC-01",
+   "dwg": "CNC-D-FR-14",
+   "title": "Machined stock details: FR-14, FR-10, FR-13, MC-01",
    "size": "A3",
    "balloons": [],
-   "ndims": 5
+   "ndims": 4
   },
   {
    "dwg": "CNC-D-AL-01",
-   "title": "Machined stock details: AL-01, AL-02, AL-03, AL-04, AL-05",
+   "title": "Machined stock details: AL-01, AL-02, AL-04, AL-05",
    "size": "A3",
    "balloons": [],
-   "ndims": 5
+   "ndims": 4
   },
   {
    "dwg": "CNC-99",
@@ -1650,7 +1862,7 @@
  "holes": [
   {
    "pn": "SM-01",
-   "table": 12,
+   "table": 11,
    "slots": 0
   },
   {
@@ -1665,17 +1877,17 @@
   },
   {
    "pn": "SM-04",
-   "table": 1,
+   "table": 8,
    "slots": 0
   },
   {
    "pn": "SM-05",
-   "table": 26,
+   "table": 19,
    "slots": 0
   },
   {
    "pn": "SM-06",
-   "table": 9,
+   "table": 7,
    "slots": 0
   },
   {
@@ -1685,17 +1897,17 @@
   },
   {
    "pn": "SM-08",
-   "table": 2,
+   "table": 4,
    "slots": 0
   },
   {
    "pn": "SM-09",
-   "table": 24,
+   "table": 14,
    "slots": 0
   },
   {
    "pn": "SM-10",
-   "table": 7,
+   "table": 5,
    "slots": 0
   },
   {
@@ -1705,7 +1917,7 @@
   },
   {
    "pn": "SM-12",
-   "table": 2,
+   "table": 0,
    "slots": 0
   },
   {
@@ -1715,7 +1927,7 @@
   },
   {
    "pn": "SM-14",
-   "table": 4,
+   "table": 1,
    "slots": 0
   },
   {
@@ -1727,6 +1939,31 @@
    "pn": "SM-16",
    "table": 7,
    "slots": 5
+  },
+  {
+   "pn": "SM-17",
+   "table": 4,
+   "slots": 0
+  },
+  {
+   "pn": "SM-18",
+   "table": 2,
+   "slots": 0
+  },
+  {
+   "pn": "SM-19",
+   "table": 14,
+   "slots": 0
+  },
+  {
+   "pn": "SM-20",
+   "table": 16,
+   "slots": 0
+  },
+  {
+   "pn": "SM-21",
+   "table": 8,
+   "slots": 0
   }
  ]
 }

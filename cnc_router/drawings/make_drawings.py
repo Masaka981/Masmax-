@@ -176,7 +176,7 @@ print("instances", len(INSTS))
 
 # ================================================================== 01 GA
 def sheet_GA(n, N, pdf):
-    sh = Sheet("A2", n, "General assembly", "CNC-01", "1:20", N, material="see parts list", mass="≈ 500 kg")
+    sh = Sheet("A2", n, "General assembly", "CNC-01", "1:20", N, material="see parts list", mass=f"≈ {json.load(open(os.path.join(ROOT, 'calc', 'calc_results.json')))['mass_total']:.0f} kg")
     comp = A.compound(INSTS)
     k = 1 / 20
     lo, hi = bbox_of(INSTS)
@@ -202,12 +202,12 @@ def sheet_GA(n, N, pdf):
             f"Travel X {P.TRAVEL_X:.0f}  Y {P.TRAVEL_Y:.0f}  Z {P.TRAVEL_Z:.0f}.  Tool shown at X {POS['tx']:.0f}, Y {POS['ty']:.0f}.\n"
             "Machine datum: X0/Y0 = front-left corner of spoilboard, Z0 = floor.", 6)
     # balloons on top + front views: top-level part of each sub-assembly visible from above
-    tgt = balloon_targets(INSTS, "top", only={"FR-01", "FR-02", "FR-03", "FB-01", "BP-01", "AL-03", "FB-04", "PP-04", "MD-02", "AL-01", "AL-02",
-                                             "FR-10", "SM-04", "SM-07", "SM-08", "PP-02", "SM-05", "AL-05", "PP-03", "AL-04", "SM-12", "FR-11"})
+    tgt = balloon_targets(INSTS, "top", only={"FR-14", "FR-02", "FR-03", "FB-04", "PP-04", "MD-02", "AL-01", "AL-02",
+                                             "FR-10", "SM-04", "SM-07", "PP-02", "SM-20", "AL-05", "PP-03", "AL-04", "SM-12", "SM-10", "FB-02"})
     b = bounds(vT); r0 = TT((b[0], b[1])); r1 = TT((b[2], b[3]))
-    place_balloons(sh, {p: v for p, v in tgt.items() if p not in ("FR-01",)}, TT, (r0[0] - 14, r0[1] - 6, r1[0] + 14, r1[1] + 6))
-    tgt = balloon_targets(INSTS, "front", only={"FR-04", "FR-05", "SM-13", "BP-18", "FR-08", "BP-16", "PP-01", "FR-12", "SM-01", "BP-06", "SM-02",
-                                               "FR-06", "FR-07", "FR-01", "SM-14", "BP-02", "PP-07", "SM-09", "SM-16", "BP-21"})
+    place_balloons(sh, tgt, TT, (r0[0] - 14, r0[1] - 6, r1[0] + 14, r1[1] + 6))
+    tgt = balloon_targets(INSTS, "front", only={"FR-04", "FR-05", "SM-13", "BP-18", "FR-08", "BP-16", "PP-01", "SM-01", "BP-06", "SM-02",
+                                               "FR-06", "FR-07", "FR-01", "SM-05", "PP-07", "SM-09", "SM-16", "BP-21", "SM-17", "SM-18"})
     b = bounds(vF); r0 = TF((b[0], b[1])); r1 = TF((b[2], b[3]))
     place_balloons(sh, tgt, TF, (r0[0] - 14, r0[1] - 8, r1[0] + 14, r1[1] + 8))
     # iso
@@ -309,42 +309,47 @@ def sa_sheet(n, N, pdf, sa, dwg, title, views3, iso_view, dims_fn, notes, scale_
     if extra: extra(sh)
     save(sh, pdf)
 
+def _ctr(bb): return np.array([(bb.xmin + bb.xmax) / 2, (bb.ymin + bb.ymax) / 2, (bb.zmin + bb.zmax) / 2])
+
 def dims_gantry(sh, T, its):
     lo, hi = bbox_of(its)
     TF, TT, TL = T["front"], T["top"], T["left"]
-    beam = [it for it in its if it.pn == "FR-10"][0].shape().BoundingBox()
-    mdim(sh, TF, "front", (beam.xmin, 0, beam.zmax), (beam.xmax, 0, beam.zmax), 12, "beam length", P.BEAM_L)
-    mdim(sh, TF, "front", (P.YRAIL_X, 0, lo[2]), (P.BED_X - P.YRAIL_X, 0, lo[2]), -16, "Y rail span", P.YRAIL_SPAN)
-    bz = [it.shape().BoundingBox() for it in its if it.pn == "FR-10"]
-    mdim(sh, TF, "front", (hi[0], 0, min(b.zmin for b in bz)), (hi[0], 0, max(b.zmax for b in bz)), 10, "beam depth (twin tube)", P.BEAM_TUBE_PITCH + P.TUBE, horiz=False)
-    xr = [it for it in its if it.pn == "BP-02"]
-    bb = xr[0].shape().BoundingBox()
-    mdim(sh, TF, "front", (bb.xmin, 0, bb.zmin), (bb.xmax, 0, bb.zmin), -22, "X rail length", P.XRAIL_L)
-    mdim(sh, TF, "front", (hi[0], 0, xr[0].shape().BoundingBox().zmin + P.RAIL35["W"] / 2 * 0 ), (hi[0], 0, xr[1].shape().BoundingBox().zmin), 22,
-         "X rail pitch", P.BEAM_TUBE_PITCH, horiz=False)
-    foot = [it for it in its if it.pn == "FR-11"][0].shape().BoundingBox()
-    mdim(sh, TL, "left", (0, foot.ymin, foot.zmin), (0, foot.ymax, foot.zmin), -10, "gantry foot length", P.FOOT_L)
+    bz = sorted([it.shape().BoundingBox() for it in its if it.pn == "FR-10"], key=lambda b: b.zmin)
+    mdim(sh, TF, "front", (bz[1].xmin, 0, bz[1].zmax), (bz[1].xmax, 0, bz[1].zmax), 12, "beam length", P.BEAM_L)
+    mdim(sh, TF, "front", (P.YRAIL_X, 0, lo[2]), (P.BED_X - P.YRAIL_X, 0, lo[2]), -16, "Y rail-tube centres", P.YRAIL_SPAN)
+    mdim(sh, TF, "front", (hi[0], 0, bz[0].zmin), (hi[0], 0, bz[1].zmin), 10, "beam tube pitch", P.BEAM_PITCH, horiz=False)
+    sp = [it.shape().BoundingBox() for it in its if it.pn == "SM-01"]
+    s0 = min(sp, key=lambda b: b.xmin)
+    mdim(sh, TF, "front", (s0.xmin, 0, s0.zmin), (s0.xmin, 0, s0.zmax), -12, "side plate height", None, horiz=False)
+    mdim(sh, TL, "left", (0, s0.ymin, s0.zmin), (0, s0.ymax, s0.zmin), -10, "side box length (roller stations ±120)", 2 * P.GS_HALF)
+    sc = [it for it in its if it.pn == "BP-10"][0].shape().BoundingBox()
+    mdim(sh, TT, "top", (sc.xmin, sc.ymin, 0), (sc.xmax, sc.ymin, 0), -12, "X screw length", P.X_SCREW_L)
+    mt = [it for it in its if it.pn == "SM-07"][0].shape().BoundingBox()
+    mdim(sh, TT, "top", (P.BED_X - P.GS_OUT_OUT, mt.ymax, 0), (mt.xmax, mt.ymax, 0), 10, "X motor bracket depth", P.X_MOTOR_BRACKET_D)
 
 def dims_xcar(sh, T, its):
     TF, TT, TL = T["front"], T["top"], T["left"]
     pl = [it for it in its if it.pn == "SM-05"][0].shape().BoundingBox()
-    mdim(sh, TF, "front", (pl.xmin, 0, pl.zmin), (pl.xmax, 0, pl.zmin), -10, "carriage plate width", None)
-    mdim(sh, TF, "front", (pl.xmax, 0, pl.zmin), (pl.xmax, 0, pl.zmax), 10, "carriage plate height", P.XCAR_Z1 - P.XCAR_Z0, horiz=False)
-    blk = sorted([it.shape().BoundingBox() for it in its if it.pn == "BP-03"], key=lambda b: (round(b.zmin), b.xmin))
-    mdim(sh, TF, "front", ((blk[0].xmin + blk[0].xmax) / 2, 0, blk[0].zmin), ((blk[1].xmin + blk[1].xmax) / 2, 0, blk[0].zmin), -20, "X block pitch", P.BLOCK_PITCH_X)
-    zr2 = sorted([it.shape().BoundingBox() for it in its if it.pn == "BP-04"], key=lambda b: b.xmin)
-    mdim(sh, TF, "front", ((zr2[0].xmin + zr2[0].xmax) / 2, 0, pl.zmax), ((zr2[1].xmin + zr2[1].xmax) / 2, 0, pl.zmax), 22, "Z rail pitch", P.ZCOL_PITCH)
-    zr = sorted([it.shape().BoundingBox() for it in its if it.pn == "FR-13"], key=lambda b: b.xmin)
-    if len(zr) == 2:
-        mdim(sh, TF, "front", ((zr[0].xmin + zr[0].xmax) / 2, 0, zr[0].zmax), ((zr[1].xmin + zr[1].xmax) / 2, 0, zr[0].zmax), 10, "Z column pitch", P.ZCOL_PITCH)
+    mdim(sh, TF, "front", (pl.xmin, 0, pl.zmin), (pl.xmax, 0, pl.zmin), -10, "carriage box width", 2 * P.XC_HALF_W)
+    mdim(sh, TF, "front", (pl.xmax, 0, pl.zmin), (pl.xmax, 0, pl.zmax), 10, "front plate height", P.XC_FRONT_Z1 - P.XC_BOT_Z[0], horiz=False)
+    tops = sorted([_ctr(it.shape().BoundingBox()) for it in its if it.pn == "SM-18" and it.shape().BoundingBox().zmin >= P.BEAM_TOP - 1], key=lambda c: c[0])
+    mdim(sh, TF, "front", (tops[0][0], 0, pl.zmax), (tops[-1][0], 0, pl.zmax), 12, "roller station pitch X", 2 * P.XC_RU_DX)
+    rp = [it for it in its if it.pn == "SM-19"][0].shape().BoundingBox()
+    mdim(sh, TL, "left", (0, pl.ymin, P.XC_BOT_Z[0]), (0, rp.ymax, P.XC_BOT_Z[0]), -10, "box depth (front plate to rear plate)", P.XC_REAR_Y[1] - P.XC_FRONT_Y[0])
+    tb = [it.shape().BoundingBox() for it in its if it.pn == "SM-20"]
+    mdim(sh, TL, "left", (0, rp.ymax, min(b.zmin for b in tb)), (0, rp.ymax, max(b.zmax for b in tb)), 10, "box height (bottom to top plate)", P.XC_TOP_Z[1] - P.XC_BOT_Z[0], horiz=False)
 
 def dims_z(sh, T, its):
     TF, TT, TL = T["front"], T["top"], T["left"]
     pl = [it for it in its if it.pn == "SM-09"][0].shape().BoundingBox()
-    mdim(sh, TF, "front", (pl.xmin, 0, pl.zmin), (pl.xmax, 0, pl.zmin), -10, "Z plate width", P.ZPLATE_W)
-    mdim(sh, TF, "front", (pl.xmax, 0, pl.zmin), (pl.xmax, 0, pl.zmax), 10, "Z plate length", P.ZPLATE_L, horiz=False)
-    sp = [it for it in its if it.pn == "BP-16"][0].shape().BoundingBox()
-    mdim(sh, TF, "front", (pl.xmin, 0, POS["tz"]), (pl.xmin, 0, pl.zmin), -16, "tool tip to plate bottom", None, horiz=False)
+    mdim(sh, TF, "front", (pl.xmin, 0, pl.zmin), (pl.xmax, 0, pl.zmin), -10, "Z box width", 2 * (P.ZB_SIDE + P.SM_T_HEAVY))
+    mdim(sh, TF, "front", (pl.xmax, 0, pl.zmin), (pl.xmax, 0, pl.zmax), 10, "Z box height", P.ZB_H, horiz=False)
+    tb = [it for it in its if it.pn == "FR-13"][0].shape().BoundingBox()
+    mdim(sh, TL, "left", (0, tb.ymin, tb.zmin), (0, tb.ymin, tb.zmax), -12, "Z column length", P.ZT_L, horiz=False)
+    side = sorted([_ctr(it.shape().BoundingBox()) for it in its if it.pn == "BP-24"], key=lambda c: c[0])[-1][0]
+    st = sorted({round(_ctr(it.shape().BoundingBox())[2], 1) for it in its if it.pn == "BP-24" and _ctr(it.shape().BoundingBox())[0] > side - 1})
+    mdim(sh, TF, "front", (pl.xmax + 20, 0, st[0]), (pl.xmax + 20, 0, st[-1]), 22, "roller station pitch Z", P.ZB_RU_Z[1] - P.ZB_RU_Z[0], horiz=False)
+    mdim(sh, TF, "front", (pl.xmin, 0, POS["tz"]), (pl.xmin, 0, pl.zmin), -16, "tool tip to box bottom", P.SPINDLE_BOT_FROM_TIP + P.CLAMP_UP, horiz=False)
     sc = [it for it in its if it.pn == "BP-11"][0].shape().BoundingBox()
     mdim(sh, TL, "left", (0, sc.ymin, sc.zmin), (0, sc.ymin, sc.zmax), 12, "Z screw length", P.Z_SCREW_L, horiz=False)
 
@@ -382,8 +387,8 @@ def dims_frame(sh, T, its):
     cy = P.CROSS_Y
     for a, b in zip(cy, cy[1:]):
         mdim(sh, TT, "top", (hi[0], a, 0), (hi[0], b, 0), 10, "cross-member pitch", None, horiz=False)
-    mdim(sh, TT, "top", (P.LEG_ROWS_X[0], lo[1], 0), (P.LEG_ROWS_X[1], lo[1], 0), -10, "leg row span X", P.X_MID - P.YRAIL_X)
-    mdim(sh, TT, "top", (P.LEG_ROWS_X[1], lo[1], 0), (P.LEG_ROWS_X[2], lo[1], 0), -10, "leg row span X", P.X_MID - P.YRAIL_X)
+    mdim(sh, TT, "top", (P.LEG_ROWS_X[0], lo[1], 0), (P.LEG_ROWS_X[1], lo[1], 0), -10, "leg row span X", P.X_MID - P.LEG_ROWS_X[0])
+    mdim(sh, TT, "top", (P.LEG_ROWS_X[1], lo[1], 0), (P.LEG_ROWS_X[2], lo[1], 0), -10, "leg row span X", P.X_MID - P.LEG_ROWS_X[0])
     for a, b in zip(P.STRINGER_X, P.STRINGER_X[1:]):
         mdim(sh, TT, "top", (a, hi[1], 0), (b, hi[1], 0), 8, "stringer pitch", (P.BED_X - P.TUBE) / (P.STRINGER_N - 1))
     mdim(sh, TF, "front", (hi[0], 0, 0), (hi[0], 0, P.SIDE_TOP), 10, "side-rail top", P.SIDE_TOP, horiz=False)
@@ -393,11 +398,53 @@ def dims_frame(sh, T, its):
     mdim(sh, TL, "left", (0, fr.ymin, P.SIDE_TOP), (0, fr.ymax, P.SIDE_TOP), 12, "frame (side tube) length Y", P.FRAME_Y1 - P.FRAME_Y0)
     mdim(sh, TF, "front", (P.YRAIL_X, 0, P.SIDE_TOP), (P.BED_X - P.YRAIL_X, 0, P.SIDE_TOP), 12, "side-rail centres", P.YRAIL_SPAN)
 
-FRAME_NOTES = ("WELDMENT NOTES: 1. All tube S235 SHS 40x40x2. Fillet welds 3 mm all round unless noted; stitch 30 @ 150 on FB-01/FB-04 to FR-01.\n"
-               "2. Tack the whole frame on a flat floor, check diagonals of the top rectangle (≤ 1 mm difference over 3.6 m) before full welding.\n"
-               "3. Weld in balanced sequence (alternate sides) to limit distortion. Drill/tap FB-01 rail holes AFTER welding, from the rail.\n"
-               "4. FR-08/FR-09 diagonals: model on centre-lines; mitre/cope ends to fit at build. 5. Grind FB-01 top flat: 0.05 mm/300 mm, check with rail.\n"
-               "6. Feet SM-13 + BP-18 levelling feet at every leg (19). Paint after machining; mask rail seats.")
+FRAME_NOTES = ("WELDMENT NOTES: 1. Frame tube S235 SHS 40x40x2, fillet welds 3 mm all round unless noted. FB-04 rack hangers stitch 30 @ 150 to FR-01.\n"
+               "2. Tack the whole frame on a flat floor, check diagonals of the top rectangle (≤ 1 mm difference over 3.3 m) before full welding.\n"
+               "3. Weld in balanced sequence (alternate sides). FR-08/FR-09 diagonals: model on centre-lines; cope ends to fit at build.\n"
+               "4. Y rail tubes FR-14 (RHS 100x50x3) are NOT welded: lay on FR-01, string-line straight, shim (HW-13) and bolt M8 through both tubes\n"
+               "   at every cross member (drill on assembly). Straight ≤ 0.2 mm, parallel ≤ 0.3 mm. Running faces: mill scale ground off, not painted, oiled.\n"
+               "5. Feet SM-13 + BP-18 levelling feet at every leg. Paint after welding; mask the FR-14 running faces.")
+
+def sheet_roller_unit(n, N, pdf):
+    """CNC-08: one roller unit on a tube section, 3 views + exploded, with the preload procedure."""
+    sh = Sheet("A3", n, "Roller unit (linear guide): SM-18 + 2x 6200-2RS + M10 axle", "CNC-08", "1:1", N, material="see table", mass="0.24 kg")
+    its = A.roller((0, 0, 0), (0, 0, 1), (1, 0, 0), "RU")
+    tube = __import__("lib").rect_tube_x(90.0); tube = (tube.val() if hasattr(tube, "val") else tube).translate(cq.Vector(-45, 0, -P.RT["h"] / 2))
+    comp = cq.Compound.makeCompound([it.shape() for it in its] + [tube])
+    k = 1.0
+    pos = {"front": (80, 215), "left": (195, 215), "top": (80, 112)}
+    T = {}
+    for v, o in pos.items():
+        vis, hid = project(comp, v, hidden=True, poly=False)
+        b = bounds(vis)
+        T[v] = sh.view(vis, hid, o, k, ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), v.upper() + " VIEW (tube section shown)")
+    mdim(sh, T["front"], "front", (-P.RU["L"] / 2, 0, P.RU["h"]), (P.RU["L"] / 2, 0, P.RU["h"]), 8, "clevis base length", P.RU["L"])
+    mdim(sh, T["front"], "front", (P.RU["L"] / 2 + 10, 0, 0), (P.RU["L"] / 2 + 10, 0, P.RU["h"]), 8, "rolling face to carrier plate", P.RU["h"], horiz=False)
+    mdim(sh, T["front"], "front", (-P.RU["L"] / 2 - 10, 0, 0), (-P.RU["L"] / 2 - 10, 0, P.RU["ax"]), -8, "axle above rolling face", P.RU["ax"], horiz=False)
+    mdim(sh, T["left"], "left", (0, -P.RU["w"] / 2, P.RU["h"]), (0, P.RU["w"] / 2, P.RU["h"]), 8, "clevis width", P.RU["w"])
+    mdim(sh, T["top"], "top", (-P.RU["bolt_dy"], 0, 0), (P.RU["bolt_dy"], 0, 0), -14, "base bolt pitch 2x M8", 2 * P.RU["bolt_dy"])
+    ex = A.compound(its, explode=1.0)
+    v, _ = project(ex, "iso", hidden=False, poly=True)
+    o, rf, ki = place(v, (255, 75, 135, 92))
+    Ti = sh.view(v, [], o, ki, rf, None, lw=0.35)
+    tgt = balloon_targets(its, "iso", explode=1.0)
+    b = bounds(v); r0 = Ti((b[0], b[1])); r1 = Ti((b[2], b[3]))
+    place_balloons(sh, tgt, Ti, (r0[0] - 8, r0[1] - 6, r1[0] + 8, r1[1] + 6), r=3.5)
+    sh.ax.text(255, 170, "EXPLODED ISOMETRIC (NTS)", fontsize=7, weight="bold")
+    sa_table(sh, 250, 200, ["SM-18", "BP-24", "HW-12"], widths=(9, 15, 110, 10))
+    sh.note(135, 160, "STACK on the axle (from the head): leg - spacer washer 10x16x1.5 -\n"
+            "6200-2RS - 6200-2RS - spacer washer - leg - washer - nyloc.\n"
+            "Axle 25 Nm: the 4 mm legs close ~1 mm and clamp the inner rings\n"
+            "(inner rings must not turn on the thread).\n\n"
+            "PRELOAD (opposed units: Y inner/outer, X top/bottom and front/rear, Z):\n"
+            "fit the fixed side with the axle at the slot end nearest the tube; slide\n"
+            "the opposite unit in until the play is gone and the bearings turn by hand\n"
+            "with light drag (≈ 120 N per unit, ≈ 0.02 mm past contact). Tighten, then\n"
+            "roll over the full travel: no tight spots, no free-running bearing.\n\n"
+            "Y top rollers carry gravity (no preload). Anti-lift rollers under the\n"
+            "rail tube: 0.02-0.05 mm clearance (feeler gauge).\n"
+            f"Bearings 6200-2RS normal clearance (CN, not C3). {P.RU_N} units + 4 spare.", 5.2)
+    save(sh, pdf)
 
 # ================================================================== detail sheets
 def sm_sheet(n, N, pdf, pn):
@@ -535,7 +582,7 @@ def stock_sheet(n, N, pdf, pns):
             y -= 6
         y -= 22 + (b[3] - b[1]) * k
     sh.note(25, 72, "Coordinates in the part's own frame (x along the length from the cut end; see STEP cad/step/parts/<PN>.step).\n"
-            "Drill rail-seat holes (FB-01/FB-02) on assembly using the rail as a jig: clamp rail to a straight-edge, spot through, drill Ø6.8, tap M8.", 5.5)
+            "RHS running faces (FR-10, FR-13, FR-14): grind mill scale off, check flat with a straight edge, do not paint. FR-14: drill Ø9 through FR-14 + FR-01 at each cross member on assembly.", 5.5)
     save(sh, pdf)
 
 # ================================================================== wiring schematic
@@ -572,9 +619,9 @@ def sheet_wiring(n, N, pdf):
            "Second NC contact of each E-stop -> Mesa input 'estop-ext' so LinuxCNC also halts. Reset: twist-release + START.", fontsize=4.8)
     # controller + drivers
     box(25, 120, 95, 120, "CONTROLLER (EL-04)\nPC + LinuxCNC\nMesa 7i96S (Ethernet)\n\n5x step/dir (5V diff.)\n11 isolated inputs (24V)\n6 SSR outputs\n1 spindle 0-10V analog\nencoder input")
-    for i, (nm, ax) in enumerate([("DRV-X", "X  NEMA32 BP-06"), ("DRV-Y1", "Y1 NEMA32 left"), ("DRV-Y2", "Y2 NEMA32 right"), ("DRV-Z", "Z  NEMA23 BP-07")]):
+    for i, (nm, ax) in enumerate([("DRV-X", "X  86HS78 BP-06"), ("DRV-Y1", "Y1 86HS78 left"), ("DRV-Y2", "Y2 86HS78 right"), ("DRV-Z", "Z  NEMA23 BP-07")]):
         y = 200 - i * 28
-        box(150, y, 70, 24, f"{nm}  (EL-01)\n48 V, set 6.0 A peak, 1/8 µstep")
+        box(150, y, 70, 24, f"{nm}  (EL-01)\n48 V, 4.2 A peak, 1/8 µstep")
         wire([(120, y + 12), (150, y + 12)], "purple", 0.6, "STEP/DIR/EN")
         wire([(220, y + 12), (365, y + 12)], "k", 1.0, "A+ A- B+ B- (shielded)")
         box(365, y, 70, 24, ax)
@@ -593,7 +640,8 @@ def sheet_wiring(n, N, pdf):
     wire([(120, 135), (135, 135), (135, 110), (310, 110), (310, 360)], "teal", 0.7, "0-10 V speed + FWD (SSR out1) + COM -> VFD terminals AI1/X1/COM")
     a.text(25, 100, "Grounding: single star point on the enclosure back plate; PE to frame (FR-01) with 4 mm² green/yellow, to spindle body, VFD and PSUs.\n"
            "Shields earthed at the cabinet end only. Keep motor/spindle cables ≥ 100 mm from sensor cables in the drag chains, or use separate chains.\n"
-           "Driver current: set to motor rated current (NEMA32 typ. 4-6 A; check your motor label - FLAG: depends on the motor bought).", fontsize=5)
+           "Motor 86HS78-4204A14: 4.2 A/phase, leads A+ red, A- green, B+ yellow, B- blue (from the label). Driver 4.2 A peak, idle 50 %.\n"
+           "If a motor runs the wrong way, swap A+ and A- at the driver (or invert DIR in LinuxCNC). Step angle '-09' unverified (0.9° doubles steps/mm).", fontsize=5)
     save(sh, pdf)
 
 # ================================================================== parts list
@@ -616,21 +664,23 @@ sh_of_sa = {A.SA_GANTRY: "CNC-03", A.SA_XCAR: "CNC-04", A.SA_Z: "CNC-05", A.SA_B
 def main():
     t0 = time.time()
     sm = sorted(p for p in REG.modules() if p.startswith("SM-")); pp = sorted(p for p in REG.modules() if p.startswith("PP-"))
-    stock_groups = [["FB-01", "FB-02", "FB-03", "FB-04", "FB-05"], ["FR-10", "FR-11", "FR-12", "FR-13", "MC-01"], ["AL-01", "AL-02", "AL-03", "AL-04", "AL-05"]]
+    stock_groups = [["FB-02", "FB-03", "FB-04", "FB-05", "FB-06"], ["FR-14", "FR-10", "FR-13", "MC-01"], ["AL-01", "AL-02", "AL-04", "AL-05"]]
     plan = [lambda n, N, p: sheet_GA(n, N, p), sheet_exploded_full, sheet_exploded_sa,
             lambda n, N, p: sa_sheet(n, N, p, A.SA_GANTRY, "CNC-03", "Sub-assembly SA-2: Y gantry", ("front", "top", "left"), "iso", dims_gantry,
-                                     f"Y drive: 3:1 HTD 5M (15T/45T, belt 355-5M-15, C = {P.Y_BELT_C:.1f}); pinion shaft MC-01 in two BP-23 bearings, SM-02/SM-16 joined by 4 spacers HW-10.\n"
-                                     "Gantry square: set both pinions on the racks with the gantry against both front bumpers, then tighten SM-01 bolts.\n"
-                                     "Twin-tube beam FR-10 (x2) welded via SM-12/SM-14 webs and SM-04 closed gusset boxes."),
+                                     f"Y drive: {P.Y_RATIO:.0f}:1 HTD 5M (15T/60T, belt {P.Y_BELT_L:.0f}-5M-15, C = {P.Y_BELT_C:.1f} ±5 slot); pinion shaft MC-01 in two BP-23 bearings, SM-02/SM-16 joined by 4 spacers HW-10.\n"
+                                     "Side boxes: 6 mm plates SM-01/04/08/12/14 + FB-02 edge flanges, welded in a jig; 10 roller units per side (4 top, 2 inner, 2 outer, 2 anti-lift on SM-17).\n"
+                                     "Twin beam FR-10 (2x RHS 100x50x3) welded between the side plates: tack both ends with the X running faces against a straight edge, then stitch.\n"
+                                     "X motor: U-bracket SM-07 welded to the right side plate (motor carried by the structure). Gantry square: both pinions engaged with the gantry on both front bumpers."),
             lambda n, N, p: sa_sheet(n, N, p, A.SA_XCAR, "CNC-04", "Sub-assembly SA-3: X carriage", ("front", "top", "left"), "iso", dims_xcar,
-                                     "Z columns FR-13 welded square to SM-05 (check with square on two faces, ≤ 0.1 mm / 100 mm)."),
+                                     "Carriage box: SM-05 front, SM-19 rear, 2x SM-20 top/bottom, bolted around the beam; 16 roller units (4 per face, stations ±65).\n"
+                                     "ORDER: bolt the Z spine FB-03 (with FR-13 welded on) to SM-05 BEFORE closing the box around the beam. Preload per CNC-08."),
             lambda n, N, p: sa_sheet(n, N, p, A.SA_Z, "CNC-05", "Sub-assembly SA-4: Z axis", ("front", "top", "left"), "iso2", dims_z,
-                                     f"Z travel {P.TRAVEL_Z:.0f}. Lead screw SFU1605 BK12/BF12. NEMA 23 direct via coupler BP-15.\n"
-                                     "Tram spindle to bed: ≤ 0.05 mm over Ø150 sweep, shim SM-09 at the clamp."),
+                                     f"Z travel {P.TRAVEL_Z:.0f}. Fixed column FR-13 (RHS 100x50x3) + spine FB-03; moving box SM-09 + 2x SM-21 on 12 roller units. SFU1605 in BK12/BF12, NEMA 23 on shelf SM-10.\n"
+                                     "Tram spindle to bed: ≤ 0.05 mm over Ø150 sweep; shim the clamp BP-17 on SM-09. Keep drivers enabled when idle (Z back-drive, see calculations 7.4)."),
             lambda n, N, p: sa_sheet(n, N, p, A.SA_BED, "CNC-06", "Sub-assembly SA-5: spoilboard and vacuum table", ("front", "top", "left"), "iso", dims_bed,
                                      "Two layers 18 mm MDF on 5 stringers FR-03. Al angle AL-01/AL-02 edge frame in routed rebate.", extra=bed_extra),
             lambda n, N, p: sa_sheet(n, N, p, A.SA_FRAME, "CNC-07", "Sub-assembly SA-1: frame weldment (spans)", ("front", "top", "left"), "iso", dims_frame, FRAME_NOTES, explode=0.6),
-            sheet_wiring]
+            sheet_roller_unit, sheet_wiring]
     plan += [(lambda pn: (lambda n, N, p: sm_sheet(n, N, p, pn)))(pn) for pn in sm]
     plan += [(lambda pn: (lambda n, N, p: pp_sheet(n, N, p, pn)))(pn) for pn in pp]
     plan += [(lambda g: (lambda n, N, p: stock_sheet(n, N, p, g)))(g) for g in stock_groups]

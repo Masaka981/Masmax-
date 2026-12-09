@@ -1,10 +1,10 @@
-"""PP-04 Y limit-switch post: holds one M12 inductive sensor (axis along Y, at gantry-foot height) and one PP-08 bumper.
+"""PP-04 Y limit-switch post: holds one M12 inductive sensor (axis along Y, at side-box end-plate height) and one PP-08 bumper.
 PETG. NON-STRUCTURAL (the bumper only stops a coasting gantry after the drives are cut).
-Local frame: base on z=0 (sits on the rail seat bar FB-01, 2x M5 into tapped holes), sensor axis along +Y,
+Local frame: base on z=0 (sits on the Y rail tube top FR-14, 2x M5 into rivet nuts), sensor axis along +Y,
 face of the post at y = D (toward the gantry), sensor at x = +dx, bumper at x = -dx."""
 import cadquery as cq, params as P, lib
 W, D, dx = P.YLIM_POST["W"], P.YLIM_POST["D"], P.YLIM_POST["sensor_dx"]
-H = P.YCAR_TOP + P.TUBE / 2 - (P.SIDE_TOP + P.FB_T) + 12          # sensor axis at foot-tube centre height
+H = P.YLIM_SENSOR_Z - P.YRAIL_TOP + 12          # sensor axis at side-box end-plate centre height
 ZS = H - 12
 PART = dict(pn="PP-04", name="Y limit-switch post", material="PETG", size=f"{W:.0f} x {D:.0f} x {H:.0f}", qty=4, source="Print",
             subassy="SA-1 Frame", kind="printed", structural=False, settings="0.4 mm nozzle, 0.2 mm layers, 4 walls, 40% gyroid, 240/80 °C")

@@ -5,10 +5,12 @@ import params as P
 import lib
 DIAG_SIDE = math.hypot(P.STATIONS_Y[1]-P.STATIONS_Y[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
 ANG_SIDE = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.STATIONS_Y[1]-P.STATIONS_Y[0]))
-DIAG_END = math.hypot(P.X_MID-P.YRAIL_X, P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
-ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.YRAIL_X))
-PART = dict(pn="BP-12", name="Ball nut flanged (supplied with screw)", material="Steel", size="SFU16 nut, flange 48", qty=2, source="Buy (with screw)",
+DIAG_END = math.hypot(P.X_MID-P.LEG_ROWS_X[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
+ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.LEG_ROWS_X[0]))
+STIFF_L = math.hypot(P.GS_HALF-P.GS_TOP_HALF, P.GS_PLATE_TOP-P.GS_KNEE_Z)
+PART = dict(pn="BP-12", name="Ball nut flanged (supplied with screw)", material="Steel", size="SFU16 nut, flange 48, flat 40", qty=2, source="Buy (with screw)",
             subassy="SA-3 X carriage", kind="bought", length=None)
+if PART["kind"] == "rhs": PART["kind"] = "tube"
 
 def make():
     return lib.ballnut_z()

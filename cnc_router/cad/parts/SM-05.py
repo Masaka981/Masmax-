@@ -1,25 +1,22 @@
-"""SM-05 X carriage plate. 3 mm S235, 2 bends (flanges forward).
-Local frame: x 0..W along world X (x=W/2 = carriage centre), y 0..L = world Z up from XCAR_Z0, back face z=0 on the X blocks,
-flanges bend toward +z (= world -Y, toward the spindle)."""
+"""SM-05 X carriage front plate. 6 mm S235, flat. Front wall of the X carriage box (with SM-19 rear, SM-20 top and bottom):
+carries the 4 front X roller units (on the beam front faces), the Z spine FB-03 (4x M10) and the Z home sensor.
+Local frame: x 0..220 = world X - (tool x - 110), y 0..494 = world Z - 906, z 0..6 = thickness toward -Y (z = 0 at the
+inner face, beam front face - 38)."""
 import params as P, lib
-W = P.X_CARRIAGE_W + 2.0             # 330
-L = P.XCAR_H                         # 570
+W = 2 * P.XC_HALF_W
+Z0 = P.XC_BOT_Z[0]
+L = P.XC_FRONT_Z1 - Z0
 cx = W / 2
-zl, zu = P.BEAM_LO_C - P.XCAR_Z0, P.BEAM_HI_C - P.XCAR_Z0
 holes = []
-for bx in (cx - P.BLOCK_PITCH_X / 2, cx + P.BLOCK_PITCH_X / 2):
-    for bz in (zl, zu):
-        holes += [(bx + sx * P.BLK35["C"] / 2, bz + sz * P.BLK35["B"] / 2, 11.0) for sx in (-1, 1) for sz in (-1, 1)]
-NUTB_X = 25.0 + 18.0                 # SM-06 flange holes, world x = tool + 43
-zw = (P.BEAM_LO_C + P.BEAM_HI_C) / 2 - P.XCAR_Z0
-holes += [(cx + NUTB_X, zw - 15, 6.6), (cx + NUTB_X, zw + 15, 6.6)]
-holes += [(cx - 30, P.ZMOTOR_SHELF_Z + P.SM_T - 15 - P.XCAR_Z0, 5.5), (cx + 30, P.ZMOTOR_SHELF_Z + P.SM_T - 15 - P.XCAR_Z0, 5.5)]  # SM-10
-holes += [(cx - 120, L - 30, 6.6), (cx + 120, L - 30, 6.6)]   # drag-chain end bracket
-holes += [(cx - P.XLIM_SENSOR_DX, P.XLIM_SENSOR_Z - P.XCAR_Z0, 12.5), (cx + P.XLIM_SENSOR_DX, P.XLIM_SENSOR_Z - P.XCAR_Z0, 12.5)]   # X limit sensors
-holes += [(cx + P.ZLIM_SENSOR_DX, z - P.XCAR_Z0, 12.5) for z in P.ZLIM_SENSOR_Z]                                                  # Z limit sensors
-SM = lib.SheetMetal("SM-05", "X carriage plate", W, L, flanges=[
-        dict(edge="-x", h=P.XCAR_FL, a=0, b=L, dir="up"), dict(edge="+x", h=P.XCAR_FL, a=0, b=L, dir="up")],
-     holes=holes, qty=1, note="Z columns FR-13 and seat bars FB-05 are welded to the front face. Blocks: 16x M10x16 (8.8), 50 Nm.")
-PART = dict(pn="SM-05", name="X carriage plate", material="S235 mild steel, 3 mm", size=f"{W:.0f} x {L:.0f}, 2 bends", qty=1,
+for zc in (P.BEAM_LO_Z0 + P.RT["h"] / 2, P.BEAM_HI_Z0 + P.RT["h"] / 2):
+    for s in (-1, 1): holes += lib.ru_holes(cx + s * P.XC_RU_DX, zc - Z0, "x")
+SPINE_Z = (1040.0, 1110.0, 1290.0, 1350.0)
+holes += [(cx, z - Z0, 11.0) for z in SPINE_Z]                                            # Z spine bolts (2 inside the box, 2 above it)
+holes += [(cx + P.X_NUT_DX + 20.0, z, 9.0) for z in (1039.5 - Z0, 1110.5 - Z0)]            # nut plate SM-06 front flange
+holes += [(x, z, 9.0) for x in (30.0, W - 30.0) for z in (18.0, P.XC_TOP_Z[1] - 18.0 - Z0)]   # top / bottom plate flanges
+holes += [(cx + P.ZLIM_SENSOR_DX, P.ZLIM_SENSOR_Z - Z0, 12.5)]                              # Z home sensor (M12)
+SM = lib.SheetMetal("SM-05", "X carriage front plate", W, L, t=P.SM_T_HEAVY, holes=holes, qty=1,
+                    note="Bolt the Z spine (FB-03) on BEFORE the carriage is closed around the beam (2 of the 4 bolts are inside the box).")
+PART = dict(pn="SM-05", name="X carriage front plate", material="S235 mild steel, 6 mm", size=f"{W:.0f} x {L:.0f}, flat", qty=1,
             source="Fabricate", subassy="SA-3 X carriage", kind="sheet")
 def make(): return SM.solid()

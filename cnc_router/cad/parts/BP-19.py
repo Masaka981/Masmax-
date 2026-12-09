@@ -5,10 +5,12 @@ import params as P
 import lib
 DIAG_SIDE = math.hypot(P.STATIONS_Y[1]-P.STATIONS_Y[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
 ANG_SIDE = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.STATIONS_Y[1]-P.STATIONS_Y[0]))
-DIAG_END = math.hypot(P.X_MID-P.YRAIL_X, P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
-ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.YRAIL_X))
-PART = dict(pn="BP-19", name="Inductive sensor M12, NPN NC, Sn 4 mm (LJ12A3-4-Z/AX)", material="-", size="M12 x 60, 3-wire, 10-30 V", qty=8, source="Buy",
+DIAG_END = math.hypot(P.X_MID-P.LEG_ROWS_X[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
+ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.LEG_ROWS_X[0]))
+STIFF_L = math.hypot(P.GS_HALF-P.GS_TOP_HALF, P.GS_PLATE_TOP-P.GS_KNEE_Z)
+PART = dict(pn="BP-19", name="Inductive sensor M12, NPN NC, Sn 4 mm (LJ12A3-4-Z/AX)", material="-", size="M12 x 60, 3-wire, 10-30 V", qty=7, source="Buy",
             subassy="SA-1 Frame", kind="bought", length=None)
+if PART["kind"] == "rhs": PART["kind"] = "tube"
 
 def make():
     return lib.cyl_z(6, 0, 60)

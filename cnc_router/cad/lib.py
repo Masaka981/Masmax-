@@ -69,16 +69,46 @@ def spec_w(spec): return P.RAIL35["W"] if spec is P.BLK35 else P.RAIL20["W"]
 def spec_bolt(spec): return 10.0 if spec is P.BLK35 else 6.0
 
 def nema(spec):
-    """Stepper motor, flange face on z=0, body in -Z, shaft along +Z."""
+    """Stepper motor, flange face on z=0, body in -Z, shaft along +Z (keyed shaft: 0.5 mm key flat shown)."""
     s, L = spec["sq"], spec["L"]
     m = cq.Workplane("XY").rect(s, s).extrude(-L).edges("|Z").chamfer(s*0.08)
-    m = m.union(cyl_z(spec["pilot"]/2, 0, 2))
-    m = m.union(cyl_z(spec["shaft"]/2, 0, spec["shaft_L"]))
+    fl = 10.0 if s > 60 else 6.0                                     # flange thickness; body steps in below it
+    m = m.cut(box(-s/2 - 1, -s/2 - 1, -L + 12, s/2 + 1, s/2 + 1, -fl).cut(cq.Workplane("XY").rect(s - 3, s - 3).extrude(-(L - 12 - fl)).translate((0, 0, -fl)).edges("|Z").chamfer(s*0.08)))
+    m = m.union(cyl_z(spec["pilot"]/2, 0, spec.get("pilot_h", 2.0)))
+    sh = cyl_z(spec["shaft"]/2, 0, spec["shaft_L"])
+    if spec.get("key"): sh = sh.cut(box(-spec["key"]/2, spec["shaft"]/2 - 1.0, 5, spec["key"]/2, spec["shaft"]/2 + 1, spec["shaft_L"] - 3))
+    m = m.union(sh)
     bs = spec["bolt_sq"]/2
     for x in (-bs, bs):
         for y in (-bs, bs):
-            m = m.cut(cyl_z(2.75 if s > 60 else 2.5, -10, 1, x, y))
+            m = m.cut(cyl_z(spec.get("hole", 5.5)/2, -fl - 1, 1, x, y))
     return m
+
+def rect_tube_x(L, b=None, h=None, t=None, r=None):
+    """Rectangular hollow section along +X from x=0..L, centred on the X axis, width b along Y, height h along Z."""
+    b = b or P.RT["b"]; h = h or P.RT["h"]; t = t or P.RT["t"]; r = P.RT["r_out"] if r is None else r
+    o = cq.Workplane("YZ").rect(b, h).extrude(L)
+    if r: o = o.edges("|X").fillet(r)
+    i = cq.Workplane("YZ").rect(b - 2*t, h - 2*t).extrude(L + 2).translate((-1, 0, 0))
+    if r and r > t: i = i.edges("|X").fillet(r - t)
+    return o.cut(i)
+
+def ball_bearing_z(spec=P.BRG):
+    """Deep-groove ball bearing, axis Z, centred at the origin (z -B/2..B/2), rubber seals shown as shallow recesses."""
+    D, d, B = spec["D"], spec["d"], spec["B"]
+    b = cyl_z(D/2, -B/2, B/2).cut(cyl_z(d/2, -B/2 - 1, B/2 + 1))
+    seal = cyl_z(D/2 - 2.2, -B/2 - 1, -B/2 + 0.6).cut(cyl_z(d/2 + 2.2, -B/2 - 2, B/2))
+    return b.cut(seal).cut(seal.mirror("XY"))
+
+def hex_bolt_z(d, L, head_h=None, nut=True, grip=None, button=False):
+    """Bolt along +Z: head under z=0 (hex, or ISO 7380 button head if button=True), shank z 0..L, optional nut at z grip..grip+0.8d."""
+    s = {8: 13.0, 10: 16.0, 12: 18.0}.get(int(d), 1.6*d); k = head_h or 0.7*d
+    hexa = lambda z0, z1: cq.Workplane("XY").polygon(6, s/math.cos(math.pi/6)).extrude(z1 - z0).translate((0, 0, z0))
+    head = cyl_z(0.875*d, -0.55*d, 0) if button else hexa(-k, 0)
+    b = head.union(cyl_z(d/2, 0, L))
+    if nut and grip is not None:
+        b = b.union(hexa(grip, grip + 0.8*d).cut(cyl_z(d/2 - 0.01, grip - 1, grip + d)))
+    return b
 
 def ballscrew_z(L, d=16.0):
     return cyl_z(d/2, 0, L)
@@ -177,7 +207,7 @@ class SheetMetal:
     def __init__(self, pn, title, W, L, t=P.SM_T, flanges=(), holes=(), outline=None, qty=1, note=""):
         self.pn, self.title, self.W, self.L, self.t = pn, title, W, L, t
         self.flanges, self.holes, self.outline, self.qty, self.note = list(flanges), list(holes), outline, qty, note
-        self.R = P.SM_R if t >= 3 else 2.0
+        self.R = t if t >= 3 else 2.0              # inside bend radius = t (R = 3 for 3 mm, 4 for 4 mm, 6 for 6 mm)
         self.K = P.SM_K
         self.OSSB = self.R + t
         self.BA = math.pi/2*(self.R + self.K*t)
@@ -211,14 +241,17 @@ class SheetMetal:
             elif e == "-x": f = box(0, a, z0, t, b, z1)
             elif e == "+y": f = box(a, self.L - t, z0, b, self.L, z1)
             else: f = box(a, 0, z0, b, t, z1)
-            for (sv, zh, d) in fl.get("holes", []):
+            for hh_ in fl.get("holes", []):
+                sv, zh, d = hh_[:3]; sl = hh_[3] if len(hh_) > 3 else 0.0
                 zz = zh if up else t - zh
                 if e in ("+x", "-x"):
                     x0 = self.W - t - 1 if e == "+x" else -1
-                    f = f.cut(cq.Workplane("YZ").circle(d/2).extrude(t + 2).translate((x0, sv, zz)))
+                    prof = cq.Workplane("YZ").slot2D(d + sl, d, 90) if sl else cq.Workplane("YZ").circle(d/2)
+                    f = f.cut(prof.extrude(t + 2).translate((x0, sv, zz)))
                 else:
                     y0 = self.L - t - 1 if e == "+y" else -1
-                    f = f.cut(cq.Workplane("XZ").circle(d/2).extrude(-(t + 2)).translate((sv, y0, zz)))
+                    prof = cq.Workplane("XZ").slot2D(d + sl, d, 90) if sl else cq.Workplane("XZ").circle(d/2)
+                    f = f.cut(prof.extrude(-(t + 2)).translate((sv, y0, zz)))
             s = s.union(f)
         return s
 
@@ -250,13 +283,14 @@ class SheetMetal:
             cuts.append(self._hole_2d(h))
         for fl in self.flanges:
             e = fl["edge"]
-            for (sv, zh, d) in fl.get("holes", []):
+            for hh_ in fl.get("holes", []):
+                sv, zh, d = hh_[:3]; sl = hh_[3] if len(hh_) > 3 else 0.0
                 dist = BA + (zh - O)
-                if e == "+x": c = (self.W - O + dist, sv)
-                elif e == "-x": c = (O - dist, sv)
-                elif e == "+y": c = (sv, self.L - O + dist)
-                else: c = (sv, O - dist)
-                cuts.append(Point(c).buffer(d/2, 64))
+                if e == "+x": c = (self.W - O + dist, sv); ang = 0
+                elif e == "-x": c = (O - dist, sv); ang = 0
+                elif e == "+y": c = (sv, self.L - O + dist); ang = 90
+                else: c = (sv, O - dist); ang = 90
+                cuts.append(self._hole_2d(("slot", c[0], c[1], d + sl, d, ang)) if sl else Point(c).buffer(d/2, 64))
         if cuts:
             poly = poly.difference(unary_union(cuts))
         return poly, bends
@@ -281,7 +315,9 @@ class SheetMetal:
             if h[0] not in ("slot", "rect"): res.append(h)
         for fl in self.flanges:
             e = fl["edge"]
-            for (sv, zh, d) in fl.get("holes", []):
+            for hh_ in fl.get("holes", []):
+                sv, zh, d = hh_[:3]
+                if len(hh_) > 3 and hh_[3]: continue          # slots are dimensioned on the flat pattern, not in the hole table
                 dist = BA + (zh - O)
                 if e == "+x": res.append((self.W - O + dist, sv, d))
                 elif e == "-x": res.append((O - dist, sv, d))
@@ -315,3 +351,9 @@ class SheetMetal:
                      height=4, dxfattribs={"layer": "ANNOT"}).set_placement((minx, miny - 10))
         doc.saveas(path)
         return (maxx - minx, maxy - miny)
+
+
+def ru_holes(cx, cy, along="x", d=9.0):
+    """Two M8 clearance holes for one roller-unit clevis base centred at (cx, cy); 'along' = plate axis parallel to the travel."""
+    b = P.RU["bolt_dy"]
+    return [(cx - b, cy, d), (cx + b, cy, d)] if along == "x" else [(cx, cy - b, d), (cx, cy + b, d)]

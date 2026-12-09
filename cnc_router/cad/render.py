@@ -27,16 +27,20 @@ MAT = {
 }
 def material(pn, sa):
     p = pn[:2]
-    if pn in ("BP-01", "BP-02", "BP-04", "BP-09", "BP-10", "BP-11", "MC-01"): return "rail"
-    if pn in ("BP-03", "BP-05"): return "block"
+    if pn in ("BP-09", "BP-10", "BP-11", "MC-01"): return "rail"
+    if pn == "BP-24": return "block"
     if pn in ("BP-06", "BP-07"): return "motor"
     if pn in ("BP-16",): return "spindle"
     if pn in ("BP-17", "BP-15", "BP-20", "BP-21", "BP-13", "BP-14", "BP-12", "BP-23"): return "zinc"
     if pn == "BP-22": return "belt"
     if pn in ("BP-18", "BP-19", "BP-08"): return "zinc"
     if p == "HW": return "zinc"
-    if p == "FR" or p == "FB": return "gantry" if sa in (A.SA_GANTRY, A.SA_XCAR) else "frame"
-    if p == "SM": return "gantry" if pn in ("SM-04", "SM-12", "SM-14", "SM-08", "SM-05") else "sheet"
+    if pn in ("FR-14", "FR-13"): return "rail"                       # running tubes: bare steel, oiled
+    if p == "FR" or p == "FB": return "gantry" if sa in (A.SA_GANTRY, A.SA_XCAR) else ("sheet" if sa == A.SA_Z else "frame")
+    if p == "SM":
+        if pn in ("SM-01", "SM-04", "SM-08", "SM-12", "SM-14", "SM-17", "SM-07"): return "gantry"
+        if pn in ("SM-05", "SM-19", "SM-20", "SM-09", "SM-21"): return "sheet"
+        return "sheet"
     if p == "AL": return "alu"
     if p == "MD": return "mdf"
     if p == "PP": return "print2" if pn in ("PP-02", "PP-03", "PP-08") else "print"
@@ -169,11 +173,11 @@ def main():
     S = (2400, 1600)
     # 1-3 assembled
     p, _ = render(insts, "01_assembled_front_right.png", view=(1.0, -1.35, 0.75), size=S, zoom=1.0, floor=False, bg=STUDIO)
-    add("Complete machine", "Assembled, tool at bed centre. 1450 x 2700 bed, 40 x 40 x 2 steel frame, orange gantry, HGR35 rails, dual rack-and-pinion Y.", p)
+    add("Complete machine", "Rev B. Tool at bed centre. 1450 x 2700 bed, 40x40 frame with 100x50 RHS Y rails, 6 mm sheet-metal gantry sides on 6200-2RS roller units, dual rack-and-pinion Y.", p)
     p, _ = render(insts, "02_assembled_rear_left.png", view=(-1.0, 1.2, 0.8), size=S, zoom=1.0, floor=False, bg=STUDIO)
-    add("Complete machine - rear left", "X motor end, Y drives with 3:1 belt reduction under each gantry foot, drag-chain tray on the right.", p)
+    add("Complete machine - rear left", "X motor in a U-bracket welded to the right side plate; Y drives (4:1 belt) hang under each side box; drag-chain trays.", p)
     p, _ = render(insts, "03_assembled_front_low.png", view=(0.35, -1.0, 0.28), size=S, zoom=1.0, floor=False, bg=STUDIO)
-    add("Complete machine - front, low angle", "Twin-tube gantry beam, X carriage with Z axis and 65 mm spindle, dust shoe.", p)
+    add("Complete machine - front, low angle", "Twin 100x50 RHS beam, roller-box X carriage, RHS Z column with roller box, 65 mm spindle, dust shoe.", p)
     # 4 full exploded
     sa_lab = []
     for sa in (A.SA_FRAME, A.SA_BED, A.SA_GANTRY, A.SA_XCAR, A.SA_Z):
@@ -186,10 +190,10 @@ def main():
     add("Exploded view - complete machine", "Sub-assemblies lifted in build order: frame, bed, Y gantry, X carriage, Z axis.", p, [(t, x, y, True) for t, x, y in lab])
     # 5-9 sub-assemblies exploded with part labels
     for sa, fn, vw, ex, zm, txt in (
-            (A.SA_FRAME, "05_frame_exploded.png", (1.0, -1.3, 0.8), 0.6, 1.3, "Welded frame: side tubes, 9 cross members, 5 stringers, 19 legs with feet, stretchers and diagonals, rail seat bars, racks."),
-            (A.SA_GANTRY, "06_gantry_exploded.png", (1.0, -1.2, 0.75), 1.0, 1.3, "Twin-tube beam, X rails, X ball screw, feet with gusset boxes, Y drives (3:1 belt, own pinion shaft)."),
-            (A.SA_XCAR, "07_xcarriage_exploded.png", (1.0, -1.4, 0.6), 1.0, 1.35, "X carriage plate, Z columns, X blocks and ball-nut bracket."),
-            (A.SA_Z, "08_z_exploded.png", (-1.0, -1.3, 0.6), 1.0, 1.35, "Z plate on 4 HGW20 blocks, SFU1605 screw with BK12/BF12, NEMA 23, spindle clamp and dust shoe."),
+            (A.SA_FRAME, "05_frame_exploded.png", (1.0, -1.3, 0.8), 0.6, 1.3, "Welded frame: 40x40 side tubes with 100x50x3 RHS Y rail tubes on top, 9 cross members, 5 stringers, 19 legs, stretchers, diagonals, rack hangers + racks."),
+            (A.SA_GANTRY, "06_gantry_exploded.png", (1.0, -1.2, 0.75), 1.0, 1.3, "6 mm side plates + top/inner/end plates = side boxes on 10 roller units each; twin RHS beam; X ball screw; X motor U-bracket; Y drives (4:1)."),
+            (A.SA_XCAR, "07_xcarriage_exploded.png", (1.0, -1.4, 0.6), 1.0, 1.35, "Bolted box of four 6 mm plates around the beam, 16 roller units, ball-nut plate, X limit sensors."),
+            (A.SA_Z, "08_z_exploded.png", (-1.0, -1.3, 0.6), 1.0, 1.35, "Fixed RHS Z column on a 50x20 spine; moving 6 mm box on 12 roller units; SFU1605 + BK12/BF12, NEMA 23, spindle clamp, dust shoe."),
             (A.SA_BED, "09_bed_exploded.png", (1.0, -1.3, 1.0), 1.0, 1.35, "Vacuum plenum (MDF), spoilboard / bleeder (MDF), aluminium edge angles.")):
         its = [i for i in insts if i.sa == sa]
         p, lab = render(its, fn, view=vw, size=S, explode=ex, zoom=0.97, floor=False, bg=STUDIO, labels=pn_labels(its, ex))
@@ -198,20 +202,29 @@ def main():
         add(f"{sa} - assembled", txt, p)
     # close-ups: Y drive and Z/spindle
     ty = P.TRAVEL_Y / 2; foot_c = ty + P.FOOT_C_FROM_TOOL
-    near = [i for i in insts if abs(i.t[0] - P.PINION_X) < 420 and abs(i.t[1] - foot_c) < 450 and i.t[2] < 1000]
-    yd = [i for i in near if i.pn in ("SM-02", "SM-16", "SM-03", "BP-23", "MC-01", "BP-21", "BP-22", "BP-20", "BP-06", "PP-02", "BP-08", "PP-07", "HW-10", "SM-01", "FR-11", "BP-03", "BP-01", "BP-09", "FB-01", "FB-04", "FR-01", "FR-12", "SM-04")
-          and (i.pn not in ("BP-01", "BP-09", "FB-01", "FB-04", "FR-01") or i.t[0] < 0)]
+    near = [i for i in insts if abs(i.t[0] - P.PINION_X) < 420 and abs(i.t[1] - foot_c) < 450 and i.t[2] < 1010]
+    yd = [i for i in near if i.pn in ("SM-02", "SM-16", "SM-03", "BP-23", "MC-01", "BP-21", "BP-22", "BP-20", "BP-06", "PP-02", "BP-08", "PP-07", "HW-10",
+                                      "SM-01", "SM-04", "SM-08", "SM-12", "SM-17", "SM-18", "BP-24", "HW-12", "BP-09", "FB-04", "FR-01", "FR-14", "FB-02")
+          and i.t[0] < 0]
     p, _ = render(yd, "20_y_drive_closeup.png", view=(-1.0, -0.9, 0.35), size=S, zoom=1.0, floor=False, bg=STUDIO)
-    add("Close-up - left Y drive", "NEMA 32 -> 15T pulley -> 355-5M-15 belt -> 45T pulley -> Ø15 pinion shaft in 2 flange bearings -> helical pinion on the rack.", p)
-    ydx = [i for i in yd if i.pn in ("SM-02", "SM-16", "BP-23", "MC-01", "BP-21", "BP-22", "BP-20", "BP-06", "PP-02", "BP-08", "PP-07", "HW-10")]
+    add("Close-up - left side box and Y drive", "86HS78 -> 15T -> 425-5M-15 belt -> 60T -> Ø15 pinion shaft in 2 flange bearings -> helical pinion on the rack. Side box rolls on 10 roller units.", p)
+    ydx = [i for i in yd if i.pn in ("SM-02", "SM-03", "SM-16", "BP-23", "MC-01", "BP-21", "BP-22", "BP-20", "BP-06", "PP-02", "BP-08", "PP-07", "HW-10")]
     p, lab = render(ydx, "21_y_drive_exploded.png", view=(-1.0, -0.9, 0.35), size=S, explode=0.6, zoom=1.0, floor=False, bg=STUDIO, labels=pn_labels(ydx, 0.6))
-    add("Exploded - left Y drive (3:1 reduction)", "Upper plate SM-02 carries bearing 1; lower plate SM-16 carries bearing 2 and the motor (slotted for belt tension).", p, [(t, x, y, False) for t, x, y in lab])
+    add("Exploded - left Y drive (4:1 reduction)", "Shelf SM-02 (leg bolted to the side plate) carries bearing 1 and the pinion; lower plate SM-16 carries bearing 2 and the motor (slotted for belt tension).", p, [(t, x, y, False) for t, x, y in lab])
+    # roller unit and rail section
+    ru = [i for i in insts if i.tag == "RU" and i.sa == A.SA_GANTRY and abs(i.t[1] - (foot_c - P.RU_STATION_Y)) < 60 and i.t[0] < 0]
+    sec = ru + [i for i in insts if i.pn in ("FR-14", "FR-01", "FB-04", "BP-09", "SM-01", "SM-04", "SM-08", "SM-17") and i.t[0] < 0 and (i.pn not in ("FR-14", "FR-01", "FB-04", "BP-09") or True)]
+    one = A.roller((0, 0, 0), (0, 0, 1), (1, 0, 0), "RU")
+    for i in one:                       # explode along the axle so the stack order is visible
+        i.ex = np.zeros(3) if i.pn == "SM-18" else np.array([0.0, (110.0 if i.pn == "HW-12" else (-45.0 if i.t[1] < 0 else 45.0)), -35.0])
+    p, lab = render(one, "23_roller_unit_exploded.png", view=(1.0, -0.7, -0.45), size=S, explode=1.0, zoom=0.9, floor=False, bg=STUDIO, labels=pn_labels(one, 1.0))
+    add("Roller unit (48 used on X, Y and Z)", "SM-18 4 mm clevis + 2x 6200-2RS (10x30x9) on an M10 button-head axle in slots: push onto the tube, tighten = preload. Base: 2x M8 to the carrier plate.", p, [(t, x, y, False) for t, x, y in lab])
     zz = [i for i in insts if i.sa in (A.SA_Z, A.SA_XCAR)]
     p, _ = render(zz, "22_z_spindle_closeup.png", view=(0.9, -1.2, 0.45), size=S, zoom=1.0, floor=False, bg=STUDIO)
-    add("Close-up - X carriage, Z axis and spindle", "Z on HGR20 rails, SFU1605 + NEMA 23, 65 mm spindle in cast clamp, printed dust shoe.", p)
+    add("Close-up - X carriage, Z axis and spindle", "Z roller box on the fixed RHS column, SFU1605 + NEMA 23 on the column top, 65 mm spindle in cast clamp, printed dust shoe.", p)
     # ---- PDF
-    leg = [("Frame (painted steel)", "frame"), ("Gantry weldments", "gantry"), ("Sheet-metal brackets", "sheet"), ("Rails, screws, racks", "rail"),
-           ("Linear blocks", "block"), ("Motors", "motor"), ("Aluminium", "alu"), ("MDF bed", "mdf"), ("3D-printed", "print"), ("Bought steel parts", "zinc")]
+    leg = [("Frame (painted steel)", "frame"), ("Gantry weldments", "gantry"), ("Carriage / brackets", "sheet"), ("Running tubes, screws, racks", "rail"),
+           ("6200-2RS bearings", "block"), ("Motors", "motor"), ("Aluminium", "alu"), ("MDF bed", "mdf"), ("3D-printed", "print"), ("Bought steel parts", "zinc")]
     with PdfPages(os.path.join(OUT, "CNC_3D_renders.pdf")) as pdf:
         # cover
         for k, (title, sub, img, labels, legend) in enumerate(pages, 1):

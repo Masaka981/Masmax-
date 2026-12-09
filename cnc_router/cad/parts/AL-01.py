@@ -5,10 +5,12 @@ import params as P
 import lib
 DIAG_SIDE = math.hypot(P.STATIONS_Y[1]-P.STATIONS_Y[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
 ANG_SIDE = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.STATIONS_Y[1]-P.STATIONS_Y[0]))
-DIAG_END = math.hypot(P.X_MID-P.YRAIL_X, P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
-ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.YRAIL_X))
+DIAG_END = math.hypot(P.X_MID-P.LEG_ROWS_X[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
+ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.LEG_ROWS_X[0]))
+STIFF_L = math.hypot(P.GS_HALF-P.GS_TOP_HALF, P.GS_PLATE_TOP-P.GS_KNEE_Z)
 PART = dict(pn="AL-01", name="Spoilboard edge frame, long side (in routed rebate)", material="Al 6063 angle 38.1x38.1x2.5", size=f"1.5x1.5x0.1in L={P.BED_Y-2*(P.AL_LEG-P.AL_T):.1f}", qty=2, source="Fabricate",
             subassy="SA-5 Spoilboard & vacuum table", kind="angle", length=P.BED_Y-2*(P.AL_LEG-P.AL_T))
+if PART["kind"] == "rhs": PART["kind"] = "tube"
 
 def make():
     return lib.angle_x(P.BED_Y-2*(P.AL_LEG-P.AL_T))
