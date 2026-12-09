@@ -1,9 +1,14 @@
-# DIY 4 x 8 ft CNC router, Rev B: RHS 100x50 roller guides, sheet-metal gantry, 86HS78 motors
+# DIY 4 x 8 ft CNC router, Rev C: RHS 100x50 roller guides, bolted Alucobond (ACP) gantry, 86HS78 motors
 
-A gantry CNC router for full 1220 x 2440 sheets of MDF and plywood up to 18 mm, designed to be built in Dar es Salaam from local steel, a laser/press-brake shop, a lathe for one shaft, and imported drive parts.
+> **Rev C = stage-1 build in 4 mm Alucobond (ACP), no welding on the gantry, X carriage or Z box.** This was your choice, made knowing the trade-off.
+> The calculations confirm it: **not recommended for accurate work.** Tool deflection at the 240 N full-slot force is X 1.48 / Y 0.51 / Z 0.82 mm. Rev B (welded 6 mm steel) was 0.17 / 0.17 / 0.30 mm.
+> Run the machine with light cuts (lateral force ≤ 40 N, calc §8.4), expect **±0.5-1 mm** on parts, and re-check the roller preload after 2 / 10 / 50 h.
+> **Cheapest big upgrade:** cut only the 4 X-carriage plates (SM-05, SM-19, 2x SM-20) from 6 mm steel, using the same DXF and bolts. Deflection drops to X 0.51 / Y 0.28 / Z 0.44 mm (calc §5). Rev B (all steel) stays in the git history as stage 2.
+
+A gantry CNC router for full 1220 x 2440 sheets of MDF and plywood up to 18 mm, designed to be built in Dar es Salaam from local steel, Alucobond-type panel cut on a sign-shop router, a lathe for one shaft and the sleeves, and imported drive parts.
 Everything is generated from one parametric CAD model (`cad/params.py`), so the calculations, CAD, drawings, DXF, BOM and cut list agree with each other.
 
-## Key numbers (Rev B)
+## Key numbers (Rev C)
 
 | Item | Value |
 |---|---|
@@ -13,14 +18,27 @@ Everything is generated from one parametric CAD model (`cad/params.py`), so the 
 | Frame | S235 SHS 40 x 40 x 2, 19 legs, 9 cross members, 5 stringers (as Rev A) |
 | Linear guides | **RHS 100 x 50 x 3 ("4 x 2 in") tube as the track** on all axes; 48 roller units, each = 4 mm sheet clevis SM-18 + **2 x 6200-2RS** + M10 axle |
 | Y axis | 2 rail tubes FR-14 bolted and shimmed on the side tubes; 10 roller units per side box; dual helical rack m2, **4:1 HTD 5M belt** (15T/60T, 425-5M-15), one 86HS78 per side. Thrust 611 N per side at 5 m/min vs 277 N worst demand (SF 2.2) |
-| Gantry | **sheet-metal side boxes** (6 mm laser-cut plate: A-shaped side plate, top/inner plates, web, end plates) carrying the beam, X motor and Y drive; beam = 2 x RHS 100x50x3 |
-| X axis | 16 roller units in a 6 mm plate box around the beam; SFU1610 BK12/BF12; 86HS78 on a U-bracket **welded to the side plate** (does not hang on the screw). Max 4.9 m/min |
-| Z axis | fixed RHS column bolted to the carriage through a 50 x 20 spine; 6 mm box on 12 roller units; SFU1605, NEMA 23 |
+| Gantry (Rev C) | **bolted ACP side boxes**: doubled ACP (2 x 4 mm, bonded) A-shaped side plate SM-01 and top plate SM-04; ACP 4 mm web and end plates; steel inner plate SM-08 and anti-lift angle SM-17; steel corner/edge angles AN-01/AN-04. Beam = 2 x RHS 100x50x3, **bolted** through clips AN-05 and steel backing plates SM-23 |
+| X axis | 16 roller units in a doubled-ACP box (steel angles AN-02) around the beam; SFU1610 BK12/BF12; 86HS78 on a U-bracket welded to the steel backing plate SM-23 (does not hang on the screw). Max 4.9 m/min |
+| Z axis | fixed RHS column bolted to the carriage through a 65 x 20 spine; doubled-ACP box (SM-09, 2x SM-21, 2x SM-24, angles AN-03) on 12 roller units; SFU1605, NEMA 23 |
+| ACP details | FR core, 0.5 mm skins; **steel sleeve HW-14 in every hole**; steel backing pad FB-07 (40x6x90) behind each of the 36 roller units on ACP; reduced bolt torques (assembly.md §0) |
 | Motors X, Y1, Y2 | customer's **86HS78-4204A14-B35-09**: 86 mm square, 78 mm body, 69.6 bolt square, 73 pilot, Ø14 shaft with 5 mm key, 35 mm long, 4.2 A |
-| Tool-tip deflection at 240 N peak | X 0.17, Y 0.17, Z 0.30 mm (calc §5) |
+| Tool-tip deflection at 240 N peak | **X 1.48, Y 0.51, Z 0.82 mm** (Rev B steel: 0.17 / 0.17 / 0.30; calc §5) → light cuts, ≤ 40 N lateral (calc §8.4) |
 | Roller units | max contact pressure on the tube 318 MPa (first-yield limit 392); bearing static SF ≥ 7 |
-| Moving masses | gantry 141 kg, X carriage + Z 46 kg, Z box 15.6 kg; machine ≈ 530 kg |
+| Moving masses | gantry 126 kg, X carriage + Z 39 kg, Z box 12.7 kg; machine ≈ 517 kg |
 | Electrical | 4 drivers at 4.2 A, PSU 48 V 800 W, LinuxCNC + Mesa 7i96S |
+
+## Rev C changes (stage 1: Alucobond 4 mm instead of welded sheet metal)
+
+| # | Change | Why |
+|---|---|---|
+| C1 | Box panels in **ACP**: doubled 2 x 4 mm bonded where roller units mount (SM-01, 04, 05, 09, 19, 20, 21, 24), single 4 mm for SM-12 and SM-14 | your fabrication: ACP cannot be welded. Doubling makes the wall about 3.5x stiffer than one sheet (calc §5.0) |
+| C2 | **Every welded joint is now bolted**: steel corner angles AN-01/02/03, edge angles AN-04, beam clips AN-05 + backing plates SM-23; SM-20 flat (no bends); SM-21 rear flange is now a separate plate SM-24 | no welding on ACP |
+| C3 | Steel **backing pad FB-07** behind every roller unit on ACP, and a **steel sleeve HW-14** in every hole | spreads the bearing load into the skins; stops the core creeping under the bolt clamp |
+| C4 | SM-08 inner plate and SM-17 anti-lift angle stay **6 mm steel** | no room for a pad at the bed edge; SM-17 shares the M10 leg bolts (steel-ACP-steel sandwich) |
+| C5 | Z spine 50 → **65 x 20**; web SM-14 moved to x -162; Y-drive leg top 790 → 782 | clearance for the pads |
+| C6 | X motor bracket SM-07 welded to the **steel** backing plate SM-23, not to the side plate | steel-to-steel weld only |
+| C7 | Calculations add the ACP wall flex in series with each roller unit, plus skin, bolt-bearing, core-crush and thermal checks | honest stiffness figures; see the summary table in calc §11 |
 
 ## Rev B changes (from your reference photos and notes)
 
@@ -45,7 +63,7 @@ Everything is generated from one parametric CAD model (`cad/params.py`), so the 
 6. **Belt rating** (HTD 5M 15 mm on 15T): check the supplier table. Belt load on the motor shaft is ≈ 190 N vs ≈ 220 N typical.
 7. **X feed is limited to 4.9 m/min** by the screw critical speed. Use ≤ 0.12 mm/tooth, or replace BF12 with a second BK12 (7.2 m/min).
 8. **Z back-drive:** the 15.6 kg Z box can creep down with the drivers off. Keep the drivers enabled, or use a NEMA 23 with a brake.
-9. **Weld distortion** of the 6 mm boxes: use a jig and stitch welding. Slotted holes and shims take up what is left.
+9. **Rev C ACP structure:** not recommended for accuracy (see the top of this file). Several values are assumed and must be checked: ACP grade (FR core, 0.5 mm skins, E 70 GPa), the bond efficiency of the doubled panels (70 %), the plate load-spreading widths, and the bedding-in of the bolted joints (calc §5.0, §8). Measure a test square and circle before relying on the machine.
 10. **Assembly order:** bolt the Z spine to SM-05 before closing the carriage box around the beam.
 11. Vacuum hold-down (≈ 6 kPa) and costs (blank in BOM.csv) are as in Rev A. CAD is CadQuery; STEP opens in FreeCAD.
 
@@ -53,18 +71,18 @@ Everything is generated from one parametric CAD model (`cad/params.py`), so the 
 
 | Path | What |
 |---|---|
-| `calculations.md` | Rev B checks: CAD masses and CG, roller-unit stiffness, roller loads per axis, 6200 life and static SF, contact stress on the tube, axle, members, tool-tip deflection budget, tube straightness, drives (86HS78, 4:1 Y, X critical speed, Z), sheet metal, PSU, flags. Rev A in `calc/archive/` |
-| `BOM.csv` | 103 lines: item, part number, description, material, size, qty, unit cost (blank), supplier type, make/buy/print, sub-assembly |
+| `calculations.md` | Rev C checks: CAD masses and CG, roller-unit stiffness, roller loads per axis, 6200 life and static SF, contact stress on the tube, axle, members, **ACP wall stiffness (§5.0)**, tool-tip deflection budget with a steel-carriage option, tube straightness, drives (86HS78, 4:1 Y, X critical speed, Z), steel parts and **ACP panels / bolted joints / fabrication rules / operating limits (§8)**, PSU, flags. Rev A in `calc/archive/` |
+| `BOM.csv` | 115 lines: item, part number, description, material, size, qty, unit cost (blank), supplier type, make/buy/print, sub-assembly |
 | `cut_list.csv` | every tube / flat bar / angle cut + 6 m stock bar count |
 | `assembly.md` | build sequence, torque table, squareness and alignment checks, commissioning (steps/mm) |
-| `drawings/CNC_drawing_set.pdf` | complete set, 45 sheets incl. CNC-08 roller unit (also one PDF per sheet in `drawings/pdf/`, previews in `drawings/png/`) |
+| `drawings/CNC_drawing_set.pdf` | complete set, 48 sheets incl. CNC-08 roller unit (also one PDF per sheet in `drawings/pdf/`, previews in `drawings/png/`) |
 | `drawings/verification.md` | drawn dimensions vs model/params, balloons vs BOM, quantities, sheet index |
 | `cad/params.py` | single parameter file; `cad/parts/*.py` one file per part; `cad/assembly.py` top-level assembly (+ `--check` interference) |
 | `cad/step/` | STEP: full assembly, 5 sub-assemblies, and every part in `cad/step/parts/` |
-| `sheet_metal/` | DXF flat pattern per SM part (layers CUT / BEND / ANNOT, K = 0.38, R = t) + hole tables (CSV) |
+| `sheet_metal/` | DXF per SM part (layers CUT / BEND / ANNOT) + hole tables (CSV). ACP parts (SM-01, 04, 05, 09, 12, 14, 19, 20, 21, 24) are flat router profiles; doubled parts are cut twice. Steel parts: K = 0.38, R = t |
 | `printed_parts/` | STL per printed part + `print_settings.md` (all printed parts are non-structural) |
-
-| `renders/CNC_3D_renders.pdf` | 18-page book of coloured shaded 3D views: assembled machine, exploded machine, each sub-assembly assembled + exploded, Y drive, Z/spindle, roller unit |
+| `renders/CNC_animation.mp4` | video: exploded → assembled → Y, X, Z motion → simulated cut |
+| `renders/CNC_3D_renders.pdf` | 18-page book of coloured shaded 3D views: assembled machine, exploded machine, each sub-assembly assembled + exploded, Y drive, Z/spindle, roller unit (Rev C: ACP panels silver, steel angles orange, backing pads bright) |
 
 Regenerate everything (from `cnc_router/`): `cd cad && python3 gen_stock_parts.py && python3 bom.py && python3 export_all.py && cd .. && python3 calc/revb_calcs.py && python3 drawings/make_drawings.py && cd cad && xvfb-run -a python3 render.py` (CadQuery 2.x, ezdxf, shapely, matplotlib, VTK).
 
@@ -98,22 +116,25 @@ Regenerate everything (from `cnc_router/`): `cd cad && python3 gen_stock_parts.p
 | 24 | CNC-SM-14 | SM-14 Side-box web | A3 |
 | 25 | CNC-SM-15 | SM-15 X limit target | A3 |
 | 26 | CNC-SM-16 | SM-16 Y drive lower plate | A3 |
-| 27 | CNC-SM-17 | SM-17 Anti-lift strip | A3 |
+| 27 | CNC-SM-17 | SM-17 Anti-lift angle | A3 |
 | 28 | CNC-SM-18 | SM-18 Roller clevis | A3 |
 | 29 | CNC-SM-19 | SM-19 X carriage rear plate | A3 |
 | 30 | CNC-SM-20 | SM-20 X carriage top/bottom plate | A3 |
 | 31 | CNC-SM-21 | SM-21 Z box side plate | A3 |
-| 32 | CNC-PP-01 | PP-01 Dust shoe | A3 |
-| 33 | CNC-PP-02 | PP-02 NEMA 34 (86HS78) rear cover | A3 |
-| 34 | CNC-PP-03 | PP-03 NEMA 23 rear cover | A3 |
-| 35 | CNC-PP-04 | PP-04 Y limit-switch post | A3 |
-| 36 | CNC-PP-05 | PP-05 Tube cable clip | A3 |
-| 37 | CNC-PP-06 | PP-06 Drag-chain end adapter | A3 |
-| 38 | CNC-PP-07 | PP-07 Pinion guard | A3 |
-| 39 | CNC-PP-08 | PP-08 Travel-end bumper | A3 |
-| 40 | CNC-PP-09 | PP-09 Electronics standoff | A3 |
-| 41 | CNC-D-FB-02 | Machined stock details: FB-02, FB-03, FB-04, FB-05, FB-06 | A3 |
-| 42 | CNC-D-FR-14 | Machined stock details: FR-14, FR-10, FR-13, MC-01 | A3 |
-| 43 | CNC-D-AL-01 | Machined stock details: AL-01, AL-02, AL-04, AL-05 | A3 |
-| 44 | CNC-99 | Parts list (bill of materials) | A2 |
-| 45 | CNC-99-2 | Parts list (bill of materials) - continued | A2 |
+| 32 | CNC-SM-23 | SM-23 Beam-end backing plate | A3 |
+| 33 | CNC-SM-24 | SM-24 Z box rear plate | A3 |
+| 34 | CNC-PP-01 | PP-01 Dust shoe | A3 |
+| 35 | CNC-PP-02 | PP-02 NEMA 34 (86HS78) rear cover | A3 |
+| 36 | CNC-PP-03 | PP-03 NEMA 23 rear cover | A3 |
+| 37 | CNC-PP-04 | PP-04 Y limit-switch post | A3 |
+| 38 | CNC-PP-05 | PP-05 Tube cable clip | A3 |
+| 39 | CNC-PP-06 | PP-06 Drag-chain end adapter | A3 |
+| 40 | CNC-PP-07 | PP-07 Pinion guard | A3 |
+| 41 | CNC-PP-08 | PP-08 Travel-end bumper | A3 |
+| 42 | CNC-PP-09 | PP-09 Electronics standoff | A3 |
+| 43 | CNC-D-FB-03 | Machined stock details: FB-03, FB-04, FB-05, FB-06, FB-07 | A3 |
+| 44 | CNC-D-AN-01 | Machined stock details: AN-01, AN-02, AN-03, AN-04, AN-05 | A3 |
+| 45 | CNC-D-FR-14 | Machined stock details: FR-14, FR-10, FR-13, MC-01 | A3 |
+| 46 | CNC-D-AL-01 | Machined stock details: AL-01, AL-02, AL-04, AL-05 | A3 |
+| 47 | CNC-99 | Parts list (bill of materials) | A2 |
+| 48 | CNC-99-2 | Parts list (bill of materials) - continued | A2 |

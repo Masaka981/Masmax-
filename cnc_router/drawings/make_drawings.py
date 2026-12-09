@@ -203,7 +203,7 @@ def sheet_GA(n, N, pdf):
             "Machine datum: X0/Y0 = front-left corner of spoilboard, Z0 = floor.", 6)
     # balloons on top + front views: top-level part of each sub-assembly visible from above
     tgt = balloon_targets(INSTS, "top", only={"FR-14", "FR-02", "FR-03", "FB-04", "PP-04", "MD-02", "AL-01", "AL-02",
-                                             "FR-10", "SM-04", "SM-07", "PP-02", "SM-20", "AL-05", "PP-03", "AL-04", "SM-12", "SM-10", "FB-02"})
+                                             "FR-10", "SM-04", "SM-07", "PP-02", "SM-20", "AL-05", "PP-03", "AL-04", "SM-12", "SM-10", "SM-23"})
     b = bounds(vT); r0 = TT((b[0], b[1])); r1 = TT((b[2], b[3]))
     place_balloons(sh, tgt, TT, (r0[0] - 14, r0[1] - 6, r1[0] + 14, r1[1] + 6))
     tgt = balloon_targets(INSTS, "front", only={"FR-04", "FR-05", "SM-13", "BP-18", "FR-08", "BP-16", "PP-01", "SM-01", "BP-06", "SM-02",
@@ -325,7 +325,7 @@ def dims_gantry(sh, T, its):
     sc = [it for it in its if it.pn == "BP-10"][0].shape().BoundingBox()
     mdim(sh, TT, "top", (sc.xmin, sc.ymin, 0), (sc.xmax, sc.ymin, 0), -12, "X screw length", P.X_SCREW_L)
     mt = [it for it in its if it.pn == "SM-07"][0].shape().BoundingBox()
-    mdim(sh, TT, "top", (P.BED_X - P.GS_OUT_OUT, mt.ymax, 0), (mt.xmax, mt.ymax, 0), 10, "X motor bracket depth", P.X_MOTOR_BRACKET_D)
+    mdim(sh, TT, "top", (P.X_PLATE_OUT, mt.ymax, 0), (mt.xmax, mt.ymax, 0), 10, "X motor bracket depth (from SM-23)", P.X_MOTOR_BRACKET_D)
 
 def dims_xcar(sh, T, its):
     TF, TT, TL = T["front"], T["top"], T["left"]
@@ -342,7 +342,7 @@ def dims_xcar(sh, T, its):
 def dims_z(sh, T, its):
     TF, TT, TL = T["front"], T["top"], T["left"]
     pl = [it for it in its if it.pn == "SM-09"][0].shape().BoundingBox()
-    mdim(sh, TF, "front", (pl.xmin, 0, pl.zmin), (pl.xmax, 0, pl.zmin), -10, "Z box width", 2 * (P.ZB_SIDE + P.SM_T_HEAVY))
+    mdim(sh, TF, "front", (pl.xmin, 0, pl.zmin), (pl.xmax, 0, pl.zmin), -10, "Z box width", 2 * (P.ZB_SIDE + P.ZB_T))
     mdim(sh, TF, "front", (pl.xmax, 0, pl.zmin), (pl.xmax, 0, pl.zmax), 10, "Z box height", P.ZB_H, horiz=False)
     tb = [it for it in its if it.pn == "FR-13"][0].shape().BoundingBox()
     mdim(sh, TL, "left", (0, tb.ymin, tb.zmin), (0, tb.ymin, tb.zmax), -12, "Z column length", P.ZT_L, horiz=False)
@@ -443,6 +443,9 @@ def sheet_roller_unit(n, N, pdf):
             "roll over the full travel: no tight spots, no free-running bearing.\n\n"
             "Y top rollers carry gravity (no preload). Anti-lift rollers under the\n"
             "rail tube: 0.02-0.05 mm clearance (feeler gauge).\n"
+            "\nREV C (ACP walls): base bolts 2x M8x35 through clevis - doubled ACP\n"
+            "(steel sleeve HW-14 in each hole) - steel pad FB-07 40x6x90 - nyloc, 18 Nm.\n"
+            "Re-check preload after 2 h, 10 h and 50 h (joints bed in).\n"
             f"Bearings 6200-2RS normal clearance (CN, not C3). {P.RU_N} units + 4 spare.", 5.2)
     save(sh, pdf)
 
@@ -664,18 +667,18 @@ sh_of_sa = {A.SA_GANTRY: "CNC-03", A.SA_XCAR: "CNC-04", A.SA_Z: "CNC-05", A.SA_B
 def main():
     t0 = time.time()
     sm = sorted(p for p in REG.modules() if p.startswith("SM-")); pp = sorted(p for p in REG.modules() if p.startswith("PP-"))
-    stock_groups = [["FB-02", "FB-03", "FB-04", "FB-05", "FB-06"], ["FR-14", "FR-10", "FR-13", "MC-01"], ["AL-01", "AL-02", "AL-04", "AL-05"]]
+    stock_groups = [["FB-03", "FB-04", "FB-05", "FB-06", "FB-07"], ["AN-01", "AN-02", "AN-03", "AN-04", "AN-05"], ["FR-14", "FR-10", "FR-13", "MC-01"], ["AL-01", "AL-02", "AL-04", "AL-05"]]
     plan = [lambda n, N, p: sheet_GA(n, N, p), sheet_exploded_full, sheet_exploded_sa,
             lambda n, N, p: sa_sheet(n, N, p, A.SA_GANTRY, "CNC-03", "Sub-assembly SA-2: Y gantry", ("front", "top", "left"), "iso", dims_gantry,
                                      f"Y drive: {P.Y_RATIO:.0f}:1 HTD 5M (15T/60T, belt {P.Y_BELT_L:.0f}-5M-15, C = {P.Y_BELT_C:.1f} ±5 slot); pinion shaft MC-01 in two BP-23 bearings, SM-02/SM-16 joined by 4 spacers HW-10.\n"
-                                     "Side boxes: 6 mm plates SM-01/04/08/12/14 + FB-02 edge flanges, welded in a jig; 10 roller units per side (4 top, 2 inner, 2 outer, 2 anti-lift on SM-17).\n"
-                                     "Twin beam FR-10 (2x RHS 100x50x3) welded between the side plates: tack both ends with the X running faces against a straight edge, then stitch.\n"
-                                     "X motor: U-bracket SM-07 welded to the right side plate (motor carried by the structure). Gantry square: both pinions engaged with the gantry on both front bumpers."),
+                                     "REV C (ACP, NO WELDING): side plate SM-01 + top plate SM-04 = doubled ACP 2x4 bonded; SM-12/SM-14 ACP 4; SM-08 + SM-17 steel; corner angles AN-01, edge angles AN-04;\n"
+                                     "steel pad FB-07 behind each roller unit on ACP; steel sleeve HW-14 in EVERY ACP hole. Twin beam FR-10 bolted: clips AN-05 + backing plate SM-23 (match-drill on a flat table).\n"
+                                     "X motor: U-bracket SM-07 welded to the right backing plate SM-23 (steel-steel, before assembly). Gantry square: both pinions engaged with the gantry on both front bumpers."),
             lambda n, N, p: sa_sheet(n, N, p, A.SA_XCAR, "CNC-04", "Sub-assembly SA-3: X carriage", ("front", "top", "left"), "iso", dims_xcar,
-                                     "Carriage box: SM-05 front, SM-19 rear, 2x SM-20 top/bottom, bolted around the beam; 16 roller units (4 per face, stations ±65).\n"
+                                     "Carriage box (Rev C): SM-05 front, SM-19 rear, 2x SM-20 top/bottom, doubled ACP, joined by 4 steel angles AN-02; 16 roller units with pads FB-07 (stations ±65). SM-20 length 176 +0/-0.3 sets the preload gap.\n"
                                      "ORDER: bolt the Z spine FB-03 (with FR-13 welded on) to SM-05 BEFORE closing the box around the beam. Preload per CNC-08."),
             lambda n, N, p: sa_sheet(n, N, p, A.SA_Z, "CNC-05", "Sub-assembly SA-4: Z axis", ("front", "top", "left"), "iso2", dims_z,
-                                     f"Z travel {P.TRAVEL_Z:.0f}. Fixed column FR-13 (RHS 100x50x3) + spine FB-03; moving box SM-09 + 2x SM-21 on 12 roller units. SFU1605 in BK12/BF12, NEMA 23 on shelf SM-10.\n"
+                                     f"Z travel {P.TRAVEL_Z:.0f}. Fixed column FR-13 (RHS 100x50x3) + spine FB-03; moving box (doubled ACP) SM-09 + 2x SM-21 + 2x SM-24, steel angles AN-03, on 12 roller units. SFU1605 in BK12/BF12, NEMA 23 on shelf SM-10.\n"
                                      "Tram spindle to bed: ≤ 0.05 mm over Ø150 sweep; shim the clamp BP-17 on SM-09. Keep drivers enabled when idle (Z back-drive, see calculations 7.4)."),
             lambda n, N, p: sa_sheet(n, N, p, A.SA_BED, "CNC-06", "Sub-assembly SA-5: spoilboard and vacuum table", ("front", "top", "left"), "iso", dims_bed,
                                      "Two layers 18 mm MDF on 5 stringers FR-03. Al angle AL-01/AL-02 edge frame in routed rebate.", extra=bed_extra),

@@ -1,4 +1,8 @@
-# Assembly instructions: DIY 4x8 CNC router, Rev B (tube-and-roller guides, sheet-metal gantry)
+# Assembly instructions: DIY 4x8 CNC router, Rev C (tube-and-roller guides, bolted Alucobond (ACP) boxes, no welding on the gantry)
+
+> **Rev C is a stage-1 build.** The gantry side boxes, the X carriage and the Z box are made from 4 mm Alucobond-type panel (ACP), bolted together with steel angles. ACP cannot be welded.
+> It works, but it is **not recommended for accurate work**: the walls are 3-5x softer than the Rev B 6 mm steel. Expect **±0.5-1 mm** on parts, light cuts only (calc §8.4), and preload that needs re-checking.
+> The cheapest big improvement is to cut only the four X-carriage plates (SM-05, SM-19, 2x SM-20) from 6 mm steel, using the same DXF (calc §5).
 
 Read these together with the drawings:
 - **CNC-02-1/-2**: exploded views. Balloon numbers are BOM item numbers.
@@ -12,7 +16,9 @@ Part numbers such as (FR-14) are the numbers used in BOM.csv. Calculation refere
 ## 0. Tools, consumables, torque table
 
 **Tools:**
-- Welder. Use MIG or stick: low current on the 2 mm frame tube, normal on 6 mm plate.
+- Welder (MIG or stick): **only for the steel base frame and a few steel-to-steel parts** (§5.0). Never weld near ACP.
+- CNC router or a sign-shop ACP router with a 6 mm up-cut bit (ACP panels from the DXF in `sheet_metal/`). The panel parts are flat: no folding.
+- Lathe or a cut-off saw with a stop, for the steel sleeves HW-14 (cut to panel thickness - 0.1 mm).
 - Angle grinder with flap discs.
 - Drill press.
 - M5, M6, M8 and M10 taps.
@@ -28,10 +34,14 @@ Part numbers such as (FR-14) are the numbers used in BOM.csv. Calculation refere
 | Joint | Fastener | Torque (Nm) | Notes |
 |---|---|---|---|
 | Roller axle HW-12 (ISO 7380 M10 10.9 + nyloc) | M10 | **25** | clamps the bearing inner rings; more crushes the 4 mm clevis |
-| Roller clevis SM-18 to the carrier plates | M8 8.8 + washer + nyloc | 22 | 2 per unit; slots allow ±2 mm before final tightening |
+| Roller clevis SM-18 to a steel plate (SM-08, SM-17) | M8x20 8.8 + washer + nyloc | 22 | 2 per unit; slots allow ±2 mm before final tightening |
+| Roller clevis SM-18 through doubled ACP + pad FB-07 | M8x35 8.8, sleeve HW-14 in the panel | **18** | clevis - ACP (sleeved) - pad - nyloc |
+| Corner / edge angles AN-01..04 through ACP | M6x25 8.8, sleeve, 2 washers 6x18 | **8** | |
+| Beam clips AN-05: through the tube / through SM-01 + SM-23 | M8x120 / M8x30 8.8, sleeve in SM-01 | 22 / **18** | match-drilled |
+| Clip angles HW-15 (SM-12, SM-14) | M5x16 + sleeve | 4 | |
 | FR-14 Y rail tube to FR-01 (through both tubes) | M8 8.8 | 20 | after string-lining and shimming |
 | Z spine FB-03 to SM-05 | M10 8.8 (tapped 25 deep in FB-03) | 40 | 4 bolts, blue threadlocker |
-| X carriage box plates SM-05/SM-19/SM-20 | M8 8.8 | 22 | |
+| X carriage box: plates to AN-02 (ACP, sleeved) | M6x25 8.8 | 8 | |
 | 86HS78 motor flange | M5 8.8 | 5 | |
 | NEMA 23 flange | M5 | 4 | |
 | BK12 / BF12 | M5 / M6 8.8 | 6 / 10 | after alignment |
@@ -44,6 +54,8 @@ Part numbers such as (FR-14) are the numbers used in BOM.csv. Calculation refere
 | Spindle clamp BP-17 | M6 | 10 (clamp screw), 12 (mount) | |
 | ER11 collet nut | | 20-24 | use two spanners |
 | Levelling-foot lock nut | M12 | 40 | after levelling |
+
+**ACP rules (every ACP part):** FR (mineral) core, 0.5 mm skins. A **steel sleeve HW-14 in every hole**, 0.1 mm shorter than the panel, so the bolt clamps steel on steel and the core is not crushed. Drill the ACP to the sleeve OD + 0.2. Never tighten a bolt in ACP without its sleeve. Use the lower torques in the table, nyloc nuts and blue thread locker.
 
 ## 1. Frame weldment SA-1 (drawing CNC-07)
 
@@ -96,14 +108,22 @@ Unchanged from Rev A:
 
 ## 5. Y gantry SA-2 (CNC-03)
 
-1. **Side boxes**, one per side, 6 mm laser-cut plate. Tack them in a jig on a flat table: the outer side plate SM-01, top plate SM-04, inner plate SM-08, end plates SM-12 and web SM-14. Then fit the edge stiffeners FB-02 (30x8) inside the sloped edges of SM-01.
-   - Check that the roller mounting faces are square and flat to **≤ 0.2 mm** before you weld.
-   - Weld with short alternating runs.
-   - The box must sit square: the inner faces of SM-01 and SM-08 must be parallel within 0.2 mm, and SM-04 must be at 90° to both.
-2. **Beam.** Put the two side boxes on the Y rail tubes, held on temporary blocks at the correct height. Fit the two beam tubes FR-10 (RHS 100x50x3, 1826 mm, lying flat) between the side plates, at z 950 and 1150 (pitch 200).
-   - Clamp a straight-edge along the X running faces (top of the upper tube, front faces). Tack both ends, check that the beam is square to the side boxes (≤ 0.3 mm over 300 mm), and stitch-weld the tubes to SM-01 and onto the web SM-14.
+0. **Rev C: ACP panels and steel pre-work** (before any assembly).
+   1. **Doubled panels** (SM-01, SM-04, SM-05, SM-09, SM-19, SM-20, SM-21, SM-24): rout each part twice from 4 mm ACP, stacking both sheets in one program so the holes line up. Scuff and prime both inner faces. Bond the pair with structural PU / MS-polymer adhesive (CS-03), beads at 30 mm pitch. Clamp flat on the spoilboard or a flat table for 24 h, then re-drill every hole through both sheets.
+   2. **Single panels** (SM-12, SM-14): rout from one 4 mm sheet.
+   3. Cut and deburr the sleeves HW-14 (doubled panel: 7.9 mm long; single: 3.9 mm) and fit one in every hole.
+   4. **Steel-to-steel welds, done now and away from the ACP:** SM-07 X motor bracket onto the right backing plate SM-23 (pilot concentric to the Ø30 hole: use a Ø16 mandrel), FB-03 spine onto FR-13, SM-10 onto FR-13, SM-03 gussets onto SM-02. Paint the steel parts.
+1. **Side boxes**, one per side (no welding). On a flat table:
+   1. Bolt the corner angle AN-01 to the inner face of SM-01 (4x M6, under the top-plate line) and the second AN-01 to the steel inner plate SM-08.
+   2. Bolt the anti-lift angle SM-17 with its up-flange on the inner face of SM-01 (the 4 M10 bolts of the Y drive leg go through it later).
+   3. Lay the top plate SM-04 on both angles and bolt it (4x M6 each side). Check that the box is square: the inner faces of SM-01 and SM-08 must be parallel within 0.3 mm, and SM-04 must be at 90° to both (check the diagonals).
+   4. Bolt the edge angles AN-04 inside the sloped edges of SM-01 (3x M5). Fit the end plates SM-12 and the web SM-14 with the small clip angles HW-15.
+2. **Beam (bolted, no welding).** Put the two side boxes on the Y rail tubes, held on temporary blocks at the correct height. Fit the two beam tubes FR-10 (RHS 100x50x3, 1826 mm, lying flat) between the side plates, at z 950 and 1150 (pitch 200).
+   - Clamp a straight-edge along the X running faces (top of the upper tube, front faces). Check that the beam is square to the side boxes (≤ 0.3 mm over 300 mm).
+   - Clamp the clips AN-05 to the tube front and rear faces at each end (4 per side), and the backing plate SM-23 on the outside of SM-01. **Match-drill** clip + SM-01 + SM-23 (Ø9 in steel, Ø12.5 in SM-01 for the sleeve) and through the tube (Ø9 through both clips and both walls).
+   - Fit the sleeves and bolts: M8x120 through the tube (22 Nm), M8x30 through SM-01 + SM-23 (18 Nm).
    - Grind the X running faces as in 2.1: the top of the upper tube, the bottom of the lower tube, and the front and rear faces of both tubes.
-3. **Y roller units, 10 per side.** Mount them through the slotted holes in SM-04 (4 top units), SM-08 (2 inner), SM-01 (2 outer) and the strip SM-17 (2 anti-lift, under the outboard overhang of the rail tube).
+3. **Y roller units, 10 per side.** Mount them through the slotted holes in SM-04 (4 top units) and SM-01 (2 outer), each with a steel backing pad FB-07 on the far face of the panel, and through SM-08 (2 inner) and the angle SM-17 (2 anti-lift, under the outboard overhang of the rail tube). Both of those are steel and take no pad.
    - The **top units carry the weight**: set them so the gantry rests level on all four.
    - **Side units (inner/outer):** fit the inner ones at the slot end nearest the tube. Slide the outer ones in until there is no play and the bearings turn by hand with light drag. That is about 120 N preload (calc §2), roughly 0.02 mm past contact. Tighten.
    - **Anti-lift units:** set **0.02-0.05 mm clearance** to the underside of the tube with a feeler gauge. They are a crash stop only, because gravity keeps the top units loaded in every cutting case (calc §3.1).
@@ -118,7 +138,7 @@ Unchanged from Rev A:
    7. Fit the pinion guard PP-07 and the motor covers PP-02.
 5. **X screw and motor.**
    1. Bolt the risers FB-06 to the lower beam tube. Fit BF12 at the left end and BK12 at the right end.
-   2. The X motor sits on the U-bracket SM-07, which is **welded to the outer face of the right side plate** SM-01. The motor is carried by the structure and does not hang on the screw.
+   2. The X motor sits on the U-bracket SM-07, which is **welded to the right backing plate SM-23** (step 5.0.4); SM-23 is bolted through the ACP side plate into the beam clips. The motor is carried by the structure and does not hang on the screw.
    3. Fit the coupler BP-15 (14-10 mm) and the ball screw BP-10.
 6. **Gantry square:** with the motors unpowered, push the gantry against both front Y bumpers.
    - Check the square with a 1000 x 1000 diagonal test. If needed, move one side by one rack tooth.
@@ -129,10 +149,10 @@ Unchanged from Rev A:
 
 **Order matters:** the Z spine is bolted to the front plate **before** the box is closed around the beam.
 
-1. Weld the Z column FR-13 (RHS 100x50x3, 540 mm) to the spine flat bar FB-03 (50x20), welding along the back face. Keep the column straight: tack, check, then stitch alternately. Grind the running faces of FR-13: front, back and both 50 mm sides.
+1. Weld the Z column FR-13 (RHS 100x50x3, 540 mm) to the spine flat bar FB-03 (65x20, steel to steel; Rev C spine is 15 mm deeper to clear the backing pads), welding along the back face. Keep the column straight: tack, check, then stitch alternately. Grind the running faces of FR-13: front, back and both 50 mm sides.
 2. Tap FB-03 M10 at the 4 positions given by SM-05 (transfer the holes). Bolt FB-03 to the front plate SM-05 with **4 x M10 at 40 Nm**. Check that the column is square to SM-05 within 0.1 mm per 100 mm on two faces.
-3. Mount the 16 carriage roller units on SM-05 (front), SM-19 (rear) and the two SM-20 plates (top/bottom), 4 per plate.
-4. Close the box around the beam: put the top and bottom SM-20 plates on the beam, bolt SM-05 and SM-19 to the SM-20 flanges, and fit the nut plate SM-06.
+3. Mount the 16 carriage roller units on SM-05 (front), SM-19 (rear) and the two SM-20 plates (top/bottom), 4 per plate, each with a pad FB-07 on the outside of the panel.
+4. Bolt the four corner angles AN-02 to the top and bottom plates SM-20. Close the box around the beam: put the top and bottom plates on the beam, bolt SM-05 and SM-19 to the angles (3x M6 per edge), and fit the nut plate SM-06. Check that SM-20 measures **176.0 +0/-0.3 mm** between the front and rear plates: this length sets the front-rear preload gap.
 5. **Preload:** first the top/bottom pairs, then front/rear, as in 5.3. There must be no play at the tool when you rock the carriage by hand, and the carriage must roll the full travel with constant force.
 6. Fit the ball nut on SM-06. **Align the screw:** with the BK/BF bolts loose, run the carriage by hand to each end and tighten the support there. Shim SM-06 so the nut runs without radial force. Check that the run-out at mid-travel is ≤ 0.05 mm.
 7. Fit the X limit targets SM-15 and the X sensors (2 mm gap), and the drag-chain adapter PP-06.
@@ -140,7 +160,7 @@ Unchanged from Rev A:
 ## 7. Z axis SA-4 (CNC-05)
 
 1. Fit BF12 (bottom) and BK12 (top) to the front face of FR-13, then the screw BP-11.
-2. Assemble the moving box: front plate SM-09 and the two side plates SM-21. Fit the packers FB-05 under the front rollers, and the 12 roller units (2 stations 160 mm apart; at each station 2 front, 2 back and 1 each side).
+2. Assemble the moving box (doubled ACP, bolted): front plate SM-09, two side plates SM-21 and two rear plates SM-24 (left and right of the spine), joined by four corner angles AN-03 (3x M6 each). Square the box on a flat plate before tightening. Fit the packers FB-05 under the front rollers and the 12 roller units (2 stations 160 mm apart; at each station 2 front, 2 back and 1 each side), with pads FB-07 behind the back and side units.
 3. Slide the box over the column from below, then preload the units as in 5.3. Bolt the nut bracket SM-11 to the ball nut.
 4. Fit the motor shelf SM-10 on top of the column, the NEMA 23 and the coupler BP-15 (8-10 mm).
 5. Fit the clamp BP-17 and the spindle BP-16.
@@ -174,11 +194,12 @@ Unchanged from Rev A:
    - Ovality at 45°: backlash, a loose pulley, or a roller unit without preload.
    - Flats at the quadrants: re-check the roller preload on that axis.
 6. Surface the spoilboard (section 3). This also takes the beam sag (0.2 mm at the centre, calc §4) out of the work.
-7. **First cuts:** 6 mm 2-flute, 18 000 rpm, 6 mm deep, 3.6 m/min. Stay at or below 0.12 mm/tooth on X moves (X is limited to 4.9 m/min).
+7. **First cuts (Rev C ACP: light cuts):** 6 mm 2-flute, 18 000 rpm, **3 mm deep**, 2.5 m/min, finishing pass 0.3-0.5 mm. Keep the lateral cutting force below about 40 N (calc §8.4). Stay at or below 0.12 mm/tooth on X moves (X is limited to 4.9 m/min). Expect ±0.5-1 mm on parts; measure the test square and circle before relying on it.
 
 ## 10. Maintenance
 
 - **Every 8 h of cutting:** vacuum the tube running faces and the racks. Wipe the running faces with a lightly oiled rag. Dust packed under a roller acts like a bump.
+- **Rev C ACP joints:** re-check the roller preload and the torque of every bolt through ACP after **2 h, 10 h and 50 h** of running, then monthly. ACP joints bed in and the preload drops. Look for cracks in the skins around bolts, and for any doubled panel starting to separate.
 - **Weekly:** check that no roller turns freely when you rock each axis (a free roller means preload was lost: reset it). Lightly oil the racks. Check the belt tension and the set screws.
 - **At 50 h, then monthly:** inspect the running faces for a polished or flaking track (calc §3.4). Check the gantry squareness with the test square, and the spindle tram.
 - **Bearings:** replace on condition (rough feel or play). 6200-2RS bearings are cheap and stocked by local bearing shops; keep 8 spares.

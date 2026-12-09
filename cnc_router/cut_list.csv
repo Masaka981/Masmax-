@@ -1,32 +1,32 @@
 part_number,description,stock,cut_length_mm,quantity,end_cut,total_length_mm
-FR-01,Side (Y) tube under the Y rail tube,S235 steel square tube 40x40x2,3306.5,2,square 90°,6613.0
-FR-14,"Y rail tube (running faces: top, inner, outer, outboard underside)",S235 rectangular hollow section 100x50x3,3306.5,2,square 90°,6613.0
+FR-01,Side (Y) tube under the Y rail tube,S235 steel square tube 40x40x2,3325.5,2,square 90°,6651.0
+FR-14,"Y rail tube (running faces: top, inner, outer, outboard underside)",S235 rectangular hollow section 100x50x3,3325.5,2,square 90°,6651.0
 FR-02,Cross member (spoilboard grid),S235 steel square tube 40x40x2,1590.0,9,square 90°,14310.0
-FR-03,Bed stringer (on cross members),S235 steel square tube 40x40x2,2898.2,5,square 90°,14491.0
+FR-03,Bed stringer (on cross members),S235 steel square tube 40x40x2,2914.8,5,square 90°,14574.0
 FR-04,Leg,S235 steel square tube 40x40x2,707.0,19,square 90°,13433.0
-FR-05,"Lower stretcher (Y), outer rows",S235 steel square tube 40x40x2,776.6,8,square 90°,6213.0
-FR-06,"Lower stretcher (Y), centre row",S235 steel square tube 40x40x2,368.3,8,square 90°,2946.0
+FR-05,"Lower stretcher (Y), outer rows",S235 steel square tube 40x40x2,781.4,8,square 90°,6251.0
+FR-06,"Lower stretcher (Y), centre row",S235 steel square tube 40x40x2,370.7,8,square 90°,2966.0
 FR-07,"Lower tie (X), end stations",S235 steel square tube 40x40x2,735.0,4,square 90°,2940.0
-FR-08,"Diagonal brace, side planes",S235 steel square tube 40x40x2,955.9,4,mitre to fit (see FR note),3824.0
+FR-08,"Diagonal brace, side planes",S235 steel square tube 40x40x2,959.8,4,mitre to fit (see FR note),3839.0
 FR-09,"Diagonal brace, end planes",S235 steel square tube 40x40x2,922.0,4,mitre to fit (see FR note),3688.0
 FB-04,"Rack hanger bar (welded under the side tube, tap M6 to suit rack)",S235 flat bar 60x8,3000.0,2,square 90°,6000.0
 AL-04,Y drag-chain tray (2 angles = channel),Al 6063 angle 38.1x38.1x2.5,1550.0,2,square 90°,3100.0
 FR-10,"Gantry beam tube (twin beam, 100 deep along Y)",S235 rectangular hollow section 100x50x3,1826.0,2,square 90°,3652.0
-FB-02,Side-plate edge stiffener (welded inside the sloped edges of SM-01),S235 flat bar 30x8,441.2,4,square 90°,1765.0
+FB-07,Roller backing pad (far face of the ACP wall behind each roller unit),S235 flat bar 40x6,90.0,36,square 90°,3240.0
 FB-06,"X screw support riser (welded on the lower beam tube, tap 4x M6)",S235 flat bar 60x25,36.0,2,square 90°,72.0
-AL-05,X drag-chain tray on the side-plate tops (2 angles = channel),Al 6063 angle 38.1x38.1x2.5,1838.0,2,square 90°,3676.0
+AL-05,X drag-chain tray on the side-plate tops (2 angles = channel),Al 6063 angle 38.1x38.1x2.5,1842.0,2,square 90°,3684.0
 FR-13,Z column tube (fixed; Z roller box runs on it),S235 rectangular hollow section 100x50x3,540.0,1,square 90°,540.0
-FB-03,"Z spine (welded to Z tube back, 4x M10 into SM-05)",S235 flat bar 50x20,540.0,1,square 90°,540.0
+FB-03,"Z spine (welded to Z tube back, 4x M10 into SM-05)",S235 flat bar 65x20,540.0,1,square 90°,540.0
 FB-05,Z roller packer (under the front Z roller units),S235 flat bar 40x10,70,4,square 90°,280
 AL-01,"Spoilboard edge frame, long side (in routed rebate)",Al 6063 angle 38.1x38.1x2.5,2628.8,2,square 90°,5258.0
 AL-02,"Spoilboard edge frame, short side (in routed rebate, 5 notches)",Al 6063 angle 38.1x38.1x2.5,1455.0,2,square 90°,2910.0
 
 "# stock bars needed (6 m lengths, 3 mm saw kerf, first-fit decreasing)"
-S235 steel square tube 40x40x2,12 bars of 6000 mm,,total cut 68647 mm,,waste 3353 mm,
-S235 rectangular hollow section 100x50x3,2 bars of 6000 mm,,total cut 10820 mm,,waste 1180 mm,
-S235 flat bar 30x8,1 bars of 6000 mm,,total cut 1777 mm,,waste 4223 mm,
+S235 steel square tube 40x40x2,12 bars of 6000 mm,,total cut 68841 mm,,waste 3159 mm,
+S235 rectangular hollow section 100x50x3,2 bars of 6000 mm,,total cut 10858 mm,,waste 1142 mm,
+S235 flat bar 30x8,0 bars of 6000 mm,,total cut 0 mm,,waste 0 mm,
 S235 flat bar 60x8,2 bars of 6000 mm,,total cut 6006 mm,,waste 5994 mm,
-S235 flat bar 50x20,1 bars of 6000 mm,,total cut 543 mm,,waste 5457 mm,
+S235 flat bar 50x20,0 bars of 6000 mm,,total cut 0 mm,,waste 0 mm,
 S235 flat bar 40x10,1 bars of 6000 mm,,total cut 292 mm,,waste 5708 mm,
 S235 flat bar 60x25,1 bars of 6000 mm,,total cut 78 mm,,waste 5922 mm,
-Al 6063 angle 38.1x38.1x2.5,3 bars of 6000 mm,,total cut 14968 mm,,waste 3032 mm,
+Al 6063 angle 38.1x38.1x2.5,3 bars of 6000 mm,,total cut 14976 mm,,waste 3024 mm,

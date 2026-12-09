@@ -65,13 +65,13 @@ def pose(t):
     prog = {sa: 1.0 for sa in SA_ORDER}
     cap = ""
     if name == "hold_exploded":
-        prog = {sa: 0.0 for sa in SA_ORDER}; cap = "Rev B CNC router 1450 x 2700: exploded view"
+        prog = {sa: 0.0 for sa in SA_ORDER}; cap = "Rev C CNC router 1450 x 2700 (Alucobond stage 1): exploded view"
     elif name == "assemble":
         for k, sa in enumerate(SA_ORDER):
             prog[sa] = ease((u * 8.0 - 0.3 - k * 1.35) / 2.4)
         cap = ["SA-1 Frame: 40x40 tube weldment + RHS 100x50 Y rail tubes", "SA-5 Spoilboard and vacuum table",
-               "SA-2 Gantry: 6 mm sheet-metal side boxes + twin RHS beam", "SA-3 X carriage: plate box on 16 roller units",
-               "SA-4 Z axis: fixed RHS column + moving box on 12 roller units"][min(4, int(u * 8.0 / 1.6))]
+               "SA-2 Gantry: bolted Alucobond (ACP) side boxes + steel angles + twin RHS beam", "SA-3 X carriage: doubled-ACP box on 16 roller units",
+               "SA-4 Z axis: fixed RHS column + moving ACP box on 12 roller units"][min(4, int(u * 8.0 / 1.6))]
     elif name == "hold":
         cap = "Assembled"
     elif name == "y":
@@ -89,7 +89,7 @@ def pose(t):
         elif 0.55 <= u < 0.62: tz = ZLIFT
         else: tz = ZCUT
         
-        cap = "All axes together: cutting an 18 mm MDF sheet 6 mm deep (simulated tool path)"
+        cap = "All axes together: cutting an 18 mm MDF sheet (simulated tool path; Rev C: light cuts)"
     elif name == "park":
         f = ease(u); tx, ty, tz = lerp(cut_path(1.0)[0], XMID, f), lerp(cut_path(1.0)[1], YMID, f), lerp(ZCUT, ZUP, f)
         cap = "Parked"
@@ -123,7 +123,7 @@ sheet.GetProperty().SetColor(0.86, 0.72, 0.52); sheet.GetProperty().SetAmbient(0
 def text(size, pos, bold=False):
     t = vtk.vtkTextActor(); tp = t.GetTextProperty(); tp.SetFontSize(size); tp.SetColor(0.08, 0.1, 0.15); tp.SetBold(bold); tp.SetFontFamilyToArial(); tp.SetBackgroundColor(1, 1, 1); tp.SetBackgroundOpacity(0.75)
     t.SetDisplayPosition(*pos); ren.AddActor2D(t); return t
-title = text(int(H * 0.032), (int(W * 0.025), int(H * 0.93)), True); title.SetInput("DIY 4x8 CNC router - Rev B")
+title = text(int(H * 0.032), (int(W * 0.025), int(H * 0.93)), True); title.SetInput("DIY 4x8 CNC router - Rev C (Alucobond, no welding)")
 cap = text(int(H * 0.026), (int(W * 0.025), int(H * 0.035)))
 pos_t = text(int(H * 0.022), (int(W * 0.66), int(H * 0.93)))
 

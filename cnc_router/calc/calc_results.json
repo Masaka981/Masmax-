@@ -1,44 +1,97 @@
 {
  "footprint": [
   2016.0,
-  3346.5
+  3365.5
  ],
- "mass_Z": 15.610721127304883,
- "mass_X": 45.87776959691513,
- "mass_Y": 140.52252288305186,
+ "mass_Z": 12.741152598344827,
+ "mass_X": 38.97900419869376,
+ "mass_Y": 125.94219100736872,
  "cgX": [
-  726.3345220890516,
-  1527.4286406499616,
-  1114.8618066607519
+  726.5837047093835,
+  1529.3795525633138,
+  1118.4449259389307
  ],
  "cgY": [
-  756.6495786430096,
-  1605.9382419285455,
-  994.466021809567
+  759.6551748198984,
+  1621.4002731875519,
+  993.9955998013995
  ],
- "mass_total": 530.4609250809207,
+ "mass_total": 516.5937037696403,
  "k_unit_c": 11155.594074259203,
  "k_unit_e": 11477.845389447773,
- "Y_top_max": 510.3175098607851,
- "Y_top_min": 45.91827048434186,
- "Y_lat": 356.63804069922276,
- "X_top": 386.59435307988554,
+ "Y_top_max": 490.2385628908013,
+ "Y_top_min": 15.370546194818882,
+ "Y_lat": 362.6524705055649,
+ "X_top": 368.72805412207447,
  "X_bot": 384.9230769230769,
- "X_fr": 515.3763461187938,
- "Z_fb": 401.51405086586357,
+ "X_fr": 530.0822607697592,
+ "Z_fb": 401.20179087627116,
  "Z_side": 562.5,
  "hertz_max": 317.6496090813796,
- "tool_dY": 0.17041465023760172,
- "tool_dX": 0.16987181739391627,
- "tool_dZ": 0.3045311065786609,
- "Y_need": 277.3729650995325,
+ "acp_walls_kN_mm": {
+  "Y top (SM-04)": 0.775364925986842,
+  "Y outer (SM-01)": 23.817286110807334,
+  "Y inner (SM-08 steel)": 275.9504132231405,
+  "X front/rear (SM-05/19)": 0.6298343798343797,
+  "X top/bottom (SM-20)": 2.7694399311281406,
+  "Z front (SM-09 + FB-05)": 21.968433520024544,
+  "Z side (SM-21)": 7.3123750110053205,
+  "Z back (SM-24)": 13.2421875
+ },
+ "tool_dY": 0.5054420314693066,
+ "tool_dX": 1.484221010316496,
+ "tool_dZ": 0.8215055371891624,
+ "whatif_steel_carriage": {
+  "X": 0.5098611868630774,
+  "Y": 0.27735235818973275,
+  "Z": 0.4442115752697046
+ },
+ "revB": {
+  "X": 0.17,
+  "Y": 0.17,
+  "Z": 0.305,
+  "mass_total": 530.5,
+  "mass_X": 45.9,
+  "mass_Y": 140.5
+ },
+ "Y_need": 273.51333254706105,
  "Y_thr_cut": 611.1135034950538,
  "Y_vmax": 40.118556865486504,
- "Y_err": 0.037510877672224524,
+ "Y_err": 0.03696667627054377,
  "X_vmax": 4.932163055540719,
- "X_T": 0.5864094512348016,
+ "X_T": 0.576290657617833,
+ "F_allow_stage1": 40.425246363549036,
  "psu_W": 537.6,
- "fails": [],
+ "fails": [
+  [
+   "Tool-tip stiffness X",
+   "240 N peak",
+   "1.48 mm",
+   "0.25 mm",
+   "Rev C ACP: accepted for stage 1 only - light cuts (section 8.4 force limit); steel X-carriage walls (section 5 option); stage 2 = Rev B steel"
+  ],
+  [
+   "Tool-tip stiffness Y",
+   "240 N peak",
+   "0.51 mm",
+   "0.25 mm",
+   "Rev C ACP: accepted for stage 1 only - light cuts (section 8.4 force limit); steel X-carriage walls (section 5 option); stage 2 = Rev B steel"
+  ],
+  [
+   "Tool-tip stiffness Z",
+   "240 N peak",
+   "0.82 mm",
+   "0.5 mm",
+   "Rev C ACP: accepted for stage 1 only - light cuts (section 8.4 force limit); steel X-carriage walls (section 5 option); stage 2 = Rev B steel"
+  ],
+  [
+   "Skin stress SM-05/19 (doubled ACP)",
+   "worst front/rear unit, 240 N cut",
+   "61 MPa",
+   "55 MPa (SF 2)",
+   "keep the cut force below the section 8.4 limit, or make the carriage walls steel"
+  ]
+ ],
  "flags": [
   [
    "Motor holding torque",
@@ -77,8 +130,20 @@
    "120 N per opposed unit assumed; set by feel (no play, rollers turn by hand with light drag). Too much preload shortens life"
   ],
   [
-   "Weld distortion",
-   "Side and carriage boxes: jig, stitch welding, shims behind the clevises"
+   "Rev C ACP structure (NOT RECOMMENDED for accuracy)",
+   "Walls 3-5x softer than Rev B steel; expect \u00b10.5-1 mm; keep lateral cut force below the section 8.4 limit; plan stage 2 in steel"
+  ],
+  [
+   "ACP grade",
+   "FR core, 0.5 mm skins, E \u2248 70 GPa: check the supplier datasheet (areal mass, skin thickness)"
+  ],
+  [
+   "Doubled-panel bond",
+   "bond / core-shear efficiency 70% assumed; a poor bond halves the wall stiffness"
+  ],
+  [
+   "Bolted joints in ACP",
+   "sleeves in every hole; joints bed in: re-check preload at 2 h, 10 h, 50 h, then monthly"
   ],
   [
    "Assembly order",
@@ -90,7 +155,7 @@
   ],
   [
    "Z back-drive",
-   "0.097 Nm > detent: keep drivers enabled / use brake motor"
+   "0.080 Nm > detent: keep drivers enabled / use brake motor"
   ],
   [
    "X feed",

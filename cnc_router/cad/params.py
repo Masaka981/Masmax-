@@ -33,6 +33,15 @@ SM_T = 3.0                    # sheet metal, light structural parts (mild steel 
 SM_T_LIGHT = 2.0              # sheet metal, light brackets
 SM_T_HEAVY = 6.0              # Rev B: gantry side boxes, carriage boxes, Y drive plates (laser cut, 6 mm)
 SM_T_CLEVIS = 4.0             # Rev B: roller-unit clevis
+# Rev C (stage 1): box panels in Alucobond-type aluminium composite panel (ACP), NO welding anywhere on the gantry.
+#   ACP 4 mm = 2 x 0.5 mm Al skins (EN AW-5005, E 70 GPa) on a 3 mm core (FR mineral core recommended; PE core creeps).
+#   Roller-carrying panels are DOUBLED: two 4 mm sheets bonded face to face (structural PU / MS-polymer adhesive) + through-bolted.
+#   Every bolt through ACP gets a steel compression sleeve (HW-14) so the clamp load does not crush the core.
+ACP_T = 4.0                   # single ACP sheet (covers, end plates, web)
+ACP2_T = 2 * ACP_T            # doubled ACP (roller-carrying walls)
+ACP = dict(t_skin=0.5, t_core=3.0, E=70e3, G_core=None, mass_m2=7.6, rho_eq=7.6 / 4.0 * 1e-6)   # FR core: ~7.6 kg/m2 per 4 mm sheet (⚠ supplier)
+PAD = dict(w=40.0, t=6.0, L=90.0)   # FB-07 steel backing pad (flat bar 40x6) behind every roller unit on an ACP wall (far face)
+CLIP = dict(leg=30.0, t=3.0)        # AN-01..03 steel corner angles 30x30x3 (box edges, bolted M6 + sleeves)
 SM_R = 3.0                    # inside bend radius = t (used for t = 3; heavier sheet uses R = t, see lib.SheetMetal)
 SM_K = 0.38                   # K-factor, air bending mild steel R/t = 1 (calibrate with a test bend)
 MDF_T = 18.0
@@ -95,26 +104,35 @@ HANGER = dict(w=60.0, t=8.0, z0=680.0)  # FB-04 hanger bar: z 680..740, x SIDE_O
 PINION_X = RACK_BACK_X - RACK["pitch_from_back"] - PINION_PD / 2     # -158.3
 
 # ---------------------------------------------------------------- gantry side box (left side, x datums)
-GS_T = SM_T_HEAVY
+GS_T = ACP2_T                           # Rev C: side plate SM-01 and top plate SM-04 = doubled ACP (8 mm)
+GS_IN_T = SM_T_HEAVY                    # Rev C: inner plate SM-08 stays 6 mm steel (no room for a backing pad at the bed edge)
+GS_STRIP_T = SM_T_HEAVY                 # Rev C: anti-lift strip SM-17 = 6 mm steel angle (bent), bolted to SM-01
 GS_OUT_IN = RAIL_OUT - RU["h"]          # -188 outer side plate SM-01, inner face
 GS_OUT_OUT = GS_OUT_IN - GS_T           # -194
 GS_IN_OUT = RAIL_IN + RU["h"]           # -12 inner plate SM-08 (face toward the rail)
-GS_IN_IN = GS_IN_OUT + GS_T             # -6
+GS_IN_IN = GS_IN_OUT + GS_IN_T          # -6
 GS_TOP_Z = YRAIL_TOP + RU["h"]          # 868 underside of top plate SM-04
 GS_STRIP_Z = YRAIL_BOT - RU["h"]        # 742 top of anti-lift strip SM-17
+GS_Z0 = GS_STRIP_Z - GS_STRIP_T         # 736 bottom of SM-01 and of the SM-17 angle
 GS_INNER_Z0 = 785.0                     # bottom of the inner plate (cross members end at 780)
 GS_END_Z0 = YRAIL_TOP + 6.0             # end plates SM-12 sit 6 mm above the rail tube
 GS_HALF = 210.0                         # half length of the side box along Y (foot length 420)
 GS_TOP_HALF = 75.0                      # half width of the side plate at its top (z GS_PLATE_TOP)
 GS_KNEE_Z = 880.0                       # side plate: vertical edges up to here, then tapered to the top
 GS_PLATE_TOP = 1300.0
-GS_WEB_X = -140.0                       # SM-14 web (x -140..-134) closes the box between top plate and lower beam tube
+GS_WEB_X = -162.0                       # SM-14 web (ACP 4, x -162..-158) closes the box between top plate and lower beam tube (Rev C: moved out, clear of the top-roller pads)
 GS_WEB_HALF = 150.0
 RU_STATION_Y = 120.0                    # Y roller stations at foot centre +- 120
 GS_TOP_RU_X = (RAIL_OUT + 18.0, RAIL_IN - 18.0)     # top rollers near the tube corners (-132, -68)
 GS_ANTI_RU_X = RAIL_OUT + RU["w"] / 2               # -135 anti-lift rollers under the outboard overhang (axle head 4.5 mm off the side tube)
 GS_SIDE_RU_Z = YRAIL_BOT + RT["h"] / 2               # 805
-GS_STRIP_X1 = SIDE_OUT - 2.0                         # -112
+GS_STRIP_X1 = SIDE_OUT - 2.0
+GS_FLANGE_H = 46.0                                   # SM-17 up-flange (on the SM-01 inner face) z 736..782
+GS_CORNER_YS = (-195.0, -60.0, 60.0, 195.0)          # AN-01 bolt stations along the side box (rel. foot centre), clear of the pads
+CLIP_Z = dict(leg=60.0, t=6.0, L=50.0)               # AN-05 beam-end clip L60x60x6, 50 long (tube height)
+AN04_START = 45.0                                    # AN-04 edge angles start this far up the sloped edge (clear of SM-04)
+AN04_L = (1140.0 - GS_KNEE_Z) / (GS_PLATE_TOP - GS_KNEE_Z) * math.hypot(GS_HALF - GS_TOP_HALF, GS_PLATE_TOP - GS_KNEE_Z) - AN04_START   # ends at z 1140, under the upper beam clips
+ZB_CLIP = 25.0                                       # AN-03 Z-box corner angles 25x25x3                         # -112
 
 # ---------------------------------------------------------------- gantry beam (twin RHS 100x50, 100 deep along Y)
 BEAM_LO_Z0 = 950.0
@@ -127,10 +145,11 @@ FOOT_C_FROM_BF = RT["b"] / 2            # side-box (foot) centre = beam centre l
 
 # ---------------------------------------------------------------- X carriage (box of 6 mm plates around the beam, y rel. beam front face)
 XC_HALF_W = 110.0
-XC_FRONT_Y = (-RU["h"] - GS_T, -RU["h"])            # SM-05 front plate y range rel. beam front
-XC_REAR_Y = (RT["b"] + RU["h"], RT["b"] + RU["h"] + GS_T)   # SM-19 rear plate
-XC_BOT_Z = (BEAM_LO_Z0 - RU["h"] - GS_T, BEAM_LO_Z0 - RU["h"])   # SM-20 bottom (906..912)
-XC_TOP_Z = (BEAM_TOP + RU["h"], BEAM_TOP + RU["h"] + GS_T)       # SM-20 top (1238..1244)
+XC_T = ACP2_T                           # Rev C: carriage walls doubled ACP
+XC_FRONT_Y = (-RU["h"] - XC_T, -RU["h"])            # SM-05 front plate y range rel. beam front
+XC_REAR_Y = (RT["b"] + RU["h"], RT["b"] + RU["h"] + XC_T)   # SM-19 rear plate
+XC_BOT_Z = (BEAM_LO_Z0 - RU["h"] - XC_T, BEAM_LO_Z0 - RU["h"])   # SM-20 bottom (906..912)
+XC_TOP_Z = (BEAM_TOP + RU["h"], BEAM_TOP + RU["h"] + XC_T)       # SM-20 top (1238..1244)
 XC_FRONT_Z1 = 1400.0                    # front plate top (carries the Z spine and the Z home sensor)
 XC_RU_DX = 65.0                         # X roller stations at carriage centre +- 65 (unit bases stay inside the 220 plates)
 XC_RU_Y = (18.0, RT["b"] - 18.0)        # top/bottom rollers near the tube corners
@@ -142,7 +161,8 @@ OVERTRAVEL = 20.0
 XBF_X0 = -173.0                         # BF riser x range start (BF block -165..-145)
 XBF_XC = -155.0
 XBK_X0 = BED_X - BEAM_X0 - 28.0         # 1610 BK block x start (BK 1610..1635, plate inner face 1638)
-X_PLATE_OUT = BED_X - GS_OUT_OUT        # 1644 right side plate outer face
+SM23 = dict(t=SM_T_HEAVY, half=115.0, z0=935.0, z1=1215.0)   # Rev C: steel backing plate outside SM-01 at the beam ends
+X_PLATE_OUT = BED_X - GS_OUT_OUT + SM23["t"]   # right backing plate SM-23 outer face (X motor bracket seat)
 X_MOTOR_FACE = 1705.0                   # motor flange face (on SM-07 U-bracket)
 X_SCREW_X0 = XBF_XC - BF12["L"] / 2 - 10.0
 X_SCREW_X1 = X_MOTOR_FACE - NEMA34["shaft_L"]       # screw end meets motor shaft tip inside the coupler
@@ -153,12 +173,13 @@ X_MOTOR_BRACKET_D = X_MOTOR_FACE - X_PLATE_OUT      # 61
 
 # ---------------------------------------------------------------- Z axis (fixed RHS 100x50 column, moving roller box)
 # y datum Yc = X-carriage front-plate front face = beam front face - 44
-ZSPINE = dict(w=20.0, d=50.0)           # FB-03 flat bar 50 x 20 welded to the Z tube back, bolted to SM-05
+ZSPINE = dict(w=20.0, d=65.0)           # FB-03 flat bar 65 x 20, welded to the Z tube back (steel-steel), bolted to SM-05 (Rev C: +15 for the pads)
 ZT_BACK = -ZSPINE["d"]                  # Z tube back face, rel. Yc
 ZT_FRONT = ZT_BACK - RT["h"]            # -100
 ZPACK = 10.0                            # FB-05 packers under the front rollers (room for the nut flange)
-ZB_FRONT = (ZT_FRONT - RU["h"] - ZPACK - GS_T, ZT_FRONT - RU["h"] - ZPACK)   # SM-09 front plate (-154..-148)
-ZB_REAR = (ZT_BACK + RU["h"], ZT_BACK + RU["h"] + GS_T)                     # rear flanges of SM-21 (-12..-6)
+ZB_T = ACP2_T                           # Rev C: Z box walls doubled ACP
+ZB_FRONT = (ZT_FRONT - RU["h"] - ZPACK - ZB_T, ZT_FRONT - RU["h"] - ZPACK)   # SM-09 front plate (-154..-148)
+ZB_REAR = (ZT_BACK + RU["h"], ZT_BACK + RU["h"] + ZB_T)                     # rear flanges of SM-21 (-12..-6)
 ZB_SIDE = RT["b"] / 2 + RU["h"]         # 88 side plate inner face (x, rel. tool)
 ZB_H = 280.0
 ZB_RU_Z = (60.0, ZB_H - 60.0)           # roller stations, symmetric (side plates are flipped L/R); clamp bolts below the lower one
@@ -210,7 +231,7 @@ Y_SHELF_X = (GS_OUT_OUT - Y_PLATE_T, SIDE_OUT - 3.0)              # shelf: leg o
 Y_LOWER_X = (-205.0, -103.0)
 Y_PLATE_Y = (-70.0, Y_BELT_C + 70.0)                               # both plates, rel. pinion axis
 Y_SPACERS = [(x, y) for y in (-60.0, Y_BELT_C + 55.0) for x in (-190.0, -126.0)]   # world x (left), y rel. pinion
-Y_LEG_TOP = 790.0            # top of the SM-02 leg (bolted to SM-01 with 2x M10 at z 763), clear of the outer roller nuts
+Y_LEG_TOP = 782.0            # top of the SM-02 leg (bolted to SM-01 with 2x M10 at z 763), clear of the outer roller nuts
 Y_LEG_BOLT_Z = 763.0
 YCHAIN_TRAY_Z = 500.0        # Y drag-chain tray (AL-04), below the Y motor (motor bottom = Y_LOWER_Z - 78 = 542)
 

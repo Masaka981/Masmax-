@@ -8,9 +8,9 @@ ANG_SIDE = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.STATIONS
 DIAG_END = math.hypot(P.X_MID-P.LEG_ROWS_X[0], P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z) - P.TUBE
 ANG_END = math.degrees(math.atan2(P.SIDE_BOT-P.TUBE/2-P.STRETCHER_Z, P.X_MID-P.LEG_ROWS_X[0]))
 STIFF_L = math.hypot(P.GS_HALF-P.GS_TOP_HALF, P.GS_PLATE_TOP-P.GS_KNEE_Z)
-PART = dict(pn="FB-03", name="Z spine (welded to Z tube back, 4x M10 into SM-05)", material="S235 flat bar 50x20", size=f"50x20 L={P.ZT_L:.0f}, 4 holes tapped M10x25", qty=1, source="Fabricate",
+PART = dict(pn="FB-03", name="Z spine (welded to Z tube back, 4x M10 into SM-05)", material="S235 flat bar 65x20", size=f"65x20 L={P.ZT_L:.0f}, 4 holes tapped M10x25", qty=1, source="Fabricate",
             subassy="SA-3 X carriage", kind="flat", length=P.ZT_L)
 if PART["kind"] == "rhs": PART["kind"] = "tube"
 
 def make():
-    return lib.flatbar_x(P.ZT_L, w=20, t=50)
+    return lib.flatbar_x(P.ZT_L, w=P.ZSPINE['w'], t=P.ZSPINE['d'])

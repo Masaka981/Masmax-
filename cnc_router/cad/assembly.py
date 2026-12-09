@@ -17,7 +17,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 SA_FRAME, SA_GANTRY, SA_XCAR, SA_Z, SA_BED = "SA-1 Frame", "SA-2 Y gantry", "SA-3 X carriage", "SA-4 Z assembly", "SA-5 Spoilboard & vacuum table"
 COLORS = {"FR": (0.35, 0.38, 0.42), "FB": (0.55, 0.55, 0.58), "SM": (0.15, 0.35, 0.65), "AL": (0.78, 0.80, 0.83),
-          "BP": (0.20, 0.20, 0.22), "PP": (0.95, 0.55, 0.10), "MD": (0.76, 0.62, 0.42), "MC": (0.6, 0.6, 0.6), "HW": (0.7, 0.7, 0.7)}
+          "BP": (0.20, 0.20, 0.22), "PP": (0.95, 0.55, 0.10), "MD": (0.76, 0.62, 0.42), "MC": (0.6, 0.6, 0.6), "HW": (0.7, 0.7, 0.7),
+          "AN": (0.45, 0.47, 0.50)}
+ACP_PARTS = {"SM-01", "SM-04", "SM-05", "SM-09", "SM-12", "SM-14", "SM-19", "SM-20", "SM-21", "SM-24"}
+ACP_COLOR = (0.82, 0.84, 0.86)     # Rev C: Alucobond silver-grey panels
 
 I3 = np.eye(3)
 def Rz(deg):
@@ -53,7 +56,7 @@ class Inst:
     def shape(self, offset=(0, 0, 0)):
         return REG.shape(self.pn).moved(self.location(offset))
     @property
-    def color(self): return COLORS.get(self.pn[:2], (0.5, 0.5, 0.5))
+    def color(self): return ACP_COLOR if self.pn in ACP_PARTS else COLORS.get(self.pn[:2], (0.5, 0.5, 0.5))
 
 def along(p0, p1, length, up=(0, 0, 1)):
     """Rotation + start point that put a member built along +X (centred on its axis) between p0 and p1, centred."""
@@ -73,10 +76,11 @@ R_YZ = cols((0, 1, 0), (0, 0, 1), (1, 0, 0))        # plate in the YZ plane, thi
 R_XZ = cols((1, 0, 0), (0, 0, 1), (0, -1, 0))       # plate in the XZ plane, thickness -Y
 R_VERT = cols((0, 0, 1), (1, 0, 0), (0, 1, 0))      # bar/tube along +Z, width along X, thickness/height along +Y
 
-def roller(p, normal, travel, sa, ex=(0, 0, 0), tag="RU", head=None):
+def roller(p, normal, travel, sa, ex=(0, 0, 0), tag="RU", head=None, pad=False):
     """One roller unit (SM-18 clevis + 2x BP-24 6200-2RS + HW-12 axle). p = contact point on the running face,
     normal = from the face toward the unit, travel = direction of motion, head = world direction the (low) axle head
-    should face (toward the nearest obstruction)."""
+    should face (toward the nearest obstruction). pad = Rev C: the unit sits on a doubled-ACP wall (ACP2_T) and gets a steel
+    backing pad FB-07 on the far face of that wall."""
     n = np.asarray(normal, float); t = np.asarray(travel, float); ax = np.cross(t, n)
     if head is not None and np.dot(ax, head) > 0: t = -t; ax = -ax
     R = cols(ax, t, n); p = np.asarray(p, float)
@@ -85,7 +89,15 @@ def roller(p, normal, travel, sa, ex=(0, 0, 0), tag="RU", head=None):
     for dx in (-P.BRG["B"] / 2 - 0.5, P.BRG["B"] / 2 + 0.5):
         out.append(Inst("BP-24", R @ Ry(90), p + R @ np.array([dx, 0, P.RU["ax"]]), sa, e + 25 * n, tag))
     out.append(Inst("HW-12", R @ Ry(90), p + R @ np.array([-P.RU["w"] / 2, 0, P.RU["ax"]]), sa, e + 45 * n, tag))
+    if pad:
+        out.append(Inst("FB-07", cols(t, np.cross(n, t), n), p + n * (P.RU["h"] + P.ACP2_T) - t * P.PAD["L"] / 2, sa, e + 40 * n, tag))
     return out
+
+def angle(pn, heel, along, u, v, sa, ex=(0, 0, 0)):
+    """Equal-leg angle built by lib.angle_x: length along 'along' from 'heel', legs along u and v (swapped if needed for det +1)."""
+    a, u, v = (np.asarray(w, float) for w in (along, u, v))
+    if np.linalg.det(cols(a, u, v)) < 0: u, v = v, u
+    return Inst(pn, cols(a, u, v), heel, sa, ex)
 
 # ============================================================================ frame
 def frame():
@@ -150,12 +162,14 @@ def frame():
     return out
 
 # ============================================================================ Y gantry (sheet-metal side boxes + twin RHS beam)
-def stiffener(p0, p1, xc, sa, ex):
-    """FB-02 30x8 flat bar welded perpendicular to the side plate along its sloped edge p0 -> p1 (both (y, z)), inside the plate."""
+def stiffener(p0, p1, x_face, inward, sa, ex):
+    """AN-04 30x30x3 angle bolted on the side-plate inner face along its sloped edge p0 -> p1 (both (y, z)): heel on the edge
+    line, one leg flat on the plate (pointing into the plate), the other standing out into the box (world X, 'inward')."""
     d = np.array([0, p1[0] - p0[0], p1[1] - p0[1]], float); L = np.linalg.norm(d); d /= L
     n_in = np.array([0, d[2], -d[1]]) if p1[0] > p0[0] else np.array([0, -d[2], d[1]])
-    w = np.cross(n_in, d)
-    return Inst("FB-02", cols(d, w, n_in), (xc, p0[0], p0[1]), sa, ex)
+    if n_in[1] * (p1[0] - p0[0]) < 0: n_in = -n_in            # in-plane leg points into the plate (toward the foot centre)
+    h = np.array([x_face, p0[0], p0[1]]) + d * P.AN04_START
+    return angle("AN-04", h, d, n_in, (inward, 0, 0), sa, ex)
 
 def gantry(ty):
     out = []
@@ -164,7 +178,7 @@ def gantry(ty):
     E = lambda v: (np.array(v) + np.array([0, 0, 500]))
     for z0 in (P.BEAM_LO_Z0, P.BEAM_HI_Z0):
         out.append(Inst("FR-10", I3, (P.BEAM_X0, fc, z0 + P.RT["h"] / 2), SA_GANTRY, E((0, 0, 0))))
-    H0 = P.GS_STRIP_Z - P.GS_T
+    H0 = P.GS_Z0
     for right in (False, True):
         X = (lambda x: P.BED_X - x) if right else (lambda x: x)
         so = 1 if right else -1
@@ -174,21 +188,28 @@ def gantry(ty):
         out.append(Inst("SM-01", R_YZ, (Xp(P.GS_OUT_OUT, P.GS_OUT_IN), fc - P.GS_HALF, H0), SA_GANTRY, ex(220)))
         out.append(Inst("SM-04", Rr, (X(P.GS_OUT_IN), fc - P.GS_HALF * (-1 if right else 1), P.GS_TOP_Z), SA_GANTRY, E((0, 0, 160))))
         out.append(Inst("SM-08", R_YZ, (Xp(P.GS_IN_OUT, P.GS_IN_IN), fc - P.GS_HALF, P.GS_INNER_Z0), SA_GANTRY, ex(-120)))
-        for yy in (fc - P.GS_HALF + P.GS_T, fc + P.GS_HALF):
+        for yy in (fc - P.GS_HALF + P.ACP_T, fc + P.GS_HALF):
             out.append(Inst("SM-12", R_XZ, (Xp(P.GS_OUT_IN, P.GS_IN_OUT), yy, P.GS_END_Z0), SA_GANTRY, E((0, math.copysign(140, yy - fc), 80))))
-        out.append(Inst("SM-14", R_YZ, (Xp(P.GS_WEB_X, P.GS_WEB_X + P.GS_T), fc - P.GS_WEB_HALF, P.GS_TOP_Z + P.GS_T), SA_GANTRY, ex(-80)))
+        out.append(Inst("SM-14", R_YZ, (Xp(P.GS_WEB_X, P.GS_WEB_X + P.ACP_T), fc - P.GS_WEB_HALF, P.GS_TOP_Z + P.GS_T), SA_GANTRY, ex(-80)))
         out.append(Inst("SM-17", Rr, (X(P.GS_OUT_IN), fc - 180.0 * (-1 if right else 1), H0), SA_GANTRY, E((0, 0, -140))))
-        xs = X(P.GS_OUT_IN + 15.0) if not right else X(P.GS_OUT_IN + 15.0)
-        out.append(stiffener((fc - P.GS_HALF, P.GS_KNEE_Z), (fc - P.GS_TOP_HALF, P.GS_PLATE_TOP), xs, SA_GANTRY, ex(120)))
-        out.append(stiffener((fc + P.GS_HALF, P.GS_KNEE_Z), (fc + P.GS_TOP_HALF, P.GS_PLATE_TOP), xs, SA_GANTRY, ex(120)))
+        out.append(stiffener((fc - P.GS_HALF, P.GS_KNEE_Z), (fc - P.GS_TOP_HALF, P.GS_PLATE_TOP), X(P.GS_OUT_IN), -so, SA_GANTRY, ex(120)))
+        out.append(stiffener((fc + P.GS_HALF, P.GS_KNEE_Z), (fc + P.GS_TOP_HALF, P.GS_PLATE_TOP), X(P.GS_OUT_IN), -so, SA_GANTRY, ex(120)))
+        # Rev C bolted joints: corner angles under the top plate, beam-end clips, steel backing plate outside SM-01
+        y0 = fc - P.GS_HALF + P.ACP_T
+        out.append(angle("AN-01", (X(P.GS_OUT_IN), y0, P.GS_TOP_Z), (0, 1, 0), (-so, 0, 0), (0, 0, -1), SA_GANTRY, E((0, 0, 100))))
+        out.append(angle("AN-01", (X(P.GS_IN_OUT), y0, P.GS_TOP_Z), (0, 1, 0), (so, 0, 0), (0, 0, -1), SA_GANTRY, E((0, 0, 100))))
+        for z0 in (P.BEAM_LO_Z0, P.BEAM_HI_Z0):
+            for sy in (-1, 1):
+                out.append(angle("AN-05", (X(P.GS_OUT_IN), fc + sy * P.RT["b"] / 2, z0), (0, 0, 1), (-so, 0, 0), (0, sy, 0), SA_GANTRY, ex(60)))
+        out.append(Inst("SM-23", Rr @ R_YZ if not right else R_YZ, (Xp(P.GS_OUT_OUT - P.SM23["t"], P.GS_OUT_OUT), fc - P.SM23["half"], P.SM23["z0"]), SA_GANTRY, ex(320)))
         # Y roller units: 4 on top (gravity), 2 inner, 2 outer (lateral), 2 anti-lift under the outboard overhang
         tY = (0, 1, 0)
         for dy in (-P.RU_STATION_Y, P.RU_STATION_Y):
             y = fc + dy
             for x in P.GS_TOP_RU_X:
-                out += roller((X(x), y, P.YRAIL_TOP), (0, 0, 1), tY, SA_GANTRY, E((0, 0, 0)))
+                out += roller((X(x), y, P.YRAIL_TOP), (0, 0, 1), tY, SA_GANTRY, E((0, 0, 0)), pad=True)
             out += roller((X(P.RAIL_IN), y, P.GS_SIDE_RU_Z), (-so, 0, 0), tY, SA_GANTRY, E((0, 0, 0)))
-            out += roller((X(P.RAIL_OUT), y, P.GS_SIDE_RU_Z), (so, 0, 0), tY, SA_GANTRY, E((0, 0, 0)))
+            out += roller((X(P.RAIL_OUT), y, P.GS_SIDE_RU_Z), (so, 0, 0), tY, SA_GANTRY, E((0, 0, 0)), pad=True)
             out += roller((X(P.GS_ANTI_RU_X), y, P.YRAIL_BOT), (0, 0, -1), tY, SA_GANTRY, E((0, 0, -60)), head=(-so, 0, 0))
         # Y drive (4:1 HTD 5M): shelf SM-02 (bearing 1, pinion on top), lower plate SM-16 (bearing 2 + motor), shaft MC-01
         def W_(x, dy, z): return (P.BED_X - x if right else x, fc - dy if right else fc + dy, z)
@@ -233,7 +254,7 @@ def gantry(ty):
     out.append(Inst("PP-06", Rz(90), (P.BED_X - P.PINION_X + 60, (P.FRAME_Y0 + P.FRAME_Y1) / 2, P.YCHAIN_TRAY_Z - 40.0), SA_GANTRY, E((150, 0, -260))))
     return out
 
-# ============================================================================ X carriage (bolted box of 6 mm plates around the beam)
+# ============================================================================ X carriage (Rev C: bolted box of doubled-ACP plates around the beam)
 def xcarriage(tx, ty):
     out = []
     ybf = ty + P.BEAM_FRONT_FROM_TOOL
@@ -251,15 +272,19 @@ def xcarriage(tx, ty):
     for dx in (-P.XC_RU_DX, P.XC_RU_DX):
         x = tx + dx
         for yb in P.XC_RU_Y:
-            out += roller((x, ybf + yb, P.BEAM_TOP), (0, 0, 1), tX, SA_XCAR, E((0, 0, 100)))
-            out += roller((x, ybf + yb, P.BEAM_LO_Z0), (0, 0, -1), tX, SA_XCAR, E((0, 0, -100)))
+            out += roller((x, ybf + yb, P.BEAM_TOP), (0, 0, 1), tX, SA_XCAR, E((0, 0, 100)), pad=True)
+            out += roller((x, ybf + yb, P.BEAM_LO_Z0), (0, 0, -1), tX, SA_XCAR, E((0, 0, -100)), pad=True)
         for z0 in (P.BEAM_LO_Z0, P.BEAM_HI_Z0):
             zc = z0 + P.RT["h"] / 2
-            out += roller((x, ybf, zc), (0, -1, 0), tX, SA_XCAR, E((0, -100, 0)))
-            out += roller((x, ybf + P.RT["b"], zc), (0, 1, 0), tX, SA_XCAR, E((0, 100, 0)))
+            out += roller((x, ybf, zc), (0, -1, 0), tX, SA_XCAR, E((0, -100, 0)), pad=True)
+            out += roller((x, ybf + P.RT["b"], zc), (0, 1, 0), tX, SA_XCAR, E((0, 100, 0)), pad=True)
+    # Rev C: corner angles AN-02 inside the 4 box edges (replace the Rev B bent flanges)
+    for (yh, sy) in ((ybf + P.XC_FRONT_Y[1], 1), (ybf + P.XC_REAR_Y[0], -1)):
+        for (zh, sz) in ((P.XC_TOP_Z[0], -1), (P.XC_BOT_Z[1], 1)):
+            out.append(angle("AN-02", (x0, yh, zh), (1, 0, 0), (0, sy, 0), (0, 0, sz), SA_XCAR, E((0, sy * 60, sz * 60))))
     for s in (-1, 1):
         out.append(Inst("BP-19", I3, (tx + s * P.XLIM_SENSOR_DX, fc, P.XLIM_SENSOR_FACE_Z - 60.0), SA_XCAR, E((0, 0, 320))))
-    out.append(Inst("PP-06", I3, (tx, fc + 4, P.XC_TOP_Z[1]), SA_XCAR, E((0, 0, 380))))
+    out.append(Inst("PP-06", I3, (tx, fc + 4, P.XC_TOP_Z[1] + P.PAD["t"]), SA_XCAR, E((0, 0, 380))))   # Rev C: sits on the 2 inner pads (+ 6 mm spacers)
     yc = ybf + P.XC_FRONT_Y[0]
     out.append(Inst("BP-19", Rx(90), (tx + P.ZLIM_SENSOR_DX, yc + 57.0, P.ZLIM_SENSOR_Z), SA_XCAR, E((0, -320, 0))))
     return out
@@ -285,9 +310,15 @@ def zassy(tx, ty, tz):
     out.append(Inst("PP-03", I3, (tx, ys, P.ZT_Z1 + P.ZMOTOR_SHELF_T + P.NEMA23["L"]), SA_Z, Ef((0, 0, 480))))
     # moving box
     yf = yc + P.ZB_FRONT[1]
-    out.append(Inst("SM-09", R_XZ, (tx - P.ZB_SIDE - P.SM_T_HEAVY, yf, zb), SA_Z, E((0, -150, 0))))
-    out.append(Inst("SM-21", R_YZ, (tx - P.ZB_SIDE - P.SM_T_HEAVY, yf, zb), SA_Z, E((-150, 0, 0))))
-    out.append(Inst("SM-21", cols((0, 1, 0), (0, 0, -1), (-1, 0, 0)), (tx + P.ZB_SIDE + P.SM_T_HEAVY, yf, zb + P.ZB_H), SA_Z, E((150, 0, 0))))
+    out.append(Inst("SM-09", R_XZ, (tx - P.ZB_SIDE - P.ZB_T, yf, zb), SA_Z, E((0, -150, 0))))
+    out.append(Inst("SM-21", R_YZ, (tx - P.ZB_SIDE - P.ZB_T, yf, zb), SA_Z, E((-150, 0, 0))))
+    out.append(Inst("SM-21", cols((0, 1, 0), (0, 0, -1), (-1, 0, 0)), (tx + P.ZB_SIDE + P.ZB_T, yf, zb + P.ZB_H), SA_Z, E((150, 0, 0))))
+    yr = yc + P.ZB_REAR[1]
+    out.append(Inst("SM-24", R_XZ, (tx - P.ZB_SIDE, yr, zb), SA_Z, E((-60, 150, 0))))
+    out.append(Inst("SM-24", Ry(180) @ R_XZ, (tx + P.ZB_SIDE, yr, zb + P.ZB_H), SA_Z, E((60, 150, 0))))
+    for s in (-1, 1):
+        out.append(angle("AN-03", (tx + s * P.ZB_SIDE, yf, zb), (0, 0, 1), (-s, 0, 0), (0, 1, 0), SA_Z, E((s * 80, -80, 0))))
+        out.append(angle("AN-03", (tx + s * P.ZB_SIDE, yc + P.ZB_REAR[0], zb), (0, 0, 1), (-s, 0, 0), (0, -1, 0), SA_Z, E((s * 80, 80, 0))))
     for zs in P.ZB_RU_Z:
         for s in (-1, 1):
             out.append(Inst("FB-05", R_VERT, (tx + s * P.ZB_RU_X, yf, zb + zs - 35.0), SA_Z, E((0, -90, 0))))
@@ -302,8 +333,8 @@ def zassy(tx, ty, tz):
         z = zb + zs
         for s in (-1, 1):
             out += roller((tx + s * P.ZB_RU_X, yc + P.ZT_FRONT, z), (0, -1, 0), tZ, SA_Z, E((0, 0, 0)))
-            out += roller((tx + s * P.ZB_RU_X, yc + P.ZT_BACK, z), (0, 1, 0), tZ, SA_Z, E((0, 0, 0)), head=(-s, 0, 0))
-            out += roller((tx + s * P.RT["b"] / 2, ym, z), (s, 0, 0), tZ, SA_Z, E((0, 0, 0)))
+            out += roller((tx + s * P.ZB_RU_X, yc + P.ZT_BACK, z), (0, 1, 0), tZ, SA_Z, E((0, 0, 0)), head=(-s, 0, 0), pad=True)
+            out += roller((tx + s * P.RT["b"] / 2, ym, z), (s, 0, 0), tZ, SA_Z, E((0, 0, 0)), pad=True)
     return out
 
 def bed():
@@ -351,7 +382,9 @@ def interference(positions=None, tol=5.0):
         ("FR-01", "FR-08"), ("FR-02", "FR-09"), ("FR-04", "FR-08"), ("FR-04", "FR-09"), ("FR-05", "FR-08"), ("FR-07", "FR-09"), ("FR-08", "FR-09"),
         ("FR-02", "FR-08"),
         # tool at Z-min cuts 3 mm into the spoilboard by design
-        ("MD-02", "BP-16"))}
+        ("MD-02", "BP-16"),
+        # tool tip 3 mm below the bed top at the travel corner reaches the Al edge angle: keep through-cuts >= 3 mm inside the bed edge
+        ("AL-02", "BP-16"), ("AL-01", "BP-16"))}
     ot = 15.0                                   # overtravel checked: just short of the Y bumpers (16 mm)
     positions = positions or [(0, 0, P.Z_TIP_MIN), (P.TRAVEL_X, 0, P.Z_TIP_MIN), (0, P.TRAVEL_Y, P.Z_TIP_MAX),
                               (P.TRAVEL_X, P.TRAVEL_Y, P.Z_TIP_MAX), (P.X_MID, P.TRAVEL_Y / 2, P.Z_TIP_MIN),
