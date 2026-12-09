@@ -39,14 +39,14 @@ Printed parts: files `out/step/<stem>.step`, `out/stl/<stem>.stl`, `out/3mf/<ste
 | DD-410-01 | Tail mount (on rear station end wall) | TAIL | printed (PLA) | 1 | 10.2 | 32 x 29 x 15 | DD-410-01_tail_mount |
 | DD-430-01 | Tail drive cassette (2 x MG90S) | TAIL | printed (PLA) | 1 | 36.2 | 52 x 39 x 53 | DD-430-01_tail_cassette |
 | DD-430-02 | Tail cable drum, 12 mm (2 grooves, 2 cable anchors) | TAIL | printed (PLA) | 2 | 4.1 | 24 x 24 x 8 | DD-430-02_tail_drum_x2 |
-| DD-420-01 | Tail segment 1 | TAIL | printed (PLA) | 1 | 14.5 | 37 x 28 x 30 | DD-420-01_tail_seg01 |
-| DD-420-02 | Tail segment 2 | TAIL | printed (PLA) | 1 | 11.2 | 34 x 25 x 28 | DD-420-02_tail_seg02 |
-| DD-420-03 | Tail segment 3 | TAIL | printed (PLA) | 1 | 8.7 | 31 x 23 x 25 | DD-420-03_tail_seg03 |
-| DD-420-04 | Tail segment 4 | TAIL | printed (PLA) | 1 | 6.7 | 28 x 22 x 23 | DD-420-04_tail_seg04 |
-| DD-420-05 | Tail segment 5 | TAIL | printed (PLA) | 1 | 5.2 | 26 x 20 x 21 | DD-420-05_tail_seg05 |
-| DD-420-06 | Tail segment 6 | TAIL | printed (PLA) | 1 | 4.0 | 24 x 18 x 20 | DD-420-06_tail_seg06 |
-| DD-420-07 | Tail segment 7 | TAIL | printed (PLA) | 1 | 3.1 | 22 x 17 x 18 | DD-420-07_tail_seg07 |
-| DD-420-08 | Tail segment 8 | TAIL | printed (PLA) | 1 | 2.4 | 20 x 15 x 17 | DD-420-08_tail_seg08 |
+| DD-420-01 | Tail segment 1 | TAIL | printed (PLA) | 1 | 14.0 | 37 x 28 x 30 | DD-420-01_tail_seg01 |
+| DD-420-02 | Tail segment 2 | TAIL | printed (PLA) | 1 | 10.8 | 34 x 25 x 28 | DD-420-02_tail_seg02 |
+| DD-420-03 | Tail segment 3 | TAIL | printed (PLA) | 1 | 8.3 | 31 x 23 x 25 | DD-420-03_tail_seg03 |
+| DD-420-04 | Tail segment 4 | TAIL | printed (PLA) | 1 | 6.3 | 28 x 22 x 23 | DD-420-04_tail_seg04 |
+| DD-420-05 | Tail segment 5 | TAIL | printed (PLA) | 1 | 4.8 | 26 x 20 x 21 | DD-420-05_tail_seg05 |
+| DD-420-06 | Tail segment 6 | TAIL | printed (PLA) | 1 | 3.7 | 24 x 18 x 20 | DD-420-06_tail_seg06 |
+| DD-420-07 | Tail segment 7 | TAIL | printed (PLA) | 1 | 2.9 | 22 x 17 x 18 | DD-420-07_tail_seg07 |
+| DD-420-08 | Tail segment 8 | TAIL | printed (PLA) | 1 | 2.3 | 20 x 15 x 17 | DD-420-08_tail_seg08 |
 | DD-420-09 | Tail segment 9 | TAIL | printed (PLA) | 1 | 1.8 | 18 x 14 x 15 | DD-420-09_tail_seg09 |
 | DD-420-10 | Tail segment 10 with spade tip | TAIL | printed (PLA) | 1 | 3.4 | 17 x 28 x 44 | DD-420-10_tail_seg10_spade |
 | DD-B01 | Servo MG996R (metal gear, 25T spline) | BOUGHT | purchased | 12 |  |  | legs: abduction, hip pitch, knee |

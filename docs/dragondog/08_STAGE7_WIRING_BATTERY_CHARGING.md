@@ -203,3 +203,39 @@ Full build: **FAIL = 0**. Every check is in `cad/dragondog/out/validation.md`.
 - The service loops are modelled only at HOME. At other poses the lead is flexible, so the CAD checks the length
   budget, not the loop's shape. Do the hand check on the first leg (section 4).
 - The boot width (7.0 mm) is PROV. If your boot is wider, the recesses and channel need the same extra width.
+
+## 8. Change after stage 7: tail cable holes up to 3 mm (requested)
+
+The request was to make the 4 cable holes in the tail segments 3 mm so that thicker cord can be used.
+
+The tail tapers from 26 mm at the root to 11.3 mm at the tip. A 3 mm hole at the cable radius (0.36 D) would leave
+only 0.2 mm of skin at the tip. So each segment gets **the largest hole up to 3.0 mm that keeps at least 0.8 mm of
+skin** (2 perimeters at 0.4 mm), and never less than the old 1.8 mm (`tail.cable_hole_d`):
+
+| Segment | 1–6 | 7 | 8 | 9 | 10 (spade) |
+|---|---|---|---|---|---|
+| Cable hole Ø (mm) | **3.0** | 2.6 | 2.3 | 2.0 | 1.8 |
+| Thinnest skin (mm) | 0.81–1.96 | 0.84 | 0.82 | 0.83 | 0.79 |
+
+- The cable exits in the spade now use the same diameter as the segment-10 hole (it was Ø1.6).
+- Check: with the 0.8 mm model cords, the cables clear every segment when straight, fully curled up (16° per
+  joint), and curled at 70 % towards 45°. The bigger holes only remove material, so the segment-to-segment and
+  tail-to-body sweeps of the stage 7 build still hold.
+- Side effect: near each joint the bigger holes cut a shallow notch into the rim of the ball knob (up to about 0.5 mm
+  deep) and of the socket (up to about 0.8 mm), where the cord crosses the wedge gap. The old 1.8 mm holes already did
+  this at the tip (about 0.5 mm). This does not change the wedge stop. Check that
+  the cord slides freely there on the first printed pair.
+
+**Before you use thicker cord, note the rest of the cord path. It was not changed, because it depends on the cord
+diameter:**
+- tail mount: cable holes Ø1.8, with Ø2.6 stops for the PTFE liners;
+- PTFE liners and the eyelet: 2.5 OD / **1.0 ID** tube;
+- drum grooves: 1.6 mm wide; anchor holes Ø1.2 (radial) and Ø1.6 (vertical);
+- holes in segments 9 and 10: 2.0 and 1.8 mm.
+
+A cord thicker than about 0.9 mm will not pass the 1.0 mm liners. Please give the diameter of the cord you want to
+use, and the drive side (liners, mount holes, drum grooves, anchors) can be resized to match. Liner tube with a
+2 mm ID would also need a bigger mount and end-wall hole.
+
+Updated files: `DD-420-01` … `DD-420-10` (STL / STEP / 3MF), the BOM masses, and the note on the tail sheet of the
+PDF.

@@ -175,14 +175,14 @@ Lead lengths, boot -> PCB header zone (PROV, M25), including the loops; 30 mm re
 | tail_mount | 1 | 10.2 | 32 x 29 x 15 | DD-410-01 |
 | tail_cassette | 1 | 36.2 | 52 x 39 x 53 | DD-430-01 |
 | tail_drum_x2 | 2 | 4.1 | 24 x 24 x 8 | DD-430-02 |
-| tail_seg01 | 1 | 14.5 | 37 x 28 x 30 | DD-420-01 |
-| tail_seg02 | 1 | 11.2 | 34 x 25 x 28 | DD-420-02 |
-| tail_seg03 | 1 | 8.7 | 31 x 23 x 25 | DD-420-03 |
-| tail_seg04 | 1 | 6.7 | 28 x 22 x 23 | DD-420-04 |
-| tail_seg05 | 1 | 5.2 | 26 x 20 x 21 | DD-420-05 |
-| tail_seg06 | 1 | 4.0 | 24 x 18 x 20 | DD-420-06 |
-| tail_seg07 | 1 | 3.1 | 22 x 17 x 18 | DD-420-07 |
-| tail_seg08 | 1 | 2.4 | 20 x 15 x 17 | DD-420-08 |
+| tail_seg01 | 1 | 14.0 | 37 x 28 x 30 | DD-420-01 |
+| tail_seg02 | 1 | 10.8 | 34 x 25 x 28 | DD-420-02 |
+| tail_seg03 | 1 | 8.3 | 31 x 23 x 25 | DD-420-03 |
+| tail_seg04 | 1 | 6.3 | 28 x 22 x 23 | DD-420-04 |
+| tail_seg05 | 1 | 4.8 | 26 x 20 x 21 | DD-420-05 |
+| tail_seg06 | 1 | 3.7 | 24 x 18 x 20 | DD-420-06 |
+| tail_seg07 | 1 | 2.9 | 22 x 17 x 18 | DD-420-07 |
+| tail_seg08 | 1 | 2.3 | 20 x 15 x 17 | DD-420-08 |
 | tail_seg09 | 1 | 1.8 | 18 x 14 x 15 | DD-420-09 |
 | tail_seg10_spade | 1 | 3.4 | 17 x 28 x 44 | DD-420-10 |
-| **total printed, solid volume** | | **1372 g** | at ~35 % infill expect about 823 g |
+| **total printed, solid volume** | | **1369 g** | at ~35 % infill expect about 822 g |

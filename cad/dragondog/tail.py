@@ -117,8 +117,23 @@ def _revolve(pts):
     return S(cq.Workplane("XY").polyline(pts).close().revolve(360, (0, 0, 0), (1, 0, 0)))
 
 
-def _cable_holes(j, extend=0.0, d=1.8):
+CABLE_HOLE_MAX = 3.0     # stage 8 (asked): cable holes up to 3 mm for thicker cord
+CABLE_HOLE_MIN = 1.8     # stage 4-7 size; never smaller
+CABLE_WALL = 0.8         # min wall between a cable hole and the outer skin (2 perimeters at 0.4)
+
+
+def cable_hole_d(j):
+    """Cable-hole diameter in segment j: CABLE_HOLE_MAX where the outer wall stays >= CABLE_WALL, smaller towards the
+    tip (the tail tapers to 11 mm, where a 3 mm hole would leave a 0.2 mm skin). Rounded down to 0.1 mm."""
+    a, b = j - 1, j
+    skin = min(_outer_r(j, s_joint(a) + 0.5) - r_cable(a), _outer_r(j, s_joint(b) - 0.5) - r_cable(b))
+    d = math.floor(10 * 2 * (skin - CABLE_WALL)) / 10
+    return max(CABLE_HOLE_MIN, min(CABLE_HOLE_MAX, d))
+
+
+def _cable_holes(j, extend=0.0, d=None):
     """4 slanted holes from r_cable(j-1) at joint j-1 to r_cable(j) at joint j (up, left, down, right)."""
+    d = cable_hole_d(j) if d is None else d
     u0, u1 = s_joint(j - 1) - extend, s_joint(j) + extend
     out = []
     for a in (0, 90, 180, 270):
@@ -168,7 +183,7 @@ def tail_segment(j):
             ue = u1 - KNOT_DU
             ro = _outer_r(j, ue)
             p0 = cq.Vector(ue, 0, 0) + dv * (r_cable(j) - 0.6)
-            s = s.cut(cq.Solid.makeCylinder(0.8, ro - r_cable(j) + 2.0, p0, dv))
+            s = s.cut(cq.Solid.makeCylinder(cable_hole_d(j) / 2, ro - r_cable(j) + 2.0, p0, dv))
             s = s.cut(cq.Solid.makeCylinder(1.3, 3.5, cq.Vector(ue, 0, 0) + dv * (ro - 1.6), dv))   # knot seat
     return cl(s)
 

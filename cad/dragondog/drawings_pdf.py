@@ -1623,7 +1623,7 @@ part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
              (195, 0, 390, 195), None)],
            ["NOTES: 1. Local tail frame: u along the tail, v up. Knob r = 0.30 D, socket r + 0.25; wedge faces are cones "
             f"with their apex on the joint centre, half-angle {P.TAIL_STOP / 2:.0f} deg.",
-            "2. 4 cable holes d1.8 at r = 0.36 D, slanted to follow the taper; core bore tapered (TPU core + 0.6). "
+            "2. 4 cable holes at r = 0.36 D, slanted to follow the taper: d3.0 in segments 1-6, then d2.6 / 2.3 / 2.0 / 1.8 in 7-10 (skin >= 0.8 mm); core bore tapered (TPU core + 0.6). "
             "Mount: 6 mm flange, 4 x M3x10 from the well side into nuts slid in from the flange edges; liner stops d2.6.",
             "3. Print segments knob up with supports under the fin, 3 walls, 50 % infill."])
 
