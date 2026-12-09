@@ -125,7 +125,7 @@ def text(size, pos, bold=False):
     t.SetDisplayPosition(*pos); ren.AddActor2D(t); return t
 title = text(int(H * 0.032), (int(W * 0.025), int(H * 0.93)), True); title.SetInput("DIY 4x8 CNC router - Rev B")
 cap = text(int(H * 0.026), (int(W * 0.025), int(H * 0.035)))
-pos_t = text(int(H * 0.022), (int(W * 0.70), int(H * 0.93)))
+pos_t = text(int(H * 0.022), (int(W * 0.66), int(H * 0.93)))
 
 cam = ren.GetActiveCamera(); cam.SetViewAngle(30); cam.SetViewUp(0, 0, 1)
 def camera(t, name, u):
@@ -177,12 +177,12 @@ for fr in range(N):
         n = trace_pts.InsertNextPoint(tx, ty, SHEET_TOP + 2.0)
         if n > 0 and last_name == "cutdown":
             ln = vtk.vtkLine(); ln.GetPointIds().SetId(0, n - 1); ln.GetPointIds().SetId(1, n); trace_lines.InsertNextCell(ln)
-        last_name = "cutdown"; trace.Modified()
+        last_name = "cutdown"; trace_pts.Modified(); trace_lines.Modified(); trace.Modified()
     else:
         last_name = name
     sheet.SetVisibility(name in ("cut", "park"))
     cap.SetInput(caption)
-    pos_t.SetInput(f"X {tx:7.1f}   Y {ty:7.1f}   Z {tz - P.BED_TOP:6.1f} mm (tool tip above spoilboard)" if name not in ("hold_exploded", "assemble") else "")
+    pos_t.SetInput(f"X {tx:7.1f}   Y {ty:7.1f}   Z {tz - P.BED_TOP:6.1f} mm" if name not in ("hold_exploded", "assemble") else "")
     camera(t, name, u)
     win.Render()
     w2i.Modified(); w2i.Update()
