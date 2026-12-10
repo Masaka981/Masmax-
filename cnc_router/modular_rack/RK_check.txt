@@ -1,0 +1,8 @@
+pitch 6.6864 mm; S43 shoulder length 287.516, printed 297.52 mm (max 300)
+dovetail S-M overlap at butt joint: 0.000 mm3;  M-E: 0.000 mm3
+joint can open up to ≈ 0.7 mm (set with the gauge; then bolt)
+side play at the dovetail: 0.000 mm3 at 0.1 mm side shift (0 = free), 22.5 mm3 at 0.3 mm
+tooth band: one-piece 48070.8 mm3, chain 48070.8 mm3, common 48070.8 mm3 -> mismatch 0.000 mm3 (0 = pitch continuous)
+pinion rolling across the S-M joint (x 268 -> 308): overlaps [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0] mm3
+joint gauge seated across the joint: overlap 0.000 mm3
+the same joint opened by 0.3 mm: gauge overlap 58.5 mm3 (gauge shows the error)
