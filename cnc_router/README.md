@@ -89,6 +89,7 @@ The Y drag-chain tray AL-04 moved down to z 420 to clear the motor cover. ⚠ Ge
 | `cad/step/` | STEP: full assembly, 5 sub-assemblies, and every part in `cad/step/parts/` |
 | `sheet_metal/` | DXF per SM part (layers CUT / BEND / ANNOT) + hole tables (CSV). ACP parts (SM-01, 04, 05, 09, 12, 14, 19, 20, 21, 24) are flat router profiles; doubled parts are cut twice. Steel parts: K = 0.38, R = t |
 | `printed_parts/` | STL per printed part + `print_settings.md` (all printed parts are non-structural) |
+| `test_gearbox/` | **3D-printed TEST gearbox 4:1** (same interface as BP-25, bolts into SM-02) + **300 mm helical test rack m2** + test pinion: STL/STEP, checks, `TEST_GEARBOX.md`, `TG_test_gearbox.pdf` |
 | `renders/CNC_animation.mp4` | video (51 s): exploded → assembled → Y motion → **Y drive close-up** (motor → 4:1 gearbox → gold pinion rolling on the rack) → X, Z motion → simulated cut |
 | `renders/CNC_3D_renders.pdf` | 18-page book of coloured shaded 3D views: assembled machine, exploded machine, each sub-assembly assembled + exploded, Y drive, Z/spindle, roller unit (Rev C: ACP panels silver, steel angles orange, backing pads bright) |
 
