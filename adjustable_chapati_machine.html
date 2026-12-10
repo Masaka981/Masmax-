@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adjustable chapati machine</title>
+<meta name="claude:search" content="Interactive 3D model of a two-stage chapati (roti) rolling machine whose dough thickness can be adjusted. Drag sliders for the two roller gaps and the dough-ball weight; knobs, bearing blocks and Oldham couplings move live and the page shows the resulting chapati thickness and diameter. Rotate the steel machine to any angle, including the rear gear train. Similar to a CAD configurator or engineering explainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a machine-shop setup sheet, calm and exact
+   IDEA: the setting plate bolted beside a real machine's knobs: dials, ranges, one big reading
+   PICTURE: the live 3D machine, rotatable, with knobs and rollers moving as you set them
+   COLOUR and TYPE: steel panel, black ink, white, alarm red accent; Inter Tight + Inter
+   LAYOUT: viewer large on the left, setting plate on the right, mechanism notes below */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#eef1f3,#1f2327);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4a535c,#9aa4ad);--line:light-dark(#b3bcc4,#343a40);--red:#e8251a;--ok:light-dark(#1d7a3c,#4fc77a);--amber:light-dark(#9a5b00,#f2a93b);--scene:light-dark(#c4ccd3,#121518)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;text-wrap:balance}
+header{padding:22px max(4vw,16px) 6px;max-width:1400px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 6px}
+header p{margin:0;color:var(--mute);max-width:70ch}
+.wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;padding:14px max(4vw,16px) 24px;max-width:1400px;margin:0 auto}
+.fig{position:relative;min-height:340px;height:min(64vh,620px);border-radius:14px;overflow:hidden;background:var(--scene);border:1px solid var(--line)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#lines,#labs{position:absolute;inset:0;pointer-events:none}
+.lab{position:absolute;transform:translate(-50%,-50%);background:rgba(13,15,17,.84);color:#fff;font-size:13px;padding:3px 8px;border-radius:6px;white-space:nowrap}
+#hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:4px 9px;border-radius:6px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.views{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{font-size:clamp(40px,5vw,52px);font-weight:700;line-height:1}
+.res p{margin:6px 0 0;color:var(--mute)}.res b{color:var(--ink)}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.ctl{border-top:1px solid var(--line);padding:14px 0 6px}
+.ctl label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+.ctl output{font-family:"Inter Tight";font-size:22px;white-space:nowrap}
+.ctl small{display:block;color:var(--mute);font-size:13px}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 0;border-top:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+#msg{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px solid currentColor;font-size:15px}
+.band{padding:10px max(4vw,16px) 40px;max-width:1400px;margin:0 auto}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.cols div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.cols h3{margin:0 0 6px;font-size:17px}.cols p{margin:0;color:var(--mute);font-size:15px}
+h2{font-size:28px;margin:10px 0 14px;line-height:1.05}
+.spec td:first-child{color:var(--mute)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.fig{height:56vh}}
+@media(prefers-reduced-motion:reduce){#spin{display:none}}
+</style></head><body>
+<header><h1>Adjustable chapati machine</h1>
+<p>Set the two roller gaps to choose how thick the dough comes out. The knobs, rollers and couplings in the model move as you change the settings. Drag the model to look at it from any angle.</p></header>
+<main class="wrap">
+<section>
+<div class="fig" id="fig"><canvas id="c" aria-label="3D model of the chapati machine"></canvas><svg id="lines"></svg><div id="labs"></div><div id="load">Loading 3D model…</div><div id="hint">Drag to rotate · scroll or pinch to zoom</div></div>
+<div class="views" id="views">
+<button data-v="iso" class="on">3/4 view</button><button data-v="front">Front</button><button data-v="adj">Gap adjuster</button><button data-v="rear">Rear gears</button><button data-v="top">Top</button><button id="spin">Auto-spin</button><button id="lab">Labels on</button></div>
+</section>
+<aside>
+<div class="res"><div class="big" id="rD">146 mm</div><p>round chapati, <b id="rT">2.2 mm</b> thick after baking spring-back</p></div>
+<div class="pre" id="pre"><button data-p="thin">Thin phulka</button><button data-p="std">Standard chapati</button><button data-p="thick">Thick paratha</button></div>
+<div class="ctl"><label for="g2">Final gap · knob 2 <output id="o2">2.0 mm</output></label>
+<input id="g2" type="range" min="1" max="3.5" step="0.1" value="2"><small id="s2">Sets the final thickness · dial at 2 turns + 0</small></div>
+<div class="ctl"><label for="g1">First gap · knob 1 <output id="o1">10.0 mm</output></label>
+<input id="g1" type="range" min="5" max="18" step="0.5" value="10"><small id="s1">Sets the shape: bigger gap = wider sheet</small>
+<button id="round" style="margin-top:8px">Make it round (knob 1 = 4.9 × knob 2)</button></div>
+<div class="ctl"><label for="m">Dough ball <output id="om">37 g</output></label>
+<input id="m" type="range" min="25" max="50" step="1" value="37"><small id="sm">Ball Ø 40 mm</small></div>
+<table id="tab"></table>
+<div id="msg"></div>
+</aside>
+</main>
+<section class="band">
+<h2>How the thickness adjuster works</h2>
+<div class="cols">
+<div><h3>Knob and lead screw</h3><p>Each gap knob turns a lead screw that moves the gap 1 mm per turn. Its dial is marked every 0.1 mm, and a lock nut holds the setting while the machine runs.</p></div>
+<div><h3>Sliding bearing blocks</h3><p>The right-hand roller of each pair rides in front and rear bearing blocks that slide in slots. A timing belt outside the wall joins the front and rear screws, so both ends move together and the roller stays parallel. A spring on the screw takes up the thread play.</p></div>
+<div><h3>Gears stay meshed</h3><p>The moving roller's gear stays on its own fixed shaft. An Oldham coupling (two hubs and a sliding cross disc) carries the drive across the offset, up to ±5 mm, so the gear train never loses mesh.</p></div>
+<div><h3>Two gaps, two jobs</h3><p>Knob 2 sets the final thickness. Knob 1 sets the shape: the gears run stage 2 at 2× the surface speed, so the sheet comes out round when gap 1 is about 4.9 × gap 2. Gap 1 must be at least 2 × gap 2, or stage 2 stretches and tears the dough.</p></div>
+</div>
+<h2 style="margin-top:26px">Settings range</h2>
+<table class="spec"><tr><td>Final gap (knob 2)</td><td>1.0 – 3.5 mm</td></tr><tr><td>First gap (knob 1)</td><td>5 – 18 mm</td></tr><tr><td>Knob travel</td><td>1 mm per turn, 0.1 mm dial marks</td></tr><tr><td>Oldham coupling offset</td><td>±5 mm (enough for the whole knob range)</td></tr><tr><td>Roller length</td><td>240 mm</td></tr><tr><td>Surface speed, stage 2 : stage 1</td><td>2 : 1 (gears 30 T / 22 T, idler 15 T + 27 T)</td></tr><tr><td>Spring-back after rolling</td><td>about +10 % of the gap</td></tr></table>
+<p style="color:var(--mute);font-size:13px;margin-top:10px">Sizes are calculated from the dough volume (density about 1.1 g/cm³) and are estimates for a design study, not tested machine data.</p>
+</section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+{
+const $=id=>document.getElementById(id);
+// ---------- model numbers ----------
+const M=2.5,N_L1=30,N_L2=22,N_IS=15,N_IB=27,N_P=8,GN1=10,GN2=2,K1=1.22,SPRING=1.1;
+const pr=n=>n*M/2,R1=pr(N_L1)-GN1/2,R2=pr(N_L2)-GN2/2,N1Y=140,N2Y=40;
+const L1=[-(R1+GN1/2),N1Y],RR1=[R1+GN1/2,N1Y],L2=[-(R2+GN2/2),N2Y],RR2=[R2+GN2/2,N2Y];
+function circInt(a,ra,b,rb){const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),x=(d*d+ra*ra-rb*rb)/(2*d),h=Math.sqrt(Math.max(0,ra*ra-x*x)),ux=dx/d,uy=dy/d,px=a[0]+ux*x,py=a[1]+uy*x,c1=[px-uy*h,py+ux*h],c2=[px+uy*h,py-ux*h];return c1[0]<c2[0]?c1:c2;}
+const IDL=circInt(L1,pr(N_L1)+pr(N_IS),L2,pr(N_L2)+pr(N_IB)),PIN=[IDL[0]-(pr(N_IB)+pr(N_P)),IDL[1]];
+const W_L1=0.9,W_I=W_L1*N_L1/N_IS,W_P=W_I*N_IB/N_P,W_L2=W_I*N_IB/N_L2,V1=W_L1*R1,V2=W_L2*R2,RATIO=V2/V1;
+const ROLL=240,ZR=ROLL/2,ZPL=-126,ZG1=-147,ZG2=-159,ZB=ZR+6;
+const st={g1:10,g2:2,m:37};
+try{const s=JSON.parse(localStorage.getItem('chapati-adj')||'null');if(s&&s.g1)Object.assign(st,s);}catch(e){}
+function calc(){const V=st.m/1.1*1000,rb=Math.cbrt(3*V/(4*Math.PI)),A1=V/st.g1,Lp=Math.sqrt(4*A1*K1/Math.PI),Wp=Lp/K1,Ls=RATIO*Lp,Ws=4*V/(Math.PI*st.g2*Ls),D=Math.sqrt(4*V/(Math.PI*st.g2*SPRING));
+  return {V,rb,Lp,Wp,Ls,Ws,D,trim:Math.min(Ls,Ws)};}
+// ---------- UI ----------
+const f1=v=>v.toFixed(1);
+function ui(){const c=calc();$('g1').value=st.g1;$('g2').value=st.g2;$('m').value=st.m;
+  $('o1').textContent=f1(st.g1)+' mm';$('o2').textContent=f1(st.g2)+' mm';$('om').textContent=st.m+' g';
+  const dial=g=>`${Math.floor(g+1e-6)} turns + ${Math.round((g-Math.floor(g+1e-6))*10)}`;
+  $('s2').textContent=`Sets the final thickness · dial at ${dial(st.g2)}`;
+  $('s1').textContent=`Sets the shape · dial at ${dial(st.g1)}`;
+  $('sm').textContent=`Ball Ø ${Math.round(2*c.rb)} mm`;
+  $('rD').textContent=Math.round(c.D)+' mm';$('rT').textContent=f1(st.g2*SPRING)+' mm';
+  const rows=[['Ball',`Ø ${Math.round(2*c.rb)} mm`],['After stage 1 (thick puck)',`${Math.round(c.Lp)} × ${Math.round(c.Wp)} × ${f1(st.g1)} mm`],['After stage 2 (sheet)',`${Math.round(c.Ls)} × ${Math.round(c.Ws)} × ${f1(st.g2)} mm`],['Ring cutter for a clean round edge',`Ø ${Math.floor(c.trim/5)*5} mm`],['Gap ratio (knob 1 ÷ knob 2)',f1(st.g1/st.g2)+' ×']];
+  $('tab').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  const m=$('msg'),q=c.Ws/c.Ls;let col,txt;
+  if(st.g1/st.g2<RATIO){col='var(--red)';txt='Stage 2 would stretch and tear the dough. Open knob 1 or close knob 2: gap 1 must be at least 2 × gap 2.';}
+  else if(c.Ws>ROLL-10){col='var(--amber)';txt=`The sheet (${Math.round(c.Ws)} mm) is wider than the ${ROLL} mm rollers. Use a smaller ball or a smaller first gap.`;}
+  else if(Math.abs(q-1)>0.12){col='var(--amber)';txt=`Oval sheet: ${q<1?'longer than wide':'wider than long'}. Press “Make it round” or set knob 1 to ${f1(Math.round(4.9*st.g2*2)/2)} mm.`;}
+  else{col='var(--ok)';txt=`Round sheet. Trim with a Ø ${Math.floor(c.trim/5)*5} mm ring for a clean edge.`;}
+  m.style.color=col;m.textContent=txt;
+  try{localStorage.setItem('chapati-adj',JSON.stringify(st));}catch(e){}}
+for(const [id,k] of [['g1','g1'],['g2','g2'],['m','m']])$(id).addEventListener('input',e=>{st[k]=+e.target.value;ui();});
+$('round').addEventListener('click',()=>{st.g1=Math.min(18,Math.max(5,Math.round(4.9*st.g2*2)/2));ui();});
+const PRE={thin:[1.5,30],std:[2,37],thick:[3,50]};
+$('pre').addEventListener('click',e=>{const p=PRE[e.target.dataset.p];if(!p)return;st.g2=p[0];st.m=p[1];st.g1=Math.min(18,Math.round(4.9*p[0]*2)/2);ui();});
+ui();
+// ---------- 3D ----------
+const fig=$('fig'),canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+scene.add(new THREE.HemisphereLight(0xdde6ff,0x303540,0.6));
+const dl=new THREE.DirectionalLight(0xffffff,1.5);dl.position.set(300,600,500);scene.add(dl);
+const dl2=new THREE.DirectionalLight(0xbfd0ff,0.6);dl2.position.set(-500,200,-400);scene.add(dl2);
+const camera=new THREE.PerspectiveCamera(35,1,5,6000);
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.minDistance=200;controls.maxDistance=2200;
+function bgFromCss(){scene.background=new THREE.Color(getComputedStyle(fig).backgroundColor);}
+new MutationObserver(bgFromCss).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',bgFromCss);bgFromCss();
+const mat=(color,metal=0.8,rough=0.3,extra={})=>new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough,...extra});
+const steel=mat(0xc9d0d8,0.85,0.3),steelD=mat(0x7d8794,0.7,0.45),dark=mat(0x2e343d,0.4,0.6),brass=mat(0xc8963e,0.85,0.35),red=mat(0xe8251a,0.3,0.45);
+const doughM=mat(0xe9c584,0,0.85),thinM=mat(0xf2d9a4,0,0.85,{side:THREE.DoubleSide});
+function stripe(){const cv=document.createElement('canvas');cv.width=1024;cv.height=32;const g=cv.getContext('2d');g.fillStyle='#d4dae2';g.fillRect(0,0,1024,32);g.fillStyle='#7f8894';for(let i=0;i<16;i++)g.fillRect(i*64,0,5,32);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const rollM=new THREE.MeshStandardMaterial({map:stripe(),metalness:0.75,roughness:0.3});
+function add(g,m,x=0,y=0,z=0,p=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;}
+const box=(w,h,d,m,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+function cylZ(r,l,m,x,y,z,seg=40,p){const g=new THREE.CylinderGeometry(r,r,l,seg);g.rotateX(Math.PI/2);return add(g,m,x,y,z,p);}
+function cylX(r,l,m,x,y,z,seg=24,p){const g=new THREE.CylinderGeometry(r,r,l,seg);g.rotateZ(Math.PI/2);return add(g,m,x,y,z,p);}
+function gearGeo(n){const r=pr(n),rt=r+M,rr=r-1.25*M,p=2*Math.PI/n,sh=new THREE.Shape();let f=1;
+  for(let k=0;k<n;k++)for(const [rad,da] of [[rr,-.5*p],[rr,-.27*p],[rt,-.14*p],[rt,.14*p],[rr,.27*p]]){const x=rad*Math.cos(k*p+da),y=rad*Math.sin(k*p+da);f?(sh.moveTo(x,y),f=0):sh.lineTo(x,y);}
+  if(rr>14)for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4,h=new THREE.Path();h.absarc(rr*.52*Math.cos(a),rr*.52*Math.sin(a),rr*.18,0,7,true);sh.holes.push(h);}
+  const g=new THREE.ExtrudeGeometry(sh,{depth:8,bevelEnabled:false,curveSegments:8});g.translate(0,0,-4);return g;}
+const gears={};const addGear=(k,n,p,z)=>{gears[k]=add(gearGeo(n),brass,p[0],p[1],z);};
+// housing (ghost)
+const HX0=-150,HX1=265,HY0=-65,HY1=215,HZ0=-240,HZ1=150;
+const ghost=new THREE.MeshStandardMaterial({color:0xd3d8de,metalness:0.6,roughness:0.3,transparent:true,opacity:0.08,depthWrite:false});
+const hb=box(HX1-HX0,HY1-HY0,HZ1-HZ0,ghost,(HX0+HX1)/2,(HY0+HY1)/2,(HZ0+HZ1)/2);
+hb.add(new THREE.LineSegments(new THREE.EdgesGeometry(hb.geometry),new THREE.LineBasicMaterial({color:0x8a96a6})));
+for(const [x,z] of [[HX0+20,HZ0+20],[HX1-20,HZ0+20],[HX0+20,HZ1-20],[HX1-20,HZ1-20]])box(24,10,24,dark,x,HY0-5,z);
+box(250,240,4,steelD,-10,80,ZPL);
+// rollers
+const rollers={},movers={};
+function roller(k,c,R,movable){const grp=new THREE.Group();grp.position.set(c[0],c[1],0);scene.add(grp);
+  const g=new THREE.CylinderGeometry(R,R,ROLL,64);g.rotateX(Math.PI/2);rollers[k]=add(g,[rollM,steelD,steelD],0,0,0,grp);
+  cylZ(6,ROLL+30,steel,0,0,-3,20,grp);
+  if(movable){box(26,26,8,red,0,0,ZB+2,grp);box(26,26,6,red,0,0,-ZR-4,grp);}else{cylZ(9,8,steelD,0,0,ZB+2,24,grp);}
+  return grp;}
+movers.r1=roller('r1',RR1,R1,true);roller('l1',L1,R1,false);movers.r2=roller('r2',RR2,R2,true);roller('l2',L2,R2,false);
+// slots for bearing blocks
+for(const [c,] of [[RR1],[RR2]])for(const z of [ZB+2,-ZR-4]){box(60,4,10,steelD,c[0]+4,c[1]+15,z);box(60,4,10,steelD,c[0]+4,c[1]-15,z);}
+// left shafts to gears
+for(const c of [L1,L2])cylZ(5,40,steel,c[0],c[1],ZPL-12,16);
+// Oldham couplings + fixed gear shafts for movable rollers
+const old={};
+for(const [k,c,zg] of [['r1',RR1,ZG1],['r2',RR2,ZG2]]){cylZ(5,Math.abs(zg-(-140)),steel,c[0],c[1],(zg-140)/2,16);
+  const h1=cylZ(15,4,steel,0,0,0),mid=new THREE.Group(),h2=cylZ(15,4,steel,c[0],c[1],-139);
+  scene.add(mid);cylZ(15,4,mat(0x2b6cb0,0.3,0.5),0,0,0,32,mid);box(26,5,6,steel,0,0,2.5,mid);box(5,26,6,steel,0,0,-2.5,mid);
+  old[k]={h1,mid,h2,c};}
+addGear('l1',N_L1,L1,ZG1);addGear('r1',N_L1,RR1,ZG1);addGear('l2',N_L2,L2,ZG2);addGear('r2',N_L2,RR2,ZG2);
+addGear('is',N_IS,IDL,ZG1);addGear('ib',N_IB,IDL,ZG2);addGear('p',N_P,PIN,ZG2);
+cylZ(5,40,steel,IDL[0],IDL[1],ZG1-6,16);
+const motor=cylZ(30,64,mat(0x34507a,0.5,0.45),PIN[0],PIN[1],ZG2-40,40);
+// adjusters: lead screws front+rear, springs, sync belt, knob with dial
+function dialTex(){const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#eef1f3';g.beginPath();g.arc(128,128,126,0,7);g.fill();
+  g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';g.font='bold 26px Inter';
+  for(let i=0;i<10;i++){const a=i/10*Math.PI*2-Math.PI/2;g.save();g.translate(128,128);g.rotate(a+Math.PI/2);g.fillRect(-2,-124,4,i%5?18:28);g.fillText(String(i),0,-82);g.restore();}
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;return t;}
+const dialM=new THREE.MeshStandardMaterial({map:dialTex(),metalness:0.1,roughness:0.6});
+class Helix extends THREE.Curve{getPoint(t,o=new THREE.Vector3()){return o.set(t*200,6*Math.cos(t*Math.PI*2*16),6*Math.sin(t*Math.PI*2*16));}}
+const springGeo=new THREE.TubeGeometry(new Helix(),300,0.9,6,false);
+function knobGeo(){const sh=new THREE.Shape();for(let k=0;k<=24;k++){const a=k*Math.PI/12,r=k%4<2?20:14;k?sh.lineTo(r*Math.cos(a),r*Math.sin(a)):sh.moveTo(r,0);}const g=new THREE.ExtrudeGeometry(sh,{depth:12,bevelEnabled:false});g.rotateY(Math.PI/2);return g;}
+const adj={};
+for(const [k,c] of [['r1',RR1],['r2',RR2]]){const y=c[1],a={springs:[],knob:new THREE.Group()};
+  for(const z of [ZB+2,-ZR-4]){cylX(3.2,HX1-c[0]+12,steel,(c[0]+HX1+12)/2,y,z,12);
+    const sp=add(springGeo,mat(0x9aa7b4,0.8,0.3),0,y,z);a.springs.push(sp);
+    cylX(13,5,dark,HX1+8,y,z,24);}
+  box(3,4,Math.abs(ZB+2-(-ZR-4)),dark,HX1+8,y+13,(ZB+2-ZR-4)/2);box(3,4,Math.abs(ZB+2-(-ZR-4)),dark,HX1+8,y-13,(ZB+2-ZR-4)/2);
+  a.knob.position.set(HX1+16,y,ZB+2);scene.add(a.knob);add(knobGeo(),dark,0,0,0,a.knob);
+  const dg=new THREE.CircleGeometry(19,48);dg.rotateY(Math.PI/2);const d=add(dg,dialM,13,0,0,a.knob);
+  const ptr=box(4,6,2,red,HX1+30,y+24,ZB+2);
+  adj[k]=a;}
+// hopper, balls, tray
+const hop=new THREE.CylinderGeometry(78,34,90,4,1,true);hop.rotateY(Math.PI/4);add(hop,mat(0xb5bdc7,0.8,0.3,{side:THREE.DoubleSide}),0,240,0);
+const sph=new THREE.SphereGeometry(1,32,24);
+for(const [x,y,z] of [[-22,232,-15],[20,232,12],[0,236,-30],[-5,260,20],[25,262,-20]])add(sph,doughM,x,y,z).scale.setScalar(19);
+const trayM=mat(0x5a6577,0.6,0.4);box(250,3,252,trayM,135,-24,0);box(250,16,3,trayM,135,-16,-126);box(250,16,3,trayM,135,-16,126);box(3,16,252,trayM,260,-16,0);
+const ball=add(sph,doughM),sh1=new THREE.Mesh(new THREE.BufferGeometry(),doughM),sh2=new THREE.Mesh(new THREE.BufferGeometry(),thinM);scene.add(sh1,sh2);
+function sheetGeo(S){const NC=14,pos=[],idx=[];for(const [p,tg,h,w] of S){const nx=-tg[1],ny=tg[0];for(let k=0;k<NC;k++){const a=2*Math.PI*k/NC,c=Math.cos(a),s=Math.sin(a),cx=Math.sign(c)*Math.abs(c)**.45*h,cz=Math.sign(s)*Math.abs(s)**.45*w;pos.push(p[0]+nx*cx,p[1]+ny*cx,cz);}}
+  for(let i=0;i<S.length-1;i++)for(let k=0;k<NC;k++){const a=i*NC+k,b=i*NC+(k+1)%NC,c=a+NC,d=b+NC;idx.push(a,c,b,b,c,d);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+const setGeo=(m,S)=>{m.geometry.dispose();m.geometry=S.length>1?sheetGeo(S):new THREE.BufferGeometry();};
+// ---------- labels & views ----------
+const LAB={
+ iso:[['Gap knob 1 + dial',[HX1+20,N1Y,ZB],[60,-50]],['Gap knob 2 + dial',[HX1+20,N2Y,ZB],[70,40]],['Moving bearing block',[RR1[0],N1Y,ZB+6],[60,-95]],['Stage-1 rollers',[L1[0],N1Y+R1,ZB],[-120,-10]],['Stage-2 rollers',[L2[0],N2Y-R2,ZB],[-100,40]]],
+ front:[['Gap 1',[0,N1Y,ZB],[-120,-60]],['Gap 2',[0,N2Y,ZB],[-120,50]],['Moving bearing block',[RR1[0],N1Y,ZB+6],[120,-70]],['Lead screw + spring',[RR2[0]+80,N2Y,ZB],[60,60]]],
+ adj:[['Knob with 0.1 mm dial',[HX1+20,N1Y,ZB],[90,-60]],['Lead screw (1 mm per turn)',[HX1-40,N2Y,ZB+2],[40,90]],['Preload spring',[RR1[0]+60,N1Y,ZB+2],[-60,-90]],['Timing belt joins front and rear screws',[HX1+8,N2Y+13,0],[-40,70]]],
+ rear:[['Oldham coupling (sliding cross disc)',[RR1[0],N1Y,-136],[110,-60]],['Fixed gear shaft',[RR2[0],N2Y,ZG2],[110,60]],['Compound idler 27 T + 15 T',[IDL[0],IDL[1],ZG2],[-120,-70]],['Motor',[PIN[0],PIN[1],ZG2-60],[-90,60]]],
+ top:[['Sheet lands in the tray',[150,-20,0],[80,-70]]]};
+const VIEW={iso:[[700,360,820],[60,70,0]],front:[[40,90,660],[40,85,0]],adj:[[620,230,520],[200,90,40]],rear:[[-520,260,-760],[-20,90,-140]],top:[[150,560,330],[140,-10,0]]};
+let view='iso',labelsOn=true,spin=false,tween=null;
+function go(v){view=v;const [p,t]=VIEW[v];tween={t0:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),p1:new THREE.Vector3(...p),q1:new THREE.Vector3(...t)};
+  for(const b of $('views').querySelectorAll('[data-v]'))b.classList.toggle('on',b.dataset.v===v);}
+$('views').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)go(v);});
+$('spin').addEventListener('click',()=>{spin=!spin;controls.autoRotate=spin;controls.autoRotateSpeed=1.2;$('spin').classList.toggle('on',spin);});
+$('lab').addEventListener('click',()=>{labelsOn=!labelsOn;$('lab').textContent=labelsOn?'Labels on':'Labels off';});
+camera.position.set(...VIEW.iso[0]);controls.target.set(...VIEW.iso[1]);
+function drawLabels(){let h='',l='';const W=fig.clientWidth,H=fig.clientHeight;
+  if(labelsOn)for(const [txt,p,o] of LAB[view]||[]){const v=new THREE.Vector3(...p).project(camera);if(v.z>1)continue;const x=(v.x+1)/2*W,y=(1-v.y)/2*H,lx=Math.max(70,Math.min(W-70,x+o[0])),ly=Math.max(16,Math.min(H-40,y+o[1]));
+    l+=`<line x1="${x}" y1="${y}" x2="${lx}" y2="${ly}" stroke="#fff" stroke-opacity=".8" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="4" fill="#e8251a"/>`;h+=`<div class="lab" style="left:${lx}px;top:${ly}px">${txt}</div>`;}
+  $('labs').innerHTML=h;$('lines').innerHTML=l;}
+// ---------- animation ----------
+const meshA=(thA,nA,A,nB,B)=>{const phi=Math.atan2(B[1]-A[1],B[0]-A[0]);return phi+Math.PI+Math.PI/nB-(nA/nB)*(thA-phi);};
+const gs={g1:st.g1,g2:st.g2};let cycle=0,last=performance.now(),clock=0;
+function resize(){const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(fig);resize();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;clock+=dt;
+  gs.g1+=(st.g1-gs.g1)*Math.min(1,dt*6);gs.g2+=(st.g2-gs.g2)*Math.min(1,dt*6);
+  const d1=gs.g1-GN1,d2=gs.g2-GN2;
+  // gears
+  const th={p:-W_P*clock};th.ib=meshA(th.p,N_P,PIN,N_IB,IDL);th.is=th.ib;th.l1=meshA(th.is,N_IS,IDL,N_L1,L1);th.l2=meshA(th.ib,N_IB,IDL,N_L2,L2);th.r1=meshA(th.l1,N_L1,L1,N_L1,RR1);th.r2=meshA(th.l2,N_L2,L2,N_L2,RR2);
+  for(const k in gears)gears[k].rotation.z=th[k];motor.rotation.z=th.p;
+  for(const k of ['l1','r1','l2','r2'])rollers[k].rotation.z=th[k];
+  movers.r1.position.x=RR1[0]+d1;movers.r2.position.x=RR2[0]+d2;
+  for(const [k,d] of [['r1',d1],['r2',d2]]){const o=old[k];o.h1.position.set(o.c[0]+d,o.c[1],-131);o.mid.position.set(o.c[0]+d/2,o.c[1],-135);o.mid.rotation.z=th[k];o.h1.rotation.z=th[k];o.h2.rotation.z=th[k];
+    const a=adj[k],x0=o.c[0]+d+13,len=HX1-x0;for(const s of a.springs){s.position.x=x0;s.scale.x=len/200;}a.knob.rotation.x=-(k==='r1'?gs.g1:gs.g2)*Math.PI*2;}
+  // dough cycle
+  const c=calc(),x1=d1/2,x2=d2/2,tc=clock-cycle;
+  const T_DR=0.2,T_SQ=0.9,T1=c.Lp/V1,D12=N1Y-N2Y,SV2=N2Y+22-gs.g2/2-14,SH0=SV2+14*Math.PI/2;
+  const T_STOP=T_SQ+D12/V1+(SH0+c.Ls)/V2,PER=T_STOP+1.6;
+  if(tc>PER)cycle=clock;
+  const p1=Math.min(1,Math.max(0,(tc-T_SQ)/T1)),rr=c.rb*Math.cbrt(Math.max(0,1-p1));
+  const restY=r=>{const q=(R1+r)**2-(R1+gs.g1/2)**2;return q>0?N1Y+Math.sqrt(q):N1Y;};
+  ball.visible=tc>=T_DR&&rr>1.5;if(ball.visible){const by=tc<T_SQ?205+(restY(c.rb)-205)*Math.min(1,((tc-T_DR)/0.55)**2):restY(rr);ball.position.set(x1,by,0);ball.scale.setScalar(rr);}
+  const tt=Math.min(tc,T_STOP),mp=p1*c.Lp,top=[],bot=[];
+  const path2=s=>{if(s<=SV2)return [[x2,N2Y-s],[0,-1]];const s2=s-SV2;if(s2<=14*Math.PI/2){const a=Math.PI+s2/14;return [[x2+14+14*Math.cos(a),N2Y-SV2+14*Math.sin(a)],[-Math.sin(a),Math.cos(a)]];}return [[x2+14+(s2-14*Math.PI/2),N2Y-SV2-14],[1,0]];};
+  if(mp>0.3){const n=Math.max(4,Math.round(mp*1.5));for(let i=0;i<=n;i++){const m=mp*i/n,u=m/c.Lp,sv=Math.sqrt(Math.max(0.004,1-(2*u-1)**2)),t1=T_SQ+m/V1,t2=t1+D12/V1;
+    if(tt<t2){const y=N1Y-V1*(tt-t1),f=(N1Y-y)/D12;top.push([[x1+(x2-x1)*f,y],[0,-1],gs.g1/2*(0.35+0.65*Math.sqrt(sv)),c.Wp/2*sv]);}
+    else{const s=Math.min(V2*(tt-t2),SH0+(c.Lp-m)*RATIO);const [p,tg]=path2(s);bot.push([p,tg,gs.g2/2*(0.5+0.5*Math.sqrt(sv)),Math.min(c.Ws,ROLL)/2*sv]);}}}
+  setGeo(sh1,top);setGeo(sh2,bot);
+  // camera
+  if(tween){const f=Math.min(1,(now-tween.t0)/900),e=f*f*(3-2*f);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.q0,tween.q1,e);if(f>=1)tween=null;}
+  controls.update();renderer.render(scene,camera);drawLabels();requestAnimationFrame(frame);}
+$('load').remove();requestAnimationFrame(frame);
+}
+</script>
+</body></html>
