@@ -48,7 +48,7 @@ REN = os.path.join(OUT, "renders")
 os.makedirs(REN, exist_ok=True)
 PDF = os.path.join(OUT, "DragonDog_CAD_Documentation.pdf")
 DATE = datetime.date.today().isoformat()
-REV = "H"          # A..D = stages 1-4, E = stage 5, F = stage 5 release, G = stage 6 (MG996R 4-hole mounts, M3 nuts, tail cables), H = stage 7 (wiring, battery, charging port)
+REV = "J"          # J = stage 8 (split parts < 3 h print, shoulder review); A..D = stages 1-4, E = stage 5, F = stage 5 release, G = stage 6 (MG996R 4-hole mounts, M3 nuts, tail cables), H = stage 7 (wiring, battery, charging port)
 PLA = 1.24e-3
 
 
@@ -397,10 +397,13 @@ SHEET_LIST = [("DD-000-00", "COVER SHEET AND DRAWING INDEX"), ("DD-100-01", "GEN
               ("DD-250-01", "EXPLODED VIEW - LEG (FRONT LEFT), PART NUMBERS"),
               ("DD-260-01", "MG996R 4-HOLE MOUNTS, M3 NUT TRAPS"),
               ("DD-170-01", "WIRING: SERVO LEADS, BATTERY, CHARGING PORT"),
+              ("DD-215-01", "SHOULDER (ABDUCTION) JOINT REVIEW"),
+              ("DD-110-11", "PART DRAWINGS - STATION SPLIT (END PLATE, HALF)"),
+              ("DD-120-11", "PART DRAWINGS - TRAY PIECE, COVER HALF (SPLIT PARTS)"),
               ("DD-210-01", "PART DRAWINGS - SHOULDER PODS (FRONT / REAR)"),
               ("DD-310-01", "PART DRAWINGS - NECK MOUNT, YAW YOKE"), ("DD-320-01", "PART DRAWINGS - HEAD HALVES"),
               ("DD-410-01", "PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)"),
-              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 7)"),
+              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 8)"),
               ("DD-900-02", "KINEMATICS, FRAMES AND SERVO MAPPING"),
               ("DD-900-01", "DESIGN VALIDATION AND PROVISIONAL VALUES")]
 INK = colors.Color(0.08, 0.10, 0.14)
@@ -473,7 +476,7 @@ def frame(title, number, scale="NTS", proj_sym=True, material="PLA (printed part
     field(x0, rows[0], "Units / tolerances", "mm  |  ISO 2768-m unless noted", 7.5)
     field(cols[0], rows[0], "Material", material, 7.2)
     field(cols[1], rows[0], "Drawing no.", number, 9, True)
-    field(cols[2], rows[0], "Revision", f"{REV}  (stage 7)", 9, True)
+    field(cols[2], rows[0], "Revision", f"{REV}  (stage 8)", 9, True)
     fs = 13
     while c.stringWidth(title, "Helvetica-Bold", fs) > 115 * mm:
         fs -= 0.5
@@ -1597,6 +1600,66 @@ def head_extra(vf2, vt2, ve2, bb):
            vf2.extent()[3] + 6 * mm, "eye: socket + d5.2 LED hole")
 
 
+# stage 8: shoulder joint review sheet (stills of the close-up video + the review checks)
+frame("SHOULDER (ABDUCTION) JOINT REVIEW", "DD-215-01", proj_sym=False)
+VID = os.path.join(OUT, "video")
+shots = [("shoulder_preview_008.0.png", "Transparent station + pod: the stack on one axis"),
+         ("shoulder_preview_017.0.png", "Exploded along the abduction axis"),
+         ("shoulder_preview_033.0.png", "theta1 sweep (here -26 deg): pod, hub, sleeve, inner races, coupler turn"),
+         ("shoulder_preview_050.0.png", "Section at hip height: hub -> sleeve -> 2 x 608 -> station end wall")]
+for i, (fn, cap_) in enumerate(shots):
+    xi = DRAW_X0 + (i % 2) * 122 * mm
+    yi = DRAW_Y1 - 8 * mm - (i // 2 + 1) * 74 * mm
+    if os.path.exists(os.path.join(VID, fn)):
+        image(os.path.join(VID, fn), xi, yi, 118 * mm, 66.4 * mm)
+    label(xi, yi - 3.5 * mm, f"{i + 1}. {cap_}", 6.8)
+heading(DRAW_X0 + 248 * mm, DRAW_Y1 - 4 * mm, "Review result (shoulder_review.py)")
+rv = os.path.join(OUT, "shoulder_review.md")
+rrows = [["Result", "Check"]]
+if os.path.exists(rv):
+    for ln in open(rv).read().splitlines():
+        m_ = re.match(r"- (PASS|\*\*FAIL\*\*): (.*)", ln)
+        if m_:
+            rrows.append(["PASS" if m_.group(1) == "PASS" else "FAIL", m_.group(2)])
+y = table(rrows, DRAW_X0 + 248 * mm, DRAW_Y1 - 8 * mm, [12 * mm, 130 * mm])
+para("<b>Stack (from the body outward):</b> MG996R standing in the station (case located by the pocket + ear bars) -> "
+     "25T horn -> coupler (4 x M2 into the horn, captive M6 nut) -> M6 x 30 bolt, head hex-locked in the pod hub -> "
+     "8 mm steel sleeve through both 608 inner races, spacer between the inner races -> 608 inner + outer in the "
+     "station end wall against a 4 mm shoulder -> hub (0.8 mm gap) -> pod. "
+     "<b>Load path:</b> the bolt clamps hub + sleeve + inner races + spacer + coupler into one rotating stack; radial "
+     "loads and moments go through the 2 x 608 (11 mm apart) into the end wall; thrust both ways on the shoulder; "
+     "the servo spline carries torque only. "
+     "<b>Assembly order:</b> servo in loosely -> stack -> tighten the M6 (low torque, PLA spacer) -> then the 4 ear "
+     "screws, so the servo centres itself on the bearing axis. "
+     "<b>Residual risks:</b> gear backlash of the MG996R stays (never zero); trot at theta1 = 0 needs 108 % of stall "
+     "-> stand at theta1 = -15 deg (66 %). Video: out/video/DragonDog_shoulder_joint_closeup.mp4.",
+     DRAW_X0 + 248 * mm, y - 4 * mm, 142 * mm, st_small)
+c.showPage()
+
+# stage 8: split part sheets
+sb_ = parts.split_box
+part_sheet("PART DRAWINGS - STATION SPLIT (END PLATE, HALF)", "DD-110-11",
+           [("1  DD-110-11  STATION FRONT END PLATE (rear: DD-110-21)", sb_(B["station_F"], x1=legs.XP_ST), 1.25,
+             (0, 0, 150, 195), None),
+            ("2  DD-110-12  STATION FRONT LEFT HALF (right: -13 mirror-like; rear: -22 / -23)",
+             sb_(B["station_F"], x0=legs.XP_ST, y0=0.0), 1.25, (155, 0, 390, 195), None)],
+           [f"NOTES: 1. Split planes x = {legs.XP_ST:.0f} (plate | halves) and y = 0 (left | right). Each half carries "
+            "its servo pocket, ear-bar slots and BOTH 608 seats, so the abduction axis keeps one-piece accuracy.",
+            "2. Plate -> each half: 3 x M3 x 12 along x, heads in d6.2 counterbores in the tray-side face, nuts in slots "
+            "that open into the servo well / well floor (fit nuts before the servo). Half <-> half: 1 x M3 x 10 through "
+            "the boss on the end-wall inner face. The 4 cap screws also tie the halves.",
+            "3. Print: plate on its tray face; halves bottom down. Kobra 3 Max profile: plate 1 h 20, halves 2 h 41 - 2 h 44."])
+part_sheet("PART DRAWINGS - TRAY PIECE, COVER HALF (SPLIT PARTS)", "DD-120-11",
+           [("1  DD-120-12  TRAY MIDDLE PIECE (rear -11, front -13)", sb_(B["tray"], x0=-parts.TRAY_SEAM,
+                                                                         x1=parts.TRAY_SEAM), 1.0, (0, 0, 190, 195), None),
+            ("2  DD-121-11  TOP COVER REAR HALF (front: -12)", sb_(B["cover"], x1=0.0), 1.0, (195, 0, 390, 195), None)],
+           [f"NOTES: 1. Tray cut at x = +/-{parts.TRAY_SEAM:.0f}: 4 M3 x 12 per seam along x, heads in the middle "
+            "piece's bosses (d6.2 x 4 counterbore), nuts in the end pieces (low bosses beside the PCB: slot open up; "
+            "flank bosses under the shelf rails: slot open inward).",
+            "2. Cover cut at x = 0: 2 x M3 x 12 through bosses under the dome (nut slot open downward); the dorsal ridge "
+            "tab at x = 0 also bridges the seam. The lip ring is now joined to the dome by a 2 mm band (stage 8 fix).",
+            "3. Print: tray pieces bottom down (2 h 21 - 2 h 30); cover halves standing on the seam face, no dome "
+            "support (1 h 17 - 1 h 27)."])
 part_sheet("PART DRAWINGS - SHOULDER PODS (FRONT / REAR)", "DD-210-01",
            [("1  DD-210-01  SHOULDER POD FL (FR = mirror, DD-210-02)", G0[1]["BRACKET"]["bracket"], 1.5, (0, 0, 190, 195), pod_extra),
             ("2  DD-210-03  SHOULDER POD RL (RR = mirror, DD-210-04), leg frame", G0[-1]["BRACKET"]["bracket"], 1.5, (195, 0, 390, 195),
@@ -1623,12 +1686,12 @@ part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
              (195, 0, 390, 195), None)],
            ["NOTES: 1. Local tail frame: u along the tail, v up. Knob r = 0.30 D, socket r + 0.25; wedge faces are cones "
             f"with their apex on the joint centre, half-angle {P.TAIL_STOP / 2:.0f} deg.",
-            "2. 4 cable holes at r = 0.36 D, slanted to follow the taper: d3.0 in segments 1-6, then d2.6 / 2.3 / 2.0 / 1.8 in 7-10 (skin >= 0.8 mm); core bore tapered (TPU core + 0.6). "
+            "2. 4 cable holes at r = 0.36 D, slanted to follow the taper: d3.0 in segments 1-6, then d2.6 / 2.3 / 2.2 / 2.2 in 7-10 (skin >= 0.8 mm in 1-8, 0.6-0.7 in 9-10); core bore tapered (TPU core + 0.6). "
             "Mount: 6 mm flange, 4 x M3x10 from the well side into nuts slid in from the flange edges; cable holes d2.2, liner stops d3.2.",
             "3. Print segments knob up with supports under the fin, 3 walls, 50 % infill."])
 
 # =========================================================================== SHEET: BOM
-frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 7)", "DD-800-01", proj_sym=False)
+frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 8)", "DD-800-01", proj_sym=False)
 heading(DRAW_X0, DRAW_Y1 - 4 * mm, "Printed parts (PLA) - files out/step|stl|3mf/<part no>_<name>.*")
 rows = [["Part no.", "Name", "Qty", "g each", "Print size (mm)"]]
 for n_, q, g, sz in PP:

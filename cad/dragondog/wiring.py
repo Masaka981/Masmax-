@@ -277,4 +277,5 @@ def body_extras():
     """Stage 7 body-frame components added to the assembly: reference battery, HC-05, DC jack + all static leads."""
     out = {"battery": battery(), "hc05": hc05(), "dc_jack": dc_jack()}
     out.update(body_harness())
+    out.update(L.split_hardware())                       # stage 8: M3 joints of the split station / tray / cover
     return out

@@ -11,13 +11,22 @@ import re
 # ------------------------------------------------------------------ printed parts
 # print-file key (as in build.py PRINT) -> (part number, description, sub-assembly)
 PRINTED = {
-    "abd_station_front":     ("DD-110-01", "Abduction station, front (2 x MG996R, 4 x 608 seats)", "BODY"),
-    "abd_station_rear":      ("DD-110-02", "Abduction station, rear (tail drive well)", "BODY"),
+    # stage 8: station, tray and cover print as pieces (each < 3 h), joined with M3 screws + nuts; the assembly
+    # numbers DD-110-01/-02, DD-120-01, DD-121-01 remain (ASSEMBLED below)
+    "abd_station_front_plate":  ("DD-110-11", "Station front: end plate (tray screws, cap screws)", "BODY"),
+    "abd_station_front_half_L": ("DD-110-12", "Station front: left half (servo pocket + 2 x 608 seat)", "BODY"),
+    "abd_station_front_half_R": ("DD-110-13", "Station front: right half (servo pocket + 2 x 608 seat)", "BODY"),
+    "abd_station_rear_plate":   ("DD-110-21", "Station rear: end plate (tray screws, cap screws)", "BODY"),
+    "abd_station_rear_half_L":  ("DD-110-22", "Station rear: left half (servo pocket + 2 x 608 seat)", "BODY"),
+    "abd_station_rear_half_R":  ("DD-110-23", "Station rear: right half (servo pocket + 2 x 608 seat)", "BODY"),
     "abd_station_cap_front": ("DD-111-01", "Station cap, front (servo presser)", "BODY"),
     "abd_station_cap_rear":  ("DD-111-02", "Station cap, rear (servo presser)", "BODY"),
     "abd_ear_bar_x8":        ("DD-113-01", "Abduction servo ear bar (MG996R 4-hole mount, 2 x M3 nut)", "BODY"),
-    "tray":                  ("DD-120-01", "Belly tray (barrel section, PCB ledges)", "BODY"),
-    "top_cover_dome":        ("DD-121-01", "Top cover, domed (vents, ridge slots)", "BODY"),
+    "tray_rear":             ("DD-120-11", "Belly tray, rear piece (x < -30)", "BODY"),
+    "tray_mid":              ("DD-120-12", "Belly tray, middle piece (PCB ledges)", "BODY"),
+    "tray_front":            ("DD-120-13", "Belly tray, front piece (charging port)", "BODY"),
+    "top_cover_rear":        ("DD-121-11", "Top cover, rear half (print standing on the seam face)", "BODY"),
+    "top_cover_front":       ("DD-121-12", "Top cover, front half (print standing on the seam face)", "BODY"),
     "dorsal_ridge":          ("DD-122-01", "Dorsal ridge (spines)", "BODY"),
     "rump_fairing":          ("DD-123-01", "Rump fairing", "BODY"),
     "elec_shelf":            ("DD-124-01", "Electronics shelf (2 x XL4015, HC-05, battery bay)", "BODY"),
@@ -70,9 +79,10 @@ BOUGHT = {
     "DD-B13": ("Brass tube 4 x 3.1 mm bushing", "8 x 4.1 mm + 1 x 4.3 mm", "knee link, head pivot"),
     "DD-B14": ("M3 pin screw + captive nut", 8, "knee crank / link pins"),
     "DD-B15": ("Rubber foot cap, 20 mm", 4, "feet"),
-    "DD-B16": ("M3 socket screws ISO 4762: 28 x M3x8, 19 x M3x10, 32 x M3x12, 14 x M3x14, 2 x M3x16 + 1 x M3x16 button",
-               96, "servo ears (48), caps, tray, cheeks, PCB, shelf, bucks, head, tail mount"),
-    "DD-B17": ("M3 hex nuts ISO 4032 (in printed nut traps; replaces the heat-set inserts)", 96,
+    "DD-B16": ("M3 socket screws ISO 4762: 28 x M3x8, 21 x M3x10, 54 x M3x12, 14 x M3x14, 2 x M3x16 + 1 x M3x16 button",
+               120, "servo ears (48), caps, tray, cheeks, PCB, shelf, bucks, head, tail mount; stage 8 split joints "
+               "(24: station 2 x 7, tray 8, cover 2)"),
+    "DD-B17": ("M3 hex nuts ISO 4032 (in printed nut traps; replaces the heat-set inserts)", 120,
                "one per M3 screw"),
     "DD-B18": ("M2 screws: servo-horn screws + SG90/MG90S ear screws (self-tapping)", "48 + 16",
                "horns (stock horn holes), SG90/MG90S ears"),
@@ -93,7 +103,16 @@ BOUGHT = {
 }
 
 # ------------------------------------------------------------------ model component -> part number
+# stage 8: assemblies of printed pieces (model components keep these numbers)
+ASSEMBLED = {
+    "DD-110-01": "Abduction station, front: DD-110-11 + -12 + -13, 7 x M3 (2 x MG996R, 4 x 608 seats)",
+    "DD-110-02": "Abduction station, rear: DD-110-21 + -22 + -23, 7 x M3 (tail drive well)",
+    "DD-120-01": "Belly tray: DD-120-11 + -12 + -13, 8 x M3 x 12",
+    "DD-121-01": "Top cover: DD-121-11 + -12, 2 x M3 x 12 (vents, ridge slots)",
+}
+
 _COMP = [  # (substring in the component key, part number) - first match wins
+    ("joint_screws", "DD-B16"),
     ("harness", "DD-B28"), ("battery", "DD-B25"), ("dc_jack", "DD-B26"), ("hc05", "DD-B24"),
     ("lead_key", "DD-213-01"), ("ear_bar", "DD-113-01"), ("ear_screws", "DD-B16"), ("cable", "DD-B19"), ("liner", "DD-B20"),
     ("eyelet", "DD-B20"),
@@ -132,6 +151,8 @@ def describe(pn):
     for k, (p, d, _) in PRINTED.items():
         if p == pn:
             return d
+    if pn in ASSEMBLED:
+        return ASSEMBLED[pn]
     return BOUGHT.get(pn, ("?",))[0]
 
 

@@ -1,11 +1,19 @@
-# DragonDog CAD: stage 7 (wiring from every servo to the battery, charging port; MG996R on all 4 ear holes, M3 nuts, tail cables; round barrel body, side shoulders, knees backward, continuum tail)
+# DragonDog CAD: stage 8 (shoulder review + close-up video; station / tray / cover split into M3-bolted pieces, every print < 3 h), stage 7 (wiring from every servo to the battery, charging port; MG996R on all 4 ear holes, M3 nuts, tail cables; round barrel body, side shoulders, knees backward, continuum tail)
 
 **Status:** development model. Every automated check passes (`out/validation.md`).
 **Print only `COUPON_print_first.stl` until the PROV values in `out/params.md` are measured.**
 
 ![hero](out/renders/hero_head_left_tail_curled.png)
 
-- **Stage 7 (current):**
+- **Stage 8 (current):**
+  - **Shoulder (abduction) joint reviewed** (`shoulder_review.py` -> `out/shoulder_review.md`): coaxial by construction,
+    no clash over theta1 -40..+30, 0.8 mm running gap, 608 loads 7 % of static rating. Close-up video with transparent
+    station / pod, exploded stack and a section: `out/video/DragonDog_shoulder_joint_closeup.mp4` (`shoulder_video.py`).
+  - **Split parts, every print < 3 h** (Kobra 3 Max profile, longest 2 h 44): stations = end plate + 2 halves (each half
+    keeps its servo pocket and both 608 seats), tray = 3 pieces, cover = 2 halves (printed on the seam face), all joined
+    with M3 screws + nuts (+24). Cover lip ring now joined to the dome (was loose). Rump prints standing.
+  - Design and flags: **`docs/dragondog/09_STAGE8_SHOULDER_REVIEW_SPLIT_PARTS.md`**. Sheets DD-215-01, DD-110-11, DD-120-11.
+- Stage 7:
   - **All 16 servo leads are routed and modelled** (yellow), from each servo's lead boot to the PCB.
   - Leads cross joints only in **service loops** between tie points. The build sizes each loop from the joint limits.
   - Every servo mount now has room for the lead boot, so each servo still goes in. The hip-pitch mount uses a new
@@ -23,7 +31,7 @@
 - Leg joint mechanisms (stage 2): `docs/dragondog/02_3DOF_LEG_DESIGN.md`.
 - Head and neck (stage 3): `docs/dragondog/03_HEAD_TAIL_DESIGN.md` (its passive tail is replaced).
 - **Release files, part numbers, exploded views:** `docs/dragondog/06_RELEASE_FILES_PART_NUMBERS.md`.
-- **Drawing set (PDF, 21 A3 sheets, rev H: exploded views, part numbers, MG996R mounting DD-260-01, tail cable routing DD-460-01, wiring DD-170-01):** `out/DragonDog_CAD_Documentation.pdf`. Shaded renders: `out/renders/`.
+- **Drawing set (PDF, 24 A3 sheets, rev J: shoulder review DD-215-01, split parts DD-110-11 / DD-120-11, exploded views, part numbers, MG996R mounting DD-260-01, tail cable routing DD-460-01, wiring DD-170-01):** `out/DragonDog_CAD_Documentation.pdf`. Shaded renders: `out/renders/`.
 - Stage 1 analysis and measurement list: `docs/dragondog/01_ANALYSIS_ARCHITECTURE_DIMENSIONS.md`.
 
 ## Per leg

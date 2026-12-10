@@ -210,12 +210,13 @@ The request was to make the 4 cable holes in the tail segments 3 mm so that thic
 
 The tail tapers from 26 mm at the root to 11.3 mm at the tip. A 3 mm hole at the cable radius (0.36 D) would leave
 only 0.2 mm of skin at the tip. So each segment gets **the largest hole up to 3.0 mm that keeps at least 0.8 mm of
-skin** (2 perimeters at 0.4 mm), and never less than the old 1.8 mm (`tail.cable_hole_d`):
+skin** (2 perimeters at 0.4 mm), and never less than 2.2 mm (`tail.cable_hole_d`; the minimum was 1.8 mm before the
+1.5 mm cord change in section 8.1):
 
 | Segment | 1–6 | 7 | 8 | 9 | 10 (spade) |
 |---|---|---|---|---|---|
-| Cable hole Ø (mm) | **3.0** | 2.6 | 2.3 | 2.0 | 1.8 |
-| Thinnest skin (mm) | 0.81–1.96 | 0.84 | 0.82 | 0.83 | 0.79 |
+| Cable hole Ø (mm) | **3.0** | 2.6 | 2.3 | 2.2 | 2.2 |
+| Thinnest skin (mm) | 0.81–1.96 | 0.84 | 0.82 | 0.6–0.7 | 0.6–0.7 |
 
 - The cable exits in the spade now use the same diameter as the segment-10 hole (it was Ø1.6).
 - Check: with the 0.8 mm model cords, the cables clear every segment when straight, fully curled up (16° per

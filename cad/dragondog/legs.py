@@ -14,7 +14,7 @@ Other corners are mirror images (build.py). Joint groups:
 import math
 import cadquery as cq
 from params import *  # noqa: F401,F403
-from parts import ycyl, box, yhex, zcyl, mg996r_dummy, bearing_608, hip_bolt, hip_nut, sleeve, coupler, \
+from parts import m3_joint, split_box, ycyl, box, yhex, zcyl, mg996r_dummy, bearing_608, hip_bolt, hip_nut, sleeve, coupler, \
     spacer, bracket_hub_J, plan_solid, CAP_SCREWS, TRAY_SCREWS, station_solid, hex_pocket, nut_slot, mg_boot, rod_path
 
 # --------------------------------------------------------------- J frame -> body (abduction)
@@ -97,7 +97,57 @@ def abd_station(rear=False):
             s = s.cut(xcyl(M3_CLR, X_EW_IN - 1, x1 + 0.01, y=yy, z=zz))
         for yy, zz in tail_sheath_holes():
             s = s.cut(xcyl(3.2, X_EW_IN - 1, x1 + 0.01, y=yy, z=zz))         # stage 8: 2.6 -> 3.2 (3 mm OD liner)
+    # stage 8: the station prints as 3 pieces (end plate + left half + right half, each < 3 h); joint boss + screws
+    s = s.union(box(*ST_HH_BOSS))
+    for t in station_joints()[0]:
+        s = s.cut(t)
     return s
+
+
+# stage 8: station split. Each half keeps its servo pocket AND its two 608 seats in ONE print, so the abduction axis
+# alignment is as good as with the one-piece station; the end plate carries the tray screws and the rear cap screws.
+XP_ST = 77.0                                    # end plate | halves split plane (x, FL frame; plate x 68.5..77)
+ST_PH_SCREWS = ((47.5, 46.0), (47.5, 22.0), (41.0, 5.0))   # plate -> half: (|y|, z) of the 3 M3 x 12 per half
+ST_HH_BOSS = (129.0, X_EW_IN + 0.01, -6.0, 6.0, 22.0, 32.0)  # half <-> half boss on the end-wall inner face
+
+
+def station_joints():
+    """(cut tools, hardware) of the station joints (FL frame, same for the rear station):
+    - plate -> each half: 3 x M3 x 12 along +x, heads flush in the plate's tray-side face, nuts in slots that open
+      into the servo well (outer wall) or up into the well floor; the servo, fitted later, closes the slots;
+    - half <-> half: 1 x M3 x 10 along -y through the boss on the end-wall inner face, nut slid in from the boss's inner
+    (-x) face."""
+    x0 = X_SV_BOT - STN_END_WALL
+    seat = x0 + 3.0                                 # head seat 3 mm into the plate (flush head)
+    nut_c = XP_ST + 3.5                             # nut x 79.3 .. 81.7, 2.3 mm of half behind the seam
+    tools, hw = [], []
+    for sy in (1, -1):
+        for yy, zz in ST_PH_SCREWS:
+            if zz < 10:
+                od, reach = "+z", Z_A - SV_SPLINE_OFF + 0.5                         # up into the well floor
+            else:
+                od, reach = ("-y", 43.0) if sy > 0 else ("+y", -43.0)               # into the servo well
+            t, h = m3_joint("x", 1, (seat, sy * yy, zz), 12.0, nut_c - seat, od, reach, cb_out=3.5)
+            tools += t
+            hw.append(h)
+    bx0, bx1, by0, by1, bz0, bz1 = ST_HH_BOSS
+    t, h = m3_joint("y", -1, (132.0, 3.5, (bz0 + bz1) / 2), 10.0, 8.2, "-x", bx0 - 0.01, cb_out=3.0)
+    return tools + t, cq.Compound.makeCompound(hw + [h])
+
+
+def split_hardware():
+    """Stage 8: body-frame M3 screws + nuts of the split joints (station x 2, tray, cover) for the assembly checks."""
+    import parts as _P
+    hw = station_joints()[1]
+    return {"F_station_joint_screws": hw, "R_station_joint_screws": hw.mirror("YZ"),
+            "tray_joint_screws": _P.tray_joints()[1], "cover_joint_screws": _P.cover_joints()[1]}
+
+
+def station_pieces(rear=False):
+    """{piece: solid} of the split station (FL frame): end plate, left half (y > 0), right half (y < 0)."""
+    s = abd_station(rear)
+    return {"plate": split_box(s, x1=XP_ST), "half_L": split_box(s, x0=XP_ST, y0=0.0),
+            "half_R": split_box(s, x0=XP_ST, y1=0.0)}
 
 
 def abd_lead_recess():

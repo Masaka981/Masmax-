@@ -68,6 +68,53 @@ def nut_slot(axis, centre, open_dir, reach, af=None, t=None):
     return box(lo[0], hi[0], lo[1], hi[1], lo[2], hi[2])
 
 
+# ----------------------------------------------------------------- stage 8: split parts, joined with M3 screws + nuts
+# Rule (asked): no printed part longer than 3 h on the printer (Anycubic Kobra 3 Max, PLA, README settings; the time
+# of every part is estimated with PrusaSlicer by tools/print_times.py). Large parts are cut into pieces that join
+# with M3 socket screws + nuts.
+CB_D = M3_HEAD_D + 0.7                        # 6.2: counterbore for an M3 socket head
+_AX = {"x": 0, "y": 1, "z": 2}
+
+
+def _cyl_ax(axis, d, p, a0, a1):
+    """Cylinder along axis from coordinate a0 to a1 through point p (the other two coordinates of p are used)."""
+    lo, hi = min(a0, a1), max(a0, a1)
+    o = list(p)
+    o[_AX[axis]] = lo
+    v = [0.0, 0.0, 0.0]
+    v[_AX[axis]] = 1.0
+    return cq.Solid.makeCylinder(d / 2, hi - lo, cq.Vector(*o), cq.Vector(*v))
+
+
+def m3_joint(axis, sgn, seat, length, nut_at, open_dir, reach, cb_out=3.0):
+    """One M3 socket screw + nut across a split. axis 'x'/'y'/'z'; the screw points sgn (+1/-1) from its head seat
+    'seat' (x, y, z); 'length' = screw length; the nut is centred 'nut_at' mm from the seat along the screw and slides
+    in through a slot open towards open_dir ('+z', '-y', ...) up to the coordinate 'reach'. The counterbore runs
+    cb_out mm back from the seat (to the outer face). Returns (cut tools, hardware solid)."""
+    i = _AX[axis]
+    a = seat[i]
+    tools = [_cyl_ax(axis, M3_CLR, seat, a, a + sgn * (length + 1.0)),
+             _cyl_ax(axis, CB_D, seat, a - sgn * cb_out, a)]
+    c = list(seat)
+    c[i] = a + sgn * nut_at
+    slot = nut_slot(axis, tuple(c), open_dir, reach).val()
+    tools.append(slot)
+    head = _cyl_ax(axis, M3_HEAD_D, seat, a - sgn * M3_HEAD_H, a)
+    shank = _cyl_ax(axis, 3.0, seat, a, a + sgn * length)
+    other = [k for k in "xyz" if k != axis]
+    nuts = [hex_pocket(axis, (c[_AX[other[0]]], c[_AX[other[1]]]), c[i] - M3_NUT_H / 2, c[i] + M3_NUT_H / 2,
+                       af=M3_NUT_AF, rot=r).val() for r in (0.0, 30.0)]
+    nut = min(nuts, key=lambda n_: n_.cut(slot).Volume())     # flats on the slot walls (as it slides in)
+    nut = nut.cut(_cyl_ax(axis, 3.0, c, c[i] - 2, c[i] + 2))
+    return tools, head.fuse(shank).fuse(nut)
+
+
+def split_box(solid, x0=-1e3, x1=1e3, y0=-1e3, y1=1e3, z0=-1e3, z1=1e3):
+    """The part of solid inside the box (one piece of a split part)."""
+    s = solid.val() if isinstance(solid, cq.Workplane) else solid
+    return s.intersect(box(x0, x1, y0, y1, z0, z1).val()).clean()
+
+
 # ----------------------------------------------------------------- reference (non-printed) models
 def rod_path(pts, d):
     """Stage 7: a lead / bundle as a chain of cylinders (diameter d) with spheres at the corners (body or leg frame)."""
@@ -340,7 +387,51 @@ def tray():
         x = -L2 + 18 + i * (TRAY_LEN2 - 36) / 6
         tools.append(box(x - 2, x + 2, -22, 22, -1, WALL + 3))
     t = t.cut(cq.Compound.makeCompound([x_.val() for x_ in tools])).fix()
+    # stage 8: the tray prints as 3 pieces (cut at x = +-TRAY_SEAM, each < 3 h on the 0.2 mm PLA profile); 4 M3 boss
+    # joints per seam (2 low beside the PCB, 2 in the flanks under the shelf rails)
+    bos = [box(*b).val() for b in tray_bosses()]
+    t = t.fuse(cq.Compound.makeCompound(bos).fuse().intersect(E0)).clean()
+    t = t.cut(cq.Compound.makeCompound(tray_joints()[0]).fuse()).clean()
     return cq.Workplane().add(t)
+
+
+TRAY_SEAM = 30.0                 # stage 8: tray split planes x = +-30 (rear | middle | front piece)
+TRAY_JOINT_YZ = ((39.5, 12.5, (36.0, 43.0, 0.0, 16.0)), (46.5, 20.0, (42.5, 52.0, 15.0, 24.5)))   # (|y|, z, boss y/z)
+
+
+def tray_bosses():
+    """Boss blocks (x0, x1, y0, y1, z0, z1) of the tray joints: 8 mm each side of the seam."""
+    out = []
+    for xs in (-TRAY_SEAM, TRAY_SEAM):
+        for sy in (1, -1):
+            for _, _, (y0, y1, z0, z1) in TRAY_JOINT_YZ:
+                ya, yb = sorted((sy * y0, sy * y1))
+                out.append((xs - 12.0, xs + 12.0, ya, yb, z0, z1))     # head in a 4 mm counterbore
+    return out
+
+
+def tray_joints():
+    """(cut tools, hardware) of the tray seams: M3 x 12 along x, head on the middle piece's boss face, nut in the end
+    piece (low joints: slot open upward, beside the PCB; flank joints: slot open inward, under the shelf rail)."""
+    tools, hw = [], []
+    for xs in (-TRAY_SEAM, TRAY_SEAM):
+        sg = 1 if xs > 0 else -1
+        for sy in (1, -1):
+            for yy, zz, (y0, y1, z0, z1) in TRAY_JOINT_YZ:
+                if zz < 15:
+                    od, reach = "+z", z1 + 0.01
+                else:
+                    od, reach = ("-y", y0 - 0.01) if sy > 0 else ("+y", -y0 + 0.01)
+                t, h = m3_joint("x", sg, (xs - sg * 8.0, sy * yy, zz), 12.0, 10.25, od, reach, cb_out=4.01)
+                tools += t
+                hw.append(h)
+    return tools, cq.Compound.makeCompound(hw)
+
+
+def tray_pieces():
+    t = tray()
+    return {"rear": split_box(t, x1=-TRAY_SEAM), "mid": split_box(t, x0=-TRAY_SEAM, x1=TRAY_SEAM),
+            "front": split_box(t, x0=TRAY_SEAM)}
 
 
 def charge_port_tool():
@@ -418,9 +509,14 @@ def top_cover():
     L2 = TRAY_LEN2 / 2
     keep = box(-L2, L2, -60, 60, STN_H, STN_H + 40).val()
     c = envelope(-L2, L2).intersect(keep).cut(envelope(-L2, L2, DOME_T, DOME_T))
-    lip = (envelope(-L2 + WALL + 0.3, L2 - WALL - 0.3, WALL + 0.3, WALL + 0.3)
-           .cut(envelope(-L2 + WALL + 0.3, L2 - WALL - 0.3, WALL + 2.8, WALL + 2.8))
+    inner = envelope(-L2 + WALL + 0.3, L2 - WALL - 0.3, WALL + 2.8, WALL + 2.8)
+    lip = (envelope(-L2 + WALL + 0.3, L2 - WALL - 0.3, WALL + 0.3, WALL + 0.3).cut(inner)
            .intersect(box(-L2, L2, -60, 60, STN_H - 3, STN_H + 0.01).val()))
+    # stage 8 fix: the lip ring sat 0.3 mm inside the dome shell and did not touch it (it was a loose ring in the
+    # print file); a 2 mm band from inside the shell to the lip's inner face now joins them
+    band = (envelope(-L2 + WALL + 0.3, L2 - WALL - 0.3, DOME_T - 0.5, DOME_T - 0.5).cut(inner)
+            .intersect(box(-L2, L2, -60, 60, STN_H, STN_H + 2.0).val()))
+    lip = lip.fuse(band)
     c = cq.Workplane().add(c.fuse(lip).clean())
     for i in range(8):                                        # vents over the bucks
         x = BUCK_XY[0][0] + 3 + i * 6
@@ -428,7 +524,35 @@ def top_cover():
             c = c.cut(box(x, x + 3.5, y0, y1, STN_H - 1, STN_H + 30))
     for x in RIDGE_TAB_X:                                     # slots for the separate dorsal ridge
         c = c.cut(box(x - 6, x + 6, -2.1, 2.1, STN_H - 1, STN_H + 30))
+    # stage 8: 2 halves (cut at x = 0, each printed standing on the seam face: no dome support); 2 M3 boss joints
+    bos = [box(*b).val().intersect(envelope(-L2, L2)) for b in cover_bosses()]
+    c = c.val().fuse(cq.Compound.makeCompound(bos).fuse()).clean()
+    c = cq.Workplane().add(c.cut(cq.Compound.makeCompound(cover_joints()[0]).fuse()).clean())
     return c
+
+
+COVER_JOINT = (22.0, STN_H + 1.5, (17.0, 27.0, STN_H - 4.0, STN_H + 9.0))   # |y|, screw z, boss y0/y1/z0/z1
+
+
+def cover_bosses():
+    yy, zz, (y0, y1, z0, z1) = COVER_JOINT
+    return [(-8.0, 8.0, *sorted((sy * y0, sy * y1)), z0, z1) for sy in (1, -1)]
+
+
+def cover_joints():
+    """M3 x 12 along +x across the cover seam (head in the rear half's boss face, nut slot open downward)."""
+    yy, zz, (y0, y1, z0, z1) = COVER_JOINT
+    tools, hw = [], []
+    for sy in (1, -1):
+        t, h = m3_joint("x", 1, (-8.0, sy * yy, zz), 12.0, 10.25, "-z", z0 - 0.01, cb_out=0.5)
+        tools += t
+        hw.append(h)
+    return tools, cq.Compound.makeCompound(hw)
+
+
+def cover_halves():
+    c = top_cover()
+    return {"rear": split_box(c, x1=0.0), "front": split_box(c, x0=0.0)}
 
 
 def dorsal_ridge():

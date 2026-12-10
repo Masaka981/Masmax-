@@ -124,8 +124,6 @@ def print_parts(m):
     """print-file key -> (shape in assembly coordinates, rot X, rot Y for printing, quantity)."""
     B, GF, GR, HG, TL, DRIVE = m["B"], m["G0"][1], m["G0"][-1], m["HG"], m["TL"], m["DRIVE"]
     pp = {
-        "abd_station_front": (B["station_F"], 0, 0, 1),
-        "abd_station_rear": (B["station_R"], 0, 0, 1),
         "abd_station_cap_front": (B["cap_F"], 180, 0, 1),
         "abd_station_cap_rear": (B["cap_R"], 180, 0, 1),
         "abd_coupler_x4": (S(parts.coupler()), 90, 0, 4),
@@ -145,11 +143,9 @@ def print_parts(m):
         "knee_crank_L_x2": (GF["CRANK"]["crank"], 90, 0, 2),
         "knee_crank_R_x2": (GF["CRANK"]["crank"].mirror("XZ"), -90, 0, 2),
         "knee_link_x4": (GF["LINK"]["link"], 90, 0, 4),
-        "tray": (B["tray"], 0, 0, 1),
         "elec_shelf": (B["shelf"], 0, 0, 1),
-        "top_cover_dome": (B["cover"], 180, 0, 1),
         "dorsal_ridge": (B["ridge"], 90, 0, 1),
-        "rump_fairing": (B["rump"], 180, 0, 1),
+        "rump_fairing": (B["rump"], 0, -90, 1),                  # stage 8: stands on its closed tail end
         "pcb_clamp_x2": (B["pcb_clamp"], 0, 0, 2),
         "COUPON_print_first": (S(parts.coupon()[0]), 0, 0, 1),
         "neck_mount": (HG["NECK"]["neck_mount"], 0, 0, 1),
@@ -161,6 +157,19 @@ def print_parts(m):
         "tail_drum_UD": (DRIVE["tail_drum_UD"], 180, 0, 1),     # stage 8: the two drums differ (anchor angles)
         "tail_drum_LR": (DRIVE["tail_drum_LR"], 180, 0, 1),
     }
+    # stage 8: split parts (every print < 3 h): station = end plate (on its tray face) + 2 halves (bottom down);
+    # tray = 3 pieces (bottom down); cover = 2 halves standing on the seam face (no dome support)
+    sb = parts.split_box
+    for tag, st in (("front", B["station_F"]), ("rear", B["station_R"])):
+        pp[f"abd_station_{tag}_plate"] = (sb(st, x1=legs.XP_ST), 0, -90, 1)
+        pp[f"abd_station_{tag}_half_L"] = (sb(st, x0=legs.XP_ST, y0=0.0), 0, 0, 1)
+        pp[f"abd_station_{tag}_half_R"] = (sb(st, x0=legs.XP_ST, y1=0.0), 0, 0, 1)
+    ts = parts.TRAY_SEAM
+    pp["tray_rear"] = (sb(B["tray"], x1=-ts), 0, 0, 1)
+    pp["tray_mid"] = (sb(B["tray"], x0=-ts, x1=ts), 0, 0, 1)
+    pp["tray_front"] = (sb(B["tray"], x0=ts), 0, 0, 1)
+    pp["top_cover_rear"] = (sb(B["cover"], x1=0.0), 0, 90, 1)
+    pp["top_cover_front"] = (sb(B["cover"], x0=0.0), 0, -90, 1)
     for i in range(1, P.TAIL_N + 1):
         pp[f"tail_seg{i:02d}{'_spade' if i == P.TAIL_N else ''}"] = (TL[f"seg{i}"], 0, 90, 1)
     return pp
