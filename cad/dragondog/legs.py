@@ -96,7 +96,7 @@ def abd_station(rear=False):
         for yy, zz in TAIL_MOUNT_SCREWS:
             s = s.cut(xcyl(M3_CLR, X_EW_IN - 1, x1 + 0.01, y=yy, z=zz))
         for yy, zz in tail_sheath_holes():
-            s = s.cut(xcyl(2.6, X_EW_IN - 1, x1 + 0.01, y=yy, z=zz))
+            s = s.cut(xcyl(3.2, X_EW_IN - 1, x1 + 0.01, y=yy, z=zz))         # stage 8: 2.6 -> 3.2 (3 mm OD liner)
     return s
 
 

@@ -226,16 +226,31 @@ skin** (2 perimeters at 0.4 mm), and never less than the old 1.8 mm (`tail.cable
   this at the tip (about 0.5 mm). This does not change the wedge stop. Check that
   the cord slides freely there on the first printed pair.
 
-**Before you use thicker cord, note the rest of the cord path. It was not changed, because it depends on the cord
-diameter:**
-- tail mount: cable holes Ø1.8, with Ø2.6 stops for the PTFE liners;
-- PTFE liners and the eyelet: 2.5 OD / **1.0 ID** tube;
-- drum grooves: 1.6 mm wide; anchor holes Ø1.2 (radial) and Ø1.6 (vertical);
-- holes in segments 9 and 10: 2.0 and 1.8 mm.
+### 8.1 Cord path resized for the 1.5 mm cord (given)
 
-A cord thicker than about 0.9 mm will not pass the 1.0 mm liners. Please give the diameter of the cord you want to
-use, and the drive side (liners, mount holes, drum grooves, anchors) can be resized to match. Liner tube with a
-2 mm ID would also need a bigger mount and end-wall hole.
+| Item | Was (0.8 mm cord) | Now (1.5 mm cord) |
+|---|---|---|
+| Cord (DD-B19) | Dyneema/PE 0.8 mm | 1.5 mm, low stretch (braided Dyneema/PE) |
+| PTFE liners and eyelet (DD-B20) | 2.5 OD × 1.0 ID | **3 OD × 2 ID** (standard size) |
+| Liner holes: rear station end wall (DD-110-02), tail-mount stops (DD-410-01), eyelet bore in the cassette (DD-430-01) | Ø2.6 | **Ø3.2**, stop depth 6.2 |
+| Cord holes through the tail mount | Ø1.8 | **Ø2.2** |
+| Drum grooves (DD-430-02 / -03) | 1.6 wide, floor R 11.2 | **2.2 wide, floor R 10.4** (1.6 deep: the cord sits fully in the groove) |
+| Drum anchors | radial Ø1.2, vertical Ø1.6, knot seat Ø2.7, at R 8.5 | **radial Ø2.0, vertical Ø2.2, knot seat Ø4.4, at R 7.8** |
+| Segment holes, minimum (segments 9–10) | 1.8 | **2.2** (cord + 0.7). Skin there is 0.6–0.7 mm (segments 1–8 keep ≥ 0.8) |
+| Knot seats in the spade | Ø2.6 | **Ø4.0** |
 
-Updated files: `DD-420-01` … `DD-420-10` (STL / STEP / 3MF), the BOM masses, and the note on the tail sheet of the
-PDF.
+- Cord centre radius on the drum is now 11.15 mm (was 11.6), so each servo degree moves the cord about 4 % less.
+  The tail still reaches the same curl, using slightly more servo rotation.
+- The drum flanges beside the grooves are now 0.9 mm thick (outer) and 1.8 mm (between the grooves). Print the drums
+  with 100 % infill.
+- **Fixed older error:** the BOM used to list two copies of drum A. Drum B (LR servo) needs its anchors at different
+  angles, so it is now its own part, **DD-430-03**. Print one of each.
+- **Check (all 9 tail poses, the 1.5 mm cord modelled):**
+  - the cord clears the drums, eyelet, liners, tail mount, rear station, cap and rump;
+  - liners sit in their holes.
+- **Model limit:** when the tail curls fully, the slack cord on the outside of the bend clips the hole edge in
+  segments 8–10 by at most 0.04 mm³. That is because the model draws the cord as straight lines between the
+  segments; the real slack cord just bows. The pulling cord, on the inside of the bend, is clear.
+- Use a cord that does not stretch much (braided Dyneema/PE). Nylon stretches, and the tail would then feel soft.
+
+Updated files: DD-110-02, DD-410-01, DD-420-01 … 10, DD-430-01, DD-430-02, DD-430-03 (STL / STEP / 3MF), and the BOM.

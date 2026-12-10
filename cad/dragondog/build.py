@@ -548,7 +548,7 @@ for psi_ in (0, 90, 180, 270, 45):
     self_ok += [(psi_, i, j) for i, j in itertools.combinations(range(len(allt)), 2) if vol(allt[i], allt[j]) > 0.5]
 check(not self_ok, f"tail joints: every joint at {P.TAIL_STOP - 0.5:.1f} deg (just inside the stop) in 5 directions: "
       "segments, fins and mount clear of each other (the wedge faces close exactly at the stop)")
-# ---- stage 6: tail cables (modelled as 0.8 mm threads: drum groove -> eyelet -> end-wall liner -> tail -> knot)
+# ---- stage 6: tail cables (modelled at CABLE_D, stage 8: 1.5 mm cord: drum groove -> eyelet -> end-wall liner -> tail -> knot)
 CAB_NEAR = [corner(B["station_R"], -1, 1), corner(B["cap_R"], -1, 1), B["rump"]] + list(DRIVE.values())
 cab_hits, cab_len = [], []
 R_ = T.cable_routes()
@@ -573,7 +573,7 @@ for dn_, psi_ in [("straight", None)] + list(DIRS.items()):
             cab_hits.append((dn_, k_, round(v_, 3)))
     for k in R_:
         cab_len.append((dn_, k, cab_length(k, th, ps) - L0[k]))
-check(not cab_hits, "tail cables (0.8 mm, modelled) clear of the rear station, cap, rump, drive cassette, servos, drums "
+check(not cab_hits, f"tail cables ({T.CABLE_D} mm, modelled) clear of the rear station, cap, rump, drive cassette, servos, drums "
       "(outside their grooves / anchor holes), eyelet, liners, tail mount and every segment (outside their cable holes), "
       f"straight and at the curl limit in all 8 directions: {len(cab_hits)} contacts")
 for h_ in cab_hits[:12]:

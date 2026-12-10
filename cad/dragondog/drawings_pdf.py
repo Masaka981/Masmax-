@@ -1169,8 +1169,8 @@ exploded_sheet("EXPLODED VIEW - TAIL AND TAIL DRIVE, PART NUMBERS", "DD-450-01",
 # =========================================================================== stage 6: tail cable routing
 print("sheet tail cables ...")
 frame("TAIL CABLE ROUTING AND DRUM WINDING", "DD-460-01", scale="1.5:1 (drive)",
-      notes=["NOTES: 1. Body coordinates (mm), tail straight, both drums at their zero (servo centre) position. Cable 0.8 mm "
-             "Dyneema/PE (DD-B19), PTFE liners 2.5 x 1 (DD-B20).",
+      notes=["NOTES: 1. Body coordinates (mm), tail straight, both drums at their zero (servo centre) position. Cable 1.5 mm "
+             "cord (DD-B19), PTFE liners 3 x 2 (DD-B20).",
              "2. Drum A (up/down) is the high drum next to the body centre, drum B (left/right) the low drum next to the end wall; "
              "the up/down cables pass over drum B.",
              "3. Cable routes, clearances and cable travel are checked by build.py at the curl limit in 8 directions (validation sheet)."])
@@ -1316,7 +1316,7 @@ steps = [
     "sense on the bench and set the servo signs in the firmware (kinematics.tail_servo_to_cable).",
     f"6. Zero-pose wrap {T.WRAP:.0f} deg: at full curl (about {math.degrees(FULL / T.R_CAB):.0f} deg of drum) at least "
     f"{T.WRAP - math.degrees(FULL / T.R_CAB):.0f} deg stays on the drum and no cable winds more than "
-    f"{T.WRAP + math.degrees(FULL / T.R_CAB):.0f} deg, so the 1.6 mm groove never overlaps itself."]
+    f"{T.WRAP + math.degrees(FULL / T.R_CAB):.0f} deg, so the 2.2 mm groove never overlaps itself."]
 yy = y_ - 4 * mm
 for st_ in steps:
     yy = para(st_, xr0, yy, wR) - 1.2 * mm
@@ -1624,7 +1624,7 @@ part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
            ["NOTES: 1. Local tail frame: u along the tail, v up. Knob r = 0.30 D, socket r + 0.25; wedge faces are cones "
             f"with their apex on the joint centre, half-angle {P.TAIL_STOP / 2:.0f} deg.",
             "2. 4 cable holes at r = 0.36 D, slanted to follow the taper: d3.0 in segments 1-6, then d2.6 / 2.3 / 2.0 / 1.8 in 7-10 (skin >= 0.8 mm); core bore tapered (TPU core + 0.6). "
-            "Mount: 6 mm flange, 4 x M3x10 from the well side into nuts slid in from the flange edges; liner stops d2.6.",
+            "Mount: 6 mm flange, 4 x M3x10 from the well side into nuts slid in from the flange edges; cable holes d2.2, liner stops d3.2.",
             "3. Print segments knob up with supports under the fin, 3 walls, 50 % infill."])
 
 # =========================================================================== SHEET: BOM

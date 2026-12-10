@@ -158,7 +158,8 @@ def print_parts(m):
         "head_R": (HG["HEAD"]["head_R"], -90, 0, 1),
         "tail_mount": (TL["mount"], 0, -90, 1),
         "tail_cassette": (DRIVE["tail_cassette"], 0, 0, 1),
-        "tail_drum_x2": (DRIVE["tail_drum_UD"], 180, 0, 2),
+        "tail_drum_UD": (DRIVE["tail_drum_UD"], 180, 0, 1),     # stage 8: the two drums differ (anchor angles)
+        "tail_drum_LR": (DRIVE["tail_drum_LR"], 180, 0, 1),
     }
     for i in range(1, P.TAIL_N + 1):
         pp[f"tail_seg{i:02d}{'_spade' if i == P.TAIL_N else ''}"] = (TL[f"seg{i}"], 0, 90, 1)

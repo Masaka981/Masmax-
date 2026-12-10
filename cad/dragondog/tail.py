@@ -118,7 +118,7 @@ def _revolve(pts):
 
 
 CABLE_HOLE_MAX = 3.0     # stage 8 (asked): cable holes up to 3 mm for thicker cord
-CABLE_HOLE_MIN = 1.8     # stage 4-7 size; never smaller
+CABLE_HOLE_MIN = 2.2     # stage 8: 1.5 mm cord + 0.7 (was 1.8); wins over the skin rule in segments 9-10 (skin 0.6-0.7)
 CABLE_WALL = 0.8         # min wall between a cable hole and the outer skin (2 perimeters at 0.4)
 
 
@@ -184,7 +184,7 @@ def tail_segment(j):
             ro = _outer_r(j, ue)
             p0 = cq.Vector(ue, 0, 0) + dv * (r_cable(j) - 0.6)
             s = s.cut(cq.Solid.makeCylinder(cable_hole_d(j) / 2, ro - r_cable(j) + 2.0, p0, dv))
-            s = s.cut(cq.Solid.makeCylinder(1.3, 3.5, cq.Vector(ue, 0, 0) + dv * (ro - 1.6), dv))   # knot seat
+            s = s.cut(cq.Solid.makeCylinder(2.0, 3.5, cq.Vector(ue, 0, 0) + dv * (ro - 1.6), dv))   # knot seat (stage 8: d4)
     return cl(s)
 
 
@@ -214,8 +214,8 @@ def tail_mount():
     for a in (0, 90, 180, 270):                                           # cable + sheath stop
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
         y, z = -sa * r_cable(0), ca * r_cable(0)
-        m = m.cut(cq.Solid.makeCylinder(0.9, L + 2, cq.Vector(-L - 1, y, z), cq.Vector(1, 0, 0)))
-        m = m.cut(cq.Solid.makeCylinder(1.3, 6.0, cq.Vector(-L - 0.01, y, z), cq.Vector(1, 0, 0)))
+        m = m.cut(cq.Solid.makeCylinder(EYE_ID / 2 + 0.1, L + 2, cq.Vector(-L - 1, y, z), cq.Vector(1, 0, 0)))  # 2.2
+        m = m.cut(cq.Solid.makeCylinder(LINER_HOLE / 2, 6.2, cq.Vector(-L - 0.01, y, z), cq.Vector(1, 0, 0)))   # 3.2
     m = m.cut(cq.Solid.makeCylinder((TAIL_CORE_D0 + 0.6) / 2, L + 2, cq.Vector(-L + 3.0, 0, 0), cq.Vector(1, 0, 0)))
     m = m.cut(cq.Solid.makeCylinder(1.1, 40, cq.Vector(-L + 8.0, -20, 0), cq.Vector(0, 1, 0)))       # core pin
     for y, z in TAIL_MOUNT_SCREWS:                       # local: -w = robot left -> y_local = -y. Stage 6: M3 x 10
@@ -242,9 +242,12 @@ def _place(s, x, z0, flip):
 
 
 GROOVE_DZ = (2.0, 6.0)                   # groove heights above the drum bottom (lower, upper)
-CABLE_D = 0.8                            # Dyneema / PE braid
-R_CAB = TAIL_DRUM_R - 0.8 + CABLE_D / 2  # cable centre radius on the drum (groove floor 11.2)
-ANCHOR_R = 8.5                           # anchor hole radius in the drum
+CABLE_D = 1.5                            # stage 8 (given): 1.5 mm cord (was 0.8 mm Dyneema / PE braid)
+GROOVE_W = CABLE_D + 0.7                 # stage 8: drum groove width 1.6 -> 2.2
+GROOVE_FLOOR_R = TAIL_DRUM_R - 1.6       # stage 8: groove floor radius 11.2 -> 10.4 (groove 1.6 deep: cord fully sunk)
+R_CAB = GROOVE_FLOOR_R + CABLE_D / 2     # cable centre radius on the drum (11.15; was 11.6)
+ANCHOR_R = 7.8                           # anchor hole radius in the drum (stage 8: 8.5 -> 7.8, room for the knot seat)
+ANCHOR_D = (CABLE_D + 0.5, CABLE_D + 0.7, 4.4)   # stage 8: radial hole, vertical hole, knot seat diameters
 WRAP = 200.0                             # wrap at zero pose (deg): >= 99 deg left at full pay-out, <= 301 at full take-up
 
 
@@ -254,18 +257,18 @@ def drum(x, y, z0, anchors=()):
     d = zcyl(2 * TAIL_DRUM_R, z0, z0 + DRUM_T, x=x, y=y)
     for dz in GROOVE_DZ:
         zg = z0 + dz
-        d = d.cut(zcyl(2 * TAIL_DRUM_R + 2, zg - 0.8, zg + 0.8, x=x, y=y).cut(        # stage 6: groove 1.2 -> 1.6
-            zcyl(2 * TAIL_DRUM_R - 1.6, zg - 0.9, zg + 0.9, x=x, y=y)))                 # (cable leaves at <= 5 deg)
+        d = d.cut(zcyl(2 * TAIL_DRUM_R + 2, zg - GROOVE_W / 2, zg + GROOVE_W / 2, x=x, y=y).cut(   # stage 8: 2.2 wide
+            zcyl(2 * GROOVE_FLOOR_R, zg - GROOVE_W / 2 - 0.1, zg + GROOVE_W / 2 + 0.1, x=x, y=y)))  # cable leaves <= 5 deg
     d = d.cut(zcyl(7.4, z0 - 0.01, z0 + 1.6, x=x, y=y)).cut(zcyl(2.2, z0, z0 + DRUM_T + 0.01, x=x, y=y))
     d = S(d)
     for ang, gi in anchors:
         c, sn = math.cos(math.radians(ang)), math.sin(math.radians(ang))
         zg = z0 + GROOVE_DZ[gi]
-        d = d.cut(cq.Solid.makeCylinder(0.6, R_CAB - ANCHOR_R + 0.5, cq.Vector(x + c * ANCHOR_R, y + sn * ANCHOR_R, zg),
+        d = d.cut(cq.Solid.makeCylinder(ANCHOR_D[0] / 2, R_CAB - ANCHOR_R + 0.5, cq.Vector(x + c * ANCHOR_R, y + sn * ANCHOR_R, zg),
                                         cq.Vector(c, sn, 0)))
-        d = d.cut(cq.Solid.makeCylinder(0.8, z0 + DRUM_T - zg + 0.6, cq.Vector(x + c * ANCHOR_R, y + sn * ANCHOR_R, zg - 0.6),
+        d = d.cut(cq.Solid.makeCylinder(ANCHOR_D[1] / 2, z0 + DRUM_T - zg + 1.0, cq.Vector(x + c * ANCHOR_R, y + sn * ANCHOR_R, zg - 1.0),
                                         cq.Vector(0, 0, 1)))
-        d = d.cut(cq.Solid.makeCylinder(1.35, 1.5, cq.Vector(x + c * ANCHOR_R, y + sn * ANCHOR_R, z0 + DRUM_T - 1.3),
+        d = d.cut(cq.Solid.makeCylinder(ANCHOR_D[2] / 2, 1.5, cq.Vector(x + c * ANCHOR_R, y + sn * ANCHOR_R, z0 + DRUM_T - 1.3),
                                         cq.Vector(0, 0, 1)))                                        # knot seat
     return d
 
@@ -299,7 +302,7 @@ def drive_parts():
     ex, ey, ez = EYELET
     post = box(ex - EYE_L, ex, ey - 2.6, min(hw - 0.4, ey + 2.6), zf, ez + 3.0).edges("|X").fillet(1.0)
     frame = frame.union(post)
-    frame = frame.cut(cq.Solid.makeCylinder(EYE_OD / 2, EYE_L + 0.2, cq.Vector(ex - EYE_L - 0.1, ey, ez), cq.Vector(1, 0, 0)))
+    frame = frame.cut(cq.Solid.makeCylinder(LINER_HOLE / 2, EYE_L + 0.2, cq.Vector(ex - EYE_L - 0.1, ey, ez), cq.Vector(1, 0, 0)))
     out["tail_cassette"] = S(frame)
     out["tail_servo_UD"] = _place(sg90(), xa, za, False)
     out["tail_servo_LR"] = _place(sg90(), xb, zb, True)
@@ -317,7 +320,8 @@ def drive_parts():
 
 
 # ------------------------------------------------------------------ stage 6: cables (how each thread runs)
-EYE_OD, EYE_ID, EYE_L = 2.5, 1.0, 5.0      # PTFE tube stub (same tube as the liners)
+EYE_OD, EYE_ID, EYE_L = 3.0, 2.0, 5.0      # PTFE tube stub (same tube as the liners). Stage 8: 2.5 x 1 -> 3 x 2 (1.5 cord)
+LINER_HOLE = EYE_OD + 0.2                  # stage 8: end-wall liner holes, mount sheath stops and eyelet bore: 3.2
 EYELET = (-X_SV_BOT - 12.5 - 9.5, SPL_Y + R_CAB, SERVO_A[1] + SG_H_SPL + SG_HORN_T + GROOVE_DZ[0])  # exit face (x, y, z)
 LINER_X = (-X_EW_IN + 0.5, -(BODY_LEN / 2) - 6.0)   # PTFE liner: end-wall inner face -> sheath stop in the tail mount
 

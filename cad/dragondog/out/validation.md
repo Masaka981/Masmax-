@@ -141,7 +141,7 @@ Lead lengths, boot -> PCB header zone (PROV, M25), including the loops; 30 mm re
 | Part file | qty | solid g each | size in print orientation (mm) | part no. |
 |---|---|---|---|---|
 | abd_station_front | 1 | 201.1 | 80 x 105 x 61 | DD-110-01 |
-| abd_station_rear | 1 | 186.3 | 80 x 105 x 61 | DD-110-02 |
+| abd_station_rear | 1 | 186.3 | 80 x 105 x 62 | DD-110-02 |
 | abd_station_cap_front | 1 | 29.2 | 72 x 98 x 13 | DD-111-01 |
 | abd_station_cap_rear | 1 | 28.5 | 72 x 98 x 13 | DD-111-02 |
 | abd_coupler_x4 | 4 | 3.0 | 20 x 20 x 11 | DD-211-01 |
@@ -172,9 +172,10 @@ Lead lengths, boot -> PCB header zone (PROV, M25), including the loops; 30 mm re
 | yaw_yoke | 1 | 24.5 | 55 x 80 x 54 | DD-310-02 |
 | head_L | 1 | 24.8 | 131 x 57 x 25 | DD-320-01 |
 | head_R | 1 | 24.2 | 131 x 57 x 30 | DD-320-02 |
-| tail_mount | 1 | 10.2 | 32 x 29 x 15 | DD-410-01 |
-| tail_cassette | 1 | 36.2 | 52 x 39 x 53 | DD-430-01 |
-| tail_drum_x2 | 2 | 4.1 | 24 x 24 x 8 | DD-430-02 |
+| tail_mount | 1 | 10.1 | 32 x 29 x 15 | DD-410-01 |
+| tail_cassette | 1 | 36.1 | 52 x 39 x 53 | DD-430-01 |
+| tail_drum_UD | 1 | 3.7 | 24 x 24 x 8 | DD-430-02 |
+| tail_drum_LR | 1 | 3.7 | 24 x 24 x 8 | DD-430-03 |
 | tail_seg01 | 1 | 14.0 | 37 x 28 x 30 | DD-420-01 |
 | tail_seg02 | 1 | 10.8 | 34 x 25 x 28 | DD-420-02 |
 | tail_seg03 | 1 | 8.3 | 31 x 23 x 25 | DD-420-03 |
@@ -184,5 +185,5 @@ Lead lengths, boot -> PCB header zone (PROV, M25), including the loops; 30 mm re
 | tail_seg07 | 1 | 2.9 | 22 x 17 x 18 | DD-420-07 |
 | tail_seg08 | 1 | 2.3 | 20 x 15 x 17 | DD-420-08 |
 | tail_seg09 | 1 | 1.8 | 18 x 14 x 15 | DD-420-09 |
-| tail_seg10_spade | 1 | 3.4 | 17 x 28 x 44 | DD-420-10 |
-| **total printed, solid volume** | | **1369 g** | at ~35 % infill expect about 822 g |
+| tail_seg10_spade | 1 | 3.3 | 17 x 28 x 44 | DD-420-10 |
+| **total printed, solid volume** | | **1368 g** | at ~35 % infill expect about 821 g |

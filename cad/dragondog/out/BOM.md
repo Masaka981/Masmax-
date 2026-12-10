@@ -5,7 +5,7 @@ Printed parts: files `out/step/<stem>.step`, `out/stl/<stem>.stl`, `out/3mf/<ste
 | Part no. | Description | Sub-assembly | Type | Qty | g each (solid) | Print size (mm) | File stem / use |
 |---|---|---|---|---|---|---|---|
 | DD-110-01 | Abduction station, front (2 x MG996R, 4 x 608 seats) | BODY | printed (PLA) | 1 | 201.1 | 80 x 105 x 61 | DD-110-01_abd_station_front |
-| DD-110-02 | Abduction station, rear (tail drive well) | BODY | printed (PLA) | 1 | 186.3 | 80 x 105 x 61 | DD-110-02_abd_station_rear |
+| DD-110-02 | Abduction station, rear (tail drive well) | BODY | printed (PLA) | 1 | 186.3 | 80 x 105 x 62 | DD-110-02_abd_station_rear |
 | DD-111-01 | Station cap, front (servo presser) | BODY | printed (PLA) | 1 | 29.2 | 72 x 98 x 13 | DD-111-01_abd_station_cap_front |
 | DD-111-02 | Station cap, rear (servo presser) | BODY | printed (PLA) | 1 | 28.5 | 72 x 98 x 13 | DD-111-02_abd_station_cap_rear |
 | DD-211-01 | Abduction coupler (horn to hub, through 2 x 608) | LEG | printed (PLA) | 4 | 3.0 | 20 x 20 x 11 | DD-211-01_abd_coupler_x4 |
@@ -36,9 +36,10 @@ Printed parts: files `out/step/<stem>.step`, `out/stl/<stem>.stl`, `out/3mf/<ste
 | DD-310-02 | Yaw yoke (pitch SG90, pivot) | HEAD | printed (PLA) | 1 | 24.5 | 55 x 80 x 54 | DD-310-02_yaw_yoke |
 | DD-320-01 | Head half, left | HEAD | printed (PLA) | 1 | 24.8 | 131 x 57 x 25 | DD-320-01_head_L |
 | DD-320-02 | Head half, right | HEAD | printed (PLA) | 1 | 24.2 | 131 x 57 x 30 | DD-320-02_head_R |
-| DD-410-01 | Tail mount (on rear station end wall) | TAIL | printed (PLA) | 1 | 10.2 | 32 x 29 x 15 | DD-410-01_tail_mount |
-| DD-430-01 | Tail drive cassette (2 x MG90S) | TAIL | printed (PLA) | 1 | 36.2 | 52 x 39 x 53 | DD-430-01_tail_cassette |
-| DD-430-02 | Tail cable drum, 12 mm (2 grooves, 2 cable anchors) | TAIL | printed (PLA) | 2 | 4.1 | 24 x 24 x 8 | DD-430-02_tail_drum_x2 |
+| DD-410-01 | Tail mount (on rear station end wall) | TAIL | printed (PLA) | 1 | 10.1 | 32 x 29 x 15 | DD-410-01_tail_mount |
+| DD-430-01 | Tail drive cassette (2 x MG90S) | TAIL | printed (PLA) | 1 | 36.1 | 52 x 39 x 53 | DD-430-01_tail_cassette |
+| DD-430-02 | Tail cable drum A (UD servo), 12 mm, 2 grooves for 1.5 mm cord, 2 anchors | TAIL | printed (PLA) | 1 | 3.7 | 24 x 24 x 8 | DD-430-02_tail_drum_UD |
+| DD-430-03 | Tail cable drum B (LR servo), 12 mm, 2 grooves for 1.5 mm cord, 2 anchors | TAIL | printed (PLA) | 1 | 3.7 | 24 x 24 x 8 | DD-430-03_tail_drum_LR |
 | DD-420-01 | Tail segment 1 | TAIL | printed (PLA) | 1 | 14.0 | 37 x 28 x 30 | DD-420-01_tail_seg01 |
 | DD-420-02 | Tail segment 2 | TAIL | printed (PLA) | 1 | 10.8 | 34 x 25 x 28 | DD-420-02_tail_seg02 |
 | DD-420-03 | Tail segment 3 | TAIL | printed (PLA) | 1 | 8.3 | 31 x 23 x 25 | DD-420-03_tail_seg03 |
@@ -48,7 +49,7 @@ Printed parts: files `out/step/<stem>.step`, `out/stl/<stem>.stl`, `out/3mf/<ste
 | DD-420-07 | Tail segment 7 | TAIL | printed (PLA) | 1 | 2.9 | 22 x 17 x 18 | DD-420-07_tail_seg07 |
 | DD-420-08 | Tail segment 8 | TAIL | printed (PLA) | 1 | 2.3 | 20 x 15 x 17 | DD-420-08_tail_seg08 |
 | DD-420-09 | Tail segment 9 | TAIL | printed (PLA) | 1 | 1.8 | 18 x 14 x 15 | DD-420-09_tail_seg09 |
-| DD-420-10 | Tail segment 10 with spade tip | TAIL | printed (PLA) | 1 | 3.4 | 17 x 28 x 44 | DD-420-10_tail_seg10_spade |
+| DD-420-10 | Tail segment 10 with spade tip | TAIL | printed (PLA) | 1 | 3.3 | 17 x 28 x 44 | DD-420-10_tail_seg10_spade |
 | DD-B01 | Servo MG996R (metal gear, 25T spline) | BOUGHT | purchased | 12 |  |  | legs: abduction, hip pitch, knee |
 | DD-B02 | Micro servo SG90 | BOUGHT | purchased | 2 |  |  | head yaw + pitch |
 | DD-B03 | Micro servo MG90S (SG90 size, metal gear) | BOUGHT | purchased | 2 |  |  | tail drive UD + LR |
@@ -67,8 +68,8 @@ Printed parts: files `out/step/<stem>.step`, `out/stl/<stem>.stl`, `out/3mf/<ste
 | DD-B16 | M3 socket screws ISO 4762: 28 x M3x8, 19 x M3x10, 32 x M3x12, 14 x M3x14, 2 x M3x16 + 1 x M3x16 button | BOUGHT | purchased | 96 |  |  | servo ears (48), caps, tray, cheeks, PCB, shelf, bucks, head, tail mount |
 | DD-B17 | M3 hex nuts ISO 4032 (in printed nut traps; replaces the heat-set inserts) | BOUGHT | purchased | 96 |  |  | one per M3 screw |
 | DD-B18 | M2 screws: servo-horn screws + SG90/MG90S ear screws (self-tapping) | BOUGHT | purchased | 48 + 16 |  |  | horns (stock horn holes), SG90/MG90S ears |
-| DD-B19 | Dyneema/PE braid 0.8 mm | BOUGHT | purchased | 4 x 0.5 m |  |  | tail cables |
-| DD-B20 | PTFE tube 2.5 OD x 1 ID | BOUGHT | purchased | 4 x 11.5 mm + 1 x 5 mm |  |  | tail cable liners + eyelet |
+| DD-B19 | Tail cord 1.5 mm (low stretch: braided Dyneema/PE) | BOUGHT | purchased | 4 x 0.5 m |  |  | tail cables |
+| DD-B20 | PTFE tube 3 OD x 2 ID | BOUGHT | purchased | 4 x 11.5 mm + 1 x 5 mm |  |  | tail cable liners + eyelet |
 | DD-B21 | TPU 95A tapered core (printed) | BOUGHT | purchased | 1 |  |  | tail spine return spring |
 | DD-B22 | PCA9685 16-ch servo driver (+1 recommended) | BOUGHT | purchased | 1 (+1) |  |  | PWM |
 | DD-B23 | Servo supply 15-20 A (e.g. 2 x 10 A UBEC) | BOUGHT | purchased | 1 |  |  | servo power |
