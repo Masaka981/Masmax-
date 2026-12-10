@@ -144,7 +144,7 @@ def frame():
         for x in (P.LEG_ROWS_X[0], P.LEG_ROWS_X[2]):
             R, t = along((x, y, P.STRETCHER_Z), (P.X_MID, y, zc), L9, up=(0, 1, 0))
             out.append(Inst("FR-09", R, t, SA_FRAME, (0, math.copysign(150, y - 1500), 0)))
-    # Y drag-chain tray (outboard right, below the Y motor)
+    # Y drag-chain tray (outboard right, below the Y motor + gearbox)
     xt0 = P.BED_X - P.PINION_X + P.NEMA34["sq"] / 2 + 8
     yt0 = (P.FRAME_Y0 + P.FRAME_Y1) / 2 - (P.TRAVEL_Y / 2 + 200) / 2
     out.append(Inst("AL-04", TO_Y, (xt0, yt0, P.YCHAIN_TRAY_Z), SA_FRAME, (200, 0, 0)))
@@ -211,26 +211,20 @@ def gantry(ty):
             out += roller((X(P.RAIL_IN), y, P.GS_SIDE_RU_Z), (-so, 0, 0), tY, SA_GANTRY, E((0, 0, 0)))
             out += roller((X(P.RAIL_OUT), y, P.GS_SIDE_RU_Z), (so, 0, 0), tY, SA_GANTRY, E((0, 0, 0)), pad=True)
             out += roller((X(P.GS_ANTI_RU_X), y, P.YRAIL_BOT), (0, 0, -1), tY, SA_GANTRY, E((0, 0, -60)), head=(-so, 0, 0))
-        # Y drive (4:1 HTD 5M): shelf SM-02 (bearing 1, pinion on top), lower plate SM-16 (bearing 2 + motor), shaft MC-01
+        # Y drive (Rev C2): motor BP-06 -> 4:1 planetary gearbox BP-25 bolted up under shelf SM-02 -> pinion BP-08 on the gearbox shaft
         def W_(x, dy, z): return (P.BED_X - x if right else x, fc - dy if right else fc + dy, z)
-        px, C = P.PINION_X, P.Y_BELT_C
+        px = P.PINION_X
         ed = lambda dz: E((so * 150, 0, dz))
         out.append(Inst("SM-02", Rr, W_(P.Y_SHELF_X[0], P.Y_PLATE_Y[0], P.Y_SHELF_Z), SA_GANTRY, ed(-150)))
-        out.append(Inst("SM-16", Rr, W_(P.Y_LOWER_X[0], P.Y_PLATE_Y[0], P.Y_LOWER_Z), SA_GANTRY, ed(-420)))
         Rg = Rr @ R_XZ
         for yg in (P.Y_PLATE_Y[0] + P.Y_PLATE_T, P.Y_PLATE_Y[1]):
             out.append(Inst("SM-03", Rg, W_(P.GS_OUT_OUT, yg, P.Y_SHELF_Z + P.Y_PLATE_T), SA_GANTRY, ed(-150)))
-        for (sx_, sy_) in P.Y_SPACERS:
-            out.append(Inst("HW-10", I3, W_(sx_, sy_, P.Y_LOWER_Z + P.Y_PLATE_T), SA_GANTRY, ed(-300)))
-        out.append(Inst("BP-23", Rr @ Rz(90), W_(px, 0.0, P.Y_SHELF_Z), SA_GANTRY, ed(-220), tag="Y"))
-        out.append(Inst("BP-23", Rr @ Rz(90 - P.Y_BRG2_ANG), W_(px, 0.0, P.Y_LOWER_Z), SA_GANTRY, ed(-520), tag="Y"))
-        out.append(Inst("MC-01", I3, W_(px, 0.0, P.Y_LOWER_Z - P.FL15["H"] - 4.0), SA_GANTRY, E((so * 300, 0, -330))))
-        out.append(Inst("BP-21", I3, W_(px, 0.0, P.Y_PUL_Z0), SA_GANTRY, ed(-330)))
-        out.append(Inst("BP-22", Rr, W_(px, 0.0, P.Y_PUL_Z0 + 3.0), SA_GANTRY, ed(-380)))
-        out.append(Inst("BP-20", I3, W_(px, C, P.Y_PUL_Z0), SA_GANTRY, ed(-330)))
-        out.append(Inst("BP-06", I3, W_(px, C, P.Y_LOWER_Z), SA_GANTRY, ed(-620), tag="Y"))
-        out.append(Inst("PP-02", Rx(180), W_(px, C, P.Y_LOWER_Z - P.NEMA34["L"]), SA_GANTRY, ed(-760), tag="Y"))
-        out.append(Inst("BP-08", I3, W_(px, 0.0, P.Y_PINION_Z0), SA_GANTRY, ed(-60)))
+        out.append(Inst("BP-25", I3, W_(px, 0.0, P.Y_GBOX_Z0), SA_GANTRY, ed(-330), tag="Y"))
+        out.append(Inst("BP-06", I3, W_(px, 0.0, P.Y_MOTOR_Z), SA_GANTRY, ed(-560), tag="Y"))
+        out.append(Inst("PP-02", Rx(180), W_(px, 0.0, P.Y_MOTOR_Z - P.NEMA34["L"]), SA_GANTRY, ed(-700), tag="Y"))
+        # pinion turns as the gantry rolls along the rack (rack inboard of the pinion on both sides)
+        ang = math.degrees(ty / (P.PINION_PD / 2)) * (1 if right else -1)
+        out.append(Inst("BP-08", Rz(ang), W_(px, 0.0, P.Y_PINION_Z0), SA_GANTRY, ed(-60)))
         out.append(Inst("PP-07", Rr, W_(px, 0.0, P.Y_SHELF_Z + P.Y_PLATE_T), SA_GANTRY, ed(60)))
         # X limit targets on the side plates
         out.append(Inst("SM-15", Rr, (X(P.GS_OUT_IN), fc - 20.0 * (-1 if right else 1), P.XLIM_TAB_Z), SA_GANTRY, E((-so * 120, 0, 120))))
@@ -376,7 +370,7 @@ def interference(positions=None, tol=5.0):
     skip = {frozenset(p) for p in (
         ("BP-08", "BP-09"), ("BP-10", "BP-12"), ("BP-11", "BP-12"), ("BP-10", "BP-13"), ("BP-10", "BP-14"), ("BP-11", "BP-13"), ("BP-11", "BP-14"),
         ("BP-10", "BP-15"), ("BP-11", "BP-15"), ("BP-06", "BP-15"), ("BP-07", "BP-15"), ("BP-16", "BP-17"), ("BP-16", "PP-01"),
-        ("MC-01", "BP-23"), ("MC-01", "BP-21"), ("MC-01", "BP-08"), ("BP-20", "BP-22"), ("BP-21", "BP-22"), ("BP-06", "BP-20"),
+        ("BP-25", "BP-08"), ("BP-06", "BP-25"),              # pinion on the gearbox shaft; motor shaft in the gearbox input
         ("BP-24", "HW-12"),                                  # axle through the bearing bore (line-to-line)
         # welded frame nodes: diagonals are modelled on centre lines, ends are mitred/coped to fit at build
         ("FR-01", "FR-08"), ("FR-02", "FR-09"), ("FR-04", "FR-08"), ("FR-04", "FR-09"), ("FR-05", "FR-08"), ("FR-07", "FR-09"), ("FR-08", "FR-09"),

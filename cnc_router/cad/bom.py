@@ -7,7 +7,7 @@ ORDER = [  # sub-assembly, part numbers in build order
  ("SA-1 Frame", ["FR-01", "FR-14", "FR-02", "FR-03", "FR-04", "FR-05", "FR-06", "FR-07", "FR-08", "FR-09", "FB-04", "SM-13", "BP-18",
                  "BP-09", "AL-04", "PP-04", "PP-08", "BP-19", "PP-05"]),
  ("SA-2 Y gantry", ["SM-01", "FR-10", "SM-04", "SM-08", "SM-12", "SM-14", "SM-17", "AN-01", "AN-04", "AN-05", "SM-23", "SM-18", "BP-24", "HW-12", "FB-07",
-                    "SM-02", "SM-03", "SM-16", "MC-01", "HW-10", "BP-06", "BP-20", "BP-21", "BP-22", "BP-23", "BP-08", "PP-07", "PP-02",
+                    "SM-02", "SM-03", "BP-25", "BP-06", "BP-08", "PP-07", "PP-02",
                     "FB-06", "BP-10", "BP-13", "BP-14", "BP-15", "SM-07", "SM-15", "AL-05", "PP-06"]),
  ("SA-3 X carriage", ["SM-05", "SM-19", "SM-20", "AN-02", "SM-06", "BP-12"]),
  ("SA-4 Z assembly", ["FR-13", "FB-03", "BP-11", "SM-10", "BP-07", "PP-03", "SM-09", "SM-21", "SM-24", "AN-03", "FB-05", "SM-11", "BP-16", "BP-17", "PP-01"]),

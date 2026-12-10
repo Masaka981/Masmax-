@@ -12,6 +12,7 @@ import render as RD
 ap = argparse.ArgumentParser()
 ap.add_argument("--fps", type=int, default=30); ap.add_argument("--w", type=int, default=1920); ap.add_argument("--h", type=int, default=1080)
 ap.add_argument("--preview", action="store_true", help="render every 10th frame to PNG only")
+ap.add_argument("--times", type=str, default="", help="comma list of times (s): render only those frames to PNG")
 args = ap.parse_args()
 FPS, W, H = args.fps, args.w, args.h
 
@@ -26,7 +27,7 @@ def ease(u): u = min(max(u, 0.0), 1.0); return u * u * (3 - 2 * u)
 def lerp(a, b, u): return a + (b - a) * u
 
 # ------------------------------------------------------------------ timeline (seconds)
-SEG = [("hold_exploded", 2.5), ("assemble", 8.0), ("hold", 1.5), ("y", 6.0), ("x", 6.0), ("z", 4.5), ("cut", 10.0), ("park", 2.5)]
+SEG = [("hold_exploded", 2.5), ("assemble", 8.0), ("hold", 1.5), ("y", 6.0), ("ydrive", 10.0), ("x", 6.0), ("z", 4.5), ("cut", 10.0), ("park", 2.5)]
 T_TOTAL = sum(d for _, d in SEG)
 def seg_at(t):
     t0 = 0.0
@@ -76,7 +77,10 @@ def pose(t):
         cap = "Assembled"
     elif name == "y":
         ty = YMID + 1050 * math.sin(2 * math.pi * u) * ease(min(u * 6, 1) * min((1 - u) * 6, 1))
-        cap = "Y axis: gantry rolls on 20 roller units (6200-2RS) on the RHS tracks, 2x 86HS78, 4:1 belt, rack & pinion"
+        cap = "Y axis: gantry rolls on 20 roller units (6200-2RS) on the RHS tracks, 2x 86HS78 + 4:1 planetary gearbox, rack & pinion"
+    elif name == "ydrive":
+        ty = YMID + 320 * math.sin(2 * math.pi * u) * ease(min(u * 8, 1) * min((1 - u) * 8, 1))
+        cap = "Y drive close-up: 86HS78 motor -> 4:1 planetary gearbox -> helical pinion m2 20T (on the gearbox shaft) rolling along the rack"
     elif name == "x":
         tx = XMID + 620 * math.sin(2 * math.pi * u) * ease(min(u * 6, 1) * min((1 - u) * 6, 1))
         cap = "X axis: carriage box on 16 roller units around the twin beam, SFU1610 ball screw, 86HS78"
@@ -98,11 +102,13 @@ def pose(t):
 
 # ------------------------------------------------------------------ scene
 ren = vtk.vtkRenderer(); win = vtk.vtkRenderWindow(); win.SetOffScreenRendering(1); win.AddRenderer(ren); win.SetSize(W, H)
-win.SetMultiSamples(4)
+win.SetMultiSamples(0); win.SetAlphaBitPlanes(1); ren.SetUseDepthPeeling(1); ren.SetMaximumNumberOfPeels(8); ren.SetOcclusionRatio(0.05)
 ren.GradientBackgroundOn(); ren.SetBackground2(1.0, 1.0, 1.0); ren.SetBackground(0.74, 0.78, 0.84)
 insts0 = A.build(XMID, YMID, ZUP)
 actors = [RD.actor(it) for it in insts0]
 for a in actors: ren.AddActor(a)
+for it, a in zip(insts0, actors):           # pinions in gold so the rolling mesh reads in the close-up
+    if it.pn == "BP-08": a.GetProperty().SetColor(0.86, 0.66, 0.22)
 # floor
 pl = vtk.vtkPlaneSource(); pl.SetOrigin(-2500, -2500, -1); pl.SetPoint1(4000, -2500, -1); pl.SetPoint2(-2500, 6000, -1)
 fm = vtk.vtkPolyDataMapper(); fm.SetInputConnection(pl.GetOutputPort()); fa = vtk.vtkActor(); fa.SetMapper(fm)
@@ -139,6 +145,15 @@ def camera(t, name, u):
     elif name in ("z",):
         f = ease(min(u * 4, 1)) * ease(min((1 - u) * 4, 1)); dist = lerp(5600, 3000, f)
         foc = C + (np.array([0, YMID + P.FOOT_C_FROM_TOOL - 1550 - 300, 1100 - 800]) * f)
+    elif name == "ydrive":
+        # fly in to the left Y drive, track it while the gantry moves, fly back out
+        fin = ease(min(u * 5, 1)) * ease(min((1 - u) * 5, 1))
+        fy = pose(t)[1] + P.FOOT_C_FROM_TOOL
+        near = np.array([P.PINION_X + 12, fy, 672.0])
+        foc = C + (near - C) * fin
+        dist = lerp(5600, 660, fin)
+        az = lerp(az, math.radians(-118 + 14 * math.sin(math.pi * u)), fin)
+        el = lerp(el, math.radians(10), fin)
     elif name == "cut":
         f = ease(min(u * 5, 1)); dist = lerp(5600, 5000, f)
     elif name == "park":
@@ -147,6 +162,12 @@ def camera(t, name, u):
     cam.SetFocalPoint(*foc); cam.SetPosition(*p); cam.SetViewUp(0, 0, 1)
     ren.ResetCameraClippingRange()
 
+XRAY = {"PP-07": 0.0, "SM-03": 0.15, "SM-02": 0.35, "SM-01": 0.25, "SM-17": 0.2, "SM-08": 0.3, "SM-12": 0.25, "SM-14": 0.25, "AN-01": 0.3, "AN-04": 0.3, "FB-07": 0.4, "SM-18": 0.5, "BP-24": 0.5, "HW-12": 0.5, "PP-06": 0.3}
+left_ydrive = [i for i, it in enumerate(insts0) if it.pn in XRAY and it.sa == A.SA_GANTRY and it.t[0] < 0]
+def xray(on):
+    for i in left_ydrive:
+        a = actors[i]; op = XRAY[insts0[i].pn] if on else 1.0
+        a.SetVisibility(op > 0); a.GetProperty().SetOpacity(max(op, 0.0))
 mx_cache = [vtk.vtkMatrix4x4() for _ in actors]
 for a, m in zip(actors, mx_cache): a.SetUserMatrix(m)
 def apply(insts, prog):
@@ -161,12 +182,15 @@ def apply(insts, prog):
 OUT = os.path.join(RD.OUT, "CNC_animation.mp4")
 N = int(T_TOTAL * FPS)
 ff = None
-if not args.preview:
+if not args.preview and not args.times:
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
 w2i = vtk.vtkWindowToImageFilter(); w2i.SetInput(win); w2i.SetInputBufferTypeToRGB(); w2i.ReadFrontBufferOff()
 last_name = None
-for fr in range(N):
+TIMES = [float(x) for x in args.times.split(",") if x]
+frames = [int(round(x * FPS)) for x in TIMES] if TIMES else range(N)
+if TIMES and ff: ff.stdin.close(); ff.wait(); ff = None
+for fr in frames:
     if args.preview and fr % 10: continue
     t = fr / FPS
     tx, ty, tz, prog, caption, name, u = pose(t)
@@ -184,10 +208,11 @@ for fr in range(N):
     cap.SetInput(caption)
     pos_t.SetInput(f"X {tx:7.1f}   Y {ty:7.1f}   Z {tz - P.BED_TOP:6.1f} mm" if name not in ("hold_exploded", "assemble") else "")
     camera(t, name, u)
+    xray(name == "ydrive" and 0.12 < u < 0.88)
     win.Render()
     w2i.Modified(); w2i.Update()
     img = vtk_to_numpy(w2i.GetOutput().GetPointData().GetScalars()).reshape(H, W, 3)[::-1]
-    if args.preview:
+    if args.preview or TIMES:
         from PIL import Image; Image.fromarray(img).save(os.path.join(os.environ.get("PREVIEW_DIR", "."), f"anim_{fr:04d}.png"))
     else:
         ff.stdin.write(np.ascontiguousarray(img).tobytes())

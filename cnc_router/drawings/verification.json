@@ -3,8 +3,8 @@
   {
    "sheet": "CNC-01",
    "label": "overall width X",
-   "drawn": 2016.0,
-   "expected": 2016.0,
+   "drawn": 2013.0,
+   "expected": 2013.0,
    "ok": true
   },
   {
@@ -430,22 +430,22 @@
   {
    "sheet": "CNC-SM-02",
    "label": "SM-02 formed Y",
-   "drawn": 253.1,
-   "expected": 253.1,
+   "drawn": 253.0,
+   "expected": 253.0,
    "ok": true
   },
   {
    "sheet": "CNC-SM-02",
    "label": "SM-02 formed Z (flange)",
-   "drawn": 92.1,
-   "expected": 92.1,
+   "drawn": 92.2,
+   "expected": 92.2,
    "ok": true
   },
   {
    "sheet": "CNC-SM-02",
    "label": "SM-02 flat extents vs DXF",
-   "drawn": "170.0 x 253.1",
-   "expected": "[170.00619358586175, 253.07991141193077]",
+   "drawn": "170.0 x 253.0",
+   "expected": "[170.00619358586175, 253.0]",
    "ok": null
   },
   {
@@ -771,34 +771,6 @@
    "ok": null
   },
   {
-   "sheet": "CNC-SM-16",
-   "label": "SM-16 formed X",
-   "drawn": 102.0,
-   "expected": 102.0,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-SM-16",
-   "label": "SM-16 formed Y",
-   "drawn": 253.1,
-   "expected": 253.1,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-SM-16",
-   "label": "SM-16 formed Z (flange)",
-   "drawn": 6.5,
-   "expected": 6.5,
-   "ok": true
-  },
-  {
-   "sheet": "CNC-SM-16",
-   "label": "SM-16 flat extents vs DXF",
-   "drawn": "102.0 x 253.1",
-   "expected": "[102.0, 253.07991141193077]",
-   "ok": null
-  },
-  {
    "sheet": "CNC-SM-17",
    "label": "SM-17 formed X",
    "drawn": 76.0,
@@ -1109,8 +1081,8 @@
   {
    "sheet": "CNC-PP-07",
    "label": "PP-07 Y",
-   "drawn": 70.0,
-   "expected": 70.0,
+   "drawn": 92.0,
+   "expected": 92.0,
    "ok": true
   },
   {
@@ -1247,13 +1219,6 @@
    "ok": "True"
   },
   {
-   "sheet": "CNC-D-FR-14",
-   "label": "MC-01 length",
-   "drawn": 133.5,
-   "expected": 133.5,
-   "ok": "True"
-  },
-  {
    "sheet": "CNC-D-AL-01",
    "label": "AL-01 length",
    "drawn": 2628.8,
@@ -1315,13 +1280,7 @@
     47,
     48,
     49,
-    50,
-    51,
-    52,
-    53,
-    54,
-    55,
-    56
+    50
    ],
    "missing_visible": [
     21,
@@ -1330,13 +1289,8 @@
     32,
     33,
     34,
-    39,
-    44,
-    42,
-    43,
-    41,
-    52,
-    55
+    46,
+    49
    ]
   },
   "CNC-04": {
@@ -1346,19 +1300,19 @@
     32,
     33,
     34,
-    56,
-    57,
-    58,
-    59,
-    60,
-    61,
-    62
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56
    ],
    "missing_visible": [
-    62,
+    56,
     32,
     33,
-    60
+    54
    ]
   },
   "CNC-05": {
@@ -1367,9 +1321,15 @@
     32,
     33,
     34,
-    50,
-    51,
-    52,
+    44,
+    45,
+    46,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
     62,
     63,
     64,
@@ -1379,28 +1339,22 @@
     68,
     69,
     70,
-    71,
-    72,
-    73,
-    74,
-    75,
-    76,
-    77
+    71
    ],
    "missing_visible": [
-    51,
-    52,
-    72,
-    62,
+    45,
+    46,
+    66,
+    56,
     32
    ]
   },
   "CNC-06": {
    "expected": [
-    78,
-    79,
-    80,
-    81
+    72,
+    73,
+    74,
+    75
    ],
    "missing_visible": []
   },
@@ -1463,22 +1417,21 @@
     31,
     35,
     37,
+    38,
     40,
-    42,
-    46,
+    41,
     47,
+    49,
+    51,
     53,
-    55,
-    57,
-    59,
-    66,
-    68,
+    60,
+    62,
+    63,
     69,
-    75,
-    77,
-    79,
-    80,
-    81
+    71,
+    73,
+    74,
+    75
    ],
    "ndims": 7
   },
@@ -1563,13 +1516,7 @@
     68,
     69,
     70,
-    71,
-    72,
-    73,
-    74,
-    75,
-    76,
-    77
+    71
    ],
    "ndims": 0
   },
@@ -1608,13 +1555,7 @@
     47,
     48,
     49,
-    50,
-    51,
-    52,
-    53,
-    54,
-    55,
-    56
+    50
    ],
    "ndims": 7
   },
@@ -1628,13 +1569,13 @@
     32,
     33,
     34,
-    56,
-    57,
-    58,
-    59,
-    60,
-    61,
-    62
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56
    ],
    "ndims": 5
   },
@@ -1647,9 +1588,15 @@
     32,
     33,
     34,
-    50,
-    51,
-    52,
+    44,
+    45,
+    46,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
     62,
     63,
     64,
@@ -1659,13 +1606,7 @@
     68,
     69,
     70,
-    71,
-    72,
-    73,
-    74,
-    75,
-    76,
-    77
+    71
    ],
    "ndims": 6
   },
@@ -1674,10 +1615,10 @@
    "title": "Sub-assembly SA-5: spoilboard and vacuum table",
    "size": "A2",
    "balloons": [
-    78,
-    79,
-    80,
-    81
+    72,
+    73,
+    74,
+    75
    ],
    "ndims": 3
   },
@@ -1831,13 +1772,6 @@
    "ndims": 5
   },
   {
-   "dwg": "CNC-SM-16",
-   "title": "SM-16 Y drive lower plate",
-   "size": "A3",
-   "balloons": [],
-   "ndims": 5
-  },
-  {
    "dwg": "CNC-SM-17",
    "title": "SM-17 Anti-lift angle",
    "size": "A3",
@@ -1965,10 +1899,10 @@
   },
   {
    "dwg": "CNC-D-FR-14",
-   "title": "Machined stock details: FR-14, FR-10, FR-13, MC-01",
+   "title": "Machined stock details: FR-14, FR-10, FR-13",
    "size": "A3",
    "balloons": [],
-   "ndims": 4
+   "ndims": 3
   },
   {
    "dwg": "CNC-D-AL-01",
@@ -2000,7 +1934,7 @@
   },
   {
    "pn": "SM-02",
-   "table": 9,
+   "table": 7,
    "slots": 0
   },
   {
@@ -2067,11 +2001,6 @@
    "pn": "SM-15",
    "table": 2,
    "slots": 0
-  },
-  {
-   "pn": "SM-16",
-   "table": 7,
-   "slots": 5
   },
   {
    "pn": "SM-17",

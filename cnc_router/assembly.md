@@ -46,10 +46,9 @@ Part numbers such as (FR-14) are the numbers used in BOM.csv. Calculation refere
 | NEMA 23 flange | M5 | 4 | |
 | BK12 / BF12 | M5 / M6 8.8 | 6 / 10 | after alignment |
 | Ball nut flange | M5 8.8 x6 | 5 | blue threadlocker |
-| Flange bearings BP-23 | M10 | 30 | |
-| SM-02 / SM-16 Y drive plates to the side box | M8 8.8 | 22 | after pinion mesh shimming |
-| Y drive spacers HW-10 | M8 | 20 | |
-| Pulley / coupler set screws | M5 / M4 grub | 3 / 2 | on a flat or key, blue threadlocker |
+| Y gearbox BP-25 to the shelf SM-02 | M6 8.8 | 10 | from above, blue threadlocker |
+| SM-02 Y drive shelf to the side box | M10 8.8 | 22 | after pinion mesh shimming |
+| Coupler / pinion set screws | M5 / M4 grub | 3 / 2 | on a flat or key, blue threadlocker |
 | Racks to FB-04 hangers | M6 countersunk | 10 | |
 | Spindle clamp BP-17 | M6 | 10 (clamp screw), 12 (mount) | |
 | ER11 collet nut | | 20-24 | use two spanners |
@@ -128,14 +127,14 @@ Unchanged from Rev A:
    - **Side units (inner/outer):** fit the inner ones at the slot end nearest the tube. Slide the outer ones in until there is no play and the bearings turn by hand with light drag. That is about 120 N preload (calc §2), roughly 0.02 mm past contact. Tighten.
    - **Anti-lift units:** set **0.02-0.05 mm clearance** to the underside of the tube with a feeler gauge. They are a crash stop only, because gravity keeps the top units loaded in every cutting case (calc §3.1).
    - Push the gantry along the full length by hand. The force must stay constant, with no tight spots and no bearing turning freely. If a spot is tight, the tube is high there: re-shim FR-14 (step 2.2).
-4. **Y drive (4:1 reduction, per side):**
-   1. Press the bearings BP-23 onto the pinion shaft MC-01. Bolt bearing 1 under SM-02 (2x M10) and bearing 2 under SM-16.
-   2. Fit the **60T** pulley (BP-21) on the shaft key between the plates. Fit the 4 spacers (HW-10) between SM-02 and SM-16 and bolt through.
-   3. Fit the 86HS78 motor (BP-06) under SM-16 in its slots, with the 15T pulley (BP-20) on the 14 mm keyed shaft. Push the pulley up to about 2 mm from the motor flange: this keeps the radial load on the motor bearing low. Align the pulleys with a straight-edge across both flanges (≤ 0.3 mm offset).
-   4. Fit the belt (BP-22, **425-5M-15**). **Tension:** push the belt at mid-span with **15 N** (1.5 kg on the spring scale); it should deflect about 1.6 mm. Lock the motor screws. Do not over-tension: the belt load on the motor shaft is about 190 N, against a rating of about 220 N (calc §7.2).
-   5. Fit the split anti-backlash pinion (BP-08) on the top of the shaft. Set the spring to half preload.
-   6. Bolt SM-02 to the side box. **Mesh:** add shim washers until the pinion is fully in mesh with no tight spot along the whole rack (turn it by hand from end to end). Torque to 22 Nm.
-   7. Fit the pinion guard PP-07 and the motor covers PP-02.
+4. **Y drive (4:1 planetary gearbox, per side):**
+   1. Check the gearbox BP-25 against SM-02 before fitting: the spigot (Ø52) must enter the Ø52.5 bore and the 4 holes (Ø6.6 on PCD 70, at 45°) must line up with the gearbox's tapped holes. If the gearbox you bought is different, re-drill SM-02 to the seller's drawing.
+   2. Fit the 86HS78 motor (BP-06) to the gearbox input adapter: key in, shaft fully into the clamp hub, tighten the clamp screw through the access hole (follow the seller's torque, typically M5 ≈ 6-9 Nm), then the 4 motor bolts. Fill with the seller's grease/oil if it was shipped dry.
+   3. Bolt the gearbox up under the shelf SM-02 with **4x M6x16 8.8 from above + blue threadlocker, 10 Nm**. The output shaft sticks up through the shelf.
+   4. Fit the split anti-backlash pinion (BP-08, bore 20 + key 6) on the gearbox shaft, 10 mm above the shelf (pinion face 700-724 level with the rack). Lock it with its set screw on the key. Set the spring to half preload.
+   5. Bolt SM-02 to the side box. **Mesh:** add shim washers until the pinion is fully in mesh with no tight spot along the whole rack (turn the motor by hand from end to end). Torque to 22 Nm.
+   6. Fit the pinion guard PP-07 and the motor cover PP-02.
+   7. **Backlash:** the gearbox has ≤ 8 arcmin (about 0.05 mm at the pinion). The split pinion does not remove it. Measure lost motion on reversal with a dial gauge on the gantry; if it is above 0.05 mm, enter it as backlash compensation in the controller (or buy a ≤ 5 arcmin gearbox).
 5. **X screw and motor.**
    1. Bolt the risers FB-06 to the lower beam tube. Fit BF12 at the left end and BK12 at the right end.
    2. The X motor sits on the U-bracket SM-07, which is **welded to the right backing plate SM-23** (step 5.0.4); SM-23 is bolted through the ACP side plate into the beam clips. The motor is carried by the structure and does not hang on the screw.
@@ -191,7 +190,7 @@ Unchanged from Rev A:
 3. **Calibration:** cut a 1000 x 1000 square in MDF, or draw a 1000 mm line with a pen. Correct the steps/mm. The Y value is not a round number: start from the exact value above.
 4. **Squareness:** the diagonals of the test square must be equal within 0.3 mm. If not, re-square the gantry (5.6).
 5. **Circle test:** a Ø200 circle should be round within 0.1-0.15 mm.
-   - Ovality at 45°: backlash, a loose pulley, or a roller unit without preload.
+   - Ovality at 45°: backlash (gearbox: use controller compensation), a loose pinion or coupler, or a roller unit without preload.
    - Flats at the quadrants: re-check the roller preload on that axis.
 6. Surface the spoilboard (section 3). This also takes the beam sag (0.2 mm at the centre, calc §4) out of the work.
 7. **First cuts (Rev C ACP: light cuts):** 6 mm 2-flute, 18 000 rpm, **3 mm deep**, 2.5 m/min, finishing pass 0.3-0.5 mm. Keep the lateral cutting force below about 40 N (calc §8.4). Stay at or below 0.12 mm/tooth on X moves (X is limited to 4.9 m/min). Expect ±0.5-1 mm on parts; measure the test square and circle before relying on it.
@@ -200,7 +199,7 @@ Unchanged from Rev A:
 
 - **Every 8 h of cutting:** vacuum the tube running faces and the racks. Wipe the running faces with a lightly oiled rag. Dust packed under a roller acts like a bump.
 - **Rev C ACP joints:** re-check the roller preload and the torque of every bolt through ACP after **2 h, 10 h and 50 h** of running, then monthly. ACP joints bed in and the preload drops. Look for cracks in the skins around bolts, and for any doubled panel starting to separate.
-- **Weekly:** check that no roller turns freely when you rock each axis (a free roller means preload was lost: reset it). Lightly oil the racks. Check the belt tension and the set screws.
+- **Weekly:** check that no roller turns freely when you rock each axis (a free roller means preload was lost: reset it). Lightly oil the racks. Check the pinion and coupler set screws. Every 2000 h: check the gearbox for oil leaks and play.
 - **At 50 h, then monthly:** inspect the running faces for a polished or flaking track (calc §3.4). Check the gantry squareness with the test square, and the spindle tram.
 - **Bearings:** replace on condition (rough feel or play). 6200-2RS bearings are cheap and stocked by local bearing shops; keep 8 spares.
 - If the running faces wear, bond or tack 20 x 3 bright cold-drawn flat bar on them, and pack the roller clevises out by 3 mm with shims.

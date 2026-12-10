@@ -10,7 +10,7 @@ Units: mm, N, Nm, kg, MPa unless stated. Steel E = 200 GPa, G = 80 GPa, S235 yie
 | Item | Value |
 |---|---|
 | Linear guides, all three axes | RHS 100x50x3 ("4 x 2 in") S235 tube as the track; 48 roller units, each = 4 mm sheet clevis SM-18 + 2x 6200-2RS (d10 D30 B9) on an M10 axle |
-| Y axis (gantry) | travel 2700; 2 rail tubes FR-14 on the side tubes; 10 roller units per side box (4 top, 2 inner, 2 outer, 2 anti-lift); dual helical rack m2, pinion PD 42.57, 4:1 HTD 5M belt (15T/60T, 425-5M-15) |
+| Y axis (gantry) | travel 2700; 2 rail tubes FR-14 on the side tubes; 10 roller units per side box (4 top, 2 inner, 2 outer, 2 anti-lift); dual helical rack m2, pinion PD 42.57, 4:1 planetary gearbox (PLE80 class) per motor |
 | X axis (carriage on beam) | travel 1450; beam = 2 x RHS 100x50x3 lying flat at z 950 and 1150; 16 roller units in a 6 mm plate box; SFU1610, unsupported length 1778 |
 | Z axis | travel 150; fixed RHS 100x50x3 column FR-13 bolted to the carriage through spine FB-03; 12 roller units in a 6 mm box; SFU1605, NEMA 23 |
 | Motors X, Y1, Y2 | customer motor 86HS78-4204A14-B35-09: 86 mm frame, body 78, 4.2 A, Ø14 keyed shaft L35, holding torque 4.5 Nm ⚠ ASSUMED (not on the label) |
@@ -18,7 +18,7 @@ Units: mm, N, Nm, kg, MPa unless stated. Steel E = 200 GPa, G = 80 GPa, S235 yie
 | X carriage and Z box (Rev C) | doubled ACP walls SM-05/19/20 and SM-09/21/24, steel corner angles AN-02 / AN-03; steel backing pad FB-07 (40x6x90) behind every roller unit on an ACP wall; steel sleeve HW-14 in every ACP hole |
 | ACP panel | 4 mm = 2 x 0.5 mm Al skins (E 70 GPa) on 3 mm core; 7.6 kg/m² per sheet (FR core) ⚠ ASSUMED - use the supplier's datasheet |
 | Cutting force (peak, full slot) | 240 N in any one direction; member check load 250 N; member deflection limit 1.0 mm |
-| Overall footprint (computed) | 2016 x 3366 mm (X x Y). The 1600 x 2850 target cannot be met with travel = bed, as already accepted in Rev A |
+| Overall footprint (computed) | 2013 x 3366 mm (X x Y). The 1600 x 2850 target cannot be met with travel = bed, as already accepted in Rev A |
 
 ## 1. Masses and centres of gravity (from the CAD solids)
 Bought parts use catalogue masses. Printed parts use PETG at 45 % fill. A cable/drag-chain allowance of 1 kg (X) and 3 kg (Y) is added. Tool at bed centre, Z at its lowest. CG offsets: y is measured from the side-box (foot) centre for the gantry and from the beam centre line for the carriage; z is measured from the floor.
@@ -27,10 +27,10 @@ Bought parts use catalogue masses. Printed parts use PETG at 45 % fill. A cable/
 |---|---|---|---|---|
 | Z box (moves in Z) | 12.7 | +12 from Z screw | 1053 | BP-16 2.2, SM-18 1.5, FB-07 1.4, AN-03 1.2, SM-21 1.2, FB-05 0.9 |
 | X carriage incl. Z column + Z box | 39.0 | -130 from beam centre | 1118 | FB-03 5.5, FB-07 4.1, SM-18 3.6, FR-13 3.6, BP-16 2.2, BP-24 1.8 |
-| Gantry without carriage | 84.0 | +0 from foot centre | 932 | FR-10 24.1, BP-06 8.4, SM-23 6.0, SM-01 5.4, SM-02 4.1, SM-17 3.9, SM-08 3.2, BP-10 2.6 |
-| Y gantry total (incl. X, Z, cables) | 125.9 | -38 from foot centre | 994 | - |
+| Gantry without carriage | 83.7 | +0 from foot centre | 930 | FR-10 24.1, BP-06 8.4, SM-23 6.0, SM-01 5.4, BP-25 5.2, SM-02 3.9, SM-17 3.9, SM-08 3.2 |
+| Y gantry total (incl. X, Z, cables) | 125.7 | -38 from foot centre | 993 | - |
 
-Whole machine as modelled, plus about 15 kg for the electrical cabinet: **517 kg**. That is about 267 N per levelling foot (19 feet).
+Whole machine as modelled, plus about 15 kg for the electrical cabinet: **516 kg**. That is about 267 N per levelling foot (19 feet).
 
 48 roller units weigh 11.3 kg in total (235 g each). The twin RHS beam is 24.8 kg (6.78 kg/m per tube).
 
@@ -55,10 +55,10 @@ Load cases: 240 N cutting force in ±X, ±Y or ±Z at the tool tip (tool tip at 
 ### 3.1 Y side box (left side, tool at x = 0, the most heavily loaded side)
 | Quantity | Formula | Value |
 |---|---|---|
-| Weight on the near side | g·(m_gantry/2 + m_X·f), f = 1 - (x_t - x_rail)/span | 786 N (f = 0.94) |
+| Weight on the near side | g·(m_gantry/2 + m_X·f), f = 1 - (x_t - x_rail)/span | 785 N (f = 0.94) |
 | Gantry CG behind the foot centre | CAD | -38 mm (station pitch 240) |
 | Tool ahead of the foot centre | geometry | -309.5 mm |
-| Tool tip and gantry CG above the pinion pitch line | geometry / CAD | 131 / 272 mm |
+| Tool tip and gantry CG above the pinion pitch line | geometry / CAD | 131 / 271 mm |
 | Y force on the near pinion (yaw taken by the drives) | F(½ + e/s) | 225 N |
 | Top roller unit, max | statics, worst of all cases | 490 N |
 | Top roller unit, min (must stay > 0) | same | 15 N → no lift-off; anti-lift rollers only see crash loads |
@@ -89,7 +89,7 @@ Mean load for life: 70 % of the time at the base load (gravity or preload), 30 %
 
 | Unit | Max unit load N | Max bearing load N | Static SF C0/P | L10 life km | L10 h at 3 m/min | Contact p0 on tube MPa | p0 ≤ 392 |
 |---|---|---|---|---|---|---|---|
-| Y top | 490 | 294 | 8.0 | 1,398,791 | > 100 000 | 297 | PASS |
+| Y top | 490 | 294 | 8.0 | 1,402,259 | > 100 000 | 296 | PASS |
 | Y side | 363 | 218 | 10.8 | 3,664,406 | > 100 000 | 255 | PASS |
 | X top | 369 | 221 | 10.7 | 3,633,224 | > 100 000 | 257 | PASS |
 | X bottom | 385 | 231 | 10.2 | 3,104,072 | > 100 000 | 263 | PASS |
@@ -112,7 +112,7 @@ Mean load for life: 70 % of the time at the base load (gravity or preload), 30 %
 | Part | Member | Span | Load case | δ_SS mm | δ_FF mm | vs 1 mm |
 |---|---|---|---|---|---|---|
 | FR-14+FR-01 | Y rail tube on side tube, between leg stations | 821 | 250 N at mid-span | 0.032 | 0.008 | PASS |
-| FR-14+FR-01 | same, gantry side weight + 125 N | 821 | 911 N at mid-span | 0.117 | 0.029 | PASS |
+| FR-14+FR-01 | same, gantry side weight + 125 N | 821 | 910 N at mid-span | 0.117 | 0.029 | PASS |
 | FR-14+FR-01 | same, lateral (X) 250 N, rail tube strong axis | 821 | 250 N at mid-span | 0.012 | 0.003 | PASS |
 | FR-02 | Cross member with centre leg | 825 | 250 N mid-span | 0.199 | 0.050 | PASS |
 | FR-03 | Bed stringer | 411 | 250 N between cross members | 0.025 | 0.006 | PASS |
@@ -209,25 +209,27 @@ The rollers follow the tube, so tube error goes straight into the motion:
 The label gives 86 mm frame, 78 mm body, 4.2 A/phase and 4 leads (A+ red, A- green, B+ yellow, B- blue). Holding torque is not printed. 86 x 78 mm 4.2 A motors from Chinese makers are rated 4.5-4.8 Nm, so 4.5 Nm is used. The suffix "-09" usually means a 0.9° (400 step) motor, but some makers use it as a revision code. **Check it:** count the steps per revolution in full-step mode, or ask the seller. If it is a 0.9° motor, double the steps/mm in assembly.md. Torque at speed then falls slightly earlier, and the calculations still pass at the feeds listed below. Measure the real holding torque before final assembly: put a 300 mm arm on the shaft, energise one phase at 4.2 A, and pull with a spring scale. Expect at least 15 N.
 Design rule: usable torque = 50 % of pull-out torque.
 
-### 7.2 Y axis: dual rack and pinion, 4:1 HTD 5M belt, one 86HS78 per side
+### 7.2 Y axis: dual rack and pinion, 4:1 planetary gearbox on each 86HS78, pinion on the gearbox shaft
 | Quantity | Formula | Value |
 |---|---|---|
 | Travel per motor rev | π·d_p / i | 33.432 mm |
 | Steps/mm (1.8°, 8 microsteps) | 1600 / travel per rev | 47.858 (0.9° motor: 95.716) |
-| Gantry moving mass | section 1 | 125.9 kg |
+| Gantry moving mass | section 1 | 125.7 kg |
 | Rolling friction + seal drag | μ·m·g + n·0.7 N + preload | 33 N |
-| Demand per side, cutting, tool at bed edge | F(½ + e/s) + (m·a + F_fr)/2 | 274 N |
+| Demand per side, cutting, tool at bed edge | F(½ + e/s) + (m·a + F_fr)/2 | 273 N |
 | Motor speed at 5 m/min | v / travel per rev | 150 rpm |
-| Thrust per side at 5 m/min, pull-out | T(n)·i·η_b·η_p / r_p | 611 N → SF 2.23 (PASS) |
+| Thrust per side at 5 m/min, pull-out | T(n)·i·η_g·η_p / r_p | 618 N → SF 2.26 (PASS) |
 | Max Y rapid, 50 % torque ≥ rapid demand |  | 40 m/min (set 12-15 m/min in the controller) |
 | Position error under 120 N / worst load | θ = asin(T/T_h)/50/i, δ = θ·r_p | 0.016 / 0.037 mm |
 | Pinion tooth bending (Lewis, Y = 0.32) | σ = F_t/(b·m·Y) | 18 MPa vs ≈150 (C45) |
-| Belt: teeth in mesh on 15T | wrap 143° | 6.0 (≥ 6 required) |
-| Belt effective pull at cutting demand | T_motor / r_15T | 135 N; ⚠ HTD 5M-15 rating at 15T, 150 rpm ≈ 2.5-3 Nm (≈ 230 N): check the supplier table |
-| Belt installation tension per strand | ≈ ½ · usable motor torque / r | 94 N → motor shaft load 2·T_i = 188 N vs ≈ 220 N rating at 20 mm ⚠ |
-| Pinion shaft MC-01 Ø15, torsion at motor stall, Kt 2 (keyway) | τ = 16T/πd³·Kt | 52 MPa vs ≈200 (C45): PASS |
+| Gearbox output torque at cutting demand | F·r_p/η_p | 6.1 Nm vs rated 40 Nm: PASS |
+| Gearbox output torque at motor stall (crash case) | T_h·i·η_g | 17.3 Nm vs rated 40 Nm (emergency ≈ 2x): PASS |
+| Gearbox output shaft radial load, cutting / stall | √(F_t²+F_r²), F_r = F_t·tan20°/cosβ | 293 / 864 N at 22 mm from the face vs ≈1200 N: PASS |
+| Gearbox output axial load (helix) | F_t·tanβ | 100 N (planetary output bearings ≈ 1000 N typical) |
+| Gearbox backlash at the pinion | 8 arcmin · r_p | 0.050 mm per side (lost motion on reversal; the split pinion only removes rack/pinion play) ⚠ |
+| Gearbox output shaft Ø20, torsion at stall, Kt 2 (keyway) | τ = 16T/πd³·Kt | 22 MPa (built into the gearbox, info) |
 
-Ratio raised from 3:1 (Rev A) to 4:1, because the customer motor has about 4.5 Nm instead of 8.5 Nm.
+Ratio raised from 3:1 (Rev A) to 4:1, because the customer motor has about 4.5 Nm instead of 8.5 Nm. Rev C2: the belt is replaced by a 1-stage planetary gearbox (no belt tension on the motor shaft, no pinion shaft or bearings).
 
 ### 7.3 X axis, SFU1610, BK12 at the motor end, BF12 at the far end, 86HS78 direct (coupler)
 | Quantity | Formula | Value |
@@ -273,7 +275,7 @@ Axis speed limits: X 4.9 m/min (screw critical speed), Y 40 m/min (torque; set 1
 | Part | Load model | δ mm | σ MPa | Result |
 |---|---|---|---|---|
 | SM-07 X motor U-bracket, 6 mm, welded to the steel backing plate SM-23 | motor weight on 2 flanges 53 long (plate bending, conservative) | 0.0016 | 1.0 | PASS |
-| SM-02 Y motor shelf, 6 mm + SM-03 gussets | belt tension 243 N, 60 mm from the bend, 87 wide (gussets ignored) | 0.0560 | 28 | PASS |
+| SM-02 Y motor shelf, 6 mm + SM-03 gussets | motor + gearbox ×3 g + helix thrust = 276 N, 44 mm from the bend, 87 wide (gussets ignored) | 0.0250 | 23 | PASS |
 | SM-11 Z nut bracket, 6 mm, 40 mm flange | lift load 272 N at 20 mm | 0.0034 | 15 | PASS |
 | SM-17 anti-lift angle, 6 mm (crash case) | 240 N uplift on one unit, 30 mm lever | 0.0079 | 16 | PASS |
 | FB-07 backing pad 40x6 | half the worst unit load at each bolt, cantilever 17 mm from the clevis base edge | 0.0030 | 19 | PASS |
@@ -327,8 +329,7 @@ Unchanged from Rev A (`calc/archive/calculations_revA.md`, section 9): about 6 k
 | Motor holding torque | 4.5 Nm assumed (not on the label). Measure: 300 mm arm, ≥ 15 N at 4.2 A on one phase |
 | Motor step angle | "-09" probably means 0.9°. Count steps per revolution; if 0.9°, double the steps/mm |
 | Motor torque curve | Assumed curve for 86 x 78 at 48 V. Thrust margins depend on it |
-| Y belt rating | HTD 5M 15 mm on 15T: check the supplier's rating ≥ 2 Nm at 150-450 rpm |
-| Motor shaft radial load | 188 N belt load vs ≈ 220 N typical: keep the pulley close to the flange; do not over-tension |
+| Y gearbox dimensions | PLE80-class: Ø80 face, 4x M6 on PCD 70, spigot Ø52, output Ø20x40 key 6, input Ø14 for the 86 mm motor: confirm with the seller's drawing before cutting SM-02 |
 | Tube straightness | EN 10219 allows 5 mm bow on the Y tube. Select, shim and string-line (section 6) |
 | Tube wear under rollers | p0 318 MPa: OK for static yield, no fatigue/wear data. Inspect at 50 h; fallback bright-bar strips |
 | Bearing load share | 60% on the worse bearing assumed |
@@ -338,7 +339,7 @@ Unchanged from Rev A (`calc/archive/calculations_revA.md`, section 9): about 6 k
 | Doubled-panel bond | bond / core-shear efficiency 70% assumed; a poor bond halves the wall stiffness |
 | Bolted joints in ACP | sleeves in every hole; joints bed in: re-check preload at 2 h, 10 h, 50 h, then monthly |
 | Assembly order | The Z spine FB-03 must be bolted to SM-05 before the carriage box is closed around the beam (assembly.md) |
-| Y belt teeth in mesh | 6.0 on the 15T pulley: at the usual minimum of 6. Do not use a smaller motor pulley |
+| Y gearbox backlash | 8 arcmin = 0.050 mm at the pinion; buy ≤ 8 arcmin (≤ 5 better) and use backlash compensation in the controller if needed |
 | Z back-drive | 0.080 Nm > detent: keep drivers enabled / use brake motor |
 | X feed | 0.15 mm/tooth (5.4 m/min) exceeds X limit 4.9 m/min: use ≤ 0.12 or fit 2nd BK12 |
 

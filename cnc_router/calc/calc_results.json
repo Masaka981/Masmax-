@@ -1,26 +1,26 @@
 {
  "footprint": [
-  2016.0,
+  2013.0,
   3365.5
  ],
  "mass_Z": 12.741152598344827,
  "mass_X": 38.97900419869376,
- "mass_Y": 125.94219100736872,
+ "mass_Y": 125.7173158255127,
  "cgX": [
   726.5837047093835,
   1529.3795525633138,
   1118.4449259389307
  ],
  "cgY": [
-  759.6551748198984,
-  1621.4002731875519,
-  993.9955998013995
+  759.7171638043809,
+  1621.3320242137331,
+  992.7995182111479
  ],
- "mass_total": 516.5937037696403,
+ "mass_total": 516.3688285877844,
  "k_unit_c": 11155.594074259203,
  "k_unit_e": 11477.845389447773,
- "Y_top_max": 490.2385628908013,
- "Y_top_min": 15.370546194818882,
+ "Y_top_max": 489.8766523927857,
+ "Y_top_min": 15.180950309332552,
  "Y_lat": 362.6524705055649,
  "X_top": 368.72805412207447,
  "X_bot": 384.9230769230769,
@@ -54,10 +54,10 @@
   "mass_X": 45.9,
   "mass_Y": 140.5
  },
- "Y_need": 273.51333254706105,
- "Y_thr_cut": 611.1135034950538,
+ "Y_need": 273.45380471329605,
+ "Y_thr_cut": 617.5462772160544,
  "Y_vmax": 40.118556865486504,
- "Y_err": 0.03696667627054377,
+ "Y_err": 0.036958290876886166,
  "X_vmax": 4.932163055540719,
  "X_T": 0.576290657617833,
  "F_allow_stage1": 40.425246363549036,
@@ -106,12 +106,8 @@
    "Assumed curve for 86 x 78 at 48 V. Thrust margins depend on it"
   ],
   [
-   "Y belt rating",
-   "HTD 5M 15 mm on 15T: check the supplier's rating \u2265 2 Nm at 150-450 rpm"
-  ],
-  [
-   "Motor shaft radial load",
-   "188 N belt load vs \u2248 220 N typical: keep the pulley close to the flange; do not over-tension"
+   "Y gearbox dimensions",
+   "PLE80-class: \u00d880 face, 4x M6 on PCD 70, spigot \u00d852, output \u00d820x40 key 6, input \u00d814 for the 86 mm motor: confirm with the seller's drawing before cutting SM-02"
   ],
   [
    "Tube straightness",
@@ -150,8 +146,8 @@
    "The Z spine FB-03 must be bolted to SM-05 before the carriage box is closed around the beam (assembly.md)"
   ],
   [
-   "Y belt teeth in mesh",
-   "6.0 on the 15T pulley: at the usual minimum of 6. Do not use a smaller motor pulley"
+   "Y gearbox backlash",
+   "8 arcmin = 0.050 mm at the pinion; buy \u2264 8 arcmin (\u2264 5 better) and use backlash compensation in the controller if needed"
   ],
   [
    "Z back-drive",

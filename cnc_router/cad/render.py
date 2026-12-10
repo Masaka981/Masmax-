@@ -28,12 +28,11 @@ MAT = {
 }
 def material(pn, sa):
     p = pn[:2]
-    if pn in ("BP-09", "BP-10", "BP-11", "MC-01"): return "rail"
+    if pn in ("BP-09", "BP-10", "BP-11"): return "rail"
     if pn == "BP-24": return "block"
     if pn in ("BP-06", "BP-07"): return "motor"
     if pn in ("BP-16",): return "spindle"
-    if pn in ("BP-17", "BP-15", "BP-20", "BP-21", "BP-13", "BP-14", "BP-12", "BP-23"): return "zinc"
-    if pn == "BP-22": return "belt"
+    if pn in ("BP-17", "BP-15", "BP-13", "BP-14", "BP-12", "BP-25"): return "zinc"
     if pn in ("BP-18", "BP-19", "BP-08"): return "zinc"
     if p == "HW": return "zinc"
     if pn in A.ACP_PARTS: return "acp"
@@ -179,7 +178,7 @@ def main():
     p, _ = render(insts, "01_assembled_front_right.png", view=(1.0, -1.35, 0.75), size=S, zoom=1.0, floor=False, bg=STUDIO)
     add("Complete machine", "Rev C (stage 1, Alucobond). Tool at bed centre. 1450 x 2700 bed, 40x40 frame with 100x50 RHS Y rails, bolted ACP gantry boxes (no welding) on 6200-2RS roller units, dual rack-and-pinion Y.", p)
     p, _ = render(insts, "02_assembled_rear_left.png", view=(-1.0, 1.2, 0.8), size=S, zoom=1.0, floor=False, bg=STUDIO)
-    add("Complete machine - rear left", "X motor in a U-bracket welded to the steel backing plate SM-23 (bolted through the ACP side plate); Y drives (4:1 belt) hang under each side box; drag-chain trays.", p)
+    add("Complete machine - rear left", "X motor in a U-bracket welded to the steel backing plate SM-23 (bolted through the ACP side plate); Y drives (motor + 4:1 planetary gearbox) hang under each side box; drag-chain trays.", p)
     p, _ = render(insts, "03_assembled_front_low.png", view=(0.35, -1.0, 0.28), size=S, zoom=1.0, floor=False, bg=STUDIO)
     add("Complete machine - front, low angle", "Twin 100x50 RHS beam, roller-box X carriage, RHS Z column with roller box, 65 mm spindle, dust shoe.", p)
     # 4 full exploded
@@ -207,14 +206,14 @@ def main():
     # close-ups: Y drive and Z/spindle
     ty = P.TRAVEL_Y / 2; foot_c = ty + P.FOOT_C_FROM_TOOL
     near = [i for i in insts if abs(i.t[0] - P.PINION_X) < 420 and abs(i.t[1] - foot_c) < 450 and i.t[2] < 1010]
-    yd = [i for i in near if i.pn in ("SM-02", "SM-16", "SM-03", "BP-23", "MC-01", "BP-21", "BP-22", "BP-20", "BP-06", "PP-02", "BP-08", "PP-07", "HW-10",
+    yd = [i for i in near if i.pn in ("SM-02", "SM-03", "BP-25", "BP-06", "PP-02", "BP-08", "PP-07",
                                       "SM-01", "SM-04", "SM-08", "SM-12", "SM-17", "SM-18", "BP-24", "HW-12", "BP-09", "FB-04", "FR-01", "FR-14", "AN-01", "FB-07")
           and i.t[0] < 0]
     p, _ = render(yd, "20_y_drive_closeup.png", view=(-1.0, -0.9, 0.35), size=S, zoom=1.0, floor=False, bg=STUDIO)
-    add("Close-up - left side box and Y drive", "86HS78 -> 15T -> 425-5M-15 belt -> 60T -> Ø15 pinion shaft in 2 flange bearings -> helical pinion on the rack. Side box rolls on 10 roller units.", p)
-    ydx = [i for i in yd if i.pn in ("SM-02", "SM-03", "SM-16", "BP-23", "MC-01", "BP-21", "BP-22", "BP-20", "BP-06", "PP-02", "BP-08", "PP-07", "HW-10")]
+    add("Close-up - left side box and Y drive", "86HS78 -> 4:1 planetary gearbox (bolted up under the shelf) -> helical pinion m2 20T on the gearbox shaft -> rack. Side box rolls on 10 roller units.", p)
+    ydx = [i for i in yd if i.pn in ("SM-02", "SM-03", "BP-25", "BP-06", "PP-02", "BP-08", "PP-07")]
     p, lab = render(ydx, "21_y_drive_exploded.png", view=(-1.0, -0.9, 0.35), size=S, explode=0.6, zoom=1.0, floor=False, bg=STUDIO, labels=pn_labels(ydx, 0.6))
-    add("Exploded - left Y drive (4:1 reduction)", "Shelf SM-02 (leg bolted to the side plate) carries bearing 1 and the pinion; lower plate SM-16 carries bearing 2 and the motor (slotted for belt tension).", p, [(t, x, y, False) for t, x, y in lab])
+    add("Exploded - left Y drive (4:1 planetary)", "Shelf SM-02 (leg bolted to the side plate, 2 gussets SM-03) carries the gearbox BP-25 underneath (4x M6, spigot Ø52); motor BP-06 under the gearbox, pinion BP-08 on its shaft, guard PP-07 on top.", p, [(t, x, y, False) for t, x, y in lab])
     # roller unit and rail section
     ru = [i for i in insts if i.tag == "RU" and i.sa == A.SA_GANTRY and abs(i.t[1] - (foot_c - P.RU_STATION_Y)) < 60 and i.t[0] < 0]
     sec = ru + [i for i in insts if i.pn in ("FR-14", "FR-01", "FB-04", "BP-09", "SM-01", "SM-04", "SM-08", "SM-17") and i.t[0] < 0 and (i.pn not in ("FR-14", "FR-01", "FB-04", "BP-09") or True)]

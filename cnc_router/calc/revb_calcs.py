@@ -58,7 +58,7 @@ fp = P.footprint(); fpx, fpy = fp[1] - fp[0], fp[3] - fp[2]
 R["footprint"] = [fpx, fpy]
 table(["Item", "Value"], [
     ["Linear guides, all three axes", f"RHS 100x50x3 (\"4 x 2 in\") S235 tube as the track; {P.RU_N} roller units, each = 4 mm sheet clevis SM-18 + 2x {P.BRG['name']} (d10 D30 B9) on an M10 axle"],
-    ["Y axis (gantry)", f"travel {P.TRAVEL_Y:.0f}; 2 rail tubes FR-14 on the side tubes; 10 roller units per side box (4 top, 2 inner, 2 outer, 2 anti-lift); dual helical rack m2, pinion PD {P.PINION_PD:.2f}, {P.Y_RATIO:.0f}:1 HTD 5M belt (15T/60T, {P.Y_BELT_L:.0f}-5M-15)"],
+    ["Y axis (gantry)", f"travel {P.TRAVEL_Y:.0f}; 2 rail tubes FR-14 on the side tubes; 10 roller units per side box (4 top, 2 inner, 2 outer, 2 anti-lift); dual helical rack m2, pinion PD {P.PINION_PD:.2f}, {P.Y_RATIO:.0f}:1 planetary gearbox (PLE80 class) per motor"],
     ["X axis (carriage on beam)", f"travel {P.TRAVEL_X:.0f}; beam = 2 x RHS 100x50x3 lying flat at z {P.BEAM_LO_Z0:.0f} and {P.BEAM_HI_Z0:.0f}; 16 roller units in a 6 mm plate box; {P.X_SCREW['name']}, unsupported length {P.X_SCREW_UNSUP:.0f}"],
     ["Z axis", f"travel {P.TRAVEL_Z:.0f}; fixed RHS 100x50x3 column FR-13 bolted to the carriage through spine FB-03; 12 roller units in a 6 mm box; {P.Z_SCREW['name']}, NEMA 23"],
     ["Motors X, Y1, Y2", f"customer motor {P.NEMA34['model']}: 86 mm frame, body {P.NEMA34['L']:.0f}, 4.2 A, Ø14 keyed shaft L35, holding torque {P.NEMA34['T_hold']} Nm ⚠ ASSUMED (not on the label)"],
@@ -73,7 +73,7 @@ table(["Item", "Value"], [
 BOUGHT = {  # kg each, catalogue / typical
     "BP-06": 2.8, "BP-07": 1.1, "BP-08": 0.25, "BP-09": 4.3, "BP-10": 1.40 * P.X_SCREW_L / 1000, "BP-11": 1.40 * P.Z_SCREW_L / 1000,
     "BP-12": 0.35, "BP-13": 0.80, "BP-14": 0.50, "BP-15": 0.10, "BP-16": P.SPINDLE["mass"], "BP-17": 0.60, "BP-18": 0.30,
-    "BP-19": 0.05, "BP-20": 0.10, "BP-21": 0.45, "BP-22": 0.03, "BP-23": 0.35, "BP-24": 0.032}
+    "BP-19": 0.05, "BP-24": 0.032, "BP-25": P.GBOX["mass"]}
 RHO = {"AL": P.RHO_AL, "MD": P.RHO_MDF, "PP": 1.25e-6 * 0.45}
 RHO_PN = {pn: P.ACP["rho_eq"] for pn in A.ACP_PARTS}      # ACP: areal mass / thickness
 _vol = {}
@@ -511,7 +511,7 @@ md("The label gives 86 mm frame, 78 mm body, 4.2 A/phase and 4 leads (A+ red, A-
 md("Design rule: usable torque = 50 % of pull-out torque.")
 md()
 # Y
-eta_p, eta_b = 0.95, 0.95
+eta_p, eta_b = 0.95, P.GBOX["eta"]          # pinion/rack, planetary gearbox (1 stage)
 circ = math.pi * P.PINION_PD
 mm_per_mrev = circ / P.Y_RATIO
 v_cut, v_rap = 5000.0, 15000.0
@@ -529,13 +529,17 @@ def stepper_err(Fside):
     return math.asin(min(Tl / P.NEMA34["T_hold"], 1.0)) / 50 / P.Y_RATIO * r_p
 Ft = need_cons
 sig_lewis = Ft / (P.PINION["face"] * P.PINION["mn"] * 0.32)
-T_e_cut = need_cons * (r_p / 1000) / eta_p / P.Y_RATIO / eta_b / (P.YPUL_S["pd"] / 2000)
-T_i = 0.5 * 0.5 * Tm(curve34, 0) / (P.YPUL_S["pd"] / 2000)
-wrap = 180 - 2 * math.degrees(math.asin((P.YPUL_L["pd"] - P.YPUL_S["pd"]) / (2 * P.Y_BELT_C)))
-teeth_mesh = P.YPUL_S["z"] * wrap / 360
-T_shaft = P.NEMA34["T_hold"] * P.Y_RATIO * eta_b
-tau_shaft = 16 * T_shaft * 1000 / (math.pi * 15 ** 3) * 2.0
-md(f"### 7.2 Y axis: dual rack and pinion, {P.Y_RATIO:.0f}:1 HTD 5M belt, one 86HS78 per side")
+G = P.GBOX
+T_out_stall = P.NEMA34["T_hold"] * P.Y_RATIO * eta_b                       # gearbox output torque at motor stall
+T_out_cut = need_cons * (r_p / 1000) / eta_p                               # gearbox output torque at cutting demand
+bl_pin = math.radians(G["backlash_arcmin"] / 60) * r_p                    # gearbox backlash at the pinion pitch circle
+Fr_mesh = need_cons * math.tan(math.radians(20)) / math.cos(math.radians(P.PINION["helix_deg"]))
+Fa_mesh = need_cons * math.tan(math.radians(P.PINION["helix_deg"]))
+F_rad_shaft = math.hypot(need_cons, Fr_mesh)
+F_rad_stall = T_out_stall / (r_p / 1000) / math.cos(math.radians(20))
+arm = P.Y_PINION_Z0 + P.PINION["face"] / 2 - P.Y_GBOX_Z0                  # pinion mid-face above the gearbox face
+tau_shaft = 16 * T_out_stall * 1000 / (math.pi * G["shaft"] ** 3) * 2.0
+md(f"### 7.2 Y axis: dual rack and pinion, {P.Y_RATIO:.0f}:1 planetary gearbox on each 86HS78, pinion on the gearbox shaft")
 table(["Quantity", "Formula", "Value"], [
     ["Travel per motor rev", "π·d_p / i", f"{mm_per_mrev:.3f} mm"],
     ["Steps/mm (1.8°, 8 microsteps)", "1600 / travel per rev", f"{1600 / mm_per_mrev:.3f} (0.9° motor: {3200 / mm_per_mrev:.3f})"],
@@ -543,20 +547,22 @@ table(["Quantity", "Formula", "Value"], [
     ["Rolling friction + seal drag", "μ·m·g + n·0.7 N + preload", f"{fric_Y:.0f} N"],
     ["Demand per side, cutting, tool at bed edge", "F(½ + e/s) + (m·a + F_fr)/2", f"{need_cons:.0f} N"],
     ["Motor speed at 5 m/min", "v / travel per rev", f"{n_cut:.0f} rpm"],
-    ["Thrust per side at 5 m/min, pull-out", "T(n)·i·η_b·η_p / r_p", f"{thr(n_cut):.0f} N → SF {thr(n_cut) / need_cons:.2f} ({ok(2.0, thr(n_cut) / need_cons)})"],
+    ["Thrust per side at 5 m/min, pull-out", "T(n)·i·η_g·η_p / r_p", f"{thr(n_cut):.0f} N → SF {thr(n_cut) / need_cons:.2f} ({ok(2.0, thr(n_cut) / need_cons)})"],
     ["Max Y rapid, 50 % torque ≥ rapid demand", "", f"{nmax * mm_per_mrev / 1000:.0f} m/min (set 12-15 m/min in the controller)"],
     ["Position error under 120 N / worst load", "θ = asin(T/T_h)/50/i, δ = θ·r_p", f"{stepper_err(F / 2):.3f} / {stepper_err(need_cons):.3f} mm"],
     ["Pinion tooth bending (Lewis, Y = 0.32)", "σ = F_t/(b·m·Y)", f"{sig_lewis:.0f} MPa vs ≈150 (C45)"],
-    ["Belt: teeth in mesh on 15T", f"wrap {wrap:.0f}°", f"{teeth_mesh:.1f} (≥ 6 required)"],
-    ["Belt effective pull at cutting demand", "T_motor / r_15T", f"{T_e_cut:.0f} N; ⚠ HTD 5M-15 rating at 15T, 150 rpm ≈ 2.5-3 Nm (≈ 230 N): check the supplier table"],
-    ["Belt installation tension per strand", "≈ ½ · usable motor torque / r", f"{T_i:.0f} N → motor shaft load 2·T_i = {2 * T_i:.0f} N vs ≈ 220 N rating at 20 mm ⚠"],
-    ["Pinion shaft MC-01 Ø15, torsion at motor stall, Kt 2 (keyway)", "τ = 16T/πd³·Kt", f"{tau_shaft:.0f} MPa vs ≈200 (C45): {ok(tau_shaft, 200)}"],
+    ["Gearbox output torque at cutting demand", "F·r_p/η_p", f"{T_out_cut:.1f} Nm vs rated {G['T_rated']:.0f} Nm: {ok(T_out_cut, G['T_rated'])}"],
+    ["Gearbox output torque at motor stall (crash case)", "T_h·i·η_g", f"{T_out_stall:.1f} Nm vs rated {G['T_rated']:.0f} Nm (emergency ≈ 2x): {ok(T_out_stall, G['T_rated'])}"],
+    ["Gearbox output shaft radial load, cutting / stall", "√(F_t²+F_r²), F_r = F_t·tan20°/cosβ", f"{F_rad_shaft:.0f} / {F_rad_stall:.0f} N at {arm:.0f} mm from the face vs ≈{G['F_rad']:.0f} N: {ok(F_rad_stall, G['F_rad'])}"],
+    ["Gearbox output axial load (helix)", "F_t·tanβ", f"{Fa_mesh:.0f} N (planetary output bearings ≈ 1000 N typical)"],
+    ["Gearbox backlash at the pinion", f"{G['backlash_arcmin']:.0f} arcmin · r_p", f"{bl_pin:.3f} mm per side (lost motion on reversal; the split pinion only removes rack/pinion play) ⚠"],
+    ["Gearbox output shaft Ø20, torsion at stall, Kt 2 (keyway)", "τ = 16T/πd³·Kt", f"{tau_shaft:.0f} MPa (built into the gearbox, info)"],
 ])
 R.update(Y_need=need_cons, Y_thr_cut=thr(n_cut), Y_vmax=nmax * mm_per_mrev / 1000, Y_err=stepper_err(need_cons))
 if thr(n_cut) / need_cons < 2.0:
     FAILS.append(("Y drive", "SF at 5 m/min, tool at bed edge", f"{thr(n_cut) / need_cons:.2f}", "2.0", "see 7.2"))
-if teeth_mesh < 6.5: FLAGS.append(("Y belt teeth in mesh", f"{teeth_mesh:.1f} on the 15T pulley: at the usual minimum of 6. Do not use a smaller motor pulley"))
-md(f"Ratio raised from 3:1 (Rev A) to {P.Y_RATIO:.0f}:1, because the customer motor has about 4.5 Nm instead of 8.5 Nm.")
+if bl_pin > 0.03: FLAGS.append(("Y gearbox backlash", f"{G['backlash_arcmin']:.0f} arcmin = {bl_pin:.3f} mm at the pinion; buy ≤ 8 arcmin (≤ 5 better) and use backlash compensation in the controller if needed"))
+md(f"Ratio raised from 3:1 (Rev A) to {P.Y_RATIO:.0f}:1, because the customer motor has about 4.5 Nm instead of 8.5 Nm. Rev C2: the belt is replaced by a 1-stage planetary gearbox (no belt tension on the motor shaft, no pinion shaft or bearings).")
 md()
 # X
 lead = P.X_SCREW["lead"]; eta_s = 0.9
@@ -622,14 +628,14 @@ md("## 8. Steel sheet parts and Rev C ACP structure")
 md("### 8.1 Steel parts (S235)")
 def plate_cant(Pn, L, b, t): return Pn * L ** 3 / (3 * E * b * t ** 3 / 12), 6 * Pn * L / (b * t ** 2)
 d07, s07 = plate_cant(2.8 * g, P.X_MOTOR_BRACKET_D, 120, 6)
-F_belt = 2 * T_i + 2 * 9.81 * 2.8
-d02, s02 = plate_cant(F_belt, 60, 87, 6)
+F_belt = 3 * 9.81 * (P.GBOX["mass"] + 2.8 + 0.6) + Fa_mesh
+d02, s02 = plate_cant(F_belt, 44, 87, 6)
 d11, s11 = plate_cant(Fz_ax, 20, 60, 6)
 d17, s17 = plate_cant(F, 30, 76, 6)
 dpad, spad = plate_cant(max(top_unit_max, fr_x) / 2, P.RU["bolt_dy"] - 10, P.PAD["w"], P.PAD["t"])
 table(["Part", "Load model", "δ mm", "σ MPa", "Result"], [
     ["SM-07 X motor U-bracket, 6 mm, welded to the steel backing plate SM-23", f"motor weight on 2 flanges {P.X_MOTOR_BRACKET_D:.0f} long (plate bending, conservative)", f(d07 / 2, 4), f(s07 / 2, 1), "PASS"],
-    ["SM-02 Y motor shelf, 6 mm + SM-03 gussets", f"belt tension {F_belt:.0f} N, 60 mm from the bend, 87 wide (gussets ignored)", f(d02, 4), f(s02, 0), ok(s02, 150)],
+    ["SM-02 Y motor shelf, 6 mm + SM-03 gussets", f"motor + gearbox ×3 g + helix thrust = {F_belt:.0f} N, 44 mm from the bend, 87 wide (gussets ignored)", f(d02, 4), f(s02, 0), ok(s02, 150)],
     ["SM-11 Z nut bracket, 6 mm, 40 mm flange", f"lift load {Fz_ax:.0f} N at 20 mm", f(d11, 4), f(s11, 0), ok(s11, 150)],
     ["SM-17 anti-lift angle, 6 mm (crash case)", "240 N uplift on one unit, 30 mm lever", f(d17, 4), f(s17, 0), ok(s17, 150)],
     ["FB-07 backing pad 40x6", "half the worst unit load at each bolt, cantilever 17 mm from the clevis base edge", f(dpad, 4), f(spad, 0), ok(spad, 150)],
@@ -702,8 +708,7 @@ flags = [
     ("Motor holding torque", "4.5 Nm assumed (not on the label). Measure: 300 mm arm, ≥ 15 N at 4.2 A on one phase"),
     ("Motor step angle", "\"-09\" probably means 0.9°. Count steps per revolution; if 0.9°, double the steps/mm"),
     ("Motor torque curve", "Assumed curve for 86 x 78 at 48 V. Thrust margins depend on it"),
-    ("Y belt rating", "HTD 5M 15 mm on 15T: check the supplier's rating ≥ 2 Nm at 150-450 rpm"),
-    ("Motor shaft radial load", f"{2 * T_i:.0f} N belt load vs ≈ 220 N typical: keep the pulley close to the flange; do not over-tension"),
+    ("Y gearbox dimensions", "PLE80-class: Ø80 face, 4x M6 on PCD 70, spigot Ø52, output Ø20x40 key 6, input Ø14 for the 86 mm motor: confirm with the seller's drawing before cutting SM-02"),
     ("Tube straightness", "EN 10219 allows 5 mm bow on the Y tube. Select, shim and string-line (section 6)"),
     ("Tube wear under rollers", f"p0 {worst_p0:.0f} MPa: OK for static yield, no fatigue/wear data. Inspect at 50 h; fallback bright-bar strips"),
     ("Bearing load share", f"{SHARE:.0%} on the worse bearing assumed"),

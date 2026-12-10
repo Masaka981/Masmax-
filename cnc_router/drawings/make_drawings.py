@@ -207,7 +207,7 @@ def sheet_GA(n, N, pdf):
     b = bounds(vT); r0 = TT((b[0], b[1])); r1 = TT((b[2], b[3]))
     place_balloons(sh, tgt, TT, (r0[0] - 14, r0[1] - 6, r1[0] + 14, r1[1] + 6))
     tgt = balloon_targets(INSTS, "front", only={"FR-04", "FR-05", "SM-13", "BP-18", "FR-08", "BP-16", "PP-01", "SM-01", "BP-06", "SM-02",
-                                               "FR-06", "FR-07", "FR-01", "SM-05", "PP-07", "SM-09", "SM-16", "BP-21", "SM-17", "SM-18"})
+                                               "FR-06", "FR-07", "FR-01", "SM-05", "PP-07", "SM-09", "BP-25", "SM-17", "SM-18"})
     b = bounds(vF); r0 = TF((b[0], b[1])); r1 = TF((b[2], b[3]))
     place_balloons(sh, tgt, TF, (r0[0] - 14, r0[1] - 8, r1[0] + 14, r1[1] + 8))
     # iso
@@ -579,10 +579,6 @@ def stock_sheet(n, N, pdf, pns):
         import csv
         with open(os.path.join(HERE, "holes", f"{pn}.csv"), "w", newline="") as f:
             wr = csv.writer(f); wr.writerow(["axis", "coord_1_mm", "coord_2_mm", "diameter_mm"]); wr.writerows(hl)
-        if PA.get("kind") == "turned":
-            sh.ax.text(25, y - 19 - (b[3] - b[1]) * k, f"Ø15 h6 full length (bearing seats z = 0-{P.FL15['H']+4:.0f} and {P.Y_SHELF_Z - P.FL15['H'] - (P.Y_LOWER_Z - P.FL15['H'] - 4):.0f}-{P.Y_SHELF_Z - (P.Y_LOWER_Z - P.FL15['H'] - 4):.0f} from the bottom end).  "
-                       f"Keyway 5x3 L20 for BP-21 at z = {P.Y_PUL_Z0 - (P.Y_LOWER_Z - P.FL15['H'] - 4):.0f}, keyway 5x3 L22 for BP-08 at top end. Chamfer 0.5x45° both ends. Set-screw flats under bearing collars.", fontsize=5)
-            y -= 6
         y -= 22 + (b[3] - b[1]) * k
     sh.note(25, 72, "Coordinates in the part's own frame (x along the length from the cut end; see STEP cad/step/parts/<PN>.step).\n"
             "RHS running faces (FR-10, FR-13, FR-14): grind mill scale off, check flat with a straight edge, do not paint. FR-14: drill Ø9 through FR-14 + FR-01 at each cross member on assembly.", 5.5)
@@ -667,10 +663,10 @@ sh_of_sa = {A.SA_GANTRY: "CNC-03", A.SA_XCAR: "CNC-04", A.SA_Z: "CNC-05", A.SA_B
 def main():
     t0 = time.time()
     sm = sorted(p for p in REG.modules() if p.startswith("SM-")); pp = sorted(p for p in REG.modules() if p.startswith("PP-"))
-    stock_groups = [["FB-03", "FB-04", "FB-05", "FB-06", "FB-07"], ["AN-01", "AN-02", "AN-03", "AN-04", "AN-05"], ["FR-14", "FR-10", "FR-13", "MC-01"], ["AL-01", "AL-02", "AL-04", "AL-05"]]
+    stock_groups = [["FB-03", "FB-04", "FB-05", "FB-06", "FB-07"], ["AN-01", "AN-02", "AN-03", "AN-04", "AN-05"], ["FR-14", "FR-10", "FR-13"], ["AL-01", "AL-02", "AL-04", "AL-05"]]
     plan = [lambda n, N, p: sheet_GA(n, N, p), sheet_exploded_full, sheet_exploded_sa,
             lambda n, N, p: sa_sheet(n, N, p, A.SA_GANTRY, "CNC-03", "Sub-assembly SA-2: Y gantry", ("front", "top", "left"), "iso", dims_gantry,
-                                     f"Y drive: {P.Y_RATIO:.0f}:1 HTD 5M (15T/60T, belt {P.Y_BELT_L:.0f}-5M-15, C = {P.Y_BELT_C:.1f} ±5 slot); pinion shaft MC-01 in two BP-23 bearings, SM-02/SM-16 joined by 4 spacers HW-10.\n"
+                                     f"Y drive: 86HS78 BP-06 -> {P.Y_RATIO:.0f}:1 planetary gearbox BP-25 (PLE80 class, 4x M6 up into SM-02, spigot Ø52) -> pinion BP-08 on the Ø20 gearbox shaft. No belt.\n"
                                      "REV C (ACP, NO WELDING): side plate SM-01 + top plate SM-04 = doubled ACP 2x4 bonded; SM-12/SM-14 ACP 4; SM-08 + SM-17 steel; corner angles AN-01, edge angles AN-04;\n"
                                      "steel pad FB-07 behind each roller unit on ACP; steel sleeve HW-14 in EVERY ACP hole. Twin beam FR-10 bolted: clips AN-05 + backing plate SM-23 (match-drill on a flat table).\n"
                                      "X motor: U-bracket SM-07 welded to the right backing plate SM-23 (steel-steel, before assembly). Gantry square: both pinions engaged with the gantry on both front bumpers."),

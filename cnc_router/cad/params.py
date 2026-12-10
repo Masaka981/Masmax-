@@ -58,7 +58,7 @@ RU_N = 48                     # roller units: Y 2 x 10, X 16, Z 12 (assembly.py 
 #   leg_L  : leg length along travel; bolt_dy: base bolt holes (2x M8) at y = +-bolt_dy; slot: axle slot length (preload adjust)
 
 # ---------------------------------------------------------------- drives
-PINION = dict(z=20, mn=2.0, helix_deg=20.0, face=24.0, bore=15.0)   # bore 15 H7 + key (own shaft, MC-01)
+PINION = dict(z=20, mn=2.0, helix_deg=20.0, face=24.0, bore=20.0)   # bore 20 H7 + key 6 (on the gearbox output shaft)
 PINION_PD = PINION["mn"] * PINION["z"] / math.cos(math.radians(PINION["helix_deg"]))  # 42.57
 RACK = dict(W=24.0, H=24.0, pitch_from_back=22.0, seg_len=1000.0, n_seg=3)
 X_SCREW = dict(d=16.0, lead=10.0, d_root=12.9, name="SFU1610")
@@ -209,31 +209,26 @@ Z_SCREW_UNSUP = (ZBK_Z0 + BK12["L"] / 2) - (ZBF_Z0 + BF12["L"] / 2)
 ZMOTOR_SHELF_Z = ZT_Z1
 ZMOTOR_SHELF_T = SM_T_HEAVY
 
-# ---------------------------------------------------------------- Y drive (4:1 HTD 5M reduction, own pinion shaft)
+# ---------------------------------------------------------------- Y drive (Rev C2: 4:1 PLANETARY GEARBOX on the motor, pinion on the gearbox shaft)
+# The belt reduction (HTD 5M 15T/60T), the pinion shaft MC-01, its 2 flange bearings, the lower plate SM-16 and the spacers are gone.
+# Gearbox: PLE80-class inline planetary, 1 stage 4:1, round output face Ø80 with 4x M6 tapped on PCD 70, centring Ø52 h7,
+# output shaft Ø20 x 40 with key 6; input adapter for the 86 mm motor (Ø14 keyed shaft). ⚠ dimensions typical - check the seller's drawing.
 Y_RATIO = 4.0
-HTD_P = 5.0
-YPUL_S = dict(z=15, pd=15 * HTD_P / math.pi, w=21.0, bore=14.0)    # PD 23.87 on the motor (14 mm keyed shaft)
-YPUL_L = dict(z=60, pd=60 * HTD_P / math.pi, w=21.0, bore=15.0)    # PD 95.49 on the pinion shaft
-Y_BELT_L = 425.0                                                   # 425-5M-15 (85 teeth), stock length
-def _centre(L, D, d):
-    b = L / 2 - math.pi * (D + d) / 4
-    return (b + math.sqrt(b * b - (D - d) ** 2 / 2)) / 2
-Y_BELT_C = _centre(Y_BELT_L, YPUL_L["pd"], YPUL_S["pd"])          # ≈ 113.1 mm nominal, +-5 slot for tension
-FL15 = dict(A=113.0, J=90.0, W=60.0, T=11.5, H=25.5, boss=38.0, bolt=11.5)  # 2-bolt flange bearing KFL002 / UCFL202 (15 mm)
-Y_SHELF_Z = 690.0            # underside of SM-02 shelf (bearing 1 under it), shelf 6 mm
-Y_LOWER_Z = 620.0            # underside of SM-16 lower plate (bearing 2 and motor flange under it)
+GBOX = dict(ratio=4.0, D=80.0, L=70.0, cen=52.0, cen_h=3.0, pcd=70.0, bolt=6.0, shaft=20.0, shaft_L=40.0, key=6.0,
+            ad_sq=86.0, ad_L=35.0, eta=0.96, backlash_arcmin=8.0, T_rated=40.0, F_rad=1200.0, mass=2.6,
+            name="planetary gearbox 4:1, 80 mm (PLE80 class), backlash ≤ 8 arcmin")
+FL15 = dict(A=113.0, J=90.0, W=60.0, T=11.5, H=25.5, boss=38.0, bolt=11.5)  # (Rev B flange bearing, kept for lib defaults only)
+Y_SHELF_Z = 690.0            # underside of SM-02 shelf = gearbox output face
 Y_PLATE_T = SM_T_HEAVY
-Y_SPACER_L = Y_SHELF_Z - (Y_LOWER_Z + Y_PLATE_T)                  # 64
-Y_BRG2_ANG = 0.0             # bearing-2 bolt line along Y (425 belt gives 13 mm to the motor flange)
-Y_PUL_Z0 = Y_LOWER_Z + Y_PLATE_T + 8.0                            # bottom of both pulleys (634)
-Y_PINION_Z0 = RACK_Z0                                              # pinion on top of the shaft, level with the rack
+Y_GBOX_Z0 = Y_SHELF_Z                                              # gearbox output face (bolted up under the shelf)
+Y_MOTOR_Z = Y_GBOX_Z0 - GBOX["L"] - GBOX["ad_L"]                   # motor flange face (585), motor body below
+Y_PINION_Z0 = RACK_Z0                                              # pinion on the gearbox shaft, level with the rack
 Y_SHELF_X = (GS_OUT_OUT - Y_PLATE_T, SIDE_OUT - 3.0)              # shelf: leg on the side plate outer face .. 3 mm short of the hanger
-Y_LOWER_X = (-205.0, -103.0)
-Y_PLATE_Y = (-70.0, Y_BELT_C + 70.0)                               # both plates, rel. pinion axis
-Y_SPACERS = [(x, y) for y in (-60.0, Y_BELT_C + 55.0) for x in (-190.0, -126.0)]   # world x (left), y rel. pinion
+GUARD_TAB_Y = 42.0                                                 # PP-07 guard screws (M4) in SM-02, rel. pinion axis
+Y_PLATE_Y = (-70.0, 183.0)                                         # shelf extent rel. pinion axis (leg bolts at +40 / +150)
 Y_LEG_TOP = 782.0            # top of the SM-02 leg (bolted to SM-01 with 2x M10 at z 763), clear of the outer roller nuts
 Y_LEG_BOLT_Z = 763.0
-YCHAIN_TRAY_Z = 500.0        # Y drag-chain tray (AL-04), below the Y motor (motor bottom = Y_LOWER_Z - 78 = 542)
+YCHAIN_TRAY_Z = 420.0        # Y drag-chain tray (AL-04), below the Y motor cover (cover bottom z 479; tray top 458)
 
 # ---------------------------------------------------------------- lengths derived from travel (Y)
 FOOT_C_MIN = FOOT_C_FROM_TOOL
@@ -284,9 +279,9 @@ FOOT_PLATE = 80.0        # SM-13 square
 
 # ---------------------------------------------------------------- footprint (computed)
 def footprint():
-    r_pul = (YPUL_L["pd"] - 1.14) / 2 + 3.0
-    x_min = min(PINION_X - r_pul, Y_SHELF_X[0], Y_LOWER_X[0], GS_OUT_OUT)
-    x_max = max(X_MOTOR_FACE + NEMA34["L"] + MOTOR_COVER_H, BED_X - (PINION_X - r_pul))
+    r_m = max(GBOX["ad_sq"], NEMA34["sq"]) / 2
+    x_min = min(PINION_X - r_m, Y_SHELF_X[0], GS_OUT_OUT - SM23["t"])
+    x_max = max(X_MOTOR_FACE + NEMA34["L"] + MOTOR_COVER_H, BED_X - (PINION_X - r_m), BED_X - x_min)
     y_min, y_max = FRAME_Y0 - (FOOT_PLATE - TUBE) / 2, FRAME_Y1 + (FOOT_PLATE - TUBE) / 2     # foot plates overhang the legs
     return x_min, x_max, y_min, y_max
 

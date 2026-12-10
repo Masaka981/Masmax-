@@ -166,6 +166,19 @@ def pinion_z(spec=P.PINION):
     g = half.union(half.translate((0, 0, spec["face"]/2 + 0.5)))
     return g.cut(cyl_z(spec["bore"]/2, -1, spec["face"]+1))
 
+def gearbox_z(G=P.GBOX):
+    """Inline planetary gearbox: output face on z=0, centring spigot + output shaft along +Z, body (round) and motor adapter
+    (square) in -Z; 4 tapped holes on the PCD at 45°."""
+    g = cyl_z(G["D"] / 2, -G["L"], 0)
+    ad = cq.Workplane("XY").rect(G["ad_sq"], G["ad_sq"]).extrude(G["ad_L"]).edges("|Z").chamfer(G["ad_sq"] * 0.08).translate((0, 0, -G["L"] - G["ad_L"]))
+    g = g.union(ad).union(cyl_z(G["cen"] / 2, 0, G["cen_h"]))
+    sh = cyl_z(G["shaft"] / 2, 0, G["shaft_L"]).cut(box(-G["key"] / 2, G["shaft"] / 2 - 1.0, 6, G["key"] / 2, G["shaft"] / 2 + 1, G["shaft_L"] - 3))
+    g = g.union(sh)
+    r = G["pcd"] / 2 / math.sqrt(2)
+    for x in (-r, r):
+        for y in (-r, r): g = g.cut(cyl_z(G["bolt"] / 2 * 0.85, -12, 0.1, x, y))
+    return g
+
 def coupler_z(d=25.0, L=40.0):
     return cyl_z(d/2, 0, L).cut(cyl_z(4, -1, L+1))
 
