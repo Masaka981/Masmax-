@@ -1,6 +1,4 @@
 part_no,description,sub_assembly,type,qty,mass_g_solid_each,print_size_mm,file_stem_or_use
-DD-110-01,"Abduction station, front (2 x MG996R, 4 x 608 seats)",BODY,printed (PLA),1,201.1,80 x 105 x 61,DD-110-01_abd_station_front
-DD-110-02,"Abduction station, rear (tail drive well)",BODY,printed (PLA),1,186.3,80 x 105 x 62,DD-110-02_abd_station_rear
 DD-111-01,"Station cap, front (servo presser)",BODY,printed (PLA),1,29.2,72 x 98 x 13,DD-111-01_abd_station_cap_front
 DD-111-02,"Station cap, rear (servo presser)",BODY,printed (PLA),1,28.5,72 x 98 x 13,DD-111-02_abd_station_cap_rear
 DD-211-01,"Abduction coupler (horn to hub, through 2 x 608)",LEG,printed (PLA),4,3.0,20 x 20 x 11,DD-211-01_abd_coupler_x4
@@ -20,11 +18,9 @@ DD-230-02,"Shank, right",LEG,printed (PLA),2,12.0,30 x 101 x 8,DD-230-02_shank_R
 DD-221-01,"Knee crank, left (R16, parallelogram)",LEG,printed (PLA),2,2.0,24 x 33 x 4,DD-221-01_knee_crank_L_x2
 DD-221-02,"Knee crank, right",LEG,printed (PLA),2,2.0,24 x 33 x 4,DD-221-02_knee_crank_R_x2
 DD-222-01,Knee link (parallelogram coupler),LEG,printed (PLA),4,1.9,10 x 50 x 4,DD-222-01_knee_link_x4
-DD-120-01,"Belly tray (barrel section, PCB ledges)",BODY,printed (PLA),1,156.8,137 x 105 x 61,DD-120-01_tray
 DD-124-01,"Electronics shelf (2 x XL4015, HC-05, battery bay)",BODY,printed (PLA),1,40.0,124 x 98 x 11,DD-124-01_elec_shelf
-DD-121-01,"Top cover, domed (vents, ridge slots)",BODY,printed (PLA),1,46.5,137 x 99 x 16,DD-121-01_top_cover_dome
 DD-122-01,Dorsal ridge (spines),BODY,printed (PLA),1,5.7,121 x 26 x 4,DD-122-01_dorsal_ridge
-DD-123-01,Rump fairing,BODY,printed (PLA),1,17.8,72 x 91 x 7,DD-123-01_rump_fairing
+DD-123-01,Rump fairing,BODY,printed (PLA),1,17.8,7 x 91 x 72,DD-123-01_rump_fairing
 DD-125-01,PCB clamp,BODY,printed (PLA),2,2.1,10 x 57 x 3,DD-125-01_pcb_clamp_x2
 DD-900-10,Tolerance coupon (print first),TEST,printed (PLA),1,90.5,150 x 70 x 9,DD-900-10_COUPON_print_first
 DD-310-01,Neck mount (yaw SG90),HEAD,printed (PLA),1,51.9,108 x 91 x 37,DD-310-01_neck_mount
@@ -35,6 +31,17 @@ DD-410-01,Tail mount (on rear station end wall),TAIL,printed (PLA),1,10.1,32 x 2
 DD-430-01,Tail drive cassette (2 x MG90S),TAIL,printed (PLA),1,36.1,52 x 39 x 53,DD-430-01_tail_cassette
 DD-430-02,"Tail cable drum A (UD servo), 12 mm, 2 grooves for 1.5 mm cord, 2 anchors",TAIL,printed (PLA),1,3.7,24 x 24 x 8,DD-430-02_tail_drum_UD
 DD-430-03,"Tail cable drum B (LR servo), 12 mm, 2 grooves for 1.5 mm cord, 2 anchors",TAIL,printed (PLA),1,3.7,24 x 24 x 8,DD-430-03_tail_drum_LR
+DD-110-11,"Station front: end plate (tray screws, cap screws)",BODY,printed (PLA),1,46.5,61 x 105 x 9,DD-110-11_abd_station_front_plate
+DD-110-12,Station front: left half (servo pocket + 2 x 608 seat),BODY,printed (PLA),1,73.5,72 x 53 x 61,DD-110-12_abd_station_front_half_L
+DD-110-13,Station front: right half (servo pocket + 2 x 608 seat),BODY,printed (PLA),1,73.5,72 x 53 x 61,DD-110-13_abd_station_front_half_R
+DD-110-21,"Station rear: end plate (tray screws, cap screws)",BODY,printed (PLA),1,46.5,61 x 105 x 9,DD-110-21_abd_station_rear_plate
+DD-110-22,Station rear: left half (servo pocket + 2 x 608 seat),BODY,printed (PLA),1,66.1,72 x 53 x 61,DD-110-22_abd_station_rear_half_L
+DD-110-23,Station rear: right half (servo pocket + 2 x 608 seat),BODY,printed (PLA),1,66.2,72 x 53 x 61,DD-110-23_abd_station_rear_half_R
+DD-120-11,"Belly tray, rear piece (x < -30)",BODY,printed (PLA),1,54.8,39 x 105 x 61,DD-120-11_tray_rear
+DD-120-12,"Belly tray, middle piece (PCB ledges)",BODY,printed (PLA),1,55.3,60 x 105 x 61,DD-120-12_tray_mid
+DD-120-13,"Belly tray, front piece (charging port)",BODY,printed (PLA),1,55.1,39 x 105 x 61,DD-120-13_tray_front
+DD-121-11,"Top cover, rear half (print standing on the seam face)",BODY,printed (PLA),1,25.6,15 x 99 x 69,DD-121-11_top_cover_rear
+DD-121-12,"Top cover, front half (print standing on the seam face)",BODY,printed (PLA),1,29.9,17 x 99 x 69,DD-121-12_top_cover_front
 DD-420-01,Tail segment 1,TAIL,printed (PLA),1,14.0,37 x 28 x 30,DD-420-01_tail_seg01
 DD-420-02,Tail segment 2,TAIL,printed (PLA),1,10.8,34 x 25 x 28,DD-420-02_tail_seg02
 DD-420-03,Tail segment 3,TAIL,printed (PLA),1,8.3,31 x 23 x 25,DD-420-03_tail_seg03
@@ -60,8 +67,8 @@ DD-B12,"Sleeve, 8 mm OD tube (ID >= 6.2), cut to length",BOUGHT,purchased,4 x 20
 DD-B13,Brass tube 4 x 3.1 mm bushing,BOUGHT,purchased,8 x 4.1 mm + 1 x 4.3 mm,,,"knee link, head pivot"
 DD-B14,M3 pin screw + captive nut,BOUGHT,purchased,8,,,knee crank / link pins
 DD-B15,"Rubber foot cap, 20 mm",BOUGHT,purchased,4,,,feet
-DD-B16,"M3 socket screws ISO 4762: 28 x M3x8, 19 x M3x10, 32 x M3x12, 14 x M3x14, 2 x M3x16 + 1 x M3x16 button",BOUGHT,purchased,96,,,"servo ears (48), caps, tray, cheeks, PCB, shelf, bucks, head, tail mount"
-DD-B17,M3 hex nuts ISO 4032 (in printed nut traps; replaces the heat-set inserts),BOUGHT,purchased,96,,,one per M3 screw
+DD-B16,"M3 socket screws ISO 4762: 28 x M3x8, 21 x M3x10, 54 x M3x12, 14 x M3x14, 2 x M3x16 + 1 x M3x16 button",BOUGHT,purchased,120,,,"servo ears (48), caps, tray, cheeks, PCB, shelf, bucks, head, tail mount; stage 8 split joints (24: station 2 x 7, tray 8, cover 2)"
+DD-B17,M3 hex nuts ISO 4032 (in printed nut traps; replaces the heat-set inserts),BOUGHT,purchased,120,,,one per M3 screw
 DD-B18,M2 screws: servo-horn screws + SG90/MG90S ear screws (self-tapping),BOUGHT,purchased,48 + 16,,,"horns (stock horn holes), SG90/MG90S ears"
 DD-B19,Tail cord 1.5 mm (low stretch: braided Dyneema/PE),BOUGHT,purchased,4 x 0.5 m,,,tail cables
 DD-B20,PTFE tube 3 OD x 2 ID,BOUGHT,purchased,4 x 11.5 mm + 1 x 5 mm,,,tail cable liners + eyelet

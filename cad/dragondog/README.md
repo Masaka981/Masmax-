@@ -84,6 +84,11 @@ Rebuild: `pip install cadquery==2.8.0 && python3 build.py` (several hours with t
 
 PLA, 0.2 mm layers, 4 perimeters, 35 % gyroid (tail segments ~50 %).
 
+**Print time per part (stage 8 rule: every part under 3 h):** `python3 print_times.py` slices every `out/stl/*.stl` with
+PrusaSlicer and `slicer/kobra3max_pla.ini` (Anycubic Kobra 3 Max, normal speeds; edit it for your printer) and writes
+`out/print_times.md`. The STL files are already in print orientation. The station, tray and cover are split into
+M3-bolted pieces (doc 09).
+
 | Part | Orientation | Notes |
 |---|---|---|
 | Cheeks, shanks, thighs | Bearing axis vertical | |

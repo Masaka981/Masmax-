@@ -89,8 +89,8 @@ The rule for every cut: a split never separates two features that set one axis.
 | Piece | Front | Rear | Print |
 |---|---|---|---|
 | End plate, x < 77 (tray screws, rear cap screws) | DD-110-11 | DD-110-21 | Lying on its tray face, 1 h 20 |
-| Left half, x > 77, y > 0 (servo pocket, ear-bar slots, **both 608 seats**) | DD-110-12 | DD-110-22 | Bottom down, 2 h 41 – 2 h 44 |
-| Right half, y < 0 | DD-110-13 | DD-110-23 | Bottom down, 2 h 42 – 2 h 43 |
+| Left half, x > 77, y > 0 (servo pocket, ear-bar slots, **both 608 seats**) | DD-110-12 | DD-110-22 | Bottom down, 2 h 44 / 2 h 41 |
+| Right half, y < 0 | DD-110-13 | DD-110-23 | Bottom down, 2 h 43 / 2 h 41 |
 
 **Joints:**
 - **Plate to each half:** 3 × M3 × 12 along x, at (|y|, z) = (47.5, 46), (47.5, 22) and (41, 5). The heads sit in Ø6.2 counterbores in the tray-side face. The nuts go in slots that open into the servo well or up into the well floor. Fit the nuts **before** the servo; the servo then covers the slots.
@@ -101,9 +101,9 @@ The rule for every cut: a split never separates two features that set one axis.
 
 | Piece | Part number | Print |
 |---|---|---|
-| Rear, x < −30 | DD-120-11 | 2 h 28 |
+| Rear, x < −30 | DD-120-11 | 2 h 27 |
 | Middle (PCB ledges) | DD-120-12 | 2 h 30 |
-| Front, x > 30 (charging port) | DD-120-13 | 2 h 21 |
+| Front, x > 30 (charging port) | DD-120-13 | 2 h 22 |
 
 Each seam has 4 M3 × 12 joints along x:
 - **2 low bosses** beside the PCB (|y| 39.5, z 12.5). Nut slot open upward.
@@ -115,8 +115,8 @@ The heads sit in 4 mm counterbores in the middle piece's bosses.
 
 | Piece | Part number | Print |
 |---|---|---|
-| Rear half, x < 0 | DD-121-11 | Standing on the seam face, 1 h 27 |
-| Front half, x > 0 | DD-121-12 | Standing on the seam face, 1 h 17 |
+| Rear half, x < 0 | DD-121-11 | Standing on the seam face, 1 h 25 |
+| Front half, x > 0 | DD-121-12 | Standing on the seam face, 1 h 15 |
 
 The halves join with 2 × M3 × 12 along x through bosses under the dome (|y| 22). The nut slot opens downward. The dorsal-ridge tab at x = 0 also bridges the seam.
 
@@ -125,7 +125,7 @@ Printing on the seam face removes the dome support: the one-piece cover spent 57
 ### 4.4 Floating and cantilever fixes found on the way
 
 - **Cover lip:** the lip ring sat 0.3 mm inside the dome shell and did not touch it, so the print file held a loose ring. A 2 mm band now joins the lip to the dome.
-- **Rump fairing:** it now prints standing on its closed tail end (19 g filament instead of 28 g; 43 min instead of 1 h 06).
+- **Rump fairing:** it now prints standing on its closed tail end (19 g filament instead of 28 g; 41 min instead of 1 h 06).
 - **Tail drums and spade segment:** 1–2 g of support each, inside the cord grooves or under the fin. I have left them as they are; this is not a floating feature.
 
 ### 4.5 Hardware
@@ -147,15 +147,30 @@ The profile is an assumption for the Kobra 3 Max at normal speed:
 
 Real times depend on your slicer and settings. Slower settings will lengthen every part; the longest piece has about 15 min of margin.
 
+All **53 release STL files** were sliced (`python3 print_times.py` → `out/print_times.md`): **0 parts over 3 h**.
+Re-run it with your own profile (`--ini`) to confirm on your printer.
+
 | Part | Before | Stage 8 |
 |---|---|---|
-| Station front / rear | 6 h 24 / 6 h 18 (one piece) | plate 1 h 20 + halves 2 h 44 / 2 h 43 (front), 2 h 41 / 2 h 42 (rear) |
-| Tray | 5 h 59 | 2 h 28 / 2 h 30 / 2 h 21 |
-| Top cover | 2 h 57 (57 % support) | 1 h 27 / 1 h 17 |
-| Rump fairing | 1 h 06 | 43 min |
+| Station front / rear | 6 h 24 / 6 h 18 (one piece) | plate 1 h 20 + halves 2 h 44 / 2 h 43 (front), 2 h 41 / 2 h 41 (rear) |
+| Tray | 5 h 59 | 2 h 27 / 2 h 30 / 2 h 22 |
+| Top cover | 2 h 57 (57 % support) | 1 h 25 / 1 h 15 |
+| Rump fairing | 1 h 06 | 41 min |
 | Every other part | ≤ 2 h 27 (the coupon is 2 h 27) | unchanged |
 
-## 6. Flags
+## 6. Full build (`build.py`)
+
+- **27 PASS, 0 FAIL** (`out/validation.md`).
+- Static interference: 221 bodies, 24 153 pairs (the new M3 joint screws included), **0 intersections**.
+- Joint limits are unchanged: θ1 −40..+30, θ2 −30..130, θ3 −135..−20.
+- The head and tail ranges are unchanged.
+- **Tail-cord check, now worded precisely:**
+  - the pulling cords, and every cord against the body parts, are clear;
+  - the slack cord on the outside of a full curl, drawn as straight chords, clips the segment hole edges at the joint gaps (12 cases, at most 0.054 mm³);
+  - these slack-cord cases are listed as **INFO (model limit)**. They were already reported in doc 08 section 8.1.
+- **SVG line views:** the hidden-line solver failed numerically on the exact side view of the whole robot. `build.py` now retries with the view turned by about 0.05°.
+
+## 7. Flags
 
 - **New part numbers:**
   - DD-110-11/12/13 and DD-110-21/22/23 (station pieces);

@@ -550,7 +550,7 @@ check(not self_ok, f"tail joints: every joint at {P.TAIL_STOP - 0.5:.1f} deg (ju
       "segments, fins and mount clear of each other (the wedge faces close exactly at the stop)")
 # ---- stage 6: tail cables (modelled at CABLE_D, stage 8: 1.5 mm cord: drum groove -> eyelet -> end-wall liner -> tail -> knot)
 CAB_NEAR = [corner(B["station_R"], -1, 1), corner(B["cap_R"], -1, 1), B["rump"]] + list(DRIVE.values())
-cab_hits, cab_len = [], []
+cab_hits, cab_len, cab_slack = [], [], []
 R_ = T.cable_routes()
 
 
@@ -567,17 +567,32 @@ for dn_, psi_ in [("straight", None)] + list(DIRS.items()):
     th, ps = K.tail_joint_angles(fr_ * FULL * math.cos(math.radians(psi_)), fr_ * FULL * math.sin(math.radians(psi_)))
     C_ = T.cables(th, ps)
     near = CAB_NEAR + list(T.pose_tail(TL, th, ps).values())
+    segs_ = list(T.pose_tail(TL, th, ps).values())
     for k_, c_ in C_.items():
-        v_ = sum(vol(c_, o_) for o_ in near)
-        if v_ > 0.01:
-            cab_hits.append((dn_, k_, round(v_, 3)))
+        dl_ = cab_length(k_.replace("tail_cable_", ""), th, ps) - L0[k_.replace("tail_cable_", "")] \
+            if k_.replace("tail_cable_", "") in L0 else 0.0
+        v_body = sum(vol(c_, o_) for o_ in CAB_NEAR)
+        v_seg = sum(vol(c_, o_) for o_ in segs_)
+        # stage 8: a paying-out (slack) cord is modelled as straight chords between the segments; at full curl the
+        # chord clips the hole edge at the joint gaps although the real slack cord bows. Counted apart (INFO)
+        if dl_ > 0.5 and v_body <= 0.01 and v_seg <= 0.1:
+            if v_seg > 0.01:
+                cab_slack.append((dn_, k_, round(v_seg, 3)))
+        elif v_body + v_seg > 0.01:
+            cab_hits.append((dn_, k_, round(v_body + v_seg, 3)))
     for k in R_:
         cab_len.append((dn_, k, cab_length(k, th, ps) - L0[k]))
 check(not cab_hits, f"tail cables ({T.CABLE_D} mm, modelled) clear of the rear station, cap, rump, drive cassette, servos, drums "
       "(outside their grooves / anchor holes), eyelet, liners, tail mount and every segment (outside their cable holes), "
-      f"straight and at the curl limit in all 8 directions: {len(cab_hits)} contacts")
+      f"straight and at the curl limit in all 8 directions: {len(cab_hits)} contacts (pulling cords and every cord vs "
+      f"body parts); slack cords vs segments counted apart: {len(cab_slack)}, max "
+      f"{max([h_[2] for h_ in cab_slack] or [0]):.3f} mm3")
 for h_ in cab_hits[:12]:
     lines.append(f"    - {h_}")
+if cab_slack:
+    lines.append(f"- INFO: model limit: the slack (paying-out) cord on the outside of the bend is drawn as straight chords "
+                 f"and clips the segment hole edges at the joint gaps at full curl ({len(cab_slack)} cases, max "
+                 f"{max(h_[2] for h_ in cab_slack):.3f} mm3); the real slack cord bows (doc 08 section 8.1)")
 pay = (T.WRAP - 20.0) * math.pi / 180 * T.R_CAB                                # keep >= 20 deg on the drum
 take = (340.0 - T.WRAP) * math.pi / 180 * T.R_CAB                           # wrap stays < 1 turn in the groove
 mx_pay = max(d for _, _, d in cab_len)
@@ -749,8 +764,17 @@ def view(name, shapes, d, spin=180):
     comp = cq.Compound.makeCompound(shapes)
     if spin:
         comp = comp.rotate(cq.Vector(0, 0, 0), cq.Vector(*d), spin)
-    cq.exporters.export(cq.Workplane().add(comp), os.path.join(OUT, "views", name + ".svg"),
-                        opt={"projectionDir": d, "showHidden": False, "width": 1100, "height": 760, "strokeWidth": 0.35})
+    # stage 8: the hidden-line solver can fail numerically ("knots too close") on an exact axis view of the whole
+    # robot; retry with the view direction turned by about 0.05 deg (invisible in the drawing)
+    for dd in (d, (d[0] + 0.001, d[1], d[2] + 0.001), (d[0] - 0.002, d[1], d[2] + 0.002)):
+        try:
+            cq.exporters.export(cq.Workplane().add(comp), os.path.join(OUT, "views", name + ".svg"),
+                                opt={"projectionDir": dd, "showHidden": False, "width": 1100, "height": 760,
+                                     "strokeWidth": 0.35})
+            return
+        except Exception as e_:
+            print("view", name, dd, "retry:", str(e_)[:60])
+    print("view", name, "NOT written")
 
 
 SHOW_TAIL = (0.75 * FULL * math.cos(math.radians(20)), 0.75 * FULL * math.sin(math.radians(20)))

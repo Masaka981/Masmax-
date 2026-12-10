@@ -70,8 +70,8 @@ def nut_slot(axis, centre, open_dir, reach, af=None, t=None):
 
 # ----------------------------------------------------------------- stage 8: split parts, joined with M3 screws + nuts
 # Rule (asked): no printed part longer than 3 h on the printer (Anycubic Kobra 3 Max, PLA, README settings; the time
-# of every part is estimated with PrusaSlicer by tools/print_times.py). Large parts are cut into pieces that join
-# with M3 socket screws + nuts.
+# of every part is estimated with PrusaSlicer by print_times.py + slicer/kobra3max_pla.ini). Large parts are cut into
+# pieces that join with M3 socket screws + nuts.
 CB_D = M3_HEAD_D + 0.7                        # 6.2: counterbore for an M3 socket head
 _AX = {"x": 0, "y": 1, "z": 2}
 

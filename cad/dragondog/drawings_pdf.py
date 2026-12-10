@@ -321,6 +321,21 @@ print("renders done")
 
 
 def hlr(shapes, N, Vx, hidden=False, smooth=False):
+    """Hidden-line projection. Stage 8: the exact solver can fail numerically ("knots too close") on an axis view;
+    then the view direction is turned by about 0.05 deg (invisible on the sheet) and it is run again."""
+    err = None
+    for dn in ((0.0, 0.0), (0.001, 0.0007), (-0.0015, 0.001)):
+        Nn = (N[0] + dn[0] * (1 - abs(N[0])), N[1] + dn[1] * (1 - abs(N[1])),
+              N[2] + (dn[0] + dn[1]) * (1 - abs(N[2])))
+        try:
+            return _hlr(shapes, Nn, Vx, hidden, smooth)
+        except Exception as e_:
+            err = e_
+            print("hlr retry", N, str(e_)[:50])
+    raise err
+
+
+def _hlr(shapes, N, Vx, hidden=False, smooth=False):
     algo = HLRBRep_Algo()
     for s in shapes:
         algo.Add(s.wrapped)
