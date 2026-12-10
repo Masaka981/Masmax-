@@ -1656,25 +1656,25 @@ sb_ = parts.split_box
 part_sheet("PART DRAWINGS - STATION SPLIT (END PLATE, HALF)", "DD-110-11",
            [("1  DD-110-11  STATION FRONT END PLATE (rear: DD-110-21)", sb_(B["station_F"], x1=legs.XP_ST), 1.25,
              (0, 0, 150, 195), None),
-            ("2  DD-110-12  STATION FRONT LEFT HALF (right: -13 mirror-like; rear: -22 / -23)",
+            ("2  DD-110-12  STATION FRONT LEFT HALF (right -13; rear -22 / -23)",
              sb_(B["station_F"], x0=legs.XP_ST, y0=0.0), 1.25, (155, 0, 390, 195), None)],
-           [f"NOTES: 1. Split planes x = {legs.XP_ST:.0f} (plate | halves) and y = 0 (left | right). Each half carries "
-            "its servo pocket, ear-bar slots and BOTH 608 seats, so the abduction axis keeps one-piece accuracy.",
-            "2. Plate -> each half: 3 x M3 x 12 along x, heads in d6.2 counterbores in the tray-side face, nuts in slots "
-            "that open into the servo well / well floor (fit nuts before the servo). Half <-> half: 1 x M3 x 10 through "
-            "the boss on the end-wall inner face. The 4 cap screws also tie the halves.",
-            "3. Print: plate on its tray face; halves bottom down. Kobra 3 Max profile: plate 1 h 20, halves 2 h 41 - 2 h 44."])
+           [f"NOTES: 1. Split at x = {legs.XP_ST:.0f} (plate | halves) and y = 0. Each half holds its servo pocket, "
+            "ear-bar slots and BOTH 608 seats (axis as accurate as one piece).",
+            "2. Plate -> half: 3 x M3 x 12 along x, heads in d6.2 counterbores (tray face), nuts in slots into the "
+            "servo well / floor: fit nuts before the servo.",
+            "3. Half <-> half: 1 x M3 x 10 through the boss on the end-wall inside; the 4 cap screws also tie the halves.",
+            "4. Print plate on its tray face (1 h 20), halves bottom down (2 h 41 - 2 h 44, Kobra 3 Max profile)."])
 part_sheet("PART DRAWINGS - TRAY PIECE, COVER HALF (SPLIT PARTS)", "DD-120-11",
            [("1  DD-120-12  TRAY MIDDLE PIECE (rear -11, front -13)", sb_(B["tray"], x0=-parts.TRAY_SEAM,
-                                                                         x1=parts.TRAY_SEAM), 1.0, (0, 0, 190, 195), None),
-            ("2  DD-121-11  TOP COVER REAR HALF (front: -12)", sb_(B["cover"], x1=0.0), 1.0, (195, 0, 390, 195), None)],
-           [f"NOTES: 1. Tray cut at x = +/-{parts.TRAY_SEAM:.0f}: 4 M3 x 12 per seam along x, heads in the middle "
-            "piece's bosses (d6.2 x 4 counterbore), nuts in the end pieces (low bosses beside the PCB: slot open up; "
-            "flank bosses under the shelf rails: slot open inward).",
-            "2. Cover cut at x = 0: 2 x M3 x 12 through bosses under the dome (nut slot open downward); the dorsal ridge "
-            "tab at x = 0 also bridges the seam. The lip ring is now joined to the dome by a 2 mm band (stage 8 fix).",
-            "3. Print: tray pieces bottom down (2 h 21 - 2 h 30); cover halves standing on the seam face, no dome "
-            "support (1 h 17 - 1 h 27)."])
+                                                                         x1=parts.TRAY_SEAM), 1.5, (0, 0, 190, 195), None),
+            ("2  DD-121-11  TOP COVER REAR HALF (front: -12)", sb_(B["cover"], x1=0.0), 1.5, (195, 0, 390, 195), None)],
+           [f"NOTES: 1. Tray cut at x = +/-{parts.TRAY_SEAM:.0f}: 4 x M3 x 12 per seam along x, heads in the middle "
+            "piece's bosses (d6.2 x 4 counterbore), nuts in the end pieces.",
+            "   Low bosses beside the PCB: nut slot open up. Flank bosses under the shelf rails: nut slot open inward.",
+            "2. Cover cut at x = 0: 2 x M3 x 12 through bosses under the dome (nut slot open down); the ridge tab at "
+            "x = 0 also bridges the seam. Lip ring now joined to the dome.",
+            "3. Print tray pieces bottom down (2 h 22 - 2 h 30); cover halves standing on the seam face, no dome "
+            "support (1 h 15 - 1 h 25)."])
 part_sheet("PART DRAWINGS - SHOULDER PODS (FRONT / REAR)", "DD-210-01",
            [("1  DD-210-01  SHOULDER POD FL (FR = mirror, DD-210-02)", G0[1]["BRACKET"]["bracket"], 1.5, (0, 0, 190, 195), pod_extra),
             ("2  DD-210-03  SHOULDER POD RL (RR = mirror, DD-210-04), leg frame", G0[-1]["BRACKET"]["bracket"], 1.5, (195, 0, 390, 195),
