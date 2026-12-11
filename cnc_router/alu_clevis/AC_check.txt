@@ -1,0 +1,11 @@
+## 1. Unit fit (mm³ of overlap, must be 0)
+piece A vs piece B: 0.000
+clevis vs bearing 0: 0.000
+clevis vs bearing 1: 0.000
+clevis vs axle (in the slots): 0.000
+axle at slot end -2.0: clevis vs axle 0.000, vs bearings 0.000
+axle at slot end +1.2: clevis vs axle 0.000, vs bearings 0.000
+base inner face z 31.64 vs bearing top z 30.0 (at slot end +1.2: 31.2); inside width 23.64 = 2 x 9 bearings + 1 mm centre gap + 2 spacers 2.32
+
+## 2. Whole machine with AC-18 on all 48 roller units (SM-18 -> AC-18; axle HW-12 unchanged)
+overlaps > 5 mm³ at the 9 positions: 0

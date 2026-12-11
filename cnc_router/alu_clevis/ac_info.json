@@ -1,0 +1,29 @@
+{
+ "T": 3.18,
+ "W": 30.0,
+ "L": 76.0,
+ "H": 38.0,
+ "spacer": 2.3200000000000003,
+ "mass_g": 50.57180359045835,
+ "cut": {
+  "A": {
+   "stock": "Al angle 38.1x38.1x3.18",
+   "length": 76.0,
+   "up_leg_trim_to": 34.0,
+   "base_leg_trim_to": 30.0,
+   "notch": "remove the up-leg over 20 mm at each end (keep the middle 36 mm)",
+   "slot": "10.5 wide x 13.7 long (along the leg), centre 23.4 from the base OUTER face, mid-length",
+   "holes": "2x \u00d89 in the base leg, on its centre line (15 from the heel outer face), at 11 from each end"
+  },
+  "B": {
+   "stock": "Al angle 38.1x38.1x3.18",
+   "length": 76.0,
+   "up_leg_trim_to": 30.82,
+   "base_leg_trim_to": 26.32,
+   "notch": "remove the up-leg over 20 mm at each end",
+   "chamfer": "1.5 mm x 45\u00b0 on the free edge of the base leg (clears A's root fillet)",
+   "slot": "10.5 wide x 13.7 long, centre 20.2 from the base-leg OUTER face, mid-length",
+   "holes": "2x \u00d89 in the base leg, 15 from the heel outer face, at 11 from each end (drill A + B together)"
+  }
+ }
+}
