@@ -1,0 +1,33 @@
+n,part,name,rotation_deg,x_mm,y_mm,w_mm,h_mm
+1,SM-01,"Gantry side plate (outer), doubled ACP",90,15.0,15.0,564.0,420.0
+2,SM-01,"Gantry side plate (outer), doubled ACP",90,591.0,15.0,564.0,420.0
+3,SM-01,"Gantry side plate (outer), doubled ACP",90,15.0,447.0,564.0,420.0
+4,SM-01,"Gantry side plate (outer), doubled ACP",90,591.0,447.0,564.0,420.0
+5,SM-05,"X carriage front plate, doubled ACP",90,15.0,879.0,496.0,220.0
+6,SM-05,"X carriage front plate, doubled ACP",90,523.0,879.0,496.0,220.0
+7,SM-04,"Gantry side-box top plate, doubled ACP",90,15.0,1111.0,420.0,182.0
+8,SM-04,"Gantry side-box top plate, doubled ACP",90,447.0,1111.0,420.0,182.0
+9,SM-04,"Gantry side-box top plate, doubled ACP",0,879.0,1111.0,182.0,420.0
+10,SM-04,"Gantry side-box top plate, doubled ACP",90,15.0,1305.0,420.0,182.0
+11,SM-19,"X carriage rear plate, doubled ACP",90,447.0,1305.0,342.0,220.0
+12,SM-19,"X carriage rear plate, doubled ACP",90,15.0,1499.0,342.0,220.0
+13,SM-14,"Gantry side-box web, ACP",90,1073.0,879.0,74.0,300.0
+14,SM-14,"Gantry side-box web, ACP",90,1073.0,1191.0,74.0,300.0
+15,SM-09,"Z box front plate, doubled ACP",90,369.0,1537.0,280.0,192.0
+16,SM-09,"Z box front plate, doubled ACP",0,661.0,1537.0,192.0,280.0
+17,SM-21,"Z box side plate, doubled ACP",90,865.0,1543.0,280.0,144.0
+18,SM-21,"Z box side plate, doubled ACP",90,865.0,1699.0,280.0,144.0
+19,SM-21,"Z box side plate, doubled ACP",90,15.0,1731.0,280.0,144.0
+20,SM-21,"Z box side plate, doubled ACP",90,307.0,1741.0,280.0,144.0
+21,SM-24,"Z box rear plate, doubled ACP",90,15.0,1887.0,280.0,72.0
+22,SM-24,"Z box rear plate, doubled ACP",0,15.0,1971.0,72.0,280.0
+23,SM-24,"Z box rear plate, doubled ACP",90,15.0,2263.0,280.0,72.0
+24,SM-24,"Z box rear plate, doubled ACP",0,99.0,1971.0,72.0,280.0
+25,SM-20,"X carriage top / bottom plate, doubled ACP",0,599.0,1829.0,220.0,176.0
+26,SM-20,"X carriage top / bottom plate, doubled ACP",90,183.0,2017.0,176.0,220.0
+27,SM-20,"X carriage top / bottom plate, doubled ACP",0,307.0,2249.0,220.0,176.0
+28,SM-20,"X carriage top / bottom plate, doubled ACP",90,371.0,2017.0,176.0,220.0
+29,SM-12,"Gantry side-box end plate, ACP",90,539.0,2249.0,32.0,176.0
+30,SM-12,"Gantry side-box end plate, ACP",0,183.0,1971.0,176.0,32.0
+31,SM-12,"Gantry side-box end plate, ACP",90,1167.0,15.0,32.0,176.0
+32,SM-12,"Gantry side-box end plate, ACP",90,1167.0,203.0,32.0,176.0

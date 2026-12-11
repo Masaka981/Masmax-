@@ -92,6 +92,7 @@ The Y drag-chain tray AL-04 moved down to z 420 to clear the motor cover. ⚠ Ge
 | `test_gearbox/` | **3D-printed TEST gearbox 4:1** (same interface as BP-25, bolts into SM-02) + **300 mm helical test rack m2** + test pinion: STL/STEP, checks, `TEST_GEARBOX.md`, `TG_test_gearbox.pdf` |
 | `modular_rack/` | **Modular printed helical rack m2**: pieces ≤ 300 mm with a dovetail joint and continuous pitch, planner for any length (`python3 modular_rack.py --length 2500`) |
 | `print_profiles/` | Kobra 3 Max slicer profiles for the printed gears and racks: **every part ≤ 3.5 h** (`PRINT_TIMES.md`) |
+| `cnc_cut_files/` | **CNC cut files on 4 x 8 ft boards (1220 x 2440)**: nested DXFs for every flat ACP / steel part, one board per material, plus `CNC_cut_sheets_4x8.pdf` |
 | `renders/CNC_animation.mp4` | video (51 s): exploded → assembled → Y motion → **Y drive close-up** (motor → 4:1 gearbox → gold pinion rolling on the rack) → X, Z motion → simulated cut |
 | `renders/CNC_3D_renders.pdf` | 18-page book of coloured shaded 3D views: assembled machine, exploded machine, each sub-assembly assembled + exploded, Y drive, Z/spindle, roller unit (Rev C: ACP panels silver, steel angles orange, backing pads bright) |
 

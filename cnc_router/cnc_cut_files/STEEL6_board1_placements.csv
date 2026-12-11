@@ -1,0 +1,16 @@
+n,part,name,rotation_deg,x_mm,y_mm,w_mm,h_mm
+1,SM-08,Gantry side-box inner plate (steel),0,12.0,12.0,420.0,83.0
+2,SM-08,Gantry side-box inner plate (steel),0,442.0,12.0,420.0,83.0
+3,SM-17,Anti-lift roller angle,0,872.0,12.0,111.0,360.0
+4,SM-17,Anti-lift roller angle,0,993.0,12.0,111.0,360.0
+5,SM-23,"Beam-end backing plate (steel, outside SM-01)",90,12.0,105.0,280.0,230.0
+6,SM-23,"Beam-end backing plate (steel, outside SM-01)",90,302.0,105.0,280.0,230.0
+7,SM-02,Y drive shelf (gearbox mount),90,592.0,105.0,253.0,170.0
+8,SM-02,Y drive shelf (gearbox mount),90,592.0,285.0,253.0,170.0
+9,SM-07,X motor U-bracket,90,855.0,382.0,204.0,120.0
+10,SM-10,Z motor shelf,0,1114.0,12.0,90.0,110.0
+11,SM-11,Z ball-nut bracket,90,1114.0,132.0,73.0,60.0
+12,SM-03,Y drive shelf gusset,0,1114.0,202.0,40.0,40.0
+13,SM-03,Y drive shelf gusset,0,1164.0,202.0,40.0,40.0
+14,SM-03,Y drive shelf gusset,0,1114.0,252.0,40.0,40.0
+15,SM-03,Y drive shelf gusset,0,1164.0,252.0,40.0,40.0

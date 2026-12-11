@@ -1,0 +1,3 @@
+n,part,name,rotation_deg,x_mm,y_mm,w_mm,h_mm
+1,SM-15,X limit target,0,10.0,10.0,109.3,40.0
+2,SM-15,X limit target,0,125.3,10.0,109.3,40.0

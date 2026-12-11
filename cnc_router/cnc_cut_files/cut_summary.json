@@ -1,0 +1,298 @@
+{
+ "summary": [
+  {
+   "key": "ACP4",
+   "board": 1,
+   "n_boards": 1,
+   "file": "ACP4_board1.dxf",
+   "parts": 32,
+   "used": 73.67804353668369,
+   "y_max": 2425.0,
+   "errors": 0
+  },
+  {
+   "key": "STEEL6",
+   "board": 1,
+   "n_boards": 1,
+   "file": "STEEL6_board1.dxf",
+   "parts": 15,
+   "used": 13.76041386723999,
+   "y_max": 502.0,
+   "errors": 0
+  },
+  {
+   "key": "STEEL4",
+   "board": 1,
+   "n_boards": 1,
+   "file": "STEEL4_board1.dxf",
+   "parts": 49,
+   "used": 11.263873958613276,
+   "y_max": 422.0,
+   "errors": 0
+  },
+  {
+   "key": "STEEL3",
+   "board": 1,
+   "n_boards": 1,
+   "file": "STEEL3_board1.dxf",
+   "parts": 19,
+   "used": 4.084923407686106,
+   "y_max": 178.0,
+   "errors": 0
+  },
+  {
+   "key": "STEEL2",
+   "board": 1,
+   "n_boards": 1,
+   "file": "STEEL2_board1.dxf",
+   "parts": 2,
+   "used": 0.2937382424079549,
+   "y_max": 50.0,
+   "errors": 0
+  }
+ ],
+ "parts": [
+  {
+   "pn": "SM-01",
+   "name": "Gantry side plate (outer), doubled ACP",
+   "key": "ACP4",
+   "qty": 4,
+   "layers": 2,
+   "w": 420.0,
+   "h": 564.0,
+   "size": "420 x 564 x 8, flat, tapered",
+   "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
+  },
+  {
+   "pn": "SM-02",
+   "name": "Y drive shelf (gearbox mount)",
+   "key": "STEEL6",
+   "qty": 2,
+   "layers": 1,
+   "w": 170.00619358586175,
+   "h": 253.0,
+   "size": "89 x 253, 1 bend, leg 92",
+   "material": "S235 mild steel, 6 mm"
+  },
+  {
+   "pn": "SM-03",
+   "name": "Y drive shelf gusset",
+   "key": "STEEL6",
+   "qty": 4,
+   "layers": 1,
+   "w": 40.0,
+   "h": 40.0,
+   "size": "40 x 40 triangle",
+   "material": "S235 mild steel, 6 mm"
+  },
+  {
+   "pn": "SM-04",
+   "name": "Gantry side-box top plate, doubled ACP",
+   "key": "ACP4",
+   "qty": 4,
+   "layers": 2,
+   "w": 182.0,
+   "h": 420.0,
+   "size": "182 x 420 x 8, flat",
+   "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
+  },
+  {
+   "pn": "SM-05",
+   "name": "X carriage front plate, doubled ACP",
+   "key": "ACP4",
+   "qty": 2,
+   "layers": 2,
+   "w": 220.0,
+   "h": 496.0,
+   "size": "220 x 496 x 8, flat",
+   "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
+  },
+  {
+   "pn": "SM-06",
+   "name": "X ball-nut plate",
+   "key": "STEEL4",
+   "qty": 1,
+   "layers": 1,
+   "w": 221.34159144781563,
+   "h": 142.0,
+   "size": "176 x 142, 2 bends",
+   "material": "S235 mild steel, 4 mm"
+  },
+  {
+   "pn": "SM-07",
+   "name": "X motor U-bracket",
+   "key": "STEEL6",
+   "qty": 1,
+   "layers": 1,
+   "w": 120.0,
+   "h": 204.0123871717235,
+   "size": "120 x 120, 2 bends, depth 53",
+   "material": "S235 mild steel, 6 mm"
+  },
+  {
+   "pn": "SM-08",
+   "name": "Gantry side-box inner plate (steel)",
+   "key": "STEEL6",
+   "qty": 2,
+   "layers": 1,
+   "w": 420.0,
+   "h": 83.0,
+   "size": "420 x 83, flat",
+   "material": "S235 mild steel, 6 mm"
+  },
+  {
+   "pn": "SM-09",
+   "name": "Z box front plate, doubled ACP",
+   "key": "ACP4",
+   "qty": 2,
+   "layers": 2,
+   "w": 192.0,
+   "h": 280.0,
+   "size": "192 x 280 x 8, flat",
+   "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
+  },
+  {
+   "pn": "SM-10",
+   "name": "Z motor shelf",
+   "key": "STEEL6",
+   "qty": 1,
+   "layers": 1,
+   "w": 90.0,
+   "h": 110.0,
+   "size": "90 x 110, flat",
+   "material": "S235 mild steel, 6 mm"
+  },
+  {
+   "pn": "SM-11",
+   "name": "Z ball-nut bracket",
+   "key": "STEEL6",
+   "qty": 1,
+   "layers": 1,
+   "w": 60.0,
+   "h": 73.00619358586175,
+   "size": "60 x 44, 1 bend",
+   "material": "S235 mild steel, 6 mm"
+  },
+  {
+   "pn": "SM-12",
+   "name": "Gantry side-box end plate, ACP",
+   "key": "ACP4",
+   "qty": 4,
+   "layers": 1,
+   "w": 176.0,
+   "h": 32.0,
+   "size": "176 x 32 x 4, flat",
+   "material": "ACP 4 mm (Al 0.5 skins, FR core)"
+  },
+  {
+   "pn": "SM-13",
+   "name": "Leg foot plate",
+   "key": "STEEL3",
+   "qty": 19,
+   "layers": 1,
+   "w": 80.0,
+   "h": 80.0,
+   "size": "80 x 80, flat",
+   "material": "S235 mild steel, 3 mm"
+  },
+  {
+   "pn": "SM-14",
+   "name": "Gantry side-box web, ACP",
+   "key": "ACP4",
+   "qty": 2,
+   "layers": 1,
+   "w": 300.0,
+   "h": 74.0,
+   "size": "300 x 74 x 4, flat",
+   "material": "ACP 4 mm (Al 0.5 skins, FR core)"
+  },
+  {
+   "pn": "SM-15",
+   "name": "X limit target",
+   "key": "STEEL2",
+   "qty": 2,
+   "layers": 1,
+   "w": 109.33539786195391,
+   "h": 40.0,
+   "size": "83 x 40, 1 bend",
+   "material": "S235 mild steel, 2 mm"
+  },
+  {
+   "pn": "SM-17",
+   "name": "Anti-lift roller angle",
+   "key": "STEEL6",
+   "qty": 2,
+   "layers": 1,
+   "w": 111.00619358586175,
+   "h": 360.0,
+   "size": "76 x 360, 1 bend, flange 46",
+   "material": "S235 mild steel, 6 mm"
+  },
+  {
+   "pn": "SM-18",
+   "name": "Roller clevis (roller unit bracket)",
+   "key": "STEEL4",
+   "qty": 48,
+   "layers": 1,
+   "w": 83.34159144781566,
+   "h": 76.0,
+   "size": "30 x 76, 2 bends, legs 34",
+   "material": "S235 mild steel, 4 mm"
+  },
+  {
+   "pn": "SM-19",
+   "name": "X carriage rear plate, doubled ACP",
+   "key": "ACP4",
+   "qty": 2,
+   "layers": 2,
+   "w": 220.0,
+   "h": 342.0,
+   "size": "220 x 342 x 8, flat",
+   "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
+  },
+  {
+   "pn": "SM-20",
+   "name": "X carriage top / bottom plate, doubled ACP",
+   "key": "ACP4",
+   "qty": 4,
+   "layers": 2,
+   "w": 220.0,
+   "h": 176.0,
+   "size": "220 x 176 x 8, flat",
+   "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
+  },
+  {
+   "pn": "SM-21",
+   "name": "Z box side plate, doubled ACP",
+   "key": "ACP4",
+   "qty": 4,
+   "layers": 2,
+   "w": 144.0,
+   "h": 280.0,
+   "size": "144 x 280 x 8, flat",
+   "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
+  },
+  {
+   "pn": "SM-23",
+   "name": "Beam-end backing plate (steel, outside SM-01)",
+   "key": "STEEL6",
+   "qty": 2,
+   "layers": 1,
+   "w": 230.0,
+   "h": 280.0,
+   "size": "230 x 280, flat",
+   "material": "S235 mild steel, 6 mm"
+  },
+  {
+   "pn": "SM-24",
+   "name": "Z box rear plate, doubled ACP",
+   "key": "ACP4",
+   "qty": 4,
+   "layers": 2,
+   "w": 72.0,
+   "h": 280.0,
+   "size": "72 x 280 x 8, flat",
+   "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
+  }
+ ]
+}
