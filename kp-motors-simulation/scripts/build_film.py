@@ -450,7 +450,7 @@ def build():
         h = C.box(f"QC_alignhead{i}", (0.12, 0.08, 0.12), (0, (0.13 if i % 2 == 0 else -0.13), 0), M["machine_dark"], parent=w)
         heads.append(h)
     q1 = worker((16.1, 4.45), 95, "whitecoat", "none", glasses=True, pose_name="tablet"); P.add_prop_tablet(q1, M); P.idle(q1, 1, LAST, seed=61)
-    q2 = worker((16.55, 5.5), 70, "whitecoat", "none", glasses=True, pose_name="work_bench"); P.work_loop(q2, 1, 4740, "bench", period=60, amp=0.4)
+    q2 = worker((17.05, 5.3), 90, "whitecoat", "none", glasses=True, pose_name="work_bench"); P.work_loop(q2, 1, 4740, "bench", period=60, amp=0.4)
     q3 = worker((13.8, 8.7), -40, "coverall", "white", vest=True, pose_name="hand_chin"); P.idle(q3, 1, LAST, seed=63)
     tag = C.box("PASS_tag", (0.01, 0.07, 0.12), (17.5 - 0.66, 6.8 - 0.80, 1.12), M["screen_green"])
     tag.scale = (0, 0, 0); tag.keyframe_insert("scale", frame=4680)

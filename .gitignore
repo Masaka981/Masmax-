@@ -9,3 +9,4 @@ firmware/test/host_test
 deliver/
 kp-motors-simulation/renders/frames/
 __pycache__/
+kp-motors-simulation/renders/preview_stills/
