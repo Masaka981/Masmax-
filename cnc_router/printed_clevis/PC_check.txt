@@ -1,0 +1,15 @@
+## 1. Unit fit (mm³ of overlap, must be 0)
+clevis vs bearing 0: 0.000
+clevis vs bearing 1: 0.000
+clevis vs sleeve 0: 0.000
+clevis vs sleeve 1: 0.000
+clevis vs sleeve 2: 0.000
+clevis vs sleeve 3: 0.000
+clevis vs axle: 0.000
+axle vs axle sleeve 0: 0.000
+axle vs axle sleeve 1: 0.000
+axle x -20.5 .. 25.0 (clevis x ±17.6); bearing top z 30.0 vs base inner face 31.0; bearing ends y ±15.0 vs end walls ±15.6; legs end z 4.0 above the rolling face
+axial stack inside the legs: head | sleeve 4.5 | spacer 1.5 | 2 x 9 | spacer 1.5 | sleeve 4.5 | washer 2 | nut = 32.0 grip as HW-12; inside width 21.2 (sleeves protrude 0.1: clamp is steel-to-steel)
+
+## 2. Whole machine with PC-18 on all 48 roller units (SM-18 -> PC-18; axle HW-12 unchanged)
+overlaps > 5 mm³ at the 9 positions: 0
