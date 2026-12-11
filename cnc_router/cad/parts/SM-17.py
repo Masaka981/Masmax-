@@ -13,4 +13,5 @@ SM = lib.SheetMetal("SM-17", "Anti-lift angle", W, L, t=P.GS_STRIP_T, holes=hole
                     qty=2, note="Angle 80x80x6, saw L 360, trim base to 76 and flange to 46. Flange UP. 4x M10 through SM-02 leg + SM-01 (sleeved) + flange. Units hang below (bolts from above).")
 PART = dict(pn="SM-17", name="Anti-lift roller angle", material="S235 equal angle 80x80x6 (bar stock, no sheet)", size=f"L80x80x6 L={L:.0f}, legs trimmed {W:.0f} / {P.GS_FLANGE_H:.0f}", qty=2,
             source="Fabricate", subassy="SA-2 Y gantry", kind="bar")
+PART["stock"], PART["cuts"] = 'S235 angle 80x80x6', [(360, 1)]   # saw list (bom.py -> cut_list.csv): (length mm, pieces per part)
 def make(): return SM.solid()

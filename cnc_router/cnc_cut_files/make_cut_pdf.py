@@ -111,6 +111,27 @@ with PdfPages(os.path.join(HERE, "CNC_cut_sheets_4x8.pdf")) as pdf:
     t.scale(1, 1.6)
     pdf.savefig(f); f.savefig(os.path.join(HERE, "png", "bar_stock_list.png"), dpi=110); plt.close(f)
 
+    # ---------------- full saw cut list for the whole machine (tubes, angles, flat bars) from ../cut_list.csv
+    cl = list(csv.reader(open(os.path.join(HERE, "..", "cut_list.csv"))))
+    body = [r for r in cl[1:] if r and not r[0].startswith("#") and r[0][:2] in ("FR", "FB", "AL", "AN", "SM")]
+    summ = [r for r in cl if r and "bars of" in (r[1] if len(r) > 1 else "")]
+    for pg, chunk in enumerate([body[:24], body[24:]]):
+        if not chunk: continue
+        f = plt.figure(figsize=(11.69, 8.27))
+        f.text(0.04, 0.95, f"Saw cut list - whole machine (every tube, angle and flat bar)  {pg + 1}/2", fontsize=13, weight="bold")
+        f.text(0.04, 0.92, "From cut_list.csv (bom.py). Cut square unless noted; deburr. SM-xx = Rev C3 ex-sheet parts: drill / trim after sawing, per drawing CNC-SM-xx.", fontsize=8)
+        rows = [[r[0], textwrap.shorten(r[1], 60), r[2].replace("S235 ", "").replace("rectangular hollow section", "RHS"), r[3], r[4], textwrap.shorten(r[5], 34), r[6]] for r in chunk]
+        ta = f.add_axes([0.03, 0.45 if pg == 1 else 0.04, 0.94, 0.86 if pg == 0 else 0.45])
+        table(ta, rows, ["Part", "Description", "Stock", "Cut mm", "Qty", "Ends", "Total mm"], [0.05, 0.37, 0.18, 0.06, 0.04, 0.2, 0.07], fs=6.5)
+        if pg == 1 or len(body) <= 24:
+            tb = f.add_axes([0.03, 0.02, 0.6, 0.40])
+            tt = table(tb, [[r[0].replace("S235 ", ""), r[1], r[3].replace("total cut ", ""), r[5].replace("waste ", "")] for r in summ],
+                  ["Stock to buy (6 m bars, 3 mm kerf)", "Bars", "Total cut", "Offcut"], [0.45, 0.2, 0.17, 0.17], fs=6.0)
+            tt.scale(1, 0.85)
+            f.text(0.65, 0.38, textwrap.fill("Short totals (under 1 m) can be bought as offcuts. HW-19 standoffs: tube 12x1.5 cut 4 x 41 mm + M8 rod 4 x 73 mm. "
+                   "Sleeves HW-14: see BOM.", 55), fontsize=7.5, va="top")
+        pdf.savefig(f); f.savefig(os.path.join(HERE, "png", f"saw_cut_list_{pg + 1}.png"), dpi=110); plt.close(f)
+
     # ---------------- per board
     for s in S["summary"]:
         key = s["key"]; fn = s["file"]

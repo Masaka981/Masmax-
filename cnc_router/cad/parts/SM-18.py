@@ -16,4 +16,5 @@ SM = lib.SheetMetal("SM-18", "Roller clevis", W, L, t=t, flanges=fl, holes=lib.r
                     note="WELDED from flat bar 30x4: base L 76 + 2 legs L 36 (fillet welds outside only, inside width 22.0 in a jig). Axle slots: drill 2x Ø10.5 at 3.5 mm pitch and file straight. Deburr. Axle slots: deburr. 2x M8x20 + nyloc to the carrier plate.")
 PART = dict(pn="SM-18", name="Roller clevis (roller unit bracket)", material="S235 flat bar 30x4, welded (bar stock, no sheet)", size=f"base 30x4 L={L:.0f} + 2 legs 30x4 L={U['leg_L']:.0f}", qty=P.RU_N,
             source="Fabricate", subassy="SA-2 Y gantry", kind="bar")
+PART["stock"], PART["cuts"] = 'S235 flat bar 30x4', [(76, 1), (36, 2)]   # saw list (bom.py -> cut_list.csv): (length mm, pieces per part)
 def make(): return SM.solid().rotate((0, 0, 0), (1, 0, 0), 180).translate((-W / 2, L / 2, U["h"]))

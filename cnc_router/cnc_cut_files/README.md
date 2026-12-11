@@ -1,5 +1,15 @@
 # CNC cut files on 4 x 8 ft boards (1220 x 2440 mm), Rev C3: Alucobond only
 
+## Where every cutting file of the whole machine is
+| What | File |
+|---|---|
+| **One zip with everything below** | `python3 cnc_cut_files/make_cut_pack.py` → `CNC_cut_pack.zip` |
+| ACP board for the CNC router (all ACP parts, one 4x8 board) | `cnc_cut_files/ACP4_board1.dxf` |
+| Board layout, cut list, bar-stock parts and full saw cut list (PDF) | `cnc_cut_files/CNC_cut_sheets_4x8.pdf` |
+| Single-part DXFs (ACP parts and bar-stock drill templates), hole lists | `sheet_metal/SM-xx_flat.dxf`, `sheet_metal/SM-xx_holes.csv` |
+| Saw cut list: every tube, angle and flat bar + 6 m bars to buy | `cut_list.csv` |
+| Drawings of every part and assembly | `drawings/CNC_drawing_set.pdf` |
+
 Only ACP / Alucobond 4 mm sheet is available locally, so **no steel sheet is used**.
 - All the ACP parts are nested on **one** 4x8 board (`ACP4_board1.dxf`, 38 pieces, 79 % used). Buy a second board for mistakes and test coupons.
 - Every steel part that used to be cut from steel sheet is now **cut from bar stock** (angle or flat bar) with a saw and a drill. The list is on page 2 of the PDF.

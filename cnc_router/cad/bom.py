@@ -89,12 +89,15 @@ def write_csv():
     # cut list: every tube, flat bar and angle cut to length
     rows = []
     for i in its:
-        if i["pn"][:2] in ("FR", "FB", "AL"):
-            m = REG.part(i["pn"]); L = m.PART["length"]
+        m = REG.part(i["pn"]) if i["in_cad"] else None
+        if i["pn"][:2] in ("FR", "FB", "AL", "AN"):
+            L = m.PART["length"]
             rows.append((i["pn"], i["desc"], m.PART["material"], round(L, 1), i["qty"], "square 90°" if "Diagonal" not in i["desc"] else "mitre to fit (see FR note)"))
-    stock = {"S235 steel square tube 40x40x2": 6000.0, "S235 rectangular hollow section 100x50x3": 6000.0, "S235 flat bar 30x8": 6000.0,
-             "S235 flat bar 60x8": 6000.0, "S235 flat bar 50x20": 6000.0, "S235 flat bar 40x10": 6000.0, "S235 flat bar 60x25": 6000.0,
-             "Al 6063 angle 38.1x38.1x2.5": 6000.0}
+        elif m is not None and m.PART.get("kind") == "bar":          # Rev C3: ex-sheet parts sawn from angle / flat bar
+            for L, n in m.PART["cuts"]:
+                rows.append((i["pn"], i["desc"] + ("" if len(m.PART["cuts"]) == 1 else f" ({'base' if n == 1 else 'legs'})"), m.PART["stock"], float(L),
+                             int(math.ceil(i["qty"] * n)), "square 90° (then drill / trim per drawing)"))
+    stock = {r[2]: 6000.0 for r in rows}
     with open(os.path.join(ROOT, "cut_list.csv"), "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["part_number", "description", "stock", "cut_length_mm", "quantity", "end_cut", "total_length_mm"])

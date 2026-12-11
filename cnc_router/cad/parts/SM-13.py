@@ -7,4 +7,5 @@ import params as P
 PART = dict(pn="SM-13", name="Leg foot plate", material="S235 flat bar 80x6 (bar stock, no sheet)", size="80x6 L=80", qty=len(P.LEGS),
             source="Fabricate", subassy="SA-1 Frame", kind="bar")
 SM.qty = PART["qty"]
+PART["stock"], PART["cuts"] = 'S235 flat bar 80x6', [(80, 1)]   # saw list (bom.py -> cut_list.csv): (length mm, pieces per part)
 def make(): return SM.solid()

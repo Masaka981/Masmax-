@@ -9,4 +9,5 @@ holes = [(mx, my, P.NEMA23["pilot"] + 0.4)] + [(mx + sx * bs, my + sy * bs, 5.5)
 SM = lib.SheetMetal("SM-10", "Z motor shelf", W, L, t=P.ZMOTOR_SHELF_T, holes=holes, qty=1, note="Flat bar 100x8, saw L 110. Weld to the tube end all round (tube end square to its axis!). Motor: 4x M5x12 + nyloc.")
 PART = dict(pn="SM-10", name="Z motor shelf", material="S235 flat bar 100x8 (bar stock, no sheet)", size=f"100x8 L={L:.0f}", qty=1,
             source="Fabricate", subassy="SA-4 Z assembly", kind="bar")
+PART["stock"], PART["cuts"] = 'S235 flat bar 100x8', [(110, 1)]   # saw list (bom.py -> cut_list.csv): (length mm, pieces per part)
 def make(): return SM.solid()

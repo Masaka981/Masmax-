@@ -9,4 +9,5 @@ SM = lib.SheetMetal("SM-15", "X limit target", W, L, t=3.0, flanges=[dict(edge="
                     qty=2, note="Flat bar 40x3, saw L 113, bend 90° in a vice 30 mm from one end. 2x M5x10 + nyloc to SM-01. Tab edge sets the trip point: tool 10 mm past the travel end.")
 PART = dict(pn="SM-15", name="X limit target", material="S235 flat bar 40x3, vice-bent (bar stock, no sheet)", size=f"40x3 L=113, bent {W:.0f} / 30", qty=2,
             source="Fabricate", subassy="SA-2 Y gantry", kind="bar")
+PART["stock"], PART["cuts"] = 'S235 flat bar 40x3', [(113, 1)]   # saw list (bom.py -> cut_list.csv): (length mm, pieces per part)
 def make(): return SM.solid()

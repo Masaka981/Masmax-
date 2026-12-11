@@ -13,4 +13,5 @@ SM = lib.SheetMetal("SM-23", "Beam-end backing bar", W, L, t=P.SM23["t"], holes=
                     note="Flat bar 50x6, saw L 230. Match-drill with SM-01 and the clips. Weld an M8 nut over each of the 2 middle holes (outer face).")
 PART = dict(pn="SM-23", name="Beam-end backing bar (flat bar, outside SM-01)", material="S235 flat bar 50x6 (bar stock, no sheet)", size=f"50x6 L={W:.0f}", qty=4,
             source="Fabricate", subassy="SA-2 Y gantry", kind="bar")
+PART["stock"], PART["cuts"] = 'S235 flat bar 50x6', [(230, 1)]   # saw list (bom.py -> cut_list.csv): (length mm, pieces per part)
 def make(): return SM.solid()

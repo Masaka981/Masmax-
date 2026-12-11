@@ -20,4 +20,5 @@ SM = lib.SheetMetal("SM-02", "Y drive shelf", W, L, t=T, flanges=[
      holes=holes, qty=2, note="CUT FROM ANGLE 100x100x8: saw L 253, trim legs to 91 (shelf) / 92 (up), mark out from the MARK-OUT table and drill. Bore Ø52.5: hole saw Ø52 + file / boring bar, check the gearbox spigot fits. Leg slots vertical ±2 (pinion height). Set mesh with shim washers between leg and SM-01. Gearbox: 4x M6x16 8.8 from above + Loctite 243; Ø52.5 bore is the spigot fit (ream if needed).")
 PART = dict(pn="SM-02", name="Y drive shelf (gearbox mount)", material="S235 equal angle 100x100x8 (bar stock, no sheet)", size=f"L100x100x8 L={L:.0f}, legs trimmed {W:.0f} / {LEG_H:.0f}", qty=2,
             source="Fabricate", subassy="SA-2 Y gantry", kind="bar")
+PART["stock"], PART["cuts"] = 'S235 angle 100x100x8', [(253, 1)]   # saw list (bom.py -> cut_list.csv): (length mm, pieces per part)
 def make(): return SM.solid()
