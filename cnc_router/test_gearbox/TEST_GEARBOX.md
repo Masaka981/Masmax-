@@ -57,22 +57,22 @@ for tests with a PA-CF printed pinion/rack (≤ 20 % ≈ 0.85 A if you print the
 ## Printed parts
 | Part | Qty | Material | Print | Size (mm) | ≈ g (PETG) |
 |---|---|---|---|---|---|
-| TG-01_housing_ring | 1 | PETG / PA-CF / ASA | floor down, no supports, 5 walls, 40 % gyroid | 105 x 105 x 46 | 191 |
-| TG-02_cover_output_face | 1 | PETG / PA-CF / ASA | flange (inner side) down, 5 walls, 40 % | 105 x 105 x 17 | 76 |
-| TG-03_sun_15T | 1 | PA-CF / PETG | hub down, 100 % infill, 0.12-0.16 mm layers | 33.7 x 33.9 x 27 | 17 |
-| TG-04_planet_15T | 3 | PA-CF / PETG | flat, 100 % infill, 0.12-0.16 mm layers | 33.7 x 33.9 x 20 | 14 |
-| TG-05_carrier_output_shaft | 1 | PA-CF / PETG | plate down, 100 % infill (or 8 walls + 60 %) | 80 x 80 x 64 | 66 |
-| TG-06_carrier_ring_posts | 1 | PA-CF / PETG | ring down, 100 % infill | 84 x 84 x 27 | 43 |
-| TG-07_test_pinion_m2_20T_RH | 1 | PA-CF / PETG | flat, 100 % infill, 0.12 mm layers | 46.7 x 46.7 x 24.1 | 32 |
+| TG-01_housing_ring | 1 | PETG / PA-CF / ASA | as oriented (floor down), housing_fast: 0.28 mm, 3 walls, 20 % - 3h00 | 105 x 105 x 46 | 191 |
+| TG-02_cover_output_face | 1 | PETG / PA-CF / ASA | as oriented (flange down), housing_fast - 1h13 | 105 x 105 x 17 | 76 |
+| TG-03_sun_15T | 1 | PA-CF / PETG | as oriented (hub down), gear_strong: 0.16 mm, 100 % - 1h12 | 33.7 x 33.9 x 27 | 17 |
+| TG-04_planet_15T | 3 | PA-CF / PETG | flat, gear_strong - 1h07 each (max 2 per plate for < 3.5 h) | 33.7 x 33.9 x 20 | 14 |
+| TG-05_carrier_output_shaft | 1 | PA-CF / PETG | as oriented (plate down), gear_strong - 2h49 | 80 x 80 x 64 | 66 |
+| TG-06_carrier_ring_posts | 1 | PA-CF / PETG | as oriented (ring down), gear_strong - 2h00 | 84 x 84 x 27 | 43 |
+| TG-07_test_pinion_m2_20T_RH | 1 | PA-CF / PETG | flat, gear_strong - 1h23 | 46.7 x 46.7 x 24.1 | 32 |
 | TG-07L_test_pinion_m2_20T_LH | option | PA-CF / PETG | only if your bought rack is LH | 46.7 x 46.7 x 24.1 | 32 |
-| TG-08_rack_m2_300_RH | 1 | PETG / PA-CF | back face down, along the bed diagonal (needs >= 310 mm) | 300.9 x 24 x 24 | 198 |
+| TG-08_rack_m2_300_RH | 1 | PETG / PA-CF | on its side as oriented, rack_fast - 2h38 (prefer the modular rack) | 300.9 x 24 x 24 | 198 |
 | TG-08A_rack_half_A_RH | option | PETG / PA-CF | 2-piece option for small printers | 150.4 x 24 x 24 | 99 |
 | TG-08B_rack_half_B_RH | option | PETG / PA-CF | 2-piece option for small printers | 150.4 x 24 x 24 | 99 |
 | TG-08L_rack_m2_300_LH | option | PETG / PA-CF | only if your bought pinion is LH | 300.9 x 24 x 24 | 198 |
 | TG-09_rack_joint_gauge_RH | option | PLA / PETG | only with the 2-piece rack | 46.8 x 32 x 24 | 39 |
 | TG-10_pinion_spacer | 1 | PETG | flat | 24.6 x 25 x 10 | 2 |
 
-Print settings: 0.4 mm nozzle; gears 0.12-0.16 mm layers, 100 % infill (or 8 walls + 60 % gyroid); housing/cover 0.2 mm, 5 walls, 40 %.
+Print settings (Anycubic Kobra 3 Max, PETG, profiles in `../print_profiles/`): gears/carrier `gear_strong.ini` (0.16 mm, 4 walls, 100 %), housing/cover `housing_fast.ini` (0.28 mm, 3 walls, 20 % gyroid). **Every part prints in under 3.5 h; the longest is the housing at 3 h 00 min** (`../print_profiles/PRINT_TIMES.md`). Print the 3 planets as 2 + 1 plates.
 No supports needed in the stated orientations. Measure one Ø16 planet bearing pocket and the Ø14 sun bore after the first print,
 and adjust `FIT` / `BL` at the top of `make_test_gearbox.py` if your printer runs tight or loose (re-run to regenerate the STL).
 

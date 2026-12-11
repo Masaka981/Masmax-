@@ -5,8 +5,11 @@ How it works
 - Every piece is a whole number of transverse pitches long (pt = pi*mn/cos(beta) = 6.6868 mm). The helical tooth
   pattern repeats every pt, so pieces placed shoulder to shoulder continue the pitch exactly.
 - Joint: dovetail tongue on the +X end, dovetail socket in the -X end of the next piece, below the tooth roots
-  (teeth are not cut). Lower the next piece onto the tongue from above. The dovetail fixes height and side position;
-  along X the joint can open 0..~0.7 mm, so you set the exact pitch with the joint gauge, then tighten the bolts.
+  (teeth are not cut). The dovetail profile lies in the side face (X-Y) and runs across the face width (Z), so the
+  piece prints on its side with no overhang. Slide the next piece on sideways (along Z) until the end wall of its
+  socket stops on the tongue: faces flush. The dovetail fixes height and stops the pieces pulling apart; along X the
+  joint can open 0..~0.7 mm, so you set the exact pitch with the joint gauge, then tighten the bolts.
+- Print orientation: on the side face (z = 0 down), teeth horizontal -> tooth profile in the layer plane.
 - Piece types: S = start (plain left end, tongue), M = middle (socket, tongue), E = end (socket, plain right end),
   X = single piece (both ends plain). Max 300 mm including the tongue -> S/M up to 43 teeth, E/X up to 44 teeth.
 - Mounting: M5 heat-set inserts in the back face, and D5.5 through holes across the face width (counterbored) for
@@ -30,10 +33,12 @@ PT = math.pi * MN / math.cos(BETA)               # 6.6868 transverse pitch
 W, RPL = P.RACK["W"], P.RACK["pitch_from_back"]   # 24 x 24 section, pitch line 22 from the back face
 Y_ROOT, Y_TIP = RPL - 1.25 * MN, RPL + MN          # 19.5 / 24
 BL = 0.12                                           # tooth thinning for print tolerance (mm)
-# joint (dovetail in the X-Z plane, from the back face y = 0 up to TH)
-TL, TH = 10.0, 15.0                                 # tongue length (beyond the shoulder) and height
-W_ROOT, W_TIP = 5.0, 7.0                            # tongue half-width at the shoulder / at the tip (11.3 deg flanks)
-CLR = 0.15                                          # side clearance per flank; tip clearance 0.3
+# joint: dovetail profile in the X-Y plane (centred at Y_DT, below the roots), prismatic along Z from 0 to Z_STOP
+TL = 10.0                                           # tongue length beyond the shoulder
+Y_DT = 8.5                                          # dovetail centre height above the back face (root at 19.5)
+W_ROOT, W_TIP = 4.0, 6.0                            # tongue half-height at the shoulder / at the tip (11.3 deg flanks): y 2.5..14.5 at the tip
+CLR = 0.15                                          # clearance per flank; tip clearance 0.3
+Z_STOP = W - 2.0                                    # socket closed for the last 2 mm of the face width = slide stop
 MAX_LEN = 300.0
 
 def box(x0, y0, z0, x1, y1, z1): return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
@@ -56,13 +61,12 @@ def toothed_bar(n, hand):
     s = cq.Workplane("XY").add(cq.Solid.makeLoft([w0.wires().val(), w1.wires().val()], True))
     return s.intersect(box(0, -1, 0, n * PT, Y_TIP + 1, W))
 
-def dovetail(x_shoulder, grow=0.0, extra_len=0.0, h=TH):
-    """Tongue footprint from the shoulder (x_shoulder) to the tip; grow = clearance added per flank."""
-    zc = W / 2
-    pts = [(x_shoulder - 0.01, zc - W_ROOT - grow), (x_shoulder + TL + extra_len, zc - W_TIP - grow - (W_TIP - W_ROOT) / TL * extra_len),
-           (x_shoulder + TL + extra_len, zc + W_TIP + grow + (W_TIP - W_ROOT) / TL * extra_len), (x_shoulder - 0.01, zc + W_ROOT + grow)]
-    # sketch in X-Z, extrude along +Y
-    return cq.Workplane("XZ").polyline([(x, z) for x, z in pts]).close().extrude(-h)
+def dovetail(x_shoulder, grow=0.0, extra_len=0.0, z0=0.0, z1=Z_STOP):
+    """Tongue (or socket with grow/extra_len): profile in X-Y from the shoulder to the tip, extruded along Z z0..z1."""
+    k = (W_TIP - W_ROOT) / TL
+    pts = [(x_shoulder - 0.01, Y_DT - W_ROOT - grow), (x_shoulder + TL + extra_len, Y_DT - W_TIP - grow - k * extra_len),
+           (x_shoulder + TL + extra_len, Y_DT + W_TIP + grow + k * extra_len), (x_shoulder - 0.01, Y_DT + W_ROOT + grow)]
+    return cq.Workplane("XY").polyline(pts).close().extrude(z1 - z0).translate((0, 0, z0))
 
 def holes_x(L):
     """Insert positions along the piece: 20 mm from each end, spacing <= 90."""
@@ -76,7 +80,7 @@ def piece(n, kind, hand=+1):
     if kind in ("S", "M"):
         r = r.union(dovetail(L))
     if kind in ("M", "E"):
-        r = r.cut(dovetail(0.0, grow=CLR, extra_len=0.3, h=TH + 0.3))
+        r = r.cut(dovetail(0.0, grow=CLR, extra_len=0.3, z0=-1.0, z1=Z_STOP))
     hx = holes_x(L)
     for x in hx:                                                    # M5 heat-set inserts in the back face, D6.4 x 10
         r = r.cut(cq.Workplane("XZ").circle(3.2).extrude(-10.0).translate((x, 0, W / 2)))

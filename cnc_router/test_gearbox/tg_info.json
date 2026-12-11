@@ -3,7 +3,7 @@
   "TG-01_housing_ring": {
    "qty": 1,
    "material": "PETG / PA-CF / ASA",
-   "print": "floor down, no supports, 5 walls, 40 % gyroid",
+   "print": "as oriented (floor down), housing_fast: 0.28 mm, 3 walls, 20 % - 3h00",
    "valid": true,
    "vol_cm3": 150.7,
    "mass_g_PETG": 191.0,
@@ -16,7 +16,7 @@
   "TG-02_cover_output_face": {
    "qty": 1,
    "material": "PETG / PA-CF / ASA",
-   "print": "flange (inner side) down, 5 walls, 40 %",
+   "print": "as oriented (flange down), housing_fast - 1h13",
    "valid": true,
    "vol_cm3": 59.6,
    "mass_g_PETG": 76.0,
@@ -29,7 +29,7 @@
   "TG-03_sun_15T": {
    "qty": 1,
    "material": "PA-CF / PETG",
-   "print": "hub down, 100 % infill, 0.12-0.16 mm layers",
+   "print": "as oriented (hub down), gear_strong: 0.16 mm, 100 % - 1h12",
    "valid": true,
    "vol_cm3": 13.8,
    "mass_g_PETG": 17.0,
@@ -42,7 +42,7 @@
   "TG-04_planet_15T": {
    "qty": 3,
    "material": "PA-CF / PETG",
-   "print": "flat, 100 % infill, 0.12-0.16 mm layers",
+   "print": "flat, gear_strong - 1h07 each (max 2 per plate for < 3.5 h)",
    "valid": true,
    "vol_cm3": 11.3,
    "mass_g_PETG": 14.0,
@@ -55,7 +55,7 @@
   "TG-05_carrier_output_shaft": {
    "qty": 1,
    "material": "PA-CF / PETG",
-   "print": "plate down, 100 % infill (or 8 walls + 60 %)",
+   "print": "as oriented (plate down), gear_strong - 2h49",
    "valid": true,
    "vol_cm3": 51.9,
    "mass_g_PETG": 66.0,
@@ -68,7 +68,7 @@
   "TG-06_carrier_ring_posts": {
    "qty": 1,
    "material": "PA-CF / PETG",
-   "print": "ring down, 100 % infill",
+   "print": "as oriented (ring down), gear_strong - 2h00",
    "valid": true,
    "vol_cm3": 33.8,
    "mass_g_PETG": 43.0,
@@ -81,7 +81,7 @@
   "TG-07_test_pinion_m2_20T_RH": {
    "qty": 1,
    "material": "PA-CF / PETG",
-   "print": "flat, 100 % infill, 0.12 mm layers",
+   "print": "flat, gear_strong - 1h23",
    "valid": true,
    "vol_cm3": 25.2,
    "mass_g_PETG": 32.0,
@@ -107,7 +107,7 @@
   "TG-08_rack_m2_300_RH": {
    "qty": 1,
    "material": "PETG / PA-CF",
-   "print": "back face down, along the bed diagonal (needs >= 310 mm)",
+   "print": "on its side as oriented, rack_fast - 2h38 (prefer the modular rack)",
    "valid": true,
    "vol_cm3": 156.1,
    "mass_g_PETG": 198.0,

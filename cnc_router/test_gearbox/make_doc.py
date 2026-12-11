@@ -95,7 +95,7 @@ for tests with a PA-CF printed pinion/rack (≤ 20 % ≈ 0.85 A if you print the
 
 ## Printed parts
 {parts}
-Print settings: 0.4 mm nozzle; gears 0.12-0.16 mm layers, 100 % infill (or 8 walls + 60 % gyroid); housing/cover 0.2 mm, 5 walls, 40 %.
+Print settings (Anycubic Kobra 3 Max, PETG, profiles in `../print_profiles/`): gears/carrier `gear_strong.ini` (0.16 mm, 4 walls, 100 %), housing/cover `housing_fast.ini` (0.28 mm, 3 walls, 20 % gyroid). **Every part prints in under 3.5 h; the longest is the housing at 3 h 00 min** (`../print_profiles/PRINT_TIMES.md`). Print the 3 planets as 2 + 1 plates.
 No supports needed in the stated orientations. Measure one Ø16 planet bearing pocket and the Ø14 sun bore after the first print,
 and adjust `FIT` / `BL` at the top of `make_test_gearbox.py` if your printer runs tight or loose (re-run to regenerate the STL).
 

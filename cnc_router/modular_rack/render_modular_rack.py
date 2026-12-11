@@ -32,11 +32,11 @@ S, M, E = R.piece(n, "S"), R.piece(n, "M"), R.piece(21, "E")
 imgs = [render([(S, cS), (M.translate((L, 0, 0)), cM), (E.translate((2 * L + 60, 45, 0)), cE)],
                "RK_01_chain.png", (420, 260, 560), (400, 10, 12), size=(2000, 900), angle=40,
                labels=[("RK-S43 start", (140, 45, 12)), ("RK-M43 middle (print as many as needed)", (430, 45, 12)), ("RK-E end (any length)", (650, 90, 12)),
-                       ("lower onto the tongue", (2 * L + 30, 70, 12))])]
+                       ("slide on sideways", (2 * L + 30, 70, 12))])]
 # 2: joint close-up from below (back face), pieces slightly apart
-jt = [(S, cS), (M.translate((L + 4, 0, 0)), cM)]
-imgs.append(render(jt, "RK_02_joint_back.png", (L - 60, -110, 120), (L + 2, 8, 12), up=(0, 1, 0), angle=35,
-                   labels=[("dovetail tongue (S/M +X end)", (L + 5, -6, 30)), ("socket (M/E -X end)", (L + 25, -6, -8)), ("M5 inserts", (L - 45, -6, 12))]))
+jt = [(S, cS), (M.translate((L, 0, 30)), cM)]
+imgs.append(render(jt, "RK_02_joint_back.png", (L - 70, 60, 150), (L + 5, 8, 18), up=(0, 1, 0), angle=40,
+                   labels=[("dovetail tongue (S/M +X end)", (L + 8, 8, 24)), ("socket with end wall (M/E -X end): slide on along the face width", (L + 30, 30, 50))]))
 # 3: joint assembled with the gauge and the pinion
 pin = T.tg07_pinion(+1)
 g = R.gauge(1)

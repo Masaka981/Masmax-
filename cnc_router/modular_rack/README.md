@@ -8,9 +8,10 @@ section 24 x 24, pitch line 22 mm from the back face. Pieces line up end to end 
 ## How the pieces line up
 - **Whole number of pitches:** every piece is an exact number of transverse pitches long (pt = π·2/cos20° = **6.6864 mm**). The helical teeth repeat every pitch, so pieces placed shoulder to shoulder continue the pitch exactly. The end cut goes through a tooth; the two halves meet and form one full tooth.
 - **Dovetail joint below the tooth roots**, so the teeth are not weakened:
-  - The tongue is on the right (+X) end: 10 mm long, 10 → 14 mm wide, 15 mm high.
-  - The socket is in the left end of the next piece.
-  - **Lower the next piece onto the tongue from above.** The dovetail fixes height and side position, and stops the pieces pulling apart.
+  - The tongue is on the right (+X) end: 10 mm long, 8 → 12 mm high, and it runs across 22 of the 24 mm face width.
+  - The socket is in the left end of the next piece; its last 2 mm are closed, forming an end wall.
+  - **Slide the next piece on sideways (across the face width) until the end wall stops on the tongue.** The faces are then flush. The dovetail fixes the height and stops the pieces pulling apart.
+  - Pieces print **lying on their side**, teeth horizontal, so the tooth profile is in the layer plane (best tooth shape) and the dovetail has no overhang.
   - Along X the joint can open 0 to about 0.7 mm. This absorbs printer length error. Set the exact pitch with the joint gauge, then tighten the bolts.
 - **Piece types** (max 300 mm including the tongue):
 
@@ -49,7 +50,7 @@ Ready-made plans (RH):
 | 3000 mm (machine Y rack length) | S43 + 9x M43 + E19 | 3002.2 mm |
 
 ## Checks (`check_modular_rack.py`, results in `RK_check.txt`)
-- Dovetail at the butt joint: **0 mm³** overlap. The joint can open up to **≈ 0.7 mm**; side play is less than 0.3 mm.
+- Dovetail at the butt joint: **0 mm³** overlap. The joint can open up to **≈ 0.7 mm**; height play is less than 0.3 mm. The end wall stops the sliding piece exactly flush (pushing 0.1 mm further collides).
 - Tooth band of S43 + M43 + E21 compared with a one-piece rack of the same length: **0.000 mm³ mismatch**, so the pitch is continuous across the joints.
 - Test pinion rolling across a joint: **0 mm³** interference at every step.
 - Joint gauge: seats with 0 overlap on a correct joint. On a joint opened by 0.3 mm it does not seat (58 mm³ overlap), so it finds the error.
@@ -57,10 +58,10 @@ Ready-made plans (RH):
 ![gauge](png/RK_03_joint_gauge.png)
 
 ## Print and assemble
-1. **Material:** PA-CF or PETG. Print back face down, along the bed diagonal for 297.5 mm pieces, with 0.16-0.2 mm layers, 5 walls and 50 % infill (teeth 100 %: use a modifier or 6+ walls).
+1. **Material:** PETG or PA-CF. Print **on the side face, as the STL is oriented** (teeth horizontal), straight along X or Y on the Kobra 3 Max (420 mm bed). Use the settings in `../print_profiles/rack_fast.ini`: 0.28 mm layers, 3 walls, 20 % gyroid. That is about **2 h 57 min per 297.5 mm piece** (see `../print_profiles/PRINT_TIMES.md`); the teeth are solid walls. No supports needed; the socket end wall is a short bridge.
 2. **Calibrate first:** print one M43 and measure over 40 teeth with calipers. The distance should be **267.46 mm** (40 x 6.6864). If it differs by more than 0.3 mm, set the X/Y scale in the slicer, for example 100.15 %. Turn on elephant-foot compensation, or the socket mouth will be tight.
 3. Melt in the M5 inserts.
-4. Lay the base bar or board straight, using a string line or straight edge. Bolt the S piece. Lower M onto the tongue and push it back against the shoulder.
+4. Lay the base bar or board straight, using a string line or straight edge. Bolt the S piece. Slide M onto the tongue sideways until it stops, then push it back against the shoulder.
 5. Press the **joint gauge** across the joint, so its teeth sit fully in both pieces. Tighten the M piece's bolts, then remove the gauge. Repeat for each joint, and finish with the E piece.
 6. Run the pinion along the whole length by hand: no tight spot or knock at the joints.
 

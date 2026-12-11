@@ -201,15 +201,15 @@ def spacer():
 
 # ------------------------------------------------------------------ build + export
 PARTS = {
-    "TG-01_housing_ring": (tg01_housing, 1, "PETG / PA-CF / ASA", "floor down, no supports, 5 walls, 40 % gyroid"),
-    "TG-02_cover_output_face": (tg02_cover, 1, "PETG / PA-CF / ASA", "flange (inner side) down, 5 walls, 40 %"),
-    "TG-03_sun_15T": (tg03_sun, 1, "PA-CF / PETG", "hub down, 100 % infill, 0.12-0.16 mm layers"),
-    "TG-04_planet_15T": (tg04_planet, 3, "PA-CF / PETG", "flat, 100 % infill, 0.12-0.16 mm layers"),
-    "TG-05_carrier_output_shaft": (tg05_carrier_out, 1, "PA-CF / PETG", "plate down, 100 % infill (or 8 walls + 60 %)"),
-    "TG-06_carrier_ring_posts": (tg06_carrier_ring, 1, "PA-CF / PETG", "ring down, 100 % infill"),
-    "TG-07_test_pinion_m2_20T_RH": (lambda: tg07_pinion(+1), 1, "PA-CF / PETG", "flat, 100 % infill, 0.12 mm layers"),
+    "TG-01_housing_ring": (tg01_housing, 1, "PETG / PA-CF / ASA", "as oriented (floor down), housing_fast: 0.28 mm, 3 walls, 20 % - 3h00"),
+    "TG-02_cover_output_face": (tg02_cover, 1, "PETG / PA-CF / ASA", "as oriented (flange down), housing_fast - 1h13"),
+    "TG-03_sun_15T": (tg03_sun, 1, "PA-CF / PETG", "as oriented (hub down), gear_strong: 0.16 mm, 100 % - 1h12"),
+    "TG-04_planet_15T": (tg04_planet, 3, "PA-CF / PETG", "flat, gear_strong - 1h07 each (max 2 per plate for < 3.5 h)"),
+    "TG-05_carrier_output_shaft": (tg05_carrier_out, 1, "PA-CF / PETG", "as oriented (plate down), gear_strong - 2h49"),
+    "TG-06_carrier_ring_posts": (tg06_carrier_ring, 1, "PA-CF / PETG", "as oriented (ring down), gear_strong - 2h00"),
+    "TG-07_test_pinion_m2_20T_RH": (lambda: tg07_pinion(+1), 1, "PA-CF / PETG", "flat, gear_strong - 1h23"),
     "TG-07L_test_pinion_m2_20T_LH": (lambda: tg07_pinion(-1), 0, "PA-CF / PETG", "only if your bought rack is LH"),
-    "TG-08_rack_m2_300_RH": (lambda: tg08_rack(+1), 1, "PETG / PA-CF", "back face down, along the bed diagonal (needs >= 310 mm)"),
+    "TG-08_rack_m2_300_RH": (lambda: tg08_rack(+1), 1, "PETG / PA-CF", "on its side as oriented, rack_fast - 2h38 (prefer the modular rack)"),
     "TG-08A_rack_half_A_RH": (lambda: tg08_rack(+1, 0, RACK_L / 2), 0, "PETG / PA-CF", "2-piece option for small printers"),
     "TG-08B_rack_half_B_RH": (lambda: tg08_rack(+1, RACK_L / 2, RACK_L), 0, "PETG / PA-CF", "2-piece option for small printers"),
     "TG-08L_rack_m2_300_LH": (lambda: tg08_rack(-1), 0, "PETG / PA-CF", "only if your bought pinion is LH"),

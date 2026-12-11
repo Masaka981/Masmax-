@@ -21,7 +21,8 @@ for d in [0.1 * i for i in range(1, 15)]:
     if vol(A, B.translate((d, 0, 0))) > 0.01: break
     op = d
 say(f"joint can open up to ≈ {op:.1f} mm (set with the gauge; then bolt)")
-say(f"side play at the dovetail: {vol(A, B.translate((0, 0, 0.1))):.3f} mm3 at 0.1 mm side shift (0 = free), {vol(A, B.translate((0, 0, 0.3))):.1f} mm3 at 0.3 mm")
+say(f"height play at the dovetail: {vol(A, B.translate((0, 0.1, 0))):.3f} mm3 at 0.1 mm (0 = free), {vol(A, B.translate((0, 0.3, 0))):.1f} mm3 at 0.3 mm (locked)")
+say(f"slide stop: next piece slid on from the +Z side; 0.1 mm past flush: {vol(A, B.translate((0, 0, -0.1))):.2f} mm3 (> 0 = stopped by the socket end wall); 10 mm before flush (sliding): {vol(A, B.translate((0, 0, 10))):.3f} mm3")
 # tooth continuity: tooth band (y > root - 0.5) of the chain vs a one-piece toothed bar
 band = R.box(-1, R.Y_ROOT - 0.5, -1, (nS + nM + nE) * R.PT + 1, R.Y_TIP + 1, R.W + 1)
 one = R.toothed_bar(nS + nM + nE, 1).intersect(band)
