@@ -20,7 +20,7 @@ Legend for confidence:
 | Factory **interior** photographs | 5 frames (F1–F4; F3 was sent twice) | These are frames from a "KP Joint" YouTube video, not the video files. |
 | Factory **videos** | **None** (screenshots only) | Camera moves cannot be matched to the real footage until the clips are supplied. |
 | Machinery photographs | None as separate files | The machines visible in F1–F4 are catalogued in §3. |
-| Branding | 1 emblem frame (B1) | There is no vector logo and no wordmark file. |
+| Branding | 1 emblem frame (B1) | **Confirmed by the client as the official KP MOTORS logo.** There is no vector file and no wordmark file. |
 | Portraits (Nyerere, President Samia) | None | See §5. |
 
 Overlays to **exclude** from the reconstruction: the "KAYPEE MOTORS" logo burned into the corner,
@@ -84,11 +84,34 @@ placed beside the chassis. The vehicle is therefore treated as **battery-electri
 The assembly sequence includes battery and motor installation, high-voltage (orange) cabling and a
 "HV" safety station. There is no engine bay or exhaust.
 
-### 1.5 Emblem (B1)
+### 1.5 Official logo: the emblem (B1), confirmed by the client
 
-A round chrome bezel with black enamel and a raised, polished, organic head-like form with a large circular eye.
-The form cannot be interpreted with certainty from one frame. **A vector logo is needed** so the emblem
-and the signage are reproduced exactly and not reinterpreted.
+The client confirmed that this emblem **is the KP MOTORS logo**, and it is used everywhere the brand appears.
+
+**Description:** a round, polished **chrome bezel ring**, a recessed **gloss-black enamel** disc,
+and a raised, mirror-polished **chrome relief** of a stylised organic head-like form with a large circular
+"eye" (a black ring with a small chrome highlight). The relief sits slightly left of centre and runs
+past the lower right of the disc. The reference is front-on, so it gives no depth information.
+
+**How it will be built in 3D:**
+1. Trace the outline of the relief from B1 as Bézier curves, at the exact proportions of the photo.
+2. Build the bezel as a lathe profile. Bevel and sculpt the relief smoothly to match the highlights in B1.
+   Depth is an assumption **[A]**: bezel ≈ 3 mm proud, relief ≈ 4 mm high on a 70 mm badge.
+3. Materials: chrome (metallic 1.0, roughness 0.05), black enamel (dielectric clear coat), with a slight wear on the bezel edge as in B1.
+4. Render a front-on test of the 3D badge beside B1 for client sign-off before it is used.
+
+**Where the logo appears** (one linked master asset, scaled to each use):
+
+| Use | Size | Version |
+|---|---|---|
+| Front bumper badge (as in V2/V3) | Ø 70 mm | 3D chrome |
+| Wheel centre caps | Ø 55 mm | 3D chrome |
+| Factory façade sign, beside "KP MOTORS INDUSTRY" | Ø 2.5 m | Brushed steel, backlit at dusk |
+| Reception identity wall | Ø 1.2 m | 3D chrome on a dark panel |
+| Gate monolith, box-body side, workers' uniforms | Various | Flat print or embroidery of the same outline |
+| End card of the film (S14) | Full frame | The 3D badge turning slowly, as in the reference frame |
+
+A vector file (SVG, AI or PDF) from the client would still make the outline exact. If none exists, the trace from B1 is used.
 
 ---
 

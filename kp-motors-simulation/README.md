@@ -15,7 +15,7 @@ built in a Tanzanian factory: CNC manufacturing, robotic welding and skilled Afr
 | `docs/factory_layout.svg` / `.png` | Proposed production layout, material flow and camera path |
 | `references/vehicle/` | V1–V7 vehicle references, renamed |
 | `references/factory_interior/` | F1–F4 factory frames (the duplicate F3 is kept only once) |
-| `references/branding/` | B1 emblem |
+| `references/branding/` | B1 emblem: the **official KP MOTORS logo** (confirmed) |
 | `blender/` | (Phase 3+) master assets and shot scenes, which link the master assets |
 | `scripts/` | (Phase 3+) Python (`bpy`) generators and batch-render scripts |
 | `renders/` | (Phase 7+) previews and final frames. Large files are kept out of git. |
@@ -60,7 +60,7 @@ Every scene is built and tested on its own, then joined in the edit.
 
 1. **Hero vehicle:** the sand box van with the V2–V6 front (recommended), the green pickup (V1), or the white facelift (V7)?
 2. **Building sign text:** "KP MOTORS INDUSTRY", "KAYPEE MOTORS", or both?
-3. **Missing material:** exterior photos or the location, the original video clips, a vector logo, rear and interior photos of the vehicle,
+3. **Missing material:** exterior photos or the location, the original video clips, a vector file of the logo if one exists (otherwise it is traced from B1), rear and interior photos of the vehicle,
    and the two official portraits (≥1500 px). Please also confirm you have the right to use the KP / Kaypee brand and the footage.
 4. **Final render hardware:** is there access to an NVIDIA GPU machine or a render-farm budget?
 5. **Audio and language:** music style, an optional voice-over, and English or Swahili captions (or both)?
