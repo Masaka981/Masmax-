@@ -22,25 +22,22 @@ BOARD_W, BOARD_L = 1220.0, 2440.0
 MATS = {   # key: (label, gap between parts, edge margin, process note)
     "ACP4":   ("Alucobond / ACP 4 mm (0.5 mm Al skins, FR core)", 12.0, 15.0,
                "CNC router: Ø6 single-flute up-cut (or O-flute) carbide, 18000 rpm, 2500-3500 mm/min, one pass 4.2 mm on a spoilboard; holes inside, outlines outside with 4 tabs 6 x 1 mm"),
-    "STEEL6": ("S235 mild steel 6 mm", 10.0, 12.0, "plasma or laser; holes first (inside), outlines last; deburr; holes ≤ Ø8 may be drilled instead"),
-    "STEEL4": ("S235 mild steel 4 mm", 8.0, 10.0, "plasma or laser; then bend on the BEND lines (inside R per part note)"),
-    "STEEL3": ("S235 mild steel 3 mm", 8.0, 10.0, "plasma or laser"),
-    "STEEL2": ("S235 mild steel 2 mm", 6.0, 10.0, "laser preferred (small part); bend on the BEND line"),
 }
 
 def mat_key(material):
     m = material.lower()
-    if "acp" in m: return "ACP4", (2 if "2 x 4" in m else 1)        # doubled ACP = 2 layers of 4 mm per panel
-    for t in ("6", "4", "3", "2"):
-        if f"{t} mm" in m: return f"STEEL{t}", 1
+    if "acp" in m:                                                  # "ACP 2 x 4 mm" / "ACP 3 x 4 mm" = 2 / 3 bonded layers per panel
+        import re; g = re.search(r"(\d) x 4 mm", m); return "ACP4", (int(g.group(1)) if g else 1)
     raise ValueError(material)
 
 # ------------------------------------------------------------------ read the flat parts
-parts = []
+parts, bars = [], []
 for pn in sorted(p for p in REG.modules() if p.startswith("SM-")):
     f = os.path.join(ROOT, "sheet_metal", f"{pn}_flat.dxf")
     if not os.path.exists(f): continue
     PA = REG.part(pn).PART
+    if PA.get("kind") == "bar":                                     # Rev C3: cut from angle / flat bar, not from a sheet
+        bars.append(dict(pn=pn, name=PA["name"], material=PA["material"], size=PA["size"], qty=PA["qty"], note=REG.part(pn).SM.note)); continue
     key, layers = mat_key(PA["material"])
     doc = ezdxf.readfile(f); msp = doc.modelspace()
     ents = [e for e in msp if e.dxf.layer in ("CUT", "BEND")]
@@ -142,5 +139,7 @@ if __name__ == "__main__":
                                 y_max=max(r[5] + r[7] for r in rows), errors=ezdxf_check(fn)))
             print(f"{fn}: {len(rows)} parts, {used:.0f} % of the board, uses up to y = {summary[-1]['y_max']:.0f} mm, audit errors {summary[-1]['errors']}")
     import json
-    json.dump(dict(summary=summary, parts=[{k: v for k, v in p.items() if k in ("pn", "name", "key", "qty", "layers", "w", "h", "size", "material")} for p in parts]),
+    for pn in ("FB-08", "AN-06", "HW-19"):                          # Rev C3 stock parts that replace sheet parts
+        PA = REG.part(pn).PART; bars.append(dict(pn=pn, name=PA["name"], material=PA["material"], size=PA["size"], qty=PA["qty"], note=""))
+    json.dump(dict(summary=summary, bars=bars, parts=[{k: v for k, v in p.items() if k in ("pn", "name", "key", "qty", "layers", "w", "h", "size", "material")} for p in parts]),
               open(os.path.join(HERE, "cut_summary.json"), "w"), indent=1, default=float)

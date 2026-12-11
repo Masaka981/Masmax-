@@ -1,4 +1,5 @@
-"""SM-02 Y drive shelf (upper plate). 6 mm S235, 1 bend: the leg bolts to the gantry side plate SM-01 outer face (2x M10),
+"""SM-02 Y drive shelf (upper plate). Rev C3: NO STEEL SHEET - cut from equal angle 100x100x8 (S235), L = 253, shelf leg
+trimmed to 91, up-leg trimmed to 92; the angle heel replaces the bend. the leg bolts to the gantry side plate SM-01 outer face (2x M10),
 the 4:1 planetary gearbox BP-25 bolts up under the shelf (4x M6 from above on PCD 70, spigot in the Ø52.5 bore);
 the pinion BP-08 sits on the gearbox output shaft above the shelf.
 Local frame: x 0..W = world X - Y_SHELF_X[0] (left side; x = 0 is the leg outer face), y 0..L = world Y - (pinion y - 70),
@@ -16,7 +17,7 @@ holes = [(mx, my, P.GBOX["cen"] + 0.5)] + [(mx + a * _rb, my + b * _rb, 6.6) for
       + [(mx - R + 3, my + s * P.GUARD_TAB_Y, 4.4) for s in (-1, 1)]
 SM = lib.SheetMetal("SM-02", "Y drive shelf", W, L, t=T, flanges=[
         dict(edge="-x", h=LEG_H, a=0, b=L, dir="up", holes=[(my + dy, P.Y_LEG_BOLT_Z - P.Y_SHELF_Z, 11.0, 4.0) for dy in (40.0, 150.0)])],
-     holes=holes, qty=2, note="Leg slots vertical ±2 (pinion height). Set mesh with shim washers between leg and SM-01. Gearbox: 4x M6x16 8.8 from above + Loctite 243; Ø52.5 bore is the spigot fit (ream if needed).")
-PART = dict(pn="SM-02", name="Y drive shelf (gearbox mount)", material="S235 mild steel, 6 mm", size=f"{W:.0f} x {L:.0f}, 1 bend, leg {LEG_H:.0f}", qty=2,
-            source="Fabricate", subassy="SA-2 Y gantry", kind="sheet")
+     holes=holes, qty=2, note="CUT FROM ANGLE 100x100x8: saw L 253, trim legs to 91 (shelf) / 92 (up), mark out from the MARK-OUT table and drill. Bore Ø52.5: hole saw Ø52 + file / boring bar, check the gearbox spigot fits. Leg slots vertical ±2 (pinion height). Set mesh with shim washers between leg and SM-01. Gearbox: 4x M6x16 8.8 from above + Loctite 243; Ø52.5 bore is the spigot fit (ream if needed).")
+PART = dict(pn="SM-02", name="Y drive shelf (gearbox mount)", material="S235 equal angle 100x100x8 (bar stock, no sheet)", size=f"L100x100x8 L={L:.0f}, legs trimmed {W:.0f} / {LEG_H:.0f}", qty=2,
+            source="Fabricate", subassy="SA-2 Y gantry", kind="bar")
 def make(): return SM.solid()

@@ -74,19 +74,42 @@ with PdfPages(os.path.join(HERE, "CNC_cut_sheets_4x8.pdf")) as pdf:
         "2. Cut layer CUT_INNER first (holes, tool inside), then CUT_OUTER (outlines, tool outside). Layers BEND, LABEL and SHEET are NOT cut.",
         "3. ACP / Alucobond: " + MATS["ACP4"][3] + ".",
         "    Spoilboard + vacuum or screws in the waste; keep the protective film on; cut the face that will be visible UP.",
-        "4. Steel: " + MATS["STEEL6"][3] + ". 4 mm parts with BEND lines are bent after cutting (see the SM drawing for direction).",
-        "5. Doubled ACP panels (material '2 x 4 mm ACP'): each panel is 2 identical layers, so the board carries 2 pieces per panel.",
-        "    Stack the 2 layers the SAME face up (do not flip one over), check the holes line up, then bond or bolt them as in the assembly guide.",
-        "6. Gaps between parts: ACP 12 mm, steel 6-10 mm (Ø6 router bit / plasma kerf). Edge margin 10-15 mm.",
-        "7. The steel parts use only a strip of a board, so order a part sheet or use a remnant of the size shown above,",
-        "    or move the DXF parts onto your own remnant: each part is a closed outline, so it can be moved as a block.",
-        "8. Hole sizes are the final size. On plasma, holes < 1.5 x thickness come out poor: drill them (centre-mark only) instead.",
+        "4. Rev C3: NO STEEL SHEET IS NEEDED. Only ACP 4 mm is cut on the CNC. Every steel part is cut from angle or flat bar with a saw and drill (last page).",
+        "5. Multi-layer panels ('2 x 4 mm' / '3 x 4 mm' ACP): each panel is 2 or 3 identical layers, so the board carries 2 or 3 pieces per panel.",
+        "    Stack the layers the SAME face up (do not flip one over), check the holes line up, then bond them as in the assembly guide (step 5.0).",
+        "6. Gaps between parts 12 mm (Ø6 bit), edge margin 15 mm. The one board is 79 % used and has no spare: buy a 2nd board for mistakes and test coupons.",
+        "7. Hole sizes are final. Holes for bolts through ACP are sized for the steel sleeve HW-14 (sleeve OD + 0.2).",
         "UNVERIFIED: the nesting is rectangular (bounding box); the cutter's CAM may nest tighter. Tabs are added in CAM, not in the DXF.",
     ]
     for i, n in enumerate(notes):
-        f.text(0.05, 0.53 - i * 0.034, n, fontsize=8.5, weight="bold" if i == 0 or n.startswith("UNVERIFIED") else "normal",
+        f.text(0.05, 0.50 - i * 0.034, n, fontsize=8.5, weight="bold" if i == 0 or n.startswith("UNVERIFIED") else "normal",
                color="#a00000" if n.startswith("UNVERIFIED") else "black")
     pdf.savefig(f); plt.close(f)
+
+    # ---------------- bar stock list (Rev C3)
+    HOW = {"SM-02": "saw 253; trim legs 91 / 92; drill; bore Ø52.5 (hole saw 52 + file)",
+           "SM-03": "saw triangles from the bar; chamfer heel 12; weld into SM-02",
+           "SM-08": "saw 420; drill 4x M6 + 4x Ø9 (roller units)",
+           "SM-10": "saw 110; drill motor pattern; weld on top of FR-13",
+           "SM-11": "saw 60; trim legs 44 / 40; bore Ø28.5; 6x M5 + 2x Ø9",
+           "SM-13": "saw 80 squares; Ø13 hole; weld M12 nut + leg",
+           "SM-15": "saw 113; bend 90° in a vice 30 from one end; 2x Ø5.5",
+           "SM-17": "saw 360; trim legs 76 / 46; drill",
+           "SM-18": "saw base 76 + 2 legs 36; weld in jig (gap 22.0); drill slots",
+           "SM-23": "saw 230; match-drill with SM-01; weld M8 nut on 2 holes",
+           "FB-08": "saw 90; bore 28.5; tap 6x M5 on PCD 38; 4x Ø6.6",
+           "AN-06": "saw 142; 2x Ø6.6 + 2x Ø9 (slot ±2)",
+           "HW-19": "cut tube 41 + M8 rod 73; nyloc + Ø24 washers"}
+    f = plt.figure(figsize=(11.69, 8.27))
+    f.text(0.04, 0.95, "Steel parts WITHOUT sheet (Rev C3): cut from angle / flat bar with a saw + drill", fontsize=13, weight="bold")
+    f.text(0.04, 0.915, textwrap.fill("Print the part drawing (drawings/, sheet CNC-SM-xx) at 100 % and use the flat view as a drilling template: glue it on, centre-punch, drill. "
+           "Bar sizes are assumed to be in local stock (calc flag): a size up is fine if the fit is re-checked, a size down is not.", 170), fontsize=8, va="top")
+    rows = [[b["pn"], textwrap.shorten(b["name"], 48), textwrap.shorten(b["material"].replace(" (bar stock, no sheet)", ""), 40), b["size"], str(b["qty"]),
+             HOW.get(b["pn"], "")] for b in S["bars"]]
+    ta = f.add_axes([0.03, 0.05, 0.94, 0.83])
+    t = table(ta, rows, ["Part", "Name", "Stock", "Cut", "Qty", "How"], [0.05, 0.22, 0.17, 0.2, 0.035, 0.325], fs=6.5)
+    t.scale(1, 1.6)
+    pdf.savefig(f); f.savefig(os.path.join(HERE, "png", "bar_stock_list.png"), dpi=110); plt.close(f)
 
     # ---------------- per board
     for s in S["summary"]:
@@ -100,7 +123,7 @@ with PdfPages(os.path.join(HERE, "CNC_cut_sheets_4x8.pdf")) as pdf:
         if full:
             ax = f.add_axes([0.03, 0.04, 0.33, 0.85]); draw(ax, fn, key)
             legend(ta := f.add_axes([0.40, 0.04, 0.57, 0.15]), "lower left"); ta.axis("off")
-            f.text(0.40, 0.22, textwrap.fill("Layers = 2: the panel is two identical 4 mm ACP layers stacked SAME face up (do not flip one), so 'Required' counts layers. "
+            f.text(0.40, 0.22, textwrap.fill("Layers 2 or 3: the panel is 2 or 3 identical 4 mm ACP layers bonded SAME face up (do not flip one), so 'Required' counts layers. "
                    "Labels on the LABEL layer are not cut (engrave 0.2 mm only if you want them).", 110), fontsize=8, va="top")
             ta = f.add_axes([0.40, 0.30, 0.57, 0.59])
         else:

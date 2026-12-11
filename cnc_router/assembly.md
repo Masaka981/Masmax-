@@ -2,7 +2,7 @@
 
 > **Rev C is a stage-1 build.** The gantry side boxes, the X carriage and the Z box are made from 4 mm Alucobond-type panel (ACP), bolted together with steel angles. ACP cannot be welded.
 > It works, but it is **not recommended for accurate work**: the walls are 3-5x softer than the Rev B 6 mm steel. Expect **±0.5-1 mm** on parts, light cuts only (calc §8.4), and preload that needs re-checking.
-> The cheapest big improvement is to cut only the four X-carriage plates (SM-05, SM-19, 2x SM-20) from 6 mm steel, using the same DXF (calc §5).
+> The cheapest big improvement, if you can get 6 mm steel plate later, is to cut only the four X-carriage plates (SM-05, SM-19, 2x SM-20) from it, using the same DXF (calc §5).
 
 Read these together with the drawings:
 - **CNC-02-1/-2**: exploded views. Balloon numbers are BOM item numbers.
@@ -92,7 +92,7 @@ Unchanged from Rev A:
 
 ## 4. Roller units (CNC-08), 48 + 4 spare
 
-1. Clevis SM-18 (laser-cut, 2 bends): check the inside gap is 22 mm and the two axle slots line up. Pass a Ø10 rod through both slots.
+1. Clevis SM-18 (Rev C3: **welded from flat bar 30x4**: base L 76 + 2 legs L 36; see 5.0.5): check the inside gap is 22 mm and the two axle slots line up. Pass a Ø10 rod through both slots.
 2. **Stack on the axle**, from the head:
    - clevis leg
    - spacer washer 10x16x1.5
@@ -111,7 +111,12 @@ Unchanged from Rev A:
    1. **Doubled panels** (SM-01, SM-04, SM-05, SM-09, SM-19, SM-20, SM-21, SM-24): rout each part twice from 4 mm ACP, stacking both sheets in one program so the holes line up. Scuff and prime both inner faces. Bond the pair with structural PU / MS-polymer adhesive (CS-03), beads at 30 mm pitch. Clamp flat on the spoilboard or a flat table for 24 h, then re-drill every hole through both sheets.
    2. **Single panels** (SM-12, SM-14): rout from one 4 mm sheet.
    3. Cut and deburr the sleeves HW-14 (doubled panel: 7.9 mm long; single: 3.9 mm) and fit one in every hole.
-   4. **Steel-to-steel welds, done now and away from the ACP:** SM-07 X motor bracket onto the right backing plate SM-23 (pilot concentric to the Ø30 hole: use a Ø16 mandrel), FB-03 spine onto FR-13, SM-10 onto FR-13, SM-03 gussets onto SM-02. Paint the steel parts.
+   4. **Triple panels** (Rev C3: SM-06 X nut plate, SM-07 X motor plate): rout 3 layers stacked, bond them as in 0.1 (same face up), re-drill, sleeve every hole (L 11.9).
+   5. **Bar-stock steel parts (Rev C3: no steel sheet is needed).** Saw and drill them from angle / flat bar, using the 1:1 drawings as drilling templates (print at 100 %, glue on, centre-punch). The parts are listed in `cnc_cut_files/CNC_cut_sheets_4x8.pdf`.
+      - SM-02 Y shelf: angle 100x100x8, L 253, legs trimmed to 91 / 92. Bore Ø52.5 with a Ø52 hole saw, then file or bore it until the gearbox spigot fits.
+      - SM-18 clevis x 48 (+4 spare): flat bar 30x4. Weld the base and 2 legs in a jig: a 22.0 mm steel block between the legs and both outer faces flush. Weld on the outside only. Drill the slots (2x Ø10.5 at 3.5 mm pitch, file straight) after welding, both legs at once.
+      - Others: SM-03 (40x6), SM-08 (80x6), SM-10 (100x8), SM-11 (angle 60x60x6), SM-13 (80x6), SM-15 (40x3, bent in a vice), SM-17 (angle 80x80x6), SM-23 (50x6, 4 bars), FB-08 (60x8), AN-06 (angle 30x30x3).
+   6. **Steel-to-steel welds, done now and away from the ACP:** M8 nuts onto the 2 middle holes of the SM-23 bars (outer face), FB-03 spine onto FR-13, SM-10 onto FR-13, SM-03 gussets into the SM-02 angle, the 48 clevises SM-18. Paint the steel parts (not the clevis slots).
 1. **Side boxes**, one per side (no welding). On a flat table:
    1. Bolt the corner angle AN-01 to the inner face of SM-01 (4x M6, under the top-plate line) and the second AN-01 to the steel inner plate SM-08.
    2. Bolt the anti-lift angle SM-17 with its up-flange on the inner face of SM-01 (the 4 M10 bolts of the Y drive leg go through it later).
@@ -119,7 +124,7 @@ Unchanged from Rev A:
    4. Bolt the edge angles AN-04 inside the sloped edges of SM-01 (3x M5). Fit the end plates SM-12 and the web SM-14 with the small clip angles HW-15.
 2. **Beam (bolted, no welding).** Put the two side boxes on the Y rail tubes, held on temporary blocks at the correct height. Fit the two beam tubes FR-10 (RHS 100x50x3, 1826 mm, lying flat) between the side plates, at z 950 and 1150 (pitch 200).
    - Clamp a straight-edge along the X running faces (top of the upper tube, front faces). Check that the beam is square to the side boxes (≤ 0.3 mm over 300 mm).
-   - Clamp the clips AN-05 to the tube front and rear faces at each end (4 per side), and the backing plate SM-23 on the outside of SM-01. **Match-drill** clip + SM-01 + SM-23 (Ø9 in steel, Ø12.5 in SM-01 for the sleeve) and through the tube (Ø9 through both clips and both walls).
+   - Clamp the clips AN-05 to the tube front and rear faces at each end (4 per side), and the two backing bars SM-23 (flat bar 50x6, one opposite each tube) on the outside of SM-01. **Match-drill** clip + SM-01 + SM-23 (Ø9 in steel, Ø12.5 in SM-01 for the sleeve) and through the tube (Ø9 through both clips and both walls).
    - Fit the sleeves and bolts: M8x120 through the tube (22 Nm), M8x30 through SM-01 + SM-23 (18 Nm).
    - Grind the X running faces as in 2.1: the top of the upper tube, the bottom of the lower tube, and the front and rear faces of both tubes.
 3. **Y roller units, 10 per side.** Mount them through the slotted holes in SM-04 (4 top units) and SM-01 (2 outer), each with a steel backing pad FB-07 on the far face of the panel, and through SM-08 (2 inner) and the angle SM-17 (2 anti-lift, under the outboard overhang of the rail tube). Both of those are steel and take no pad.
@@ -137,7 +142,7 @@ Unchanged from Rev A:
    7. **Backlash:** the gearbox has ≤ 8 arcmin (about 0.05 mm at the pinion). The split pinion does not remove it. Measure lost motion on reversal with a dial gauge on the gantry; if it is above 0.05 mm, enter it as backlash compensation in the controller (or buy a ≤ 5 arcmin gearbox).
 5. **X screw and motor.**
    1. Bolt the risers FB-06 to the lower beam tube. Fit BF12 at the left end and BK12 at the right end.
-   2. The X motor sits on the U-bracket SM-07, which is **welded to the right backing plate SM-23** (step 5.0.4); SM-23 is bolted through the ACP side plate into the beam clips. The motor is carried by the structure and does not hang on the screw.
+   2. The X motor sits on the ACP plate SM-07 (3 x 4 mm). The plate stands on 4 standoffs HW-19: M8 rod with a tube spacer 12x1.5, 41 mm long, screwed into the nuts welded on the right SM-23 bars (step 5.0.6). SM-23 is bolted through the ACP side plate into the beam clips. The motor is carried by the structure and does not hang on the screw. Fit the motor to the plate first (4x M5x30, sleeved). Then fit the plate on the standoffs, centre the motor pilot on the screw axis and tighten the nylocs.
    3. Fit the coupler BP-15 (14-10 mm) and the ball screw BP-10.
 6. **Gantry square:** with the motors unpowered, push the gantry against both front Y bumpers.
    - Check the square with a 1000 x 1000 diagonal test. If needed, move one side by one rack tooth.
@@ -153,7 +158,7 @@ Unchanged from Rev A:
 3. Mount the 16 carriage roller units on SM-05 (front), SM-19 (rear) and the two SM-20 plates (top/bottom), 4 per plate, each with a pad FB-07 on the outside of the panel.
 4. Bolt the four corner angles AN-02 to the top and bottom plates SM-20. Close the box around the beam: put the top and bottom plates on the beam, bolt SM-05 and SM-19 to the angles (3x M6 per edge), and fit the nut plate SM-06. Check that SM-20 measures **176.0 +0/-0.3 mm** between the front and rear plates: this length sets the front-rear preload gap.
 5. **Preload:** first the top/bottom pairs, then front/rear, as in 5.3. There must be no play at the tool when you rock the carriage by hand, and the carriage must roll the full travel with constant force.
-6. Fit the ball nut on SM-06. **Align the screw:** with the BK/BF bolts loose, run the carriage by hand to each end and tighten the support there. Shim SM-06 so the nut runs without radial force. Check that the run-out at mid-travel is ≤ 0.05 mm.
+6. Rev C3 nut mount: ball nut on the adapter FB-08 (flat bar 60x8, 6x M5x16 tapped) → FB-08 to the ACP nut plate SM-06 (4x M6x30, sleeved) → angles AN-06 on SM-06 (2x M6 each) and to SM-05 / SM-19 (2x M8 each, sleeved, slotted ±2). **Align the screw:** with the BK/BF bolts loose, run the carriage by hand to each end and tighten the support there. Shim SM-06 so the nut runs without radial force. Check that the run-out at mid-travel is ≤ 0.05 mm.
 7. Fit the X limit targets SM-15 and the X sensors (2 mm gap), and the drag-chain adapter PP-06.
 
 ## 7. Z axis SA-4 (CNC-05)

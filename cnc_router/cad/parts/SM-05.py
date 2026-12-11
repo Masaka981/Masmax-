@@ -12,7 +12,7 @@ for zc in (P.BEAM_LO_Z0 + P.RT["h"] / 2, P.BEAM_HI_Z0 + P.RT["h"] / 2):
     for s in (-1, 1): holes += lib.ru_holes(cx + s * P.XC_RU_DX, zc - Z0, "x", d=12.5)
 SPINE_Z = (1040.0, 1110.0, 1290.0, 1350.0)
 holes += [(cx, z - Z0, 14.5) for z in SPINE_Z]                                            # Z spine bolts (2 inside the box, 2 above it)
-holes += [(cx + P.X_NUT_DX + 20.0, z, 12.5) for z in (1039.5 - Z0, 1110.5 - Z0)]            # nut plate SM-06 front flange
+holes += [(cx + P.X_NUT_FLANGE_DX, z, 12.5) for z in (1039.5 - Z0, 1110.5 - Z0)]            # nut plate SM-06 front flange
 holes += [(x, z, 10.5) for x in (30.0, cx, W - 30.0) for z in (P.XC_BOT_Z[1] + 15.0 - Z0, P.XC_TOP_Z[0] - 15.0 - Z0)]   # AN-02 corner angles (M6)
 holes += [(cx + P.ZLIM_SENSOR_DX, P.ZLIM_SENSOR_Z - Z0, 12.5)]                              # Z home sensor (M12)
 SM = lib.SheetMetal("SM-05", "X carriage front plate", W, L, t=P.XC_T, holes=holes, qty=1,

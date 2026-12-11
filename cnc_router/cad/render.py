@@ -178,7 +178,7 @@ def main():
     p, _ = render(insts, "01_assembled_front_right.png", view=(1.0, -1.35, 0.75), size=S, zoom=1.0, floor=False, bg=STUDIO)
     add("Complete machine", "Rev C (stage 1, Alucobond). Tool at bed centre. 1450 x 2700 bed, 40x40 frame with 100x50 RHS Y rails, bolted ACP gantry boxes (no welding) on 6200-2RS roller units, dual rack-and-pinion Y.", p)
     p, _ = render(insts, "02_assembled_rear_left.png", view=(-1.0, 1.2, 0.8), size=S, zoom=1.0, floor=False, bg=STUDIO)
-    add("Complete machine - rear left", "X motor in a U-bracket welded to the steel backing plate SM-23 (bolted through the ACP side plate); Y drives (motor + 4:1 planetary gearbox) hang under each side box; drag-chain trays.", p)
+    add("Complete machine - rear left", "X motor on a 3 x ACP plate with 4 standoffs into the steel backing bars SM-23 (bolted through the ACP side plate); Y drives (motor + 4:1 planetary gearbox) hang under each side box; drag-chain trays.", p)
     p, _ = render(insts, "03_assembled_front_low.png", view=(0.35, -1.0, 0.28), size=S, zoom=1.0, floor=False, bg=STUDIO)
     add("Complete machine - front, low angle", "Twin 100x50 RHS beam, roller-box X carriage, RHS Z column with roller box, 65 mm spindle, dust shoe.", p)
     # 4 full exploded
@@ -194,7 +194,7 @@ def main():
     # 5-9 sub-assemblies exploded with part labels
     for sa, fn, vw, ex, zm, txt in (
             (A.SA_FRAME, "05_frame_exploded.png", (1.0, -1.3, 0.8), 0.6, 1.3, "Welded frame: 40x40 side tubes with 100x50x3 RHS Y rail tubes on top, 9 cross members, 5 stringers, 19 legs, stretchers, diagonals, rack hangers + racks."),
-            (A.SA_GANTRY, "06_gantry_exploded.png", (1.0, -1.2, 0.75), 1.0, 1.3, "Doubled-ACP side and top plates, steel inner plate and anti-lift angle, bolted with steel angles; twin RHS beam bolted through clips AN-05 + backing plates SM-23; X ball screw; Y drives (4:1)."),
+            (A.SA_GANTRY, "06_gantry_exploded.png", (1.0, -1.2, 0.75), 1.0, 1.3, "Doubled-ACP side and top plates, steel inner plate and anti-lift angle, bolted with steel angles; twin RHS beam bolted through clips AN-05 + backing bars SM-23; X ball screw; Y drives (4:1)."),
             (A.SA_XCAR, "07_xcarriage_exploded.png", (1.0, -1.4, 0.6), 1.0, 1.35, "Bolted box of four doubled-ACP (2x4 mm) plates joined by steel angles AN-02, 16 roller units with steel backing pads, ball-nut plate, X limit sensors."),
             (A.SA_Z, "08_z_exploded.png", (-1.0, -1.3, 0.6), 1.0, 1.35, "Fixed RHS Z column on a 65x20 spine; moving doubled-ACP box (steel corner angles) on 12 roller units; SFU1605 + BK12/BF12, NEMA 23, spindle clamp, dust shoe."),
             (A.SA_BED, "09_bed_exploded.png", (1.0, -1.3, 1.0), 1.0, 1.35, "Vacuum plenum (MDF), spoilboard / bleeder (MDF), aluminium edge angles.")):
@@ -221,7 +221,7 @@ def main():
     for i in one:                       # explode along the axle so the stack order is visible
         i.ex = np.zeros(3) if i.pn == "SM-18" else np.array([0.0, (110.0 if i.pn == "HW-12" else (-45.0 if i.t[1] < 0 else 45.0)), -35.0])
     p, lab = render(one, "23_roller_unit_exploded.png", view=(1.0, -0.7, -0.45), size=S, explode=1.0, zoom=0.9, floor=False, bg=STUDIO, labels=pn_labels(one, 1.0))
-    add("Roller unit (48 used on X, Y and Z)", "SM-18 4 mm clevis + 2x 6200-2RS (10x30x9) on an M10 button-head axle in slots: push onto the tube, tighten = preload. Base: 2x M8 to the carrier plate.", p, [(t, x, y, False) for t, x, y in lab])
+    add("Roller unit (48 used on X, Y and Z)", "SM-18 clevis (welded flat bar 30x4) + 2x 6200-2RS (10x30x9) on an M10 button-head axle in slots: push onto the tube, tighten = preload. Base: 2x M8 to the carrier plate.", p, [(t, x, y, False) for t, x, y in lab])
     zz = [i for i in insts if i.sa in (A.SA_Z, A.SA_XCAR)]
     p, _ = render(zz, "22_z_spindle_closeup.png", view=(0.9, -1.2, 0.45), size=S, zoom=1.0, floor=False, bg=STUDIO)
     add("Close-up - X carriage, Z axis and spindle", "Z roller box on the fixed RHS column, SFU1605 + NEMA 23 on the column top, 65 mm spindle in cast clamp, printed dust shoe.", p)

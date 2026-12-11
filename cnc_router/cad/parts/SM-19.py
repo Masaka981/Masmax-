@@ -9,7 +9,7 @@ cx = W / 2
 holes = []
 for zc in (P.BEAM_LO_Z0 + P.RT["h"] / 2, P.BEAM_HI_Z0 + P.RT["h"] / 2):
     for s in (-1, 1): holes += lib.ru_holes(cx + s * P.XC_RU_DX, zc - Z0, "x", d=12.5)
-holes += [(cx + P.X_NUT_DX + 20.0, z, 12.5) for z in (1039.5 - Z0, 1110.5 - Z0)]
+holes += [(cx + P.X_NUT_FLANGE_DX, z, 12.5) for z in (1039.5 - Z0, 1110.5 - Z0)]
 holes += [(x, z, 10.5) for x in (30.0, cx, W - 30.0) for z in (P.XC_BOT_Z[1] + 15.0 - Z0, P.XC_TOP_Z[0] - 15.0 - Z0)]   # AN-02
 SM = lib.SheetMetal("SM-19", "X carriage rear plate", W, L, t=P.XC_T, holes=holes, qty=1, note="DOUBLED ACP, sleeved. Bolted box: 6x M6 to AN-02, 2x M8 to SM-06.")
 PART = dict(pn="SM-19", name="X carriage rear plate, doubled ACP", material="ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)", size=f"{W:.0f} x {L:.0f} x 8, flat", qty=1,

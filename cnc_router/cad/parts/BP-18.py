@@ -13,4 +13,4 @@ PART = dict(pn="BP-18", name="Levelling foot M12, swivel, D60", material="Steel/
 if PART["kind"] == "rhs": PART["kind"] = "tube"
 
 def make():
-    return lib.cyl_z(30, -P.FOOT_Z+3, -P.FOOT_Z+15).union(lib.cyl_z(6, -P.FOOT_Z+15, 0))
+    return lib.cyl_z(30, -(P.FOOT_Z-P.FOOT_T), -(P.FOOT_Z-P.FOOT_T)+12).union(lib.cyl_z(6, -(P.FOOT_Z-P.FOOT_T)+12, 0))

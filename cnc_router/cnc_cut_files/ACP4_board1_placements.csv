@@ -23,11 +23,17 @@ n,part,name,rotation_deg,x_mm,y_mm,w_mm,h_mm
 22,SM-24,"Z box rear plate, doubled ACP",0,15.0,1971.0,72.0,280.0
 23,SM-24,"Z box rear plate, doubled ACP",90,15.0,2263.0,280.0,72.0
 24,SM-24,"Z box rear plate, doubled ACP",0,99.0,1971.0,72.0,280.0
-25,SM-20,"X carriage top / bottom plate, doubled ACP",0,599.0,1829.0,220.0,176.0
-26,SM-20,"X carriage top / bottom plate, doubled ACP",90,183.0,2017.0,176.0,220.0
-27,SM-20,"X carriage top / bottom plate, doubled ACP",0,307.0,2249.0,220.0,176.0
-28,SM-20,"X carriage top / bottom plate, doubled ACP",90,371.0,2017.0,176.0,220.0
-29,SM-12,"Gantry side-box end plate, ACP",90,539.0,2249.0,32.0,176.0
-30,SM-12,"Gantry side-box end plate, ACP",0,183.0,1971.0,176.0,32.0
-31,SM-12,"Gantry side-box end plate, ACP",90,1167.0,15.0,32.0,176.0
-32,SM-12,"Gantry side-box end plate, ACP",90,1167.0,203.0,32.0,176.0
+25,SM-07,"X motor plate, 3 x ACP (on 4 standoffs)",90,599.0,1829.0,250.0,120.0
+26,SM-07,"X motor plate, 3 x ACP (on 4 standoffs)",90,307.0,1897.0,250.0,120.0
+27,SM-07,"X motor plate, 3 x ACP (on 4 standoffs)",90,861.0,1855.0,250.0,120.0
+28,SM-20,"X carriage top / bottom plate, doubled ACP",90,183.0,2029.0,176.0,220.0
+29,SM-20,"X carriage top / bottom plate, doubled ACP",0,569.0,1961.0,220.0,176.0
+30,SM-20,"X carriage top / bottom plate, doubled ACP",90,371.0,2029.0,176.0,220.0
+31,SM-20,"X carriage top / bottom plate, doubled ACP",90,559.0,2149.0,176.0,220.0
+32,SM-06,"X ball-nut plate, 3 x ACP",0,307.0,2261.0,176.0,142.0
+33,SM-06,"X ball-nut plate, 3 x ACP",90,747.0,2149.0,142.0,176.0
+34,SM-06,"X ball-nut plate, 3 x ACP",0,801.0,1987.0,176.0,142.0
+35,SM-12,"Gantry side-box end plate, ACP",90,1167.0,15.0,32.0,176.0
+36,SM-12,"Gantry side-box end plate, ACP",90,1167.0,203.0,32.0,176.0
+37,SM-12,"Gantry side-box end plate, ACP",90,1167.0,391.0,32.0,176.0
+38,SM-12,"Gantry side-box end plate, ACP",90,1167.0,579.0,32.0,176.0

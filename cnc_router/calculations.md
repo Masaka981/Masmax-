@@ -9,16 +9,17 @@ Units: mm, N, Nm, kg, MPa unless stated. Steel E = 200 GPa, G = 80 GPa, S235 yie
 ## 0. Rev C layout and fixed inputs
 | Item | Value |
 |---|---|
-| Linear guides, all three axes | RHS 100x50x3 ("4 x 2 in") S235 tube as the track; 48 roller units, each = 4 mm sheet clevis SM-18 + 2x 6200-2RS (d10 D30 B9) on an M10 axle |
+| Linear guides, all three axes | RHS 100x50x3 ("4 x 2 in") S235 tube as the track; 48 roller units, each = clevis SM-18 (Rev C3: welded U from flat bar 30x4) + 2x 6200-2RS (d10 D30 B9) on an M10 axle |
 | Y axis (gantry) | travel 2700; 2 rail tubes FR-14 on the side tubes; 10 roller units per side box (4 top, 2 inner, 2 outer, 2 anti-lift); dual helical rack m2, pinion PD 42.57, 4:1 planetary gearbox (PLE80 class) per motor |
-| X axis (carriage on beam) | travel 1450; beam = 2 x RHS 100x50x3 lying flat at z 950 and 1150; 16 roller units in a 6 mm plate box; SFU1610, unsupported length 1778 |
-| Z axis | travel 150; fixed RHS 100x50x3 column FR-13 bolted to the carriage through spine FB-03; 12 roller units in a 6 mm box; SFU1605, NEMA 23 |
+| X axis (carriage on beam) | travel 1450; beam = 2 x RHS 100x50x3 lying flat at z 950 and 1150; 16 roller units in a doubled-ACP box; SFU1610, unsupported length 1778 |
+| Z axis | travel 150; fixed RHS 100x50x3 column FR-13 bolted to the carriage through spine FB-03; 12 roller units in a doubled-ACP box; SFU1605, NEMA 23 |
 | Motors X, Y1, Y2 | customer motor 86HS78-4204A14-B35-09: 86 mm frame, body 78, 4.2 A, Ø14 keyed shaft L35, holding torque 4.5 Nm ⚠ ASSUMED (not on the label) |
-| Gantry side boxes (Rev C) | doubled ACP (2 x 4 mm bonded) side plate SM-01 and top plate SM-04; single ACP 4 mm web SM-14 and end plates SM-12; steel 6 mm inner plate SM-08 and anti-lift angle SM-17; steel corner angles AN-01, edge angles AN-04; beam bolted through clips AN-05 + steel backing plates SM-23. No welding on any ACP joint |
+| Gantry side boxes (Rev C) | doubled ACP (2 x 4 mm bonded) side plate SM-01 and top plate SM-04; single ACP 4 mm web SM-14 and end plates SM-12; steel inner plate SM-08 (flat bar 80x6) and anti-lift angle SM-17 (angle 80x80x6); steel corner angles AN-01, edge angles AN-04; beam bolted through clips AN-05 + 2 steel backing bars SM-23 (flat bar 50x6) per side. No welding on any ACP joint |
+| Rev C3: no steel SHEET | only ACP 4 mm sheet is available locally. Plates that can be ACP are now 3 x ACP 4 bonded: X motor plate SM-07 (on 4 standoffs HW-19) and X nut plate SM-06 (with nut adapter FB-08 and angles AN-06). Every other ex-sheet steel part is cut from bar stock (angle / flat bar) with a saw and a drill: SM-02 angle 100x100x8, SM-03 flat bar 40x6, SM-08 flat bar 80x6, SM-10 flat bar 100x8, SM-11 angle 60x60x6, SM-13 flat bar 80x6, SM-15 flat bar 40x3, SM-17 angle 80x80x6, SM-18 welded flat bar 30x4, SM-23 flat bar 50x6 |
 | X carriage and Z box (Rev C) | doubled ACP walls SM-05/19/20 and SM-09/21/24, steel corner angles AN-02 / AN-03; steel backing pad FB-07 (40x6x90) behind every roller unit on an ACP wall; steel sleeve HW-14 in every ACP hole |
 | ACP panel | 4 mm = 2 x 0.5 mm Al skins (E 70 GPa) on 3 mm core; 7.6 kg/m² per sheet (FR core) ⚠ ASSUMED - use the supplier's datasheet |
 | Cutting force (peak, full slot) | 240 N in any one direction; member check load 250 N; member deflection limit 1.0 mm |
-| Overall footprint (computed) | 2013 x 3366 mm (X x Y). The 1600 x 2850 target cannot be met with travel = bed, as already accepted in Rev A |
+| Overall footprint (computed) | 2015 x 3366 mm (X x Y). The 1600 x 2850 target cannot be met with travel = bed, as already accepted in Rev A |
 
 ## 1. Masses and centres of gravity (from the CAD solids)
 Bought parts use catalogue masses. Printed parts use PETG at 45 % fill. A cable/drag-chain allowance of 1 kg (X) and 3 kg (Y) is added. Tool at bed centre, Z at its lowest. CG offsets: y is measured from the side-box (foot) centre for the gantry and from the beam centre line for the carriage; z is measured from the floor.
@@ -26,11 +27,11 @@ Bought parts use catalogue masses. Printed parts use PETG at 45 % fill. A cable/
 | Moving group | Mass kg | CG y offset | CG z | Largest contributors (kg) |
 |---|---|---|---|---|
 | Z box (moves in Z) | 12.7 | +12 from Z screw | 1053 | BP-16 2.2, SM-18 1.5, FB-07 1.4, AN-03 1.2, SM-21 1.2, FB-05 0.9 |
-| X carriage incl. Z column + Z box | 39.0 | -130 from beam centre | 1118 | FB-03 5.5, FB-07 4.1, SM-18 3.6, FR-13 3.6, BP-16 2.2, BP-24 1.8 |
-| Gantry without carriage | 83.7 | +0 from foot centre | 930 | FR-10 24.1, BP-06 8.4, SM-23 6.0, SM-01 5.4, BP-25 5.2, SM-02 3.9, SM-17 3.9, SM-08 3.2 |
-| Y gantry total (incl. X, Z, cables) | 125.7 | -38 from foot centre | 993 | - |
+| X carriage incl. Z column + Z box | 41.1 | -124 from beam centre | 1118 | FB-03 5.5, FB-07 4.1, SM-18 3.6, FR-13 3.6, SM-06 2.2, BP-16 2.2 |
+| Gantry without carriage | 82.5 | +0 from foot centre | 924 | FR-10 24.1, BP-06 8.4, SM-01 5.4, SM-02 5.2, BP-25 5.2, SM-17 3.9, SM-08 3.1, BP-10 2.6 |
+| Y gantry total (incl. X, Z, cables) | 126.7 | -38 from foot centre | 991 | - |
 
-Whole machine as modelled, plus about 15 kg for the electrical cabinet: **516 kg**. That is about 267 N per levelling foot (19 feet).
+Whole machine as modelled, plus about 15 kg for the electrical cabinet: **520 kg**. That is about 268 N per levelling foot (19 feet).
 
 48 roller units weigh 11.3 kg in total (235 g each). The twin RHS beam is 24.8 kg (6.78 kg/m per tube).
 
@@ -55,26 +56,26 @@ Load cases: 240 N cutting force in ±X, ±Y or ±Z at the tool tip (tool tip at 
 ### 3.1 Y side box (left side, tool at x = 0, the most heavily loaded side)
 | Quantity | Formula | Value |
 |---|---|---|
-| Weight on the near side | g·(m_gantry/2 + m_X·f), f = 1 - (x_t - x_rail)/span | 785 N (f = 0.94) |
+| Weight on the near side | g·(m_gantry/2 + m_X·f), f = 1 - (x_t - x_rail)/span | 798 N (f = 0.94) |
 | Gantry CG behind the foot centre | CAD | -38 mm (station pitch 240) |
 | Tool ahead of the foot centre | geometry | -309.5 mm |
-| Tool tip and gantry CG above the pinion pitch line | geometry / CAD | 131 / 271 mm |
+| Tool tip and gantry CG above the pinion pitch line | geometry / CAD | 131 / 269 mm |
 | Y force on the near pinion (yaw taken by the drives) | F(½ + e/s) | 225 N |
-| Top roller unit, max | statics, worst of all cases | 490 N |
-| Top roller unit, min (must stay > 0) | same | 15 N → no lift-off; anti-lift rollers only see crash loads |
-| Side roller unit (inner/outer), max | P0 + Fx/4 + Fx·|y_t|/(2·st) | 363 N |
+| Top roller unit, max | statics, worst of all cases | 495 N |
+| Top roller unit, min (must stay > 0) | same | 17 N → no lift-off; anti-lift rollers only see crash loads |
+| Side roller unit (inner/outer), max | P0 + Fx/4 + Fx·|y_t|/(2·st) | 364 N |
 
 The tool tip is only about 23 mm above the rail-tube top, and about 140 mm above the pinion. Because of this, cutting forces hardly tip the side box. Gravity keeps every top roller loaded, so the anti-lift rollers (SM-17 strip) are set with 0.02-0.05 mm clearance and act only as a crash stop.
 
 ### 3.2 X carriage on the twin beam
 | Quantity | Formula | Value |
 |---|---|---|
-| Carriage weight | m_X·g | 382 N |
-| CG ahead of the beam centre line | CAD | -130 mm |
+| Carriage weight | m_X·g | 403 N |
+| CG ahead of the beam centre line | CAD | -124 mm |
 | Tool tip below the beam centroid / ahead of the beam centre | geometry | 222 / 309.5 mm |
-| Top unit (4 carry the weight) | W/4 + F/4 + F·dz/(2·130) + accel moment | 369 N |
+| Top unit (4 carry the weight) | W/4 + F/4 + F·dz/(2·130) + accel moment | 374 N |
 | Bottom unit | P0 + F/4 + F·dz/(2·130) | 385 N |
-| Front/rear unit, worst of the Y, Z and X force cases | P0 + max[F/4 + (W·e + F·dz)/(200·2); (W·e + F·e_y)/(200·2); W·e/(200·2) + F·e_y/(130·2)] | 530 N |
+| Front/rear unit, worst of the Y, Z and X force cases | P0 + max[F/4 + (W·e + F·dz)/(200·2); (W·e + F·e_y)/(200·2); W·e/(200·2) + F·e_y/(130·2)] | 531 N |
 
 ### 3.3 Z box on the column
 | Quantity | Formula | Value |
@@ -89,11 +90,11 @@ Mean load for life: 70 % of the time at the base load (gravity or preload), 30 %
 
 | Unit | Max unit load N | Max bearing load N | Static SF C0/P | L10 life km | L10 h at 3 m/min | Contact p0 on tube MPa | p0 ≤ 392 |
 |---|---|---|---|---|---|---|---|
-| Y top | 490 | 294 | 8.0 | 1,402,259 | > 100 000 | 296 | PASS |
-| Y side | 363 | 218 | 10.8 | 3,664,406 | > 100 000 | 255 | PASS |
-| X top | 369 | 221 | 10.7 | 3,633,224 | > 100 000 | 257 | PASS |
+| Y top | 495 | 297 | 8.0 | 1,358,269 | > 100 000 | 298 | PASS |
+| Y side | 364 | 219 | 10.8 | 3,622,074 | > 100 000 | 256 | PASS |
+| X top | 374 | 225 | 10.5 | 3,455,903 | > 100 000 | 259 | PASS |
 | X bottom | 385 | 231 | 10.2 | 3,104,072 | > 100 000 | 263 | PASS |
-| X front/rear | 530 | 318 | 7.4 | 1,239,054 | > 100 000 | 308 | PASS |
+| X front/rear | 531 | 319 | 7.4 | 1,231,743 | > 100 000 | 309 | PASS |
 | Z front/back | 401 | 241 | 9.8 | 2,762,669 | > 100 000 | 268 | PASS |
 | Z side | 562 | 338 | 7.0 | 1,041,414 | > 100 000 | 318 | PASS |
 
@@ -112,7 +113,7 @@ Mean load for life: 70 % of the time at the base load (gravity or preload), 30 %
 | Part | Member | Span | Load case | δ_SS mm | δ_FF mm | vs 1 mm |
 |---|---|---|---|---|---|---|
 | FR-14+FR-01 | Y rail tube on side tube, between leg stations | 821 | 250 N at mid-span | 0.032 | 0.008 | PASS |
-| FR-14+FR-01 | same, gantry side weight + 125 N | 821 | 910 N at mid-span | 0.117 | 0.029 | PASS |
+| FR-14+FR-01 | same, gantry side weight + 125 N | 821 | 923 N at mid-span | 0.119 | 0.030 | PASS |
 | FR-14+FR-01 | same, lateral (X) 250 N, rail tube strong axis | 821 | 250 N at mid-span | 0.012 | 0.003 | PASS |
 | FR-02 | Cross member with centre leg | 825 | 250 N mid-span | 0.199 | 0.050 | PASS |
 | FR-03 | Bed stringer | 411 | 250 N between cross members | 0.025 | 0.006 | PASS |
@@ -120,7 +121,7 @@ Mean load for life: 70 % of the time at the base load (gravity or preload), 30 %
 | FR-10 x2 | Gantry twin beam, horizontal (Y) | 1826 | 250 N at centre | 0.071 | 0.018 | PASS |
 | FR-13 | Z column below the lowest spine bolt | 52 | 250 N cantilever | 0.000 | 0.000 | PASS |
 
-The beam tubes cannot be joined along their length, because the X screw runs between them. In vertical bending the two tubes therefore act separately: I = 2 x 374,392 mm⁴. In horizontal bending each tube works about its strong axis: I = 2 x 1,121,192 mm⁴. The carriage weight (382 N) sags the beam 0.32 mm at mid-span with pinned ends, less with the welded ends. This sag is repeatable, so surfacing the spoilboard with the machine removes it from the work.
+The beam tubes cannot be joined along their length, because the X screw runs between them. In vertical bending the two tubes therefore act separately: I = 2 x 374,392 mm⁴. In horizontal bending each tube works about its strong axis: I = 2 x 1,121,192 mm⁴. The carriage weight (403 N) sags the beam 0.34 mm at mid-span with pinned ends, less with the welded ends. This sag is repeatable, so surfacing the spoilboard with the machine removes it from the work.
 
 Base frame (FR-01..FR-09, legs, bracing) is unchanged from Rev A, apart from two things: the side tube moved 30 mm inboard, and the rail tube FR-14 now lies on top of it. The rail tube adds stiffness, so the Rev A frame FE results stay on the safe side (`calc/archive/calculations_revA.md`, section 4.1: worst 0.13 mm).
 
@@ -132,7 +133,7 @@ Each roller unit now bolts through an ACP wall, and the wall bends like a spring
 |---|---|---|---|---|---|
 | Y top (SM-04) | strip 176 between AN-01, 2 loads | 0.8 | 11.5 | 0.7 | 94 % |
 | Y outer (SM-01) | strip from SM-17 flange top to AN-01 | 23.8 | 11.5 | 7.7 | 33 % |
-| Y inner (SM-08 steel) | 6 mm steel | 276.0 | 11.5 | 11.0 | 4 % |
+| Y inner (SM-08 steel) | 6 mm steel | 360.3 | 11.5 | 11.1 | 3 % |
 | X front/rear (SM-05/19) | strip between AN-02, 2 loads | 0.6 | 11.5 | 0.6 | 95 % |
 | X top/bottom (SM-20) | strip between AN-02, 2 loads | 2.8 | 11.5 | 2.2 | 81 % |
 | Z front (SM-09 + FB-05) | strip between AN-03 + packer | 22.0 | 11.5 | 7.5 | 34 % |
@@ -214,9 +215,9 @@ Design rule: usable torque = 50 % of pull-out torque.
 |---|---|---|
 | Travel per motor rev | π·d_p / i | 33.432 mm |
 | Steps/mm (1.8°, 8 microsteps) | 1600 / travel per rev | 47.858 (0.9° motor: 95.716) |
-| Gantry moving mass | section 1 | 125.7 kg |
+| Gantry moving mass | section 1 | 126.7 kg |
 | Rolling friction + seal drag | μ·m·g + n·0.7 N + preload | 33 N |
-| Demand per side, cutting, tool at bed edge | F(½ + e/s) + (m·a + F_fr)/2 | 273 N |
+| Demand per side, cutting, tool at bed edge | F(½ + e/s) + (m·a + F_fr)/2 | 274 N |
 | Motor speed at 5 m/min | v / travel per rev | 150 rpm |
 | Thrust per side at 5 m/min, pull-out | T(n)·i·η_g·η_p / r_p | 618 N → SF 2.26 (PASS) |
 | Max Y rapid, 50 % torque ≥ rapid demand |  | 40 m/min (set 12-15 m/min in the controller) |
@@ -224,7 +225,7 @@ Design rule: usable torque = 50 % of pull-out torque.
 | Pinion tooth bending (Lewis, Y = 0.32) | σ = F_t/(b·m·Y) | 18 MPa vs ≈150 (C45) |
 | Gearbox output torque at cutting demand | F·r_p/η_p | 6.1 Nm vs rated 40 Nm: PASS |
 | Gearbox output torque at motor stall (crash case) | T_h·i·η_g | 17.3 Nm vs rated 40 Nm (emergency ≈ 2x): PASS |
-| Gearbox output shaft radial load, cutting / stall | √(F_t²+F_r²), F_r = F_t·tan20°/cosβ | 293 / 864 N at 22 mm from the face vs ≈1200 N: PASS |
+| Gearbox output shaft radial load, cutting / stall | √(F_t²+F_r²), F_r = F_t·tan20°/cosβ | 294 / 864 N at 22 mm from the face vs ≈1200 N: PASS |
 | Gearbox output axial load (helix) | F_t·tanβ | 100 N (planetary output bearings ≈ 1000 N typical) |
 | Gearbox backlash at the pinion | 8 arcmin · r_p | 0.050 mm per side (lost motion on reversal; the split pinion only removes rack/pinion play) ⚠ |
 | Gearbox output shaft Ø20, torsion at stall, Kt 2 (keyway) | τ = 16T/πd³·Kt | 22 MPa (built into the gearbox, info) |
@@ -234,18 +235,18 @@ Ratio raised from 3:1 (Rev A) to 4:1, because the customer motor has about 4.5 N
 ### 7.3 X axis, SFU1610, BK12 at the motor end, BF12 at the far end, 86HS78 direct (coupler)
 | Quantity | Formula | Value |
 |---|---|---|
-| Moving mass | section 1 | 39.0 kg |
-| Axial load: cut + accel 0.8 m/s² + friction | F + m·a + F_fr | 298 N |
+| Moving mass | section 1 | 41.1 kg |
+| Axial load: cut + accel 0.8 m/s² + friction | F + m·a + F_fr | 299 N |
 | Motor torque needed | F·l/(2πη) + 0.05 | 0.58 Nm |
 | Unsupported length | BK centre to BF centre | 1778 mm |
 | Critical speed, fixed-supported (×0.8) | 15.1·d_r/L²·10⁷ | 617 rpm → 493 rpm → max 4.9 m/min |
 | Critical speed if BF12 is replaced by a second BK12 (×0.8) | 21.9·d_r/L²·10⁷ | 715 rpm → 7.2 m/min |
 | Max X speed from torque (SF 2) |  | 10.8 m/min |
 | Torque margin at the critical-speed limit | T(n)/T | 4.1 |
-| Buckling, fixed-supported (×0.5) | 10.2·d_r⁴/L²·10⁴ | 447 N vs 298 N: PASS |
+| Buckling, fixed-supported (×0.5) | 10.2·d_r⁴/L²·10⁴ | 447 N vs 299 N: PASS |
 | Steps/mm (8 microsteps) | 1600 / lead | 160 (0.9° motor: 320) |
 
-The X motor sits on the U-bracket SM-07. The bracket is welded to the outer face of the right-hand side plate, so the motor is carried by the structure and does not hang on the screw. The motor (2.8 kg) overhangs 53 + 39 mm. The bracket flanges (2 x 6 x 120) deflect 0.02 µm. The holding-torque reaction on each of the 4 motor bolts is 23 N. Screw thrust goes into BK12, not the bracket.
+Rev C3: the X motor sits on the plate SM-07 (3 x ACP 4 bonded, 12 mm). The plate stands on 4 standoffs HW-19 (tube 12x1.5 + M8 rod), which screw into nuts welded on the right-hand steel backing bars SM-23. The motor is carried by the structure and does not hang on the screw. Standoff length 41 mm. Under the motor weight each standoff deflects 0.25 µm. The holding-torque reaction is 10 N per standoff. The holding-torque reaction on each of the 4 motor bolts is 23 N. Screw thrust goes into BK12, not the bracket.
 
 ### 7.4 Z axis, SFU1605 + NEMA 23
 | Quantity | Formula | Value |
@@ -274,12 +275,14 @@ Axis speed limits: X 4.9 m/min (screw critical speed), Y 40 m/min (torque; set 1
 ### 8.1 Steel parts (S235)
 | Part | Load model | δ mm | σ MPa | Result |
 |---|---|---|---|---|
-| SM-07 X motor U-bracket, 6 mm, welded to the steel backing plate SM-23 | motor weight on 2 flanges 53 long (plate bending, conservative) | 0.0016 | 1.0 | PASS |
-| SM-02 Y motor shelf, 6 mm + SM-03 gussets | motor + gearbox ×3 g + helix thrust = 276 N, 44 mm from the bend, 87 wide (gussets ignored) | 0.0250 | 23 | PASS |
+| SM-07 X motor plate, 3 x ACP 12 mm, on 4 standoffs HW-19 | motor weight on 4 guided standoffs L 41; holding torque 4.5 Nm | 0.0003 | 10 N / standoff | PASS |
+| SM-06 X nut plate, 3 x ACP 12 mm (6 skins), 4x M6 sleeved Ø10 to FB-08 | screw thrust 299 N shared by 4 bolts | - | 75 N vs 3300 N | PASS |
+| AN-06 angles to SM-05 / SM-19 (doubled ACP), 4x M8 sleeved Ø12 | screw thrust 299 N shared by 4 bolts | - | 75 N vs 2640 N | PASS |
+| SM-02 Y motor shelf, angle 100x100x8 + SM-03 gussets 40x6 | motor + gearbox ×3 g + helix thrust = 276 N, 44 mm from the bend, 87 wide (gussets ignored) | 0.0106 | 13 | PASS |
 | SM-11 Z nut bracket, 6 mm, 40 mm flange | lift load 272 N at 20 mm | 0.0034 | 15 | PASS |
-| SM-17 anti-lift angle, 6 mm (crash case) | 240 N uplift on one unit, 30 mm lever | 0.0079 | 16 | PASS |
+| SM-17 anti-lift angle 80x80x6 (crash case) | 240 N uplift on one unit, 30 mm lever | 0.0079 | 16 | PASS |
 | FB-07 backing pad 40x6 | half the worst unit load at each bolt, cantilever 17 mm from the clevis base edge | 0.0030 | 19 | PASS |
-| SM-18 clevis, 4 mm | legs in compression under radial load; base clamped by 2 x M8 | <0.005 | 7 (bearing) | PASS |
+| SM-18 clevis, welded flat bar 30x4 | legs in compression under radial load (welds only locate them); base clamped by 2 x M8 | <0.005 | 7 (bearing) | PASS |
 
 ### 8.2 ACP panels and bolted joints ⚠
 | Check | Model | Value | Limit | Result |
@@ -299,7 +302,7 @@ Key point: the ACP skins carry the loads well inside their strength. **The probl
 3. **Sleeves (HW-14) in every hole.** Steel tube cut 0.1 mm shorter than the panel. The bolt clamps steel washer → sleeve → steel washer, and the ACP only sees the bearing load. Drill the ACP to the sleeve OD + 0.2. Do not tighten bolts in ACP without a sleeve.
 4. **Torque:** M6 8 Nm, M8 18 Nm, M10 30 Nm with sleeves (lower than steel-to-steel values). Use nyloc nuts and blue thread locker.
 5. **Corner angles** (AN-01..04) are steel, painted. Clamp the box square on the bed (check the diagonals) before drilling and bolting. The X carriage top/bottom plates SM-20 (176.0 +0/-0.3) set the front-rear preload gap: rout them last and measure.
-6. **No welding on any ACP part.** Steel-to-steel welds remain only on the base frame, FB-04, FB-03 to FR-13, SM-10 to FR-13, SM-03 to SM-02 and SM-07 to SM-23 (all done before assembly, away from ACP).
+6. **No welding on any ACP part.** Steel-to-steel welds remain only on the base frame, FB-04, FB-03 to FR-13, SM-10 to FR-13, SM-03 to SM-02, the 48 flat-bar clevises SM-18 and the M8 standoff nuts on SM-23 (all done before assembly, away from ACP).
 7. **Re-check preload** after the first 2 h, 10 h and 50 h of running: the joints bed in. Then check monthly. The axle slots allow it; see assembly.md.
 
 ### 8.4 Operating limits for the Rev C stage-1 machine
@@ -330,6 +333,8 @@ Unchanged from Rev A (`calc/archive/calculations_revA.md`, section 9): about 6 k
 | Motor step angle | "-09" probably means 0.9°. Count steps per revolution; if 0.9°, double the steps/mm |
 | Motor torque curve | Assumed curve for 86 x 78 at 48 V. Thrust margins depend on it |
 | Y gearbox dimensions | PLE80-class: Ø80 face, 4x M6 on PCD 70, spigot Ø52, output Ø20x40 key 6, input Ø14 for the 86 mm motor: confirm with the seller's drawing before cutting SM-02 |
+| Bar stock sizes (Rev C3) | angle 100x100x8, 80x80x6, 60x60x6 and flat bar 100x8, 80x6, 50x6, 40x6, 40x3, 30x4, 60x8 assumed available locally. Check before buying; a size up is fine (re-check the fits), a size down is not |
+| 3-layer ACP plates SM-06 / SM-07 | 12 mm bonded stack; bond quality not tested. Make a test coupon and break it before relying on it |
 | Tube straightness | EN 10219 allows 5 mm bow on the Y tube. Select, shim and string-line (section 6) |
 | Tube wear under rollers | p0 318 MPa: OK for static yield, no fatigue/wear data. Inspect at 50 h; fallback bright-bar strips |
 | Bearing load share | 60% on the worse bearing assumed |

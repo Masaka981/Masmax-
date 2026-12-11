@@ -1,15 +1,17 @@
-"""SM-07 X motor U-bracket. 6 mm S235, 2 bends. Welded to the OUTER face of the right gantry side plate SM-01 (fillet welds
-along both flange edges): the 86HS78 motor is carried by the gantry structure, not hung off the screw. The coupler BP-15 sits
-inside the U (open at front and back for the set screws).
-Local frame: motor face x 0..120 = world Y - (screw y - 60), y 0..120 = world Z - (screw z - 60), face z 0..6 = world X from
-X_MOTOR_FACE - 6; flanges (top and bottom) reach back to the side plate (world X = X_PLATE_OUT)."""
+"""SM-07 X motor plate. Rev C3 (no steel sheet): 3 x ACP 4 mm bonded (12 mm), flat, cut on the ACP board. Replaces the welded
+steel U-bracket. The plate stands on 4 standoffs HW-19 (M8 rod + Ø12 tube spacer). These screw into M8 nuts welded on the two
+right-hand backing bars SM-23, so the motor load goes into the steel bars and the beam clips, not into the ACP side plate.
+The coupler BP-15 is reached between the standoffs.
+Local frame: x 0..120 = world Y - (screw y - 60), y 0..250 = world Z - 950, z 0..12 = world X from X_MOTOR_FACE - 12."""
 import params as P, lib
-S = 120.0; T = P.SM_T_HEAVY
-D = P.X_MOTOR_BRACKET_D
+X = P.XMP; T = X["t"]
+W, L = X["w"], X["z1"] - X["z0"]
+mx, my = W / 2, P.X_SCREW_Z - X["z0"]
 bs = P.NEMA34["bolt_sq"] / 2
-holes = [(S / 2, S / 2, P.NEMA34["pilot"] + 1.0)] + [(S / 2 + sx * bs, S / 2 + sy * bs, 5.5) for sx in (-1, 1) for sy in (-1, 1)]
-SM = lib.SheetMetal("SM-07", "X motor U-bracket", S, S, t=T, flanges=[dict(edge=e, h=D, a=0, b=S, dir="down") for e in ("-y", "+y")],
-                    holes=holes, qty=1, note="Weld to SM-01 (right) with the pilot bore concentric to the Ø30 screw hole (use a Ø16 mandrel). Motor: 4x M5x16 + nuts.")
-PART = dict(pn="SM-07", name="X motor U-bracket", material="S235 mild steel, 6 mm", size=f"{S:.0f} x {S:.0f}, 2 bends, depth {D:.0f}", qty=1,
+holes = [(mx, my, P.NEMA34["pilot"] + 1.0)] + [(mx + sx * bs, my + sy * bs, 8.2) for sx in (-1, 1) for sy in (-1, 1)]   # motor M5 + sleeve Ø8
+holes += [(mx + s * X["so_dy"], z, 9.0) for s in (-1, 1) for z in (X["so_dz"], L - X["so_dz"])]                         # standoffs: M8 rod, no sleeve (tube spacer bears on a Ø24 washer)
+SM = lib.SheetMetal("SM-07", "X motor plate", W, L, t=T, holes=holes, qty=1,
+                    note="3 x ACP 4 bonded. Motor: 4x M5x30 with sleeves Ø8x1. Standoffs: M8 rod through, Ø24 washer both faces, nyloc. Set the pilot concentric to the screw before tightening.")
+PART = dict(pn="SM-07", name="X motor plate, 3 x ACP (on 4 standoffs)", material="ACP 3 x 4 mm bonded (Al 0.5 skins, FR core)", size=f"{W:.0f} x {L:.0f} x 12, flat", qty=1,
             source="Fabricate", subassy="SA-2 Y gantry", kind="sheet")
 def make(): return SM.solid()

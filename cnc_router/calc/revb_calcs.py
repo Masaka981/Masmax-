@@ -57,12 +57,13 @@ md("## 0. Rev C layout and fixed inputs")
 fp = P.footprint(); fpx, fpy = fp[1] - fp[0], fp[3] - fp[2]
 R["footprint"] = [fpx, fpy]
 table(["Item", "Value"], [
-    ["Linear guides, all three axes", f"RHS 100x50x3 (\"4 x 2 in\") S235 tube as the track; {P.RU_N} roller units, each = 4 mm sheet clevis SM-18 + 2x {P.BRG['name']} (d10 D30 B9) on an M10 axle"],
+    ["Linear guides, all three axes", f"RHS 100x50x3 (\"4 x 2 in\") S235 tube as the track; {P.RU_N} roller units, each = clevis SM-18 (Rev C3: welded U from flat bar 30x4) + 2x {P.BRG['name']} (d10 D30 B9) on an M10 axle"],
     ["Y axis (gantry)", f"travel {P.TRAVEL_Y:.0f}; 2 rail tubes FR-14 on the side tubes; 10 roller units per side box (4 top, 2 inner, 2 outer, 2 anti-lift); dual helical rack m2, pinion PD {P.PINION_PD:.2f}, {P.Y_RATIO:.0f}:1 planetary gearbox (PLE80 class) per motor"],
-    ["X axis (carriage on beam)", f"travel {P.TRAVEL_X:.0f}; beam = 2 x RHS 100x50x3 lying flat at z {P.BEAM_LO_Z0:.0f} and {P.BEAM_HI_Z0:.0f}; 16 roller units in a 6 mm plate box; {P.X_SCREW['name']}, unsupported length {P.X_SCREW_UNSUP:.0f}"],
-    ["Z axis", f"travel {P.TRAVEL_Z:.0f}; fixed RHS 100x50x3 column FR-13 bolted to the carriage through spine FB-03; 12 roller units in a 6 mm box; {P.Z_SCREW['name']}, NEMA 23"],
+    ["X axis (carriage on beam)", f"travel {P.TRAVEL_X:.0f}; beam = 2 x RHS 100x50x3 lying flat at z {P.BEAM_LO_Z0:.0f} and {P.BEAM_HI_Z0:.0f}; 16 roller units in a doubled-ACP box; {P.X_SCREW['name']}, unsupported length {P.X_SCREW_UNSUP:.0f}"],
+    ["Z axis", f"travel {P.TRAVEL_Z:.0f}; fixed RHS 100x50x3 column FR-13 bolted to the carriage through spine FB-03; 12 roller units in a doubled-ACP box; {P.Z_SCREW['name']}, NEMA 23"],
     ["Motors X, Y1, Y2", f"customer motor {P.NEMA34['model']}: 86 mm frame, body {P.NEMA34['L']:.0f}, 4.2 A, Ø14 keyed shaft L35, holding torque {P.NEMA34['T_hold']} Nm ⚠ ASSUMED (not on the label)"],
-    ["Gantry side boxes (Rev C)", "doubled ACP (2 x 4 mm bonded) side plate SM-01 and top plate SM-04; single ACP 4 mm web SM-14 and end plates SM-12; steel 6 mm inner plate SM-08 and anti-lift angle SM-17; steel corner angles AN-01, edge angles AN-04; beam bolted through clips AN-05 + steel backing plates SM-23. No welding on any ACP joint"],
+    ["Gantry side boxes (Rev C)", "doubled ACP (2 x 4 mm bonded) side plate SM-01 and top plate SM-04; single ACP 4 mm web SM-14 and end plates SM-12; steel inner plate SM-08 (flat bar 80x6) and anti-lift angle SM-17 (angle 80x80x6); steel corner angles AN-01, edge angles AN-04; beam bolted through clips AN-05 + 2 steel backing bars SM-23 (flat bar 50x6) per side. No welding on any ACP joint"],
+    ["Rev C3: no steel SHEET", "only ACP 4 mm sheet is available locally. Plates that can be ACP are now 3 x ACP 4 bonded: X motor plate SM-07 (on 4 standoffs HW-19) and X nut plate SM-06 (with nut adapter FB-08 and angles AN-06). Every other ex-sheet steel part is cut from bar stock (angle / flat bar) with a saw and a drill: SM-02 angle 100x100x8, SM-03 flat bar 40x6, SM-08 flat bar 80x6, SM-10 flat bar 100x8, SM-11 angle 60x60x6, SM-13 flat bar 80x6, SM-15 flat bar 40x3, SM-17 angle 80x80x6, SM-18 welded flat bar 30x4, SM-23 flat bar 50x6"],
     ["X carriage and Z box (Rev C)", "doubled ACP walls SM-05/19/20 and SM-09/21/24, steel corner angles AN-02 / AN-03; steel backing pad FB-07 (40x6x90) behind every roller unit on an ACP wall; steel sleeve HW-14 in every ACP hole"],
     ["ACP panel", f"4 mm = 2 x {P.ACP['t_skin']} mm Al skins (E {P.ACP['E'] / 1000:.0f} GPa) on {P.ACP['t_core']:.0f} mm core; {P.ACP['mass_m2']} kg/m² per sheet (FR core) ⚠ ASSUMED - use the supplier's datasheet"],
     ["Cutting force (peak, full slot)", f"{P.F_CUT:.0f} N in any one direction; member check load {P.F_CHECK:.0f} N; member deflection limit {P.DEFL_LIMIT} mm"],
@@ -588,9 +589,13 @@ table(["Quantity", "Formula", "Value"], [
     ["Steps/mm (8 microsteps)", "1600 / lead", f"{1600 / lead:.0f} (0.9° motor: {3200 / lead:.0f})"],
 ])
 R.update(X_vmax=vx_crit, X_T=Tx)
-md("The X motor sits on the U-bracket SM-07. The bracket is welded to the outer face of the right-hand side plate, so the motor is carried by the structure and does not hang on the screw. "
-   f"The motor (2.8 kg) overhangs {P.X_MOTOR_BRACKET_D:.0f} + {P.NEMA34['L'] / 2:.0f} mm. The bracket flanges (2 x 6 x 120) deflect "
-   f"{cant(2.8 * g, P.X_MOTOR_BRACKET_D + P.NEMA34['L'] / 2, E * 2 * 6 * 120 ** 3 / 12) * 1000:.2f} µm. The holding-torque reaction on each of the 4 motor bolts is "
+L_so = P.X_MOTOR_FACE - P.XMP["t"] - P.X_PLATE_OUT
+I_so = math.pi / 64 * (12 ** 4 - 9 ** 4) + math.pi / 64 * 6.47 ** 4            # tube 12x1.5 + M8 rod core
+d_so = (2.8 * g / 4) * L_so ** 3 / (12 * E * I_so)                              # guided cantilever (both ends clamped)
+r_so = math.hypot(P.XMP["so_dy"], (P.XMP["z1"] - P.XMP["z0"]) / 2 - P.XMP["so_dz"])
+F_so_T = P.NEMA34["T_hold"] * 1000 / (4 * r_so)
+md("Rev C3: the X motor sits on the plate SM-07 (3 x ACP 4 bonded, 12 mm). The plate stands on 4 standoffs HW-19 (tube 12x1.5 + M8 rod), which screw into nuts welded on the right-hand steel backing bars SM-23. The motor is carried by the structure and does not hang on the screw. "
+   f"Standoff length {L_so:.0f} mm. Under the motor weight each standoff deflects {d_so * 1000:.2f} µm. The holding-torque reaction is {F_so_T:.0f} N per standoff. The holding-torque reaction on each of the 4 motor bolts is "
    f"{P.NEMA34['T_hold'] * 1000 / (4 * P.NEMA34['bolt_sq'] / math.sqrt(2)):.0f} N. Screw thrust goes into BK12, not the bracket.")
 md()
 # Z
@@ -627,19 +632,22 @@ md()
 md("## 8. Steel sheet parts and Rev C ACP structure")
 md("### 8.1 Steel parts (S235)")
 def plate_cant(Pn, L, b, t): return Pn * L ** 3 / (3 * E * b * t ** 3 / 12), 6 * Pn * L / (b * t ** 2)
-d07, s07 = plate_cant(2.8 * g, P.X_MOTOR_BRACKET_D, 120, 6)
+B12 = 6 * tf * 10.0 * 1.5 * 110.0 / 1.5            # bearing: 6 skins x 0.5 x sleeve OD 10 x 1.5 fy / SF 1.5 (fy 110 MPa skin ⚠)
+B8w = 4 * tf * 12.0 * 1.5 * 110.0 / 1.5            # doubled ACP wall, sleeve OD 12
 F_belt = 3 * 9.81 * (P.GBOX["mass"] + 2.8 + 0.6) + Fa_mesh
-d02, s02 = plate_cant(F_belt, 44, 87, 6)
+d02, s02 = plate_cant(F_belt, 44, 87, P.Y_PLATE_T)
 d11, s11 = plate_cant(Fz_ax, 20, 60, 6)
 d17, s17 = plate_cant(F, 30, 76, 6)
 dpad, spad = plate_cant(max(top_unit_max, fr_x) / 2, P.RU["bolt_dy"] - 10, P.PAD["w"], P.PAD["t"])
 table(["Part", "Load model", "δ mm", "σ MPa", "Result"], [
-    ["SM-07 X motor U-bracket, 6 mm, welded to the steel backing plate SM-23", f"motor weight on 2 flanges {P.X_MOTOR_BRACKET_D:.0f} long (plate bending, conservative)", f(d07 / 2, 4), f(s07 / 2, 1), "PASS"],
-    ["SM-02 Y motor shelf, 6 mm + SM-03 gussets", f"motor + gearbox ×3 g + helix thrust = {F_belt:.0f} N, 44 mm from the bend, 87 wide (gussets ignored)", f(d02, 4), f(s02, 0), ok(s02, 150)],
+    ["SM-07 X motor plate, 3 x ACP 12 mm, on 4 standoffs HW-19", f"motor weight on 4 guided standoffs L {L_so:.0f}; holding torque {P.NEMA34['T_hold']} Nm", f(d_so, 4), f"{F_so_T:.0f} N / standoff", "PASS"],
+    ["SM-06 X nut plate, 3 x ACP 12 mm (6 skins), 4x M6 sleeved Ø10 to FB-08", f"screw thrust {Fx_ax:.0f} N shared by 4 bolts", "-", f"{Fx_ax / 4:.0f} N vs {B12:.0f} N", ok(Fx_ax / 4, B12)],
+    ["AN-06 angles to SM-05 / SM-19 (doubled ACP), 4x M8 sleeved Ø12", f"screw thrust {Fx_ax:.0f} N shared by 4 bolts", "-", f"{Fx_ax / 4:.0f} N vs {B8w:.0f} N", ok(Fx_ax / 4, B8w)],
+    ["SM-02 Y motor shelf, angle 100x100x8 + SM-03 gussets 40x6", f"motor + gearbox ×3 g + helix thrust = {F_belt:.0f} N, 44 mm from the bend, 87 wide (gussets ignored)", f(d02, 4), f(s02, 0), ok(s02, 150)],
     ["SM-11 Z nut bracket, 6 mm, 40 mm flange", f"lift load {Fz_ax:.0f} N at 20 mm", f(d11, 4), f(s11, 0), ok(s11, 150)],
-    ["SM-17 anti-lift angle, 6 mm (crash case)", "240 N uplift on one unit, 30 mm lever", f(d17, 4), f(s17, 0), ok(s17, 150)],
+    ["SM-17 anti-lift angle 80x80x6 (crash case)", "240 N uplift on one unit, 30 mm lever", f(d17, 4), f(s17, 0), ok(s17, 150)],
     ["FB-07 backing pad 40x6", "half the worst unit load at each bolt, cantilever 17 mm from the clevis base edge", f(dpad, 4), f(spad, 0), ok(spad, 150)],
-    ["SM-18 clevis, 4 mm", "legs in compression under radial load; base clamped by 2 x M8", "<0.005", f"{brg_leg:.0f} (bearing)", "PASS"],
+    ["SM-18 clevis, welded flat bar 30x4", "legs in compression under radial load (welds only locate them); base clamped by 2 x M8", "<0.005", f"{brg_leg:.0f} (bearing)", "PASS"],
 ])
 md("### 8.2 ACP panels and bolted joints ⚠")
 sig_y_skin = 110.0          # EN AW-5005 H22/H44 skin, typical proof stress ⚠
@@ -670,7 +678,7 @@ md("2. **Doubled panels:** rout both 4 mm sheets together (one program, both she
 md("3. **Sleeves (HW-14) in every hole.** Steel tube cut 0.1 mm shorter than the panel. The bolt clamps steel washer → sleeve → steel washer, and the ACP only sees the bearing load. Drill the ACP to the sleeve OD + 0.2. Do not tighten bolts in ACP without a sleeve.")
 md("4. **Torque:** M6 8 Nm, M8 18 Nm, M10 30 Nm with sleeves (lower than steel-to-steel values). Use nyloc nuts and blue thread locker.")
 md("5. **Corner angles** (AN-01..04) are steel, painted. Clamp the box square on the bed (check the diagonals) before drilling and bolting. The X carriage top/bottom plates SM-20 (176.0 +0/-0.3) set the front-rear preload gap: rout them last and measure.")
-md("6. **No welding on any ACP part.** Steel-to-steel welds remain only on the base frame, FB-04, FB-03 to FR-13, SM-10 to FR-13, SM-03 to SM-02 and SM-07 to SM-23 (all done before assembly, away from ACP).")
+md("6. **No welding on any ACP part.** Steel-to-steel welds remain only on the base frame, FB-04, FB-03 to FR-13, SM-10 to FR-13, SM-03 to SM-02, the 48 flat-bar clevises SM-18 and the M8 standoff nuts on SM-23 (all done before assembly, away from ACP).")
 md("7. **Re-check preload** after the first 2 h, 10 h and 50 h of running: the joints bed in. Then check monthly. The axle slots allow it; see assembly.md.")
 md()
 if s_xc > sig_y_skin / 2:
@@ -709,6 +717,8 @@ flags = [
     ("Motor step angle", "\"-09\" probably means 0.9°. Count steps per revolution; if 0.9°, double the steps/mm"),
     ("Motor torque curve", "Assumed curve for 86 x 78 at 48 V. Thrust margins depend on it"),
     ("Y gearbox dimensions", "PLE80-class: Ø80 face, 4x M6 on PCD 70, spigot Ø52, output Ø20x40 key 6, input Ø14 for the 86 mm motor: confirm with the seller's drawing before cutting SM-02"),
+    ("Bar stock sizes (Rev C3)", "angle 100x100x8, 80x80x6, 60x60x6 and flat bar 100x8, 80x6, 50x6, 40x6, 40x3, 30x4, 60x8 assumed available locally. Check before buying; a size up is fine (re-check the fits), a size down is not"),
+    ("3-layer ACP plates SM-06 / SM-07", "12 mm bonded stack; bond quality not tested. Make a test coupon and break it before relying on it"),
     ("Tube straightness", "EN 10219 allows 5 mm bow on the Y tube. Select, shim and string-line (section 6)"),
     ("Tube wear under rollers", f"p0 {worst_p0:.0f} MPa: OK for static yield, no fatigue/wear data. Inspect at 50 h; fallback bright-bar strips"),
     ("Bearing load share", f"{SHARE:.0%} on the worse bearing assumed"),

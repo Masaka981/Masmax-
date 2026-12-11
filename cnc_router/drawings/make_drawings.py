@@ -325,7 +325,7 @@ def dims_gantry(sh, T, its):
     sc = [it for it in its if it.pn == "BP-10"][0].shape().BoundingBox()
     mdim(sh, TT, "top", (sc.xmin, sc.ymin, 0), (sc.xmax, sc.ymin, 0), -12, "X screw length", P.X_SCREW_L)
     mt = [it for it in its if it.pn == "SM-07"][0].shape().BoundingBox()
-    mdim(sh, TT, "top", (P.X_PLATE_OUT, mt.ymax, 0), (mt.xmax, mt.ymax, 0), 10, "X motor bracket depth (from SM-23)", P.X_MOTOR_BRACKET_D)
+    mdim(sh, TT, "top", (P.X_PLATE_OUT, mt.ymax, 0), (mt.xmax, mt.ymax, 0), 10, "X motor plate face (from SM-23)", P.X_MOTOR_BRACKET_D)
 
 def dims_xcar(sh, T, its):
     TF, TT, TL = T["front"], T["top"], T["left"]
@@ -522,10 +522,28 @@ def sm_sheet(n, N, pdf, pn):
     if len(rows_show) > 20:
         sh.table(W - 15 - 165 + 100, oy - 6, ["TAG", "X", "Y", "SIZE"], rows_show[20:40], [10, 18, 18, 20], fs=4.3, rh=3.4)
     nb = len(SMo.flanges)
-    sh.note(25, 50 + 0 if False else 62,
-            f"MATERIAL: {m.PART['material']}.  QTY: {info['qty']}.  BENDS: {nb} x 90°, inside R = {SMo.R:g}, K = {SMo.K:g}\n"
-            f"Bend allowance BA = {SMo.BA:.2f}, bend deduction BD = {2*SMo.OSSB - SMo.BA:.2f} (per 90° bend). Flange heights are outside dims.\n"
-            f"Laser/plasma cut from DXF; holes ≤ Ø{SMo.t*1.5:.0f} may be drilled after cutting. Remove dross. {SMo.note}", 5.2)
+    kind = m.PART.get("kind"); mat = m.PART["material"]
+    if kind == "bar" and not SMo.flanges:          # Rev C3: flat bar, no sheet - the flat pattern IS the part
+        txt = (f"MATERIAL: {mat}.  QTY: {info['qty']}.  REV C3: NO STEEL SHEET - saw from bar stock, then drill.\n"
+               f"The FLAT PATTERN is the part itself: print sheet_metal/{pn}_flat.dxf at 1:1 as a drilling template (glue on, centre-punch, drill).\n{SMo.note}")
+    elif kind == "bar":                            # angle or welded U: mark out on the finished part, not from the flat pattern
+        mo = [["base", f"{h[0]:.1f}", f"{h[1]:.1f}", f"Ø{h[2]:g}"] for h in SMo.holes if h[0] not in ("slot", "rect")]
+        for fl in SMo.flanges:
+            for hh_ in fl.get("holes", []):
+                mo.append([f"leg {fl['edge']}", f"{hh_[0]:.1f}", f"{hh_[1]:.1f}", f"Ø{hh_[2]:g}" + (f" slot +{hh_[3]:g}" if len(hh_) > 3 and hh_[3] else "")])
+        mx0 = W - 15 - 165 + 100
+        sh.note(mx0, oy + 2, "MARK-OUT on the finished part:\nbase x/y from the -x / -y outer edges;\nleg s along it, z from the base OUTER face", 3.6)
+        sh.table(mx0, oy - 6, ["WHERE", "x / s", "y / z", "SIZE"], mo[:20], [12, 13, 13, 26], fs=4.0, rh=3.4)
+        txt = (f"MATERIAL: {mat}.  QTY: {info['qty']}.  REV C3: NO STEEL SHEET - saw from bar stock, then drill.\n"
+               f"Do NOT use the flat pattern for marking (it includes a bend allowance): mark out from the MARK-OUT table above, measured on the finished part.\n{SMo.note}")
+    elif "acp" in mat.lower():
+        txt = (f"MATERIAL: {mat}.  QTY: {info['qty']}.  FLAT, no bends. Rout on the CNC from cnc_cut_files/ACP4_board1.dxf (Ø6 bit, holes first, outline last with tabs).\n"
+               f"Multi-layer: rout every layer, stack SAME face up, bond (structural PU / MS adhesive), re-drill through. Steel sleeve HW-14 in every bolt hole.\n{SMo.note}")
+    else:
+        txt = (f"MATERIAL: {mat}.  QTY: {info['qty']}.  BENDS: {nb} x 90°, inside R = {SMo.R:g}, K = {SMo.K:g}\n"
+               f"Bend allowance BA = {SMo.BA:.2f}, bend deduction BD = {2*SMo.OSSB - SMo.BA:.2f} (per 90° bend). Flange heights are outside dims.\n"
+               f"Laser/plasma cut from DXF; holes ≤ Ø{SMo.t*1.5:.0f} may be drilled after cutting. Remove dross. {SMo.note}")
+    sh.note(25, 62, txt, 5.2)
     save(sh, pdf)
 
 def pp_sheet(n, N, pdf, pn):
@@ -668,8 +686,8 @@ def main():
             lambda n, N, p: sa_sheet(n, N, p, A.SA_GANTRY, "CNC-03", "Sub-assembly SA-2: Y gantry", ("front", "top", "left"), "iso", dims_gantry,
                                      f"Y drive: 86HS78 BP-06 -> {P.Y_RATIO:.0f}:1 planetary gearbox BP-25 (PLE80 class, 4x M6 up into SM-02, spigot Ø52) -> pinion BP-08 on the Ø20 gearbox shaft. No belt.\n"
                                      "REV C (ACP, NO WELDING): side plate SM-01 + top plate SM-04 = doubled ACP 2x4 bonded; SM-12/SM-14 ACP 4; SM-08 + SM-17 steel; corner angles AN-01, edge angles AN-04;\n"
-                                     "steel pad FB-07 behind each roller unit on ACP; steel sleeve HW-14 in EVERY ACP hole. Twin beam FR-10 bolted: clips AN-05 + backing plate SM-23 (match-drill on a flat table).\n"
-                                     "X motor: U-bracket SM-07 welded to the right backing plate SM-23 (steel-steel, before assembly). Gantry square: both pinions engaged with the gantry on both front bumpers."),
+                                     "steel pad FB-07 behind each roller unit on ACP; steel sleeve HW-14 in EVERY ACP hole. Twin beam FR-10 bolted: clips AN-05 + backing bars SM-23 50x6 (match-drill on a flat table).\n"
+                                     "X motor: 3 x ACP plate SM-07 on 4 standoffs HW-19 into the right backing bars SM-23 (no weld on ACP). REV C3: no steel sheet - ex-sheet steel parts cut from angle / flat bar. Gantry square: both pinions engaged with the gantry on both front bumpers."),
             lambda n, N, p: sa_sheet(n, N, p, A.SA_XCAR, "CNC-04", "Sub-assembly SA-3: X carriage", ("front", "top", "left"), "iso", dims_xcar,
                                      "Carriage box (Rev C): SM-05 front, SM-19 rear, 2x SM-20 top/bottom, doubled ACP, joined by 4 steel angles AN-02; 16 roller units with pads FB-07 (stations ±65). SM-20 length 176 +0/-0.3 sets the preload gap.\n"
                                      "ORDER: bolt the Z spine FB-03 (with FR-13 welded on) to SM-05 BEFORE closing the box around the beam. Preload per CNC-08."),

@@ -76,7 +76,8 @@ SPINDLE = dict(D=65.0, L=185.0, nose_L=30.0, stickout=25.0, mass=2.2)  # 1.5 kW 
 CLAMP = dict(H=60.0, W=100.0, depth=45.0)   # bought cast clamp for 65 mm spindle
 
 # ---------------------------------------------------------------- vertical stack (Z datums)
-FOOT_Z = 33.0                           # top of leveling foot + 3 mm foot plate
+FOOT_T = 6.0                            # Rev C3: foot plate SM-13 cut from flat bar 80x6 (no steel sheet)
+FOOT_Z = 30.0 + FOOT_T                  # leg bottom = top of levelling foot (30) + foot plate
 SIDE_TOP = 780.0                        # top of side (Y) tubes and cross members
 SIDE_BOT = SIDE_TOP - TUBE              # 740
 STRINGER_TOP = SIDE_TOP + TUBE          # bed stringers sit on top of cross members
@@ -114,7 +115,7 @@ GS_IN_IN = GS_IN_OUT + GS_IN_T          # -6
 GS_TOP_Z = YRAIL_TOP + RU["h"]          # 868 underside of top plate SM-04
 GS_STRIP_Z = YRAIL_BOT - RU["h"]        # 742 top of anti-lift strip SM-17
 GS_Z0 = GS_STRIP_Z - GS_STRIP_T         # 736 bottom of SM-01 and of the SM-17 angle
-GS_INNER_Z0 = 785.0                     # bottom of the inner plate (cross members end at 780)
+GS_INNER_Z0 = 788.0                     # bottom of the inner plate (cross members end at 780); Rev C3: flat bar 80x6 -> 788..868
 GS_END_Z0 = YRAIL_TOP + 6.0             # end plates SM-12 sit 6 mm above the rail tube
 GS_HALF = 210.0                         # half length of the side box along Y (foot length 420)
 GS_TOP_HALF = 75.0                      # half width of the side plate at its top (z GS_PLATE_TOP)
@@ -157,11 +158,14 @@ X_SCREW_Z = 1050.0
 X_SCREW_YB = RT["b"] / 2                # screw on the beam centre line
 XRISER = dict(w=60.0, t=25.0, L=36.0)   # FB-06 riser under BK12/BF12 on the lower tube top
 X_NUT_DX = 40.0                         # X nut plate SM-06 at tool x + 40
+XNP_T = 3 * ACP_T                       # Rev C3: X nut plate SM-06 = 3 x ACP 4 bonded (12 mm) + 2 angles AN-06 30x30x3
+X_NUT_FLANGE_DX = X_NUT_DX - 2.0 + XNP_T + 17.0   # AN-06 bolt line in SM-05 / SM-19, rel. tool x
 OVERTRAVEL = 20.0
 XBF_X0 = -173.0                         # BF riser x range start (BF block -165..-145)
 XBF_XC = -155.0
 XBK_X0 = BED_X - BEAM_X0 - 28.0         # 1610 BK block x start (BK 1610..1635, plate inner face 1638)
-SM23 = dict(t=SM_T_HEAVY, half=115.0, z0=935.0, z1=1215.0)   # Rev C: steel backing plate outside SM-01 at the beam ends
+SM23 = dict(t=SM_T_HEAVY, half=115.0, w=50.0, z0=935.0, z1=1215.0)   # Rev C3: backing = 2 flat bars 50x6 x 230 per side (one per beam tube)
+XMP = dict(t=3 * ACP_T, w=120.0, z0=950.0, z1=1200.0, so_dy=45.0, so_dz=25.0, so_d=12.0)   # Rev C3: X motor plate SM-07 = 3 x ACP 4 bonded, on 4 standoffs into the SM-23 bars
 X_PLATE_OUT = BED_X - GS_OUT_OUT + SM23["t"]   # right backing plate SM-23 outer face (X motor bracket seat)
 X_MOTOR_FACE = 1705.0                   # motor flange face (on SM-07 U-bracket)
 X_SCREW_X0 = XBF_XC - BF12["L"] / 2 - 10.0
@@ -207,7 +211,7 @@ Z_SCREW_Z1 = ZBK_Z1 + 22.0
 Z_SCREW_L = Z_SCREW_Z1 - Z_SCREW_Z0
 Z_SCREW_UNSUP = (ZBK_Z0 + BK12["L"] / 2) - (ZBF_Z0 + BF12["L"] / 2)
 ZMOTOR_SHELF_Z = ZT_Z1
-ZMOTOR_SHELF_T = SM_T_HEAVY
+ZMOTOR_SHELF_T = 8.0          # Rev C3: Z motor shelf SM-10 = flat bar 100x8 (no steel sheet)
 
 # ---------------------------------------------------------------- Y drive (Rev C2: 4:1 PLANETARY GEARBOX on the motor, pinion on the gearbox shaft)
 # The belt reduction (HTD 5M 15T/60T), the pinion shaft MC-01, its 2 flange bearings, the lower plate SM-16 and the spacers are gone.
@@ -219,7 +223,7 @@ GBOX = dict(ratio=4.0, D=80.0, L=70.0, cen=52.0, cen_h=3.0, pcd=70.0, bolt=6.0, 
             name="planetary gearbox 4:1, 80 mm (PLE80 class), backlash ≤ 8 arcmin")
 FL15 = dict(A=113.0, J=90.0, W=60.0, T=11.5, H=25.5, boss=38.0, bolt=11.5)  # (Rev B flange bearing, kept for lib defaults only)
 Y_SHELF_Z = 690.0            # underside of SM-02 shelf = gearbox output face
-Y_PLATE_T = SM_T_HEAVY
+Y_PLATE_T = 8.0              # Rev C3: Y drive shelf SM-02 = equal angle 100x100x8, legs trimmed (no steel sheet)
 Y_GBOX_Z0 = Y_SHELF_Z                                              # gearbox output face (bolted up under the shelf)
 Y_MOTOR_Z = Y_GBOX_Z0 - GBOX["L"] - GBOX["ad_L"]                   # motor flange face (585), motor body below
 Y_PINION_Z0 = RACK_Z0                                              # pinion on the gearbox shaft, level with the rack

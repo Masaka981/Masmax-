@@ -5,50 +5,116 @@
    "board": 1,
    "n_boards": 1,
    "file": "ACP4_board1.dxf",
-   "parts": 32,
-   "used": 73.67804353668369,
-   "y_max": 2425.0,
+   "parts": 38,
+   "used": 79.22010212308518,
+   "y_max": 2403.0,
    "errors": 0
+  }
+ ],
+ "bars": [
+  {
+   "pn": "SM-02",
+   "name": "Y drive shelf (gearbox mount)",
+   "material": "S235 equal angle 100x100x8 (bar stock, no sheet)",
+   "size": "L100x100x8 L=253, legs trimmed 91 / 92",
+   "qty": 2,
+   "note": "CUT FROM ANGLE 100x100x8: saw L 253, trim legs to 91 (shelf) / 92 (up), mark out from the MARK-OUT table and drill. Bore \u00d852.5: hole saw \u00d852 + file / boring bar, check the gearbox spigot fits. Leg slots vertical \u00b12 (pinion height). Set mesh with shim washers between leg and SM-01. Gearbox: 4x M6x16 8.8 from above + Loctite 243; \u00d852.5 bore is the spigot fit (ream if needed)."
   },
   {
-   "key": "STEEL6",
-   "board": 1,
-   "n_boards": 1,
-   "file": "STEEL6_board1.dxf",
-   "parts": 15,
-   "used": 13.76041386723999,
-   "y_max": 502.0,
-   "errors": 0
+   "pn": "SM-03",
+   "name": "Y drive shelf gusset",
+   "material": "S235 flat bar 40x6 (bar stock, no sheet)",
+   "size": "38 x 38 triangle from 40x6",
+   "qty": 4,
+   "note": "Cut from flat bar 40x6 (2 triangles per 40 mm of bar, saw on the diagonal), chamfer the heel 12 mm. Fillet weld both sides to SM-02 inside corner, at the two Y edges of the shelf."
   },
   {
-   "key": "STEEL4",
-   "board": 1,
-   "n_boards": 1,
-   "file": "STEEL4_board1.dxf",
-   "parts": 49,
-   "used": 11.263873958613276,
-   "y_max": 422.0,
-   "errors": 0
+   "pn": "SM-08",
+   "name": "Gantry side-box inner plate (steel)",
+   "material": "S235 flat bar 80x6 (bar stock, no sheet)",
+   "size": "80x6 L=420",
+   "qty": 2,
+   "note": "Flat bar 80x6, saw L 420, drill from the 1:1 template. 4x M6 to AN-01. Roller units 2x M8x20 + nyloc."
   },
   {
-   "key": "STEEL3",
-   "board": 1,
-   "n_boards": 1,
-   "file": "STEEL3_board1.dxf",
-   "parts": 19,
-   "used": 4.084923407686106,
-   "y_max": 178.0,
-   "errors": 0
+   "pn": "SM-10",
+   "name": "Z motor shelf",
+   "material": "S235 flat bar 100x8 (bar stock, no sheet)",
+   "size": "100x8 L=110",
+   "qty": 1,
+   "note": "Flat bar 100x8, saw L 110. Weld to the tube end all round (tube end square to its axis!). Motor: 4x M5x12 + nyloc."
   },
   {
-   "key": "STEEL2",
-   "board": 1,
-   "n_boards": 1,
-   "file": "STEEL2_board1.dxf",
-   "parts": 2,
-   "used": 0.2937382424079549,
-   "y_max": 50.0,
-   "errors": 0
+   "pn": "SM-11",
+   "name": "Z ball-nut bracket",
+   "material": "S235 equal angle 60x60x6 (bar stock, no sheet)",
+   "size": "L60x60x6 L=60, legs trimmed 44 / 40",
+   "qty": 1,
+   "note": "Angle 60x60x6, saw L 60, trim legs to 44 (top) and 40 (flange). Nut flange on top (flat toward the front plate): 6x M5x16. To SM-09: 2x M8x16 + nyloc."
+  },
+  {
+   "pn": "SM-13",
+   "name": "Leg foot plate",
+   "material": "S235 flat bar 80x6 (bar stock, no sheet)",
+   "size": "80x6 L=80",
+   "qty": 19,
+   "note": "Flat bar 80x6, saw 80 long. Weld M12 nut on top, concentric; weld plate to leg bottom all round."
+  },
+  {
+   "pn": "SM-15",
+   "name": "X limit target",
+   "material": "S235 flat bar 40x3, vice-bent (bar stock, no sheet)",
+   "size": "40x3 L=113, bent 83 / 30",
+   "qty": 2,
+   "note": "Flat bar 40x3, saw L 113, bend 90\u00b0 in a vice 30 mm from one end. 2x M5x10 + nyloc to SM-01. Tab edge sets the trip point: tool 10 mm past the travel end."
+  },
+  {
+   "pn": "SM-17",
+   "name": "Anti-lift roller angle",
+   "material": "S235 equal angle 80x80x6 (bar stock, no sheet)",
+   "size": "L80x80x6 L=360, legs trimmed 76 / 46",
+   "qty": 2,
+   "note": "Angle 80x80x6, saw L 360, trim base to 76 and flange to 46. Flange UP. 4x M10 through SM-02 leg + SM-01 (sleeved) + flange. Units hang below (bolts from above)."
+  },
+  {
+   "pn": "SM-18",
+   "name": "Roller clevis (roller unit bracket)",
+   "material": "S235 flat bar 30x4, welded (bar stock, no sheet)",
+   "size": "base 30x4 L=76 + 2 legs 30x4 L=36",
+   "qty": 48,
+   "note": "WELDED from flat bar 30x4: base L 76 + 2 legs L 36 (fillet welds outside only, inside width 22.0 in a jig). Axle slots: drill 2x \u00d810.5 at 3.5 mm pitch and file straight. Deburr. Axle slots: deburr. 2x M8x20 + nyloc to the carrier plate."
+  },
+  {
+   "pn": "SM-23",
+   "name": "Beam-end backing bar (flat bar, outside SM-01)",
+   "material": "S235 flat bar 50x6 (bar stock, no sheet)",
+   "size": "50x6 L=230",
+   "qty": 4,
+   "note": "Flat bar 50x6, saw L 230. Match-drill with SM-01 and the clips. Weld an M8 nut over each of the 2 middle holes (outer face)."
+  },
+  {
+   "pn": "FB-08",
+   "name": "X ball-nut adapter (Rev C3): nut flange on 6x M5 tapped, 4x M6 through the ACP nut plate SM-06",
+   "material": "S235 flat bar 60x8",
+   "size": "60x8 L=90, bore 28.5, 6x M5 on PCD 38, 4x 6.6",
+   "qty": 1,
+   "note": ""
+  },
+  {
+   "pn": "AN-06",
+   "name": "X nut-plate angle (Rev C3: joins the ACP nut plate SM-06 to SM-05 / SM-19), 2x M6 + 2x M8",
+   "material": "S235 angle 30x30x3",
+   "size": "L30x30x3 L=142",
+   "qty": 2,
+   "note": ""
+  },
+  {
+   "pn": "HW-19",
+   "name": "X motor plate standoff (Rev C3): steel tube 12x1.5 spacer + M8 threaded rod + 2 nuts + washers; M8 nut welded on the SM-23 bar",
+   "material": "Steel",
+   "size": "tube 12x1.5 L=41, rod M8 L=73",
+   "qty": 4,
+   "note": ""
   }
  ],
  "parts": [
@@ -62,28 +128,6 @@
    "h": 564.0,
    "size": "420 x 564 x 8, flat, tapered",
    "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
-  },
-  {
-   "pn": "SM-02",
-   "name": "Y drive shelf (gearbox mount)",
-   "key": "STEEL6",
-   "qty": 2,
-   "layers": 1,
-   "w": 170.00619358586175,
-   "h": 253.0,
-   "size": "89 x 253, 1 bend, leg 92",
-   "material": "S235 mild steel, 6 mm"
-  },
-  {
-   "pn": "SM-03",
-   "name": "Y drive shelf gusset",
-   "key": "STEEL6",
-   "qty": 4,
-   "layers": 1,
-   "w": 40.0,
-   "h": 40.0,
-   "size": "40 x 40 triangle",
-   "material": "S235 mild steel, 6 mm"
   },
   {
    "pn": "SM-04",
@@ -109,36 +153,25 @@
   },
   {
    "pn": "SM-06",
-   "name": "X ball-nut plate",
-   "key": "STEEL4",
-   "qty": 1,
-   "layers": 1,
-   "w": 221.34159144781563,
+   "name": "X ball-nut plate, 3 x ACP",
+   "key": "ACP4",
+   "qty": 3,
+   "layers": 3,
+   "w": 176.0,
    "h": 142.0,
-   "size": "176 x 142, 2 bends",
-   "material": "S235 mild steel, 4 mm"
+   "size": "176 x 142 x 12, flat",
+   "material": "ACP 3 x 4 mm bonded (Al 0.5 skins, FR core)"
   },
   {
    "pn": "SM-07",
-   "name": "X motor U-bracket",
-   "key": "STEEL6",
-   "qty": 1,
-   "layers": 1,
+   "name": "X motor plate, 3 x ACP (on 4 standoffs)",
+   "key": "ACP4",
+   "qty": 3,
+   "layers": 3,
    "w": 120.0,
-   "h": 204.0123871717235,
-   "size": "120 x 120, 2 bends, depth 53",
-   "material": "S235 mild steel, 6 mm"
-  },
-  {
-   "pn": "SM-08",
-   "name": "Gantry side-box inner plate (steel)",
-   "key": "STEEL6",
-   "qty": 2,
-   "layers": 1,
-   "w": 420.0,
-   "h": 83.0,
-   "size": "420 x 83, flat",
-   "material": "S235 mild steel, 6 mm"
+   "h": 250.0,
+   "size": "120 x 250 x 12, flat",
+   "material": "ACP 3 x 4 mm bonded (Al 0.5 skins, FR core)"
   },
   {
    "pn": "SM-09",
@@ -152,28 +185,6 @@
    "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
   },
   {
-   "pn": "SM-10",
-   "name": "Z motor shelf",
-   "key": "STEEL6",
-   "qty": 1,
-   "layers": 1,
-   "w": 90.0,
-   "h": 110.0,
-   "size": "90 x 110, flat",
-   "material": "S235 mild steel, 6 mm"
-  },
-  {
-   "pn": "SM-11",
-   "name": "Z ball-nut bracket",
-   "key": "STEEL6",
-   "qty": 1,
-   "layers": 1,
-   "w": 60.0,
-   "h": 73.00619358586175,
-   "size": "60 x 44, 1 bend",
-   "material": "S235 mild steel, 6 mm"
-  },
-  {
    "pn": "SM-12",
    "name": "Gantry side-box end plate, ACP",
    "key": "ACP4",
@@ -185,17 +196,6 @@
    "material": "ACP 4 mm (Al 0.5 skins, FR core)"
   },
   {
-   "pn": "SM-13",
-   "name": "Leg foot plate",
-   "key": "STEEL3",
-   "qty": 19,
-   "layers": 1,
-   "w": 80.0,
-   "h": 80.0,
-   "size": "80 x 80, flat",
-   "material": "S235 mild steel, 3 mm"
-  },
-  {
    "pn": "SM-14",
    "name": "Gantry side-box web, ACP",
    "key": "ACP4",
@@ -205,39 +205,6 @@
    "h": 74.0,
    "size": "300 x 74 x 4, flat",
    "material": "ACP 4 mm (Al 0.5 skins, FR core)"
-  },
-  {
-   "pn": "SM-15",
-   "name": "X limit target",
-   "key": "STEEL2",
-   "qty": 2,
-   "layers": 1,
-   "w": 109.33539786195391,
-   "h": 40.0,
-   "size": "83 x 40, 1 bend",
-   "material": "S235 mild steel, 2 mm"
-  },
-  {
-   "pn": "SM-17",
-   "name": "Anti-lift roller angle",
-   "key": "STEEL6",
-   "qty": 2,
-   "layers": 1,
-   "w": 111.00619358586175,
-   "h": 360.0,
-   "size": "76 x 360, 1 bend, flange 46",
-   "material": "S235 mild steel, 6 mm"
-  },
-  {
-   "pn": "SM-18",
-   "name": "Roller clevis (roller unit bracket)",
-   "key": "STEEL4",
-   "qty": 48,
-   "layers": 1,
-   "w": 83.34159144781566,
-   "h": 76.0,
-   "size": "30 x 76, 2 bends, legs 34",
-   "material": "S235 mild steel, 4 mm"
   },
   {
    "pn": "SM-19",
@@ -271,17 +238,6 @@
    "h": 280.0,
    "size": "144 x 280 x 8, flat",
    "material": "ACP 2 x 4 mm bonded (Al 0.5 skins, FR core)"
-  },
-  {
-   "pn": "SM-23",
-   "name": "Beam-end backing plate (steel, outside SM-01)",
-   "key": "STEEL6",
-   "qty": 2,
-   "layers": 1,
-   "w": 230.0,
-   "h": 280.0,
-   "size": "230 x 280, flat",
-   "material": "S235 mild steel, 6 mm"
   },
   {
    "pn": "SM-24",

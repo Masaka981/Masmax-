@@ -1,35 +1,29 @@
-# CNC cut files on 4 x 8 ft boards (1220 x 2440 mm)
+# CNC cut files on 4 x 8 ft boards (1220 x 2440 mm), Rev C3: Alucobond only
 
-Every flat part (SM-xx) is nested onto one 4 x 8 ft board per material and thickness.
-The DXFs are 1:1 in mm ($INSUNITS = 4) and pass the ezdxf audit with 0 errors.
+Only ACP / Alucobond 4 mm sheet is available locally, so **no steel sheet is used**.
+- All the ACP parts are nested on **one** 4x8 board (`ACP4_board1.dxf`, 38 pieces, 79 % used). Buy a second board for mistakes and test coupons.
+- Every steel part that used to be cut from steel sheet is now **cut from bar stock** (angle or flat bar) with a saw and a drill. The list is on page 2 of the PDF.
 
-| File | Material | Pieces | Stock needed |
-|---|---|---|---|
-| `ACP4_board1.dxf` | Alucobond / ACP 4 mm | 32 | 1 full board (74 % used) |
-| `STEEL6_board1.dxf` | S235 steel 6 mm | 15 | strip 1220 x 512 |
-| `STEEL4_board1.dxf` | S235 steel 4 mm | 49 | strip 1220 x 432 |
-| `STEEL3_board1.dxf` | S235 steel 3 mm | 19 | strip 1220 x 188 |
-| `STEEL2_board1.dxf` | S235 steel 2 mm | 2 | strip 1220 x 60 |
-
-`CNC_cut_sheets_4x8.pdf` has the layouts, cut lists and cutting notes. `png/` holds previews of each page.
+The DXF is 1:1 in mm ($INSUNITS = 4) and passes the ezdxf audit with 0 errors.
+`CNC_cut_sheets_4x8.pdf` has the board layout, the cut list, the cutting notes and the bar-stock saw list. `png/` holds previews of the pages.
 `*_placements.csv` gives the position and rotation of each part, and `cut_summary.json` the totals.
 
 ## Layers
 | Layer | Cut? | Content |
 |---|---|---|
 | `CUT_INNER` | yes, **first** (tool inside) | holes and inner cut-outs |
-| `CUT_OUTER` | yes, **last** (tool outside, tabs on the router) | part outlines |
-| `BEND` | no | bend lines on the steel parts |
+| `CUT_OUTER` | yes, **last** (tool outside, tabs) | part outlines |
 | `LABEL` | no (engrave 0.2 mm if wanted) | part number and serial number |
 | `SHEET` | no | board outline, for reference |
 
-## Notes
-- **Doubled ACP panels** ("2 x 4 mm ACP") are two identical layers per panel, so the board carries 2 pieces for each panel.
-  Stack the two layers the same face up (do not flip one over) and check that the holes line up.
-- ACP: use a Ø6 single-flute carbide bit at 18000 rpm and 2500-3500 mm/min, one pass of 4.2 mm on a spoilboard. Keep the protective film on.
-- Steel: cut by plasma or laser. On plasma, holes smaller than 1.5 x the thickness come out poor, so drill those instead.
-- The steel parts use only a strip of a board. Order a part sheet, use a remnant, or move the parts (each is a closed outline) onto your own offcut.
-- **Unverified:** the nesting packs bounding boxes, so the cutter's CAM may nest tighter. Tabs and kerf compensation are set in CAM, not in the DXF.
+## Multi-layer panels
+"2 x 4 mm" / "3 x 4 mm" ACP parts are 2 or 3 identical layers per panel, so the board carries 2 or 3 pieces of each.
+Rout the layers, stack them the same face up (do not flip one over), bond them, then re-drill through all layers (assembly.md step 5.0).
+The 3-layer (12 mm) plates are the X motor plate SM-07 and the X nut plate SM-06.
+
+Cutting settings: Ø6 single-flute up-cut carbide bit, 18000 rpm, 2500-3500 mm/min, one pass of 4.2 mm on a spoilboard. Keep the protective film on.
+
+**Unverified:** the nesting packs bounding boxes, so your CAM may nest tighter. Tabs are set in CAM, not in the DXF.
 
 ## Regenerate
 ```
