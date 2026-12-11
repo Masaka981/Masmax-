@@ -8,3 +8,4 @@ android/.kotlin/
 firmware/test/host_test
 deliver/
 kp-motors-simulation/renders/frames/
+__pycache__/

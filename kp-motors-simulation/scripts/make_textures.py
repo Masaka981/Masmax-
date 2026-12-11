@@ -1,0 +1,133 @@
+"""Generate 2D textures used by the 3D scene (run with any Python that has Pillow).
+
+Outputs go to blender/textures/:
+  logo_emblem.png      circular crop of the official KP emblem (reference B1)
+  flag_tanzania.png    national flag, 2:3, official geometry
+  portrait_*.png       placeholder cards for the official portraits (replace with the real photos)
+  plaque_*.png         name plaques under the portraits
+  sign_*.png           wall signs and safety signs
+"""
+import os, sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "blender", "textures")
+os.makedirs(OUT, exist_ok=True)
+FONT_B = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+FONT_R = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
+FONT_S = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+
+
+def font(path, size):
+    return ImageFont.truetype(path, size)
+
+
+def logo():
+    src = Image.open(os.path.join(ROOT, "references", "branding", "B1_chrome_emblem.jpg")).convert("RGB")
+    cx, cy, r = 800, 360, 176
+    crop = src.crop((cx - r, cy - r, cx + r, cy + r)).resize((1024, 1024), Image.LANCZOS)
+    mask = Image.new("L", crop.size, 0)
+    ImageDraw.Draw(mask).ellipse((6, 6, 1018, 1018), fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(2))
+    out = crop.copy()
+    out.putalpha(mask)
+    out.save(os.path.join(OUT, "logo_emblem.png"))
+
+
+def flag():
+    # United Republic of Tanzania: 2:3; green upper hoist triangle, blue lower fly triangle,
+    # black diagonal band with yellow fimbriation from lower hoist to upper fly.
+    W, H = 1500, 1000
+    im = Image.new("RGB", (W, H))
+    d = ImageDraw.Draw(im)
+    green, blue, black, yellow = (30, 181, 58), (0, 163, 221), (0, 0, 0), (252, 209, 22)
+    d.polygon([(0, 0), (W, 0), (0, H)], fill=green)
+    d.polygon([(W, 0), (W, H), (0, H)], fill=blue)
+    import math
+    L = math.hypot(W, H)
+    def band(half, col):
+        # band perpendicular half-width 'half' (pixels) around the diagonal (0,H)-(W,0)
+        nx, ny = H / L, W / L  # unit normal of the diagonal
+        p = [(0 - nx * half, H - ny * half), (W - nx * half, 0 - ny * half),
+             (W + nx * half, 0 + ny * half), (0 + nx * half, H + ny * half)]
+        d.polygon(p, fill=col)
+    band(H * 0.245, yellow)
+    band(H * 0.18, black)
+    im.save(os.path.join(OUT, "flag_tanzania.png"))
+
+
+def portrait_placeholder(name, title_sw, fname):
+    W, H = 800, 1000
+    im = Image.new("RGB", (W, H), (38, 40, 44))
+    d = ImageDraw.Draw(im)
+    for y in range(H):  # soft studio gradient
+        c = int(52 - 22 * abs(y - H * 0.4) / H)
+        d.line([(0, y), (W, y)], fill=(c, c + 2, c + 6))
+    d.rectangle((40, 40, W - 40, H - 40), outline=(120, 110, 80), width=3)
+    f1, f2, f3 = font(FONT_S, 40), font(FONT_R, 30), font(FONT_R, 26)
+    def centre(y, text, f, col):
+        w = d.textlength(text, font=f)
+        d.text(((W - w) / 2, y), text, font=f, fill=col)
+    centre(380, "OFFICIAL PORTRAIT", f1, (215, 200, 150))
+    centre(450, name, f2, (230, 230, 230))
+    centre(500, title_sw, f3, (180, 180, 180))
+    centre(860, "(official photograph to be inserted)", f3, (120, 120, 120))
+    im.save(os.path.join(OUT, fname))
+
+
+def plaque(line1, line2, fname):
+    W, H = 1200, 220
+    im = Image.new("RGB", (W, H), (176, 141, 66))
+    d = ImageDraw.Draw(im)
+    d.rectangle((10, 10, W - 10, H - 10), outline=(110, 80, 30), width=6)
+    f1, f2 = font(FONT_S, 50), font(FONT_R, 40)
+    for y, t, f in ((40, line1, f1), (128, line2, f2)):
+        w = d.textlength(t, font=f)
+        d.text(((W - w) / 2, y), t, font=f, fill=(40, 28, 10))
+    im.save(os.path.join(OUT, fname))
+
+
+def sign(text_lines, fname, bg=(20, 60, 120), fg=(255, 255, 255), W=1600, H=400, size=120):
+    im = Image.new("RGB", (W, H), bg)
+    d = ImageDraw.Draw(im)
+    f = font(FONT_B, size)
+    total = len(text_lines) * size * 1.15
+    y = (H - total) / 2
+    for t in text_lines:
+        w = d.textlength(t, font=f)
+        d.text(((W - w) / 2, y), t, font=f, fill=fg)
+        y += size * 1.15
+    im.save(os.path.join(OUT, fname))
+
+
+def hv_sign():
+    W, H = 800, 800
+    im = Image.new("RGB", (W, H), (255, 255, 255))
+    d = ImageDraw.Draw(im)
+    d.polygon([(400, 60), (760, 680), (40, 680)], fill=(250, 200, 0), outline=(0, 0, 0))
+    d.polygon([(400, 120), (700, 650), (100, 650)], fill=(250, 200, 0), outline=(0, 0, 0), width=14)
+    d.polygon([(420, 260), (330, 480), (400, 480), (360, 610), (480, 410), (410, 410), (470, 260)], fill=(0, 0, 0))
+    f = font(FONT_B, 70)
+    t = "HIGH VOLTAGE"
+    d.text(((W - d.textlength(t, font=f)) / 2, 700), t, font=f, fill=(0, 0, 0))
+    im.save(os.path.join(OUT, "sign_hv.png"))
+
+
+if __name__ == "__main__":
+    logo()
+    flag()
+    portrait_placeholder("H.E. Dr. Samia Suluhu Hassan", "Rais wa Jamhuri ya Muungano wa Tanzania", "portrait_president.png")
+    portrait_placeholder("Mwalimu Julius K. Nyerere", "Baba wa Taifa", "portrait_nyerere.png")
+    plaque("Mhe. Dkt. Samia Suluhu Hassan", "Rais wa Jamhuri ya Muungano wa Tanzania", "plaque_president.png")
+    plaque("Mwalimu Julius Kambarage Nyerere", "Baba wa Taifa", "plaque_nyerere.png")
+    sign(["KP MOTORS INDUSTRY"], "sign_facade.png", bg=(245, 245, 242), fg=(25, 25, 28), W=3000, H=400, size=230)
+    sign(["KP MOTORS"], "sign_reception.png", bg=(28, 28, 30), fg=(235, 235, 235), W=2000, H=420, size=240)
+    sign(["Built in Tanzania, by Tanzanians"], "sign_motto.png", bg=(28, 28, 30), fg=(210, 175, 90), W=2400, H=200, size=110)
+    for name, txt in [("raw", "STAGE 1 · RAW MATERIALS"), ("cnc", "STAGE 2 · CNC MANUFACTURING"),
+                      ("fab", "STAGE 3 · BODY FABRICATION"), ("weld", "STAGE 4 · ROBOTIC WELDING"),
+                      ("mech", "STAGE 5 · MECHANICAL ASSEMBLY"), ("paint", "STAGE 6 · PAINT SHOP"),
+                      ("final", "STAGE 7 · FINAL ASSEMBLY"), ("qc", "STAGE 8 · QUALITY CONTROL")]:
+        sign([txt], f"sign_zone_{name}.png", bg=(18, 52, 98), W=2400, H=260, size=130)
+    sign(["PPE REQUIRED", "Helmet · Glasses · Boots"], "sign_ppe.png", bg=(0, 110, 60), W=1200, H=600, size=110)
+    hv_sign()
+    print("textures written to", OUT)
