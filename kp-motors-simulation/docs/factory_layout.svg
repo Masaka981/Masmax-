@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" font-family="Helvetica, Arial, sans-serif" font-size="11">
+  <rect width="1200" height="760" fill="#f7f6f2"/>
+  <text x="30" y="36" font-size="18" font-weight="bold" fill="#222">KP MOTORS INDUSTRY</text>
+  <text x="30" y="58" font-size="14" fill="#222">Proposed production layout (plan view)</text>
+  <text x="30" y="80" fill="#555">Main hall ≈ 60 × 25 m, kept as in the references</text>
+  <text x="30" y="95" fill="#555">(white block walls, clerestory windows, steel trusses).</text>
+  <text x="30" y="110" fill="#555">The paint annex and reception use the same construction.</text>
+  <text x="30" y="125" fill="#555">Scale 1 m ≈ 15 px. Sizes are estimates [E/A].</text>
+
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L8,4 L0,8 z" fill="#c33"/></marker>
+  </defs>
+
+  <!-- main hall -->
+  <rect x="150" y="200" width="900" height="375" fill="#e9e9e6" stroke="#333" stroke-width="5"/>
+  <!-- paint annex -->
+  <rect x="760" y="70" width="240" height="130" fill="#efe4d0" stroke="#333" stroke-width="4"/>
+  <text x="772" y="96" font-weight="bold">ANNEX A: PAINT SHOP (STAGE 6)</text>
+  <text x="772" y="114">prep &amp; sanding bay</text>
+  <text x="772" y="130">downdraft spray booth</text>
+  <text x="772" y="146">bake oven 60 °C</text>
+  <text x="772" y="162">paint mixing room (fire-rated)</text>
+  <!-- reception -->
+  <rect x="330" y="575" width="240" height="105" fill="#dfe8f1" stroke="#333" stroke-width="4"/>
+  <text x="342" y="600" font-weight="bold">RECEPTION</text>
+  <text x="342" y="618">Identity wall:</text>
+  <text x="342" y="634">flag · official portraits</text>
+  <text x="342" y="650">KP branding</text>
+  <rect x="495" y="676" width="60" height="8" fill="#3a8"/>
+  <text x="482" y="702">main entrance</text>
+
+  <!-- zones -->
+  <g stroke="#666" stroke-width="1.5">
+    <rect x="160" y="210" width="110" height="195" fill="#d6d2c4"/>
+    <rect x="280" y="210" width="220" height="195" fill="#cfdde6"/>
+    <rect x="510" y="210" width="160" height="195" fill="#e3d9ef"/>
+    <rect x="680" y="210" width="140" height="195" fill="#f2d4cf"/>
+    <rect x="830" y="210" width="210" height="195" fill="#d8ead3"/>
+    <rect x="160" y="445" width="110" height="95" fill="#d6d2c4"/>
+    <rect x="280" y="445" width="240" height="95" fill="#fbe7c4"/>
+    <rect x="530" y="445" width="510" height="95" fill="#e8f0cf"/>
+  </g>
+  <g fill="#222">
+    <text x="168" y="230" font-weight="bold">RAW MATERIAL</text>
+    <text x="168" y="246" fill="#6a4">STAGE 1</text>
+    <text x="168" y="264">steel sheet racks</text>
+    <text x="168" y="280">RHS bar rack</text>
+    <text x="168" y="296">bought-in parts</text>
+    <text x="168" y="312">forklift 2.5 t</text>
+
+    <text x="288" y="230" font-weight="bold">CNC MANUFACTURING</text>
+    <text x="288" y="246" fill="#6a4">STAGE 2</text>
+    <text x="288" y="264">• fibre-laser cutting table 3×1.5 m</text>
+    <text x="288" y="280">• CNC press brake 100 t / 3 m</text>
+    <text x="288" y="296">• CNC vertical machining centre</text>
+    <text x="288" y="312">• CNC tube saw · radial drill</text>
+    <text x="288" y="328">• existing manual folding brake</text>
+    <text x="288" y="344">   kept for prototypes (ref F3)</text>
+
+    <text x="518" y="230" font-weight="bold">BODY FABRICATION</text>
+    <text x="518" y="246" fill="#6a4">STAGE 3</text>
+    <text x="518" y="264">chassis-frame jig</text>
+    <text x="518" y="280">cab space-frame jig</text>
+    <text x="518" y="296">manual MIG tack welding</text>
+    <text x="518" y="312">GRP panel trimming</text>
+
+    <text x="688" y="230" font-weight="bold">ROBOT WELD CELL</text>
+    <text x="688" y="246" fill="#6a4">STAGE 4</text>
+    <text x="688" y="264">2 × 6-axis robots</text>
+    <text x="688" y="280">2-station turntable</text>
+    <text x="688" y="296">fence + light curtain</text>
+    <text x="688" y="312">fume extraction</text>
+    <text x="688" y="328">1 operator</text>
+    <text x="688" y="344">1 supervisor</text>
+
+    <text x="838" y="230" font-weight="bold">CHASSIS &amp; MECHANICAL</text>
+    <text x="838" y="246" fill="#6a4">STAGE 5 · trolleys move →</text>
+    <text x="838" y="264">M1 suspension &amp; steering</text>
+    <text x="838" y="280">M2 brakes &amp; hubs</text>
+    <text x="838" y="296">M3 drive motor (chain hoist)</text>
+    <text x="838" y="312">M4 battery pack &amp; HV harness</text>
+    <text x="838" y="328">     (HV-safe zone)</text>
+    <text x="838" y="344">existing hydraulic press (F2)</text>
+
+    <text x="168" y="465" font-weight="bold">PARTS STORE</text>
+    <text x="168" y="483">kitted parts</text>
+    <text x="168" y="499">trolleys to the</text>
+    <text x="168" y="515">line side</text>
+
+    <text x="288" y="465" font-weight="bold">QUALITY CONTROL</text>
+    <text x="288" y="481" fill="#6a4">STAGE 8</text>
+    <text x="288" y="497">lift + wheel alignment · brake rollers</text>
+    <text x="288" y="513">gap/flush gauges · headlamp aim</text>
+    <text x="288" y="529">water-leak test · EV diagnostics</text>
+
+    <text x="538" y="465" font-weight="bold">FINAL ASSEMBLY · trolleys move ←</text>
+    <text x="538" y="481" fill="#6a4">STAGE 7</text>
+    <text x="538" y="497">F1 cab–chassis marriage (scissor lift) · F2 glass &amp; doors</text>
+    <text x="538" y="513">F3 dashboard, seats, LV harness · F4 wheels &amp; torque</text>
+    <text x="538" y="529">F5 box body / cargo bed (2 t jib crane)</text>
+  </g>
+
+  <!-- material flow -->
+  <g stroke="#c33" stroke-width="3" fill="none" marker-end="url(#a)">
+    <path d="M95 300 L155 300"/>
+    <path d="M200 425 L1045 425"/>
+    <path d="M1045 425 L1045 560"/>
+    <path d="M1045 566 L160 566"/>
+    <path d="M160 566 L100 566"/>
+    <path d="M880 205 L880 180"/>
+    <path d="M940 180 L940 205"/>
+  </g>
+  <text x="30" y="292" fill="#c33" font-weight="bold">STEEL IN</text>
+  <text x="30" y="308" fill="#c33">roller door</text>
+  <text x="815" y="192" fill="#c33" font-size="10">to paint</text>
+  <text x="946" y="192" fill="#c33" font-size="10">back</text>
+  <rect x="144" y="530" width="10" height="42" fill="#c33"/>
+  <text x="30" y="548" fill="#c33" font-weight="bold">VEHICLE OUT</text>
+  <text x="30" y="580" fill="#c33">reveal door</text>
+
+  <!-- camera path -->
+  <path d="M525 740 L525 452 C525 436 540 432 560 432 L1000 432 C1046 432 1046 552 1000 552 L60 552" stroke="#1565c0" stroke-width="2.5" stroke-dasharray="7 5" fill="none"/>
+
+  <!-- legend -->
+  <rect x="760" y="610" width="300" height="80" fill="#fff" stroke="#999"/>
+  <line x1="775" y1="635" x2="815" y2="635" stroke="#c33" stroke-width="3"/>
+  <text x="825" y="639">material / vehicle flow</text>
+  <line x1="775" y1="660" x2="815" y2="660" stroke="#1565c0" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <text x="825" y="664">main camera path (shots S03–S14)</text>
+  <text x="775" y="682" fill="#555" font-size="10">Aerial shots S01–S02 approach from the south.</text>
+</svg>
