@@ -157,22 +157,22 @@ details summary{cursor:pointer;font-family:"Barlow Condensed";font-weight:600;fo
 // =================================================================
 //  World model (shared by simulator and drawing). Units: mm.
 // =================================================================
-const BOX_H = 30, DECK = 40, HTOP = 450;
+const BOX_H = 30, DECK = 40, HTOP = 385;
 const BAYS = [100, 250, 400];                         // gantry positions (40 ft bays)
-const SLOTS = [                                       // trolley positions across the quay/ship
-  {t: 70, k: 'quay'}, {t: 120, k: 'quay'},            // backreach (hatch covers / buffer)
-  {t: 270, k: 'quay'}, {t: 320, k: 'quay'}, {t: 370, k: 'quay'}, {t: 420, k: 'quay'},  // truck lanes
-  {t: 585, k: 'ship'}, {t: 620, k: 'ship'}, {t: 655, k: 'ship'}, {t: 690, k: 'ship'}   // ship rows
+const SLOTS = [                                       // trolley positions across the quay/ship (mechanical/README.md)
+  {t: 30, k: 'quay'}, {t: 70, k: 'quay'},             // backreach (hatch covers / buffer)
+  {t: 250, k: 'quay'}, {t: 300, k: 'quay'}, {t: 350, k: 'quay'},  // truck lanes between the legs
+  {t: 550, k: 'ship'}, {t: 590, k: 'ship'}, {t: 630, k: 'ship'}, {t: 670, k: 'ship'}   // ship rows
 ];
 const COLORS = ['#d9472b', '#1f6fb2', '#2f8f5b', '#e39b18', '#7a4fa0', '#b8bec4', '#0e7c86', '#a33a5a'];
 let yard;                                              // yard[bay][slot] = [colors bottom->top]
 function newYard() {
-  const init = [[0,0,0,0,0,0,2,3,1,2],[0,0,1,0,0,0,3,2,4,1],[0,0,0,0,0,0,1,2,2,3]];
+  const init = [[0,0,0,0,0,2,3,1,2],[0,0,1,0,0,3,2,4,1],[0,0,0,0,0,1,2,2,3]];
   let c = 0;
   yard = init.map(b => b.map(n => Array.from({length: n}, () => COLORS[(c++ * 5) % COLORS.length])));
 }
 newYard();
-const groundAt = t => (t > 545 && t < 565) || t > 712 ? 10 : DECK;
+const groundAt = t => (t > 510 && t < 524) || t > 694 ? 10 : DECK;
 function slotNear(t, tol) { let best = -1; SLOTS.forEach((s, i) => { if (Math.abs(s.t - t) < tol && (best < 0 || Math.abs(s.t - t) < Math.abs(SLOTS[best].t - t))) best = i; }); return best; }
 function bayNear(g, tol) { let best = -1; BAYS.forEach((b, i) => { if (Math.abs(b - g) < tol) best = i; }); return best; }
 const stackTop = (b, s) => DECK + yard[b][s].length * BOX_H;
@@ -182,7 +182,7 @@ const stackTop = (b, s) => DECK + yard[b][s].length * BOX_H;
 // =================================================================
 const PDEF = [
   ['gSpm',100,32000,4000],['tSpm',100,32000,4000],['hSpm',100,32000,25465],['gInv',0,1,0],['tInv',0,1,0],['hInv',0,1,0],
-  ['gMin',0,2000,5],['gMax',0,2000,500],['tMin',0,2000,5],['tMax',0,2000,700],['hMin',0,2000,20],['hTop',50,2000,450],
+  ['gMin',0,2000,5],['gMax',0,2000,500],['tMin',0,2000,5],['tMax',0,2000,700],['hMin',0,2000,20],['hTop',50,2000,385],
   ['gV',1,500,80],['tV',1,500,120],['hV',1,300,40],['gA',10,3000,150],['tA',10,3000,250],['hA',10,3000,150],
   ['homeV',2,100,20],['homeOff',1,50,5],['unhPct',5,100,25],['hSafe',0,2000,300],['hTravel',0,2000,320],['slowPct',5,100,30],
   ['landSw',0,1,1],['jogWd',0,5000,500],['shaper',0,1,1],['ropeL0',10,1000,70],['approach',0,200,25],['landV',1,100,8],
@@ -571,7 +571,7 @@ $('strip').onclick = e => {
 //  Drawing (side view across the quay, and a top-view strip)
 // =================================================================
 const Y = h => 600 - h;      // desk height 0 -> y 600
-const LEG_L = 200, LEG_W = 500, BOOM = 500;
+const LEG_L = 179, LEG_W = 479, BOOM = 500;   // firmware coordinates (trolley home = 0)
 function box(x, y, w, h, fill, extra = '') { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`; }
 function draw() {
   const g = shown.g, t = shown.t, h = shown.h;
@@ -580,10 +580,10 @@ function draw() {
   let s = '';
   // sky, sea, quay
   s += box(-40, Y(12), 840, 60, 'var(--sea)');
-  s += box(-40, Y(DECK), 588, DECK + 30, 'var(--quay)');
+  s += box(-40, Y(DECK), 550, DECK + 30, 'var(--quay)');
   s += `<text x="0" y="${Y(-14)}" font-size="15" fill="var(--steel)" font-family="Barlow">Quay</text><text x="640" y="${Y(-14)}" font-size="15" fill="#fff" font-family="Barlow">Sea side</text>`;
   // ship hull
-  s += `<path d="M560 ${Y(DECK)} H712 L700 ${Y(4)} H572 Z" fill="#7d2a22"/>` + box(560, Y(DECK) - 3, 152, 5, '#3e464d');
+  s += `<path d="M524 ${Y(DECK)} H694 L682 ${Y(4)} H536 Z" fill="#7d2a22"/>` + box(524, Y(DECK) - 3, 170, 5, '#3e464d');
   // rails
   s += box(LEG_L - 8, Y(DECK) - 4, 16, 4, 'var(--steel)') + box(LEG_W - 8, Y(DECK) - 4, 16, 4, 'var(--steel)');
   // slots + stacks of the bay being shown
@@ -598,7 +598,7 @@ function draw() {
   // crane portal (A-frame STS style)
   const leg = (x) => box(x - 7, Y(BOOM), 14, BOOM - DECK, 'var(--crane)') + box(x - 14, Y(DECK + 14), 28, 14, 'var(--steel)');
   s += leg(LEG_L) + leg(LEG_W);
-  s += box(LEG_L - 7, Y(110), LEG_W - LEG_L + 14, 12, 'var(--crane)');                   // portal beam (truck lanes pass below)
+  s += box(LEG_L - 7, Y(170), LEG_W - LEG_L + 14, 12, 'var(--crane)');                   // portal beam (truck lanes pass below)
   s += `<path d="M${LEG_L} ${Y(BOOM)} L${(LEG_L + LEG_W) / 2} ${Y(BOOM + 70)} L${LEG_W} ${Y(BOOM)}" fill="none" stroke="var(--crane)" stroke-width="7"/>`; // apex
   s += `<path d="M${(LEG_L + LEG_W) / 2} ${Y(BOOM + 70)} L760 ${Y(BOOM + 8)} M${(LEG_L + LEG_W) / 2} ${Y(BOOM + 70)} L-10 ${Y(BOOM + 8)}" stroke="var(--steel)" stroke-width="2.5"/>`; // forestays
   s += box(-20, Y(BOOM + 4), 790, 16, 'var(--crane)');                                    // boom + girder

@@ -7,6 +7,7 @@ Bluetooth, or let it run **automatic pick-and-place** moves.
 ![Desktop console](console.png)
 
 **3D views and simulation:** [PDF](PORT-CRANE_3D_and_simulation.pdf) · [video (MP4, 84 s)](PORT-CRANE_simulation.mp4)
+**Mechanical design (print, buy, build):** [`mechanical/`](../../mechanical/README.md) · [illustrated build PDF](PORT-CRANE_mechanical_design.pdf) · [mechanism animation (MP4, 60 s)](PORT-CRANE_mechanisms.mp4)
 
 | Part | Where |
 |---|---|
@@ -23,9 +24,9 @@ Bluetooth, or let it run **automatic pick-and-place** moves.
 |---|---|---|
 | **Gantry travel**: the whole crane runs along the quay on rails | 8–16 wheel bogies | 2 × NEMA17 (one per leg pair), GT2 belt "omega" drive, same STEP signal |
 | **Trolley travel**: across the quay, along the boom, out over the ship | rope-towed trolley | 1 × NEMA17, GT2 belt loop along the boom |
-| **Hoist**: lifts and lowers the spreader | 2 drums, 8 ropes | 1 × NEMA17 + **self-locking worm 1:10** + Ø20 drum, 2 ropes × 2 falls |
-| **Spreader** grips the container | 4 twistlocks | 12 V electromagnet + steel washer in each container roof, 4 guide cones |
-| **Landed** detection (twistlocks may only open when landed) | landed pins | micro-switch with spring plunger under the spreader |
+| **Hoist**: lifts and lowers the spreader | 2 drums, 8 ropes | 1 × NEMA17 + **self-locking worm 1:20** + Ø20 drum, 2 ropes × 2 falls |
+| **Spreader** grips the container | 4 twistlocks | 12 V electromagnet + steel washer in each container roof, 4 guide clips |
+| **Landed** detection (twistlocks may only open when landed) | landed pins | roller-lever micro-switch reaching through the spreader plate |
 
 **Typical cycle (unloading):** raise to travel height → trolley out over the ship row → lower → land → lock →
 raise → trolley back over a truck lane → lower → land → unlock → raise. The `P` command does all eleven steps by itself.
@@ -33,7 +34,9 @@ raise → trolley back over a truck lane → lower → land → unlock → raise
 ## 2. Size and coordinates
 
 Scale: containers are HO (1:87): a 40 ft box is **139 × 28 × 30 mm**. The crane itself is compressed
-(a true-scale crane would be 1.2 m tall), so it fits a desk at roughly **800 × 750 × 620 mm**.
+(a true-scale crane would be 1.2 m tall), so it fits a desk: base board **1030 × 1020 mm**, crane 570 mm tall.
+The full manufacturing design (printed parts, brackets, bill of materials, assembly) is in
+[`mechanical/`](../../mechanical/README.md).
 
 ```
  side view across the quay (trolley axis t, hoist axis h)                     h (mm above desk)
@@ -43,52 +46,54 @@ Scale: containers are HO (1:87): a 40 ft box is **139 × 28 × 30 mm**. The cran
  ══════════╧══╧══════════════════════════════════════════════════  boom          │ 500
  t=0 home   ▲ trolley ▣                                     t=700 (outreach end)  │
             │         ║ 2 ropes x 2 falls                                         │
-            │       ▬▬▬▬ spreader (h = spreader bottom)                           │ 450 top switch
+            │       ▬▬▬▬ spreader (h = spreader bottom)                           │ 385 top switch
             ║          ║                              ║                           │
-            ║  portal  ║  truck lanes                 ║                           │ 300 hSafe
-            ║  beam ═══╬══════════════════════════════╣     ▦▦                    │
+            ║          ║  truck lanes                 ║                           │ 300 hSafe
+            ║  portal beam (h=160) ════════════════════╣     ▦▦                    │
             ║          ║  ▦ ▦                         ║     ▦▦▦▦  ship (4 rows)   │
  ═══quay deck (h=40)═══╩═════════════════════════════=╩=  ~~~~\________/~~~~     │ 40
-            t=200 land-side legs              t=500 sea-side legs               desk = 0
+             t=179 land-side legs              t=479 sea-side legs              desk = 0
 ```
 
 | Axis | Coordinate | Range (default) | Home switch |
 |---|---|---|---|
-| Gantry `g` | along the quay | 5 … 500 mm | `g = 0` (X- endstop) |
-| Trolley `t` | across, 0 = backreach end of the boom | 5 … 700 mm | `t = 0` (Y- endstop) |
-| Hoist `h` | spreader **bottom** above the desk | 20 … 445 mm | `h = hTop = 450` (Z+ endstop) |
+| Gantry `g` | along the quay | 5 … 500 mm | `g = 0` (X- endstop, on the land-side bogie) |
+| Trolley `t` | across, 0 = backreach end of the boom | 5 … 700 mm | `t = 0` (Y- endstop, on the trolley) |
+| Hoist `h` | spreader **bottom** above the desk | 20 … 380 mm | `h = hTop = 385` (Z+ endstop, on the trolley yoke) |
 
-Slots used by the console: backreach 70, 120 · truck lanes 270, 320, 370, 420 · ship rows 585, 620, 655, 690.
+Slots used by the console: backreach 30, 70 · truck lanes 250, 300, 350 · ship rows 550, 590, 630, 670.
 Bays (gantry) 100, 250, 400. Quay deck and ship deck are both 40 mm high, so a stack of *n* boxes has its top at
 `40 + 30·n`.
 
 ## 3. Mechanical design
 
-### 3.1 Frame — 2020 aluminium V-slot
+### 3.1 Frame — 2020/2040 aluminium V-slot
+
+Cut list (all 2020 unless noted; see [`mechanical/README.md`](../../mechanical/README.md) for every bracket and screw):
 
 | Qty | Length | Use |
 |---|---|---|
-| 4 | 460 mm | legs (land side and sea side, two per side) |
-| 1 | 800 mm | boom/girder — trolley V-wheels run on it |
-| 2 | 300 mm | portal beams at h = 110 (low, so truck lanes pass under) and at the top |
-| 2 | 250 mm | sill beams joining each leg pair (gantry bogies bolt here) |
-| 2 | 750 mm | quay rails (fixed to a 750 × 300 board), one per leg pair |
-| — | — | 2 × M5 brackets per joint, 3D-printed apex and forestays (or 2 mm steel wire) |
+| 2 | 880 mm | quay rails (lie flat on the deck, 300 mm apart) |
+| 2 | 290 mm | sills: join the two bogies of one rail |
+| 4 | 463 mm | legs |
+| 2 | 290 mm | top cross beams (the boom hangs under them) |
+| 2 | 280 mm | low portal beams at h = 160 (stacks pass under) |
+| 1 | 890 mm **2040** | boom: the trolley's V-wheels run on it |
 
-Paint the steel parts safety yellow; the quay is a 40 mm high board, and the ship is a printed or plywood hull with a 40 mm
-deck height and 4 container rows at 35 mm pitch.
+The boom hangs from the cross beams by two printed hangers on its −Y face, so the trolley (which wraps the
++Y face, top and bottom) can pass the legs.
 
 ### 3.2 Gantry travel
-* Each leg pair rides on its quay rail on 4 mini V-wheels. A GT2 belt is clamped at both rail ends and wraps
-  the motor pulley through two idlers (omega drive): no slip, ±0.1 mm repeatable.
+* Each leg pair rides on its quay rail on two printed bogies with 4 mini V-wheels each. A GT2 belt is clamped at
+  both rail ends and wraps the motor pulley through two idlers (omega drive): no slip, ±0.1 mm repeatable.
 * Two motors are needed so the crane does not skew. The CNC shield's **A slot cloned to X** (two jumpers) sends
   the same STEP/DIR to both drivers.
 * `gSpm` = 200 steps × 8 microsteps / (20 teeth × 2 mm) = **40.00 steps/mm** → `4000`.
 
 ### 3.3 Trolley travel
-* A printed trolley (60 × 40 mm) on 4 V-wheels on the boom extrusion. GT2 belt loop: motor + pulley in the
-  machinery house (t = 0 end), idler at the boom tip. Same 40.00 steps/mm (`tSpm 4000`).
-* The trolley carries **4 rope sheaves** (Ø10 mm, 623 bearings), two per rope.
+* A printed trolley plate (90 × 80 mm) on 4 mini V-wheels on the +Y face of the 2040 boom. GT2 belt loop: motor +
+  pulley at the boom root (t = 0 end), tensioning idler at the boom tip. Same 40.00 steps/mm (`tSpm 4000`).
+* A printed yoke under the boom carries **4 rope sheaves** (Ø20 mm, 623 bearings), two per rope, 42 mm apart.
 
 ### 3.4 Hoist — full-rope trolley reeving
 The hoist motor stays in the machinery house, so the trolley stays light. Each of the two ropes runs:
@@ -101,9 +106,11 @@ When the trolley moves, one rope span gets longer by exactly what the other lose
 change the hoist height**. With 2 falls the spreader moves half the rope speed.
 
 * Rope: 0.3 mm braided Dyneema fishing line (≈ 8 kg breaking strength).
-* Drum: Ø20 mm printed, both ropes wound side by side, so the spreader stays level.
-* Worm gear 1:10 (printed or a brass M0.5 set). It is **self-locking**: with motor power cut the load stays put.
-* `hSpm` = 200 × 4 microsteps × 10 (worm) × 2 (falls) / (π × 20) = **254.65 steps/mm** → `25465`.
+* Drum: Ø20 mm printed, two compartments (one per rope), on an 8 mm shaft in two 608 bearings.
+* Spreader sheaves Ø25.6 mm (pitch) = trolley sheave spacing − trolley sheave diameter, so all four falls hang vertical.
+* Worm gear set module 1, **1:20** (steel worm on the motor shaft, brass wheel on the drum shaft). It is
+  **self-locking**: with motor power cut the load stays put.
+* `hSpm` = 200 × 2 microsteps × 20 (worm) × 2 (falls) / (π × 20) = **254.65 steps/mm** → `25465`.
 
 **Load and torque check** (worst case: 30 g box + 70 g spreader + 25 g magnet, rounded up to 0.15 kg):
 
@@ -112,16 +119,17 @@ change the hoist height**. With 2 falls the spreader moves half the rope speed.
 | Weight | 0.15 kg × 9.81 = 1.47 N |
 | 4 rope parts carry it → tension per part | 0.37 N |
 | Torque at the drum (2 ropes × 0.37 N × 10 mm) | 7.4 mN·m |
-| At the motor (÷ 10, worm efficiency 40 %) | **1.9 mN·m** |
+| At the motor (÷ 20, worm efficiency 35 %) | **1.1 mN·m** |
 | NEMA17 (42 × 40) holding torque | ≈ 400 mN·m → >100× margin |
 | Max step rate at `hV = 40 mm/s` | 10 200 steps/s (firmware limit 19 000) |
 
 ### 3.5 Spreader and containers
-* Spreader: printed frame 145 × 30 × 8 mm with 4 corner guide cones that centre it on the box, a **P20/15
-  electromagnet** (12 V, 0.2 A, ≈ 2.5 kg holding) in the middle, and a tiny micro-switch (D2F type) whose spring
-  plunger closes when the spreader rests on something = **landed**.
+* Spreader: printed frame 145 × 30 mm with 4 corner guide clips that centre it on the box, a **P20/15
+  electromagnet** (12 V, 0.2 A, ≈ 2.5 kg holding) in the middle, and a KW12 roller-lever micro-switch whose lever
+  reaches through the plate and closes when the spreader rests on something = **landed**. A post on top
+  (the striker) trips the hoist-top switch on the trolley yoke.
 * Containers: printed 139 × 28 × 30 mm hollow boxes with a 15 mm steel fender washer glued under the roof
-  centre. ≈ 25 g each. Print them in several colours.
+  centre (DIN 433 M8, Ø15 × 1.6). ≈ 15 g each. Print them in several colours.
 * Cable to the spreader (4 × 28 AWG silicone: magnet ±, switch ±): festoon rings along the boom, then a hanging
   loop from the trolley with a light rubber-band take-up, or a spring "badge reel" mounted on the trolley.
 
@@ -155,24 +163,24 @@ Arduino Uno + CNC Shield V3
 | CNC Shield V3 | 1 | 5 |
 | Stepper driver A4988 (or TMC2208 for silent running) | 4 | 8 (20) |
 | NEMA17 42×40 stepper, 1.5 A | 4 | 40 |
-| GT2 belt 3 m + 20T pulleys ×3 + idlers ×6 | 1 set | 12 |
-| 2020 V-slot, ≈ 5.5 m total + 40 brackets + mini V-wheels ×12 | 1 set | 45 |
-| Worm gear set 1:10 (or printed) | 1 | 6 |
+| GT2 6 mm belt 5 m + 20T pulleys (bore 5) ×3 + smooth 20T idlers (bore 3) ×5 | 1 set | 12 |
+| 2020 V-slot ≈ 5.4 m + 2040 0.9 m, 24 corner brackets, mini V-wheels ×20 | 1 set | 60 |
+| Worm gear set module 1, 1:20 (steel worm bore 5, brass wheel bore 8) | 1 | 8 |
 | 12 V electromagnet P20/15 | 1 | 4 |
 | IRLZ44N MOSFET module, 1N5819 diode | 1 | 2 |
-| Micro-switches (3 endstops + 1 small landed switch) | 4 | 4 |
+| KW12 roller-lever micro-switches (3 endstops + landed switch) | 4 | 4 |
 | 22 mm mushroom E-stop, **2 NC contacts** | 1 | 6 |
 | Push-button, amber LED, active buzzer | 1 each | 2 |
 | HC-05 Bluetooth module | 1 | 5 |
 | 12 V 5 A power supply | 1 | 12 |
-| Dyneema 0.3 mm line, 623 bearings ×6, M5/M3 screws | — | 10 |
-| PLA for trolley, spreader, drum, ship, containers | ≈ 600 g | 12 |
-| **Total** | | **≈ 185** (≈ 200 with TMC2208) |
+| Dyneema 0.3 mm line, 623 bearings ×6, 608 bearings ×2, 8 mm shaft, M5/M3/M2 screws, T-nuts | — | 15 |
+| PETG for the printed parts in `mechanical/stl` (12 containers included) | ≈ 650 g | 15 |
+| **Total** | | **≈ 210** (≈ 225 with TMC2208) |
 
 ### 4.3 Wiring rules that matter
 * **Set the driver current** before connecting motors (A4988: Vref = I × 8 × Rsense; ≈ 0.6 V for 0.75 A).
   The hoist needs very little torque; 0.6 A keeps it cool.
-* **Microstepping jumpers:** X/A/Y = 1/8 (MS1+MS2), Z = 1/4 (MS2). If you change them, change `gSpm/tSpm/hSpm`.
+* **Microstepping jumpers:** X/A/Y = 1/8 (MS1+MS2), Z = 1/2 (MS1 only). If you change them, change `gSpm/tSpm/hSpm`.
 * **E-stop:** a two-pole NC mushroom. Pole 1 tells the Arduino (fast, controlled stop); pole 2 cuts stepper VMOT.
   The hoist worm holds the load, and the magnet stays powered so nothing falls.
   The sense input is wired NC to GND, so **a broken wire also reads as "stop"** (fail-safe).

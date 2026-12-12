@@ -11,13 +11,13 @@
   /* --- Drive calibration (steps per mm x100, see docs/crane/DESIGN.md) */    \
   X(gSpm, 100, 32000, 4000)  /* gantry: GT2 20T, 1/8 step -> 40.00 st/mm  */   \
   X(tSpm, 100, 32000, 4000)  /* trolley: GT2 20T, 1/8 step -> 40.00 st/mm */   \
-  X(hSpm, 100, 32000, 25465) /* hoist: 1/4 st, worm 1:10, drum D20, 2 falls */ \
+  X(hSpm, 100, 32000, 25465) /* hoist: 1/2 st, worm 1:20, drum D20, 2 falls */ \
   X(gInv, 0, 1, 0) X(tInv, 0, 1, 0) X(hInv, 0, 1, 0) /* flip motor dir   */   \
   /* --- Working envelope (home switch = 0 for gantry/trolley)          */   \
   X(gMin, 0, 2000, 5) X(gMax, 0, 2000, 500)                                    \
   X(tMin, 0, 2000, 5) X(tMax, 0, 2000, 700)                                    \
   X(hMin, 0, 2000, 20)   /* lowest spreader height above the desk      */     \
-  X(hTop, 50, 2000, 450) /* spreader height when the top switch trips  */     \
+  X(hTop, 50, 2000, 385) /* spreader height when the top switch trips  */     \
   /* --- Speeds and accelerations                                       */   \
   X(gV, 1, 500, 80) X(tV, 1, 500, 120) X(hV, 1, 300, 40)                       \
   X(gA, 10, 3000, 150) X(tA, 10, 3000, 250) X(hA, 10, 3000, 150)              \
