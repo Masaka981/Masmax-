@@ -1,4 +1,5 @@
-"""Animated MP4 of the CNC router: exploded -> assembled -> each axis moving -> all axes cutting a path.
+"""Animated MP4 of the MASMAX 4x8 CNC router: brand intro -> exploded -> assembled -> each axis moving -> all axes cutting a path -> brand outro.
+MASMAX nameplates (../brand/MASMAX_badge.png) ride on the gantry side plate, the Z box and the front cross member; logo in the top-right corner.
 Run from cnc_router/cad:  xvfb-run -a -s "-screen 0 1920x1080x24" python3 animate.py [--fps 30] [--w 1920 --h 1080] [--preview]
 Output: ../renders/CNC_animation.mp4  (H.264, yuv420p, plays on phones and in browsers)
 Every frame rebuilds the assembly from assembly.build(tx, ty, tz), so the motion is the real CAD kinematics."""
@@ -8,6 +9,8 @@ import vtk
 from vtk.util.numpy_support import vtk_to_numpy
 import params as P, assembly as A
 import render as RD
+from PIL import Image, ImageDraw, ImageFont
+BRAND = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "brand")
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--fps", type=int, default=30); ap.add_argument("--w", type=int, default=1920); ap.add_argument("--h", type=int, default=1080)
@@ -66,7 +69,7 @@ def pose(t):
     prog = {sa: 1.0 for sa in SA_ORDER}
     cap = ""
     if name == "hold_exploded":
-        prog = {sa: 0.0 for sa in SA_ORDER}; cap = "Rev C CNC router 1450 x 2700 (Alucobond stage 1): exploded view"
+        prog = {sa: 0.0 for sa in SA_ORDER}; cap = "MASMAX 4x8 CNC router, 1450 x 2700 (Alucobond stage 1): exploded view"
     elif name == "assemble":
         for k, sa in enumerate(SA_ORDER):
             prog[sa] = ease((u * 8.0 - 0.3 - k * 1.35) / 2.4)
@@ -129,9 +132,9 @@ sheet.GetProperty().SetColor(0.86, 0.72, 0.52); sheet.GetProperty().SetAmbient(0
 def text(size, pos, bold=False):
     t = vtk.vtkTextActor(); tp = t.GetTextProperty(); tp.SetFontSize(size); tp.SetColor(0.08, 0.1, 0.15); tp.SetBold(bold); tp.SetFontFamilyToArial(); tp.SetBackgroundColor(1, 1, 1); tp.SetBackgroundOpacity(0.75)
     t.SetDisplayPosition(*pos); ren.AddActor2D(t); return t
-title = text(int(H * 0.032), (int(W * 0.025), int(H * 0.93)), True); title.SetInput("DIY 4x8 CNC router - Rev C (Alucobond, no welding)")
+title = text(int(H * 0.032), (int(W * 0.025), int(H * 0.93)), True); title.SetInput("MASMAX 4x8 CNC router - Rev C3 (Alucobond, no welding)")
 cap = text(int(H * 0.026), (int(W * 0.025), int(H * 0.035)))
-pos_t = text(int(H * 0.022), (int(W * 0.66), int(H * 0.93)))
+pos_t = text(int(H * 0.022), (int(W * 0.025), int(H * 0.885)))
 
 cam = ren.GetActiveCamera(); cam.SetViewAngle(30); cam.SetViewUp(0, 0, 1)
 def camera(t, name, u):
@@ -170,6 +173,56 @@ def xray(on):
         a.SetVisibility(op > 0); a.GetProperty().SetOpacity(max(op, 0.0))
 mx_cache = [vtk.vtkMatrix4x4() for _ in actors]
 for a, m in zip(actors, mx_cache): a.SetUserMatrix(m)
+
+# ------------------------------------------------------------------ MASMAX nameplates (decals that move with their part)
+def wbounds(i):
+    bb = insts0[i].shape().BoundingBox(); return (bb.xmin, bb.xmax, bb.ymin, bb.ymax, bb.zmin, bb.zmax)
+def find(pn, key):
+    c = [i for i, it in enumerate(insts0) if it.pn == pn]
+    return min(c, key=lambda i: key(wbounds(i)))
+def decal(idx, o, p1, p2, png="MASMAX_badge.png"):
+    """Textured quad: o = image bottom-left, p1 = bottom-right, p2 = top-left, in WORLD mm at the reference pose.
+    Stored in the local frame of instance idx and driven by its matrix, so it moves (and explodes) with that part."""
+    it = insts0[idx]; loc = lambda w: it.R.T @ (np.asarray(w, float) - it.t)
+    ps = vtk.vtkPlaneSource(); ps.SetOrigin(*loc(o)); ps.SetPoint1(*loc(p1)); ps.SetPoint2(*loc(p2))
+    rd = vtk.vtkPNGReader(); rd.SetFileName(os.path.join(BRAND, png))
+    tx = vtk.vtkTexture(); tx.SetInputConnection(rd.GetOutputPort()); tx.InterpolateOn(); tx.MipmapOn() if hasattr(tx, "MipmapOn") else None
+    m = vtk.vtkPolyDataMapper(); m.SetInputConnection(ps.GetOutputPort())
+    a = vtk.vtkActor(); a.SetMapper(m); a.SetTexture(tx); a.SetUserMatrix(mx_cache[idx])
+    pr = a.GetProperty(); pr.SetAmbient(0.45); pr.SetDiffuse(0.65); pr.SetSpecular(0.25); pr.SetSpecularPower(30)
+    ren.AddActor(a); return a
+BA = 1826 / 533                                     # badge aspect
+# 1) left gantry side plate, outer face x = -196, front part of the band between the roller-unit holes and the lower beam bar (clear of the X motor), seen from -x
+i_sm01 = find("SM-01", lambda b: b[0]); b = wbounds(i_sm01); xf = b[0] - 0.6; yc, w, z0 = 1550.0, 150.0, 890.0
+decal(i_sm01, (xf, yc + w / 2, z0), (xf, yc - w / 2, z0), (xf, yc + w / 2, z0 + w / BA))
+# 2) right gantry side plate, outer face (+x), same band, below the X motor plate - seen from +x
+i_sm01r = find("SM-01", lambda b: -b[0]); b = wbounds(i_sm01r); xf = b[1] + 0.6
+decal(i_sm01r, (xf, yc - w / 2, z0), (xf, yc + w / 2, z0), (xf, yc - w / 2, z0 + w / BA))
+# 3) Z box front plate SM-09 (face y = 1392), above the spindle, seen from -y
+i_sm09 = find("SM-09", lambda b: b[2]); b = wbounds(i_sm09); yf = b[2] - 0.6; xc, w, z0 = (b[0] + b[1]) / 2, 172.0, 1288.0
+decal(i_sm09, (xc - w / 2, yf, z0), (xc + w / 2, yf, z0), (xc - w / 2, yf, z0 + w / BA))
+# 4) front cross member FR-02 (face y = -40), centred, seen from -y
+i_fr02 = find("FR-02", lambda b: b[2]); b = wbounds(i_fr02); yf = b[2] - 0.6; xc, w = (b[0] + b[1]) / 2 + 280, 128.0; z0 = (b[4] + b[5]) / 2 - w / BA / 2
+decal(i_fr02, (xc - w / 2, yf, z0), (xc + w / 2, yf, z0), (xc - w / 2, yf, z0 + w / BA))
+
+# ------------------------------------------------------------------ screen overlays: corner logo, intro / outro cards
+def _rgba(fn, width):
+    im = Image.open(os.path.join(BRAND, fn)).convert("RGBA"); im = im.resize((width, int(im.height * width / im.width)), Image.LANCZOS)
+    a = np.asarray(im, np.float32); return a[..., :3], a[..., 3:] / 255.0
+CORNER = _rgba("MASMAX_badge.png", int(W * 0.17)); CX, CY = W - CORNER[0].shape[1] - int(W * 0.02), int(H * 0.03)
+def overlay(img):
+    rgb, al = CORNER; h, w = rgb.shape[:2]; reg = img[CY:CY + h, CX:CX + w].astype(np.float32)
+    img[CY:CY + h, CX:CX + w] = (rgb * al * 0.92 + reg * (1 - al * 0.92)).astype(np.uint8); return img
+def card(sub1, sub2):
+    im = Image.open(os.path.join(BRAND, "MASMAX_title_card.png")).convert("RGB").resize((W, H), Image.LANCZOS); d = ImageDraw.Draw(im)
+    f1 = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-SemiBold.otf", int(H * 0.040))
+    f2 = ImageFont.truetype("/usr/share/fonts/opentype/inter/InterDisplay-Regular.otf", int(H * 0.026))
+    for txt, f, y, col in ((sub1, f1, 0.70, (255, 255, 255)), (sub2, f2, 0.765, (175, 182, 194))):
+        d.text(((W - d.textlength(txt, font=f)) / 2, H * y), txt, font=f, fill=col)
+    return np.asarray(im, np.uint8)
+INTRO = card("4x8 CNC Router  -  1450 x 2700 working bed", "Assembly and motion  |  Rev C3  |  Alucobond, no welding")
+OUTRO = card("Designed and built by MASMAX", "4x8 CNC Router  |  Rev C3  |  Dar es Salaam")
+T_INTRO, T_OUTRO, T_FADE = 3.5, 4.0, 0.8
 def apply(insts, prog):
     for it, m in zip(insts, mx_cache):
         k = 1.0 - prog[it.sa]
@@ -190,6 +243,10 @@ last_name = None
 TIMES = [float(x) for x in args.times.split(",") if x]
 frames = [int(round(x * FPS)) for x in TIMES] if TIMES else range(N)
 if TIMES and ff: ff.stdin.close(); ff.wait(); ff = None
+def emit(img):
+    if args.preview or TIMES: return
+    ff.stdin.write(np.ascontiguousarray(img).tobytes())
+first_img = last_img = None
 for fr in frames:
     if args.preview and fr % 10: continue
     t = fr / FPS
@@ -211,11 +268,23 @@ for fr in frames:
     xray(name == "ydrive" and 0.12 < u < 0.88)
     win.Render()
     w2i.Modified(); w2i.Update()
-    img = vtk_to_numpy(w2i.GetOutput().GetPointData().GetScalars()).reshape(H, W, 3)[::-1]
+    img = overlay(vtk_to_numpy(w2i.GetOutput().GetPointData().GetScalars()).reshape(H, W, 3)[::-1].copy())
+    if first_img is None:
+        first_img = img.copy()
+        for k in range(int(T_INTRO * FPS)):                       # intro card, then fade into the first machine frame
+            u = (k - (T_INTRO - T_FADE) * FPS) / (T_FADE * FPS)
+            emit(INTRO if u <= 0 else (INTRO * (1 - u) + img * u).astype(np.uint8))
+    last_img = img
     if args.preview or TIMES:
         from PIL import Image; Image.fromarray(img).save(os.path.join(os.environ.get("PREVIEW_DIR", "."), f"anim_{fr:04d}.png"))
     else:
-        ff.stdin.write(np.ascontiguousarray(img).tobytes())
+        emit(img)
     if fr % (FPS * 2) == 0: print(f"frame {fr}/{N}  t={t:.1f}s  {name}", flush=True)
+if ff and last_img is not None:
+    for k in range(int(T_OUTRO * FPS)):                            # fade from the parked machine into the outro card
+        u = min(k / (T_FADE * FPS), 1.0); emit((last_img * (1 - u) + OUTRO * u).astype(np.uint8))
+if TIMES and last_img is not None:
+    Image.fromarray(INTRO).save(os.path.join(os.environ.get("PREVIEW_DIR", "."), "anim_intro.png"))
+    Image.fromarray(OUTRO).save(os.path.join(os.environ.get("PREVIEW_DIR", "."), "anim_outro.png"))
 if ff:
     ff.stdin.close(); ff.wait(); print("wrote", OUT, os.path.getsize(OUT) // 1024, "kB")
