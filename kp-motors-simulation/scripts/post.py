@@ -161,7 +161,7 @@ def soundtrack(path, n_frames, sr=48000):
     # master fades
     g = np.interp(t * FPS, [1, 45, n_frames - 60, n_frames], [0, 1, 1, 0])
     out *= g[:, None]
-    out /= max(1e-6, np.abs(out).max()) / 0.7
+    out /= max(1e-6, np.abs(out).max()) / 0.95
     pcm = (out * 32767).astype(np.int16)
     with wave.open(path, "wb") as w:
         w.setnchannels(2); w.setsampwidth(2); w.setframerate(sr)
@@ -189,7 +189,7 @@ def main():
            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
            "-ss", f"{(a.first - 1) / FPS:.4f}", "-i", wav,
            "-c:v", "libx264", "-preset", "slow", "-crf", str(a.crf), "-pix_fmt", "yuv420p",
-           "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-shortest",
+           "-profile:v", "high", "-af", "loudnorm=I=-14:TP=-1.0:LRA=11", "-c:a", "aac", "-b:a", "192k", "-shortest",
            "-movflags", "+faststart", a.out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for f in frames:

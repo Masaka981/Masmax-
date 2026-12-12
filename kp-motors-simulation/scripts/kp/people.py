@@ -228,3 +228,177 @@ def idle(J, f0, f1, seed=0):
         J["chest"].rotation_euler.x = math.radians(rnd.uniform(-2, 2))
         J["chest"].keyframe_insert("rotation_euler", frame=f, index=0)
         f += rnd.randint(40, 90)
+
+
+# ------------------------------------------------------------------ hands on the work (arm IK)
+# Arms are solved analytically (two-bone IK) so the palm lands exactly on a world-space point:
+# a part, a tool handle, a steering wheel. Bodies of IK workers stay still (no chest keys), so the
+# chest matrix captured at build time stays valid; workers that shuffle sideways pass root_track.
+from mathutils import Matrix, Quaternion, Euler
+
+L_UP, L_FORE = 0.30, 0.33          # shoulder->elbow, elbow->palm centre (unscaled)
+PALM = (0.0, 0.0, -0.07)           # palm centre in hand-joint space
+
+
+def _chest0(J):
+    if "_chestM" not in J:
+        bpy.context.view_layer.update()
+        J["_chestM"] = J["chest"].matrix_world.copy()
+        J["_root0"] = J["root"].matrix_world.translation.copy()
+    return J["_chestM"]
+
+
+def _track_at(track, f):
+    """Linear interpolation of [(frame, (x,y,z))...]."""
+    if f <= track[0][0]:
+        return Vector(track[0][1])
+    for (fa, a), (fb, b) in zip(track, track[1:]):
+        if f <= fb:
+            t = (f - fa) / max(1e-6, fb - fa)
+            return Vector(a).lerp(Vector(b), t)
+    return Vector(track[-1][1])
+
+
+def _two_bone(p, s, pole, L2):
+    d = max(0.12, min(L_UP + L2 - 0.004, p.length))
+    ci = (L_UP ** 2 + L2 ** 2 - d ** 2) / (2 * L_UP * L2)
+    e = -(math.pi - math.acos(max(-1.0, min(1.0, ci))))
+    q = Vector((-L2 * math.sin(e), 0, -L_UP - L2 * math.cos(e)))
+    pd = p.normalized() * d
+    r1 = q.rotation_difference(pd)
+    a = pd.normalized()
+    E = r1 @ Vector((0, 0, -L_UP))
+    Ep, Pp = E - a * E.dot(a), pole - a * pole.dot(a)
+    if Ep.length > 1e-5 and Pp.length > 1e-5:
+        ang = math.atan2(a.dot(Ep.cross(Pp)), Ep.dot(Pp))
+        r1 = Quaternion(a, ang) @ r1
+    return r1, e
+
+
+def arm_solve(J, side, target, f=None, root_track=None, pole=None, aim=None, tool_axis=(1, 0, 0)):
+    """Return (shoulder rotation, elbow angle, hand rotation|None) putting the palm at world 'target'.
+    Without aim the hand stays straight (palm on the forearm line); with aim the hand turns so
+    tool_axis points along aim, and the wrist is solved so the rotated palm still lands on target."""
+    s = 1 if side == "L" else -1
+    Mc = _chest0(J)
+    tw = Vector(target)
+    if root_track is not None:
+        tw = tw - (_track_at(root_track, f) - J["_root0"])
+    p = Mc.inverted() @ tw - Vector((0, s * 0.215, 0.46))
+    pole = Vector(pole) if pole is not None else Vector((-0.35, s * 0.55, -1.0))
+    if aim is None:
+        r1, e = _two_bone(p, s, pole, L_FORE)
+        return r1, e, None
+    dc = (Mc.to_3x3().inverted() @ Vector(aim)).normalized()
+    palm = Vector(PALM)
+    pw = p.copy()
+    for _ in range(4):
+        r1, e = _two_bone(pw, s, pole, 0.26)
+        Q = r1 @ Quaternion((0, 1, 0), e)
+        he = Vector(tool_axis).rotation_difference(Q.inverted() @ dc)
+        pw = p - (Q @ he) @ palm
+    return r1, e, he
+
+
+def reach(J, side, frame, target, **kw):
+    """Key shoulder/elbow (and hand if aim is given) so the palm is at 'target' at 'frame'."""
+    r1, e, he = arm_solve(J, side, target, f=frame, **kw)
+    sh, el, hd = J["sh" + side], J["el" + side], J["hand" + side]
+    prev = J.get("_prev_sh" + side)
+    sh.rotation_euler = r1.to_euler("XYZ", prev) if prev is not None else r1.to_euler("XYZ")
+    J["_prev_sh" + side] = sh.rotation_euler.copy()
+    sh.keyframe_insert("rotation_euler", frame=frame)
+    el.rotation_euler = (0, e, 0)
+    el.keyframe_insert("rotation_euler", frame=frame)
+    if he is not None:
+        ph = J.get("_prev_hd" + side)
+        hd.rotation_euler = he.to_euler("XYZ", ph) if ph is not None else he.to_euler("XYZ")
+        J["_prev_hd" + side] = hd.rotation_euler.copy()
+        hd.keyframe_insert("rotation_euler", frame=frame)
+
+
+def rest_arm(J, side, frame, pose_name="stand"):
+    """Key the arm hanging relaxed (used when a hand lets go of the work)."""
+    pz = POSES[pose_name]
+    for j in ("sh" + side, "el" + side):
+        v = pz.get(j, (0, 0, 0))
+        J[j].rotation_euler = tuple(math.radians(x) for x in v)
+        J[j].keyframe_insert("rotation_euler", frame=frame)
+    J["_prev_sh" + side] = J["sh" + side].rotation_euler.copy()
+    J["hand" + side].rotation_euler = (0, 0, 0)
+    J["hand" + side].keyframe_insert("rotation_euler", frame=frame)
+    J["_prev_hd" + side] = J["hand" + side].rotation_euler.copy()
+
+
+def hold(J, side, f0, f1, fn, step=4, rest_pose="stand", **kw):
+    """Keep a palm on a moving/handled point: fn(frame) -> target or (target, aim) or None (let go)."""
+    f = f0
+    was_free = None
+    while True:
+        r = fn(f)
+        if r is None:
+            if was_free is not True:
+                rest_arm(J, side, f, rest_pose)
+            was_free = True
+        else:
+            tgt, aim = (r if isinstance(r, tuple) and len(r) == 2 and hasattr(r[0], "__len__") else (r, None))
+            reach(J, side, f, tgt, aim=aim, **kw)
+            was_free = False
+        if f >= f1:
+            break
+        f = min(f1, f + step)
+
+
+def local_pt(J, p):
+    """Point given in the person's root frame (x forward, y left, z up; metres) -> world."""
+    _chest0(J)
+    return J["root"].matrix_world @ (Vector(p) / J["h"])
+
+
+def tool_on_hand(J, side, name, M, length, kind="wrench"):
+    """Hand tool lying along hand-local +X from the palm; returns tip empty (for aim=tool direction)."""
+    hd = J["hand" + side]
+    px, py, pz = PALM
+    if kind == "wrench":
+        C.cyl(name + "_grip", 0.016, 0.12, (px + 0.02, py, pz), M["black_plastic"], rot=(0, math.pi / 2, 0), parent=hd, verts=10)
+        C.cyl(name + "_shaft", 0.011, length, (px + length / 2, py, pz), M["chrome"], rot=(0, math.pi / 2, 0), parent=hd, verts=10)
+        C.cyl(name + "_socket", 0.022, 0.05, (px + length, py, pz - 0.02), M["chrome"], parent=hd, verts=12)
+    elif kind == "mig":
+        C.cyl(name + "_handle", 0.02, 0.14, (px + 0.02, py, pz), M["black_plastic"], rot=(0, math.pi / 2, 0), parent=hd, verts=10)
+        C.cyl(name + "_neck", 0.012, length - 0.08, (px + 0.04 + (length - 0.08) / 2, py, pz), M["copper"] if "copper" in M else M["chrome"],
+              rot=(0, math.pi / 2, 0), parent=hd, verts=10)
+        C.cyl(name + "_nozzle", 0.014, 0.05, (px + length - 0.02, py, pz), M["chrome"], rot=(0, math.pi / 2, 0), parent=hd, verts=10, r2=0.010)
+        C.tube_between(name + "_cable", (px - 0.05, py, pz), (px - 0.30, py, pz - 0.35), 0.012, M["black_plastic"], parent=hd)
+    elif kind == "spray":
+        C.box(name + "_body", (0.10, 0.03, 0.05), (px + 0.06, py, pz + 0.03), M["chrome"], parent=hd)
+        C.cyl(name + "_cup", 0.035, 0.09, (px + 0.06, py, pz + 0.10), M["machine_grey"], parent=hd)
+        C.cyl(name + "_noz", 0.012, 0.05, (px + length - 0.02, py, pz + 0.03), M["chrome"], rot=(0, math.pi / 2, 0), parent=hd, verts=10)
+        C.box(name + "_grip", (0.03, 0.025, 0.10), (px, py, pz - 0.02), M["black_plastic"], parent=hd)
+    elif kind == "gauge":
+        C.box(name + "_blade", (length, 0.012, 0.002), (px + length / 2, py, pz), M["chrome"], parent=hd)
+    elif kind == "scanner":
+        C.box(name + "_body", (0.14, 0.05, 0.06), (px + 0.05, py, pz), M["safety_yellow"], parent=hd)
+    tip = C.empty(name + "_tip", (px + length, py, pz + (0.03 if kind == "spray" else 0)), parent=hd, size=0.03)
+    return tip
+
+
+def clap(J, f0, f1, seed=0):
+    """Celebration: hands meet in front of the chest."""
+    rnd = random.Random(seed)
+    f = f0
+    c = local_pt(J, (0.30, 0.0, 1.20))
+    while f < f1:
+        for k, gap in ((0, 0.10), (4, 0.0)):
+            reach(J, "L", f + k, c + Vector((0, 0, 0)) + (J["root"].matrix_world.to_3x3() @ Vector((0, gap / 2 + 0.035, 0))))
+            reach(J, "R", f + k, c + (J["root"].matrix_world.to_3x3() @ Vector((0, -gap / 2 - 0.035, 0))))
+        f += 8 + rnd.randint(0, 1)
+
+
+def idle_head(J, f0, f1, seed=0, amp=18):
+    """Head-only glances: safe for IK workers (does not move the chest/shoulders)."""
+    rnd = random.Random(seed)
+    f = f0
+    while f < f1:
+        J["head"].rotation_euler.z = math.radians(rnd.uniform(-amp, amp))
+        J["head"].keyframe_insert("rotation_euler", frame=f, index=2)
+        f += rnd.randint(50, 110)
