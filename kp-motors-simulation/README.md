@@ -6,6 +6,30 @@ built in a Tanzanian factory: CNC manufacturing, robotic welding and skilled Afr
 > **Current status: Phase 1–2 (reference analysis and storyboard) is finished and waiting for client approval.**
 > No 3D modelling or rendering has started. A video does not exist yet.
 
+## Production status (rendered and verified)
+
+- **Final film:** `renders/KP_MOTORS_documentary_1080p.mp4`: 2:56 (5,280 frames), 1920×1080, 30 fps,
+  H.264 + AAC stereo, about 141 MB. GitHub refuses files over 100 MB, so it is delivered separately, not committed.
+- **Preview:** `renders/KP_MOTORS_preview.mp4` (38 s).
+- Rendered with Cycles on the CPU (no GPU needed) at 1280×720, 8 samples, denoised, then upscaled with Lanczos.
+- Captions, the title, the end card and the generated soundtrack are added by `scripts/post.py`.
+
+### Rebuild / re-render
+```
+cd scripts
+python build_film.py                 # Blender 5.3 Python or the bpy module: builds blender/kp_motors_film.blend
+python render.py --frames 1-5280     # resumable; existing frames are skipped
+python3 post.py                      # captions, soundtrack, final 1080p MP4
+```
+To replace the placeholder portraits, overwrite `blender/textures/portrait_president.png` and
+`portrait_nyerere.png`. Then rebuild, delete frames 1020-1420, re-render them and run `post.py` again.
+
+### Known limitations
+- Workers are stylised procedural figures, not photoreal people.
+- The two official portraits are placeholder cards until the official photographs are supplied.
+- No exterior photos were supplied, so the exterior and site are assumed.
+- Fast-GI lighting and 8 samples were used to fit a CPU-only budget.
+
 ## Contents
 
 | Path | Contents |
