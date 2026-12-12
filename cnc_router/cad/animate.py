@@ -16,6 +16,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--fps", type=int, default=30); ap.add_argument("--w", type=int, default=1920); ap.add_argument("--h", type=int, default=1080)
 ap.add_argument("--preview", action="store_true", help="render every 10th frame to PNG only")
 ap.add_argument("--times", type=str, default="", help="comma list of times (s): render only those frames to PNG")
+ap.add_argument("--audio-only", action="store_true", help="only rebuild the soundtrack and put it on the existing MP4")
 args = ap.parse_args()
 FPS, W, H = args.fps, args.w, args.h
 
@@ -103,6 +104,29 @@ def pose(t):
     tz = min(max(tz, P.Z_TIP_MIN), ZUP)
     return tx, ty, tz, prog, cap, name, u
 
+# ------------------------------------------------------------------ soundtrack (soundtrack.py: synthesised, synced to the motion)
+T_INTRO, T_OUTRO, T_FADE = 3.5, 4.0, 0.8
+import soundtrack as SND
+def make_audio(wav):
+    nf = int(T_TOTAL * FPS); P3, sp, cu, clunks, done = [], [], [], [], set()
+    for fr in range(nf):
+        tx, ty, tz, prog, _, name, u = pose(fr / FPS); P3.append((tx, ty, tz))
+        sp.append(1.0 if name == "cut" else 0.0)
+        cu.append(1.0 if name == "cut" and tz < SHEET_TOP else 0.0)
+        if name == "assemble":
+            for sa in SA_ORDER:
+                if sa not in done and prog[sa] >= 0.985: done.add(sa); clunks.append(T_INTRO + fr / FPS)
+    P3 = np.array(P3); v = np.r_[0.0, np.linalg.norm(np.diff(P3, axis=0), axis=1) * FPS]
+    dur = T_INTRO + nf / FPS + T_OUTRO
+    SND.build(wav, dur, T_INTRO, T_INTRO + nf / FPS, v, np.array(sp), np.array(cu), FPS, clunks)
+    return dur
+OUT = os.path.join(RD.OUT, "CNC_animation.mp4")
+if args.audio_only:
+    import shutil, tempfile
+    d = tempfile.mkdtemp(); wav = os.path.join(d, "sound.wav"); make_audio(wav)
+    src = os.path.join(d, "video.mp4"); shutil.copy(OUT, src); SND.mux(src, wav, OUT); shutil.rmtree(d)
+    print("soundtrack added to", OUT); sys.exit(0)
+
 # ------------------------------------------------------------------ scene
 ren = vtk.vtkRenderer(); win = vtk.vtkRenderWindow(); win.SetOffScreenRendering(1); win.AddRenderer(ren); win.SetSize(W, H)
 win.SetMultiSamples(0); win.SetAlphaBitPlanes(1); ren.SetUseDepthPeeling(1); ren.SetMaximumNumberOfPeels(8); ren.SetOcclusionRatio(0.05)
@@ -132,7 +156,7 @@ sheet.GetProperty().SetColor(0.86, 0.72, 0.52); sheet.GetProperty().SetAmbient(0
 def text(size, pos, bold=False):
     t = vtk.vtkTextActor(); tp = t.GetTextProperty(); tp.SetFontSize(size); tp.SetColor(0.08, 0.1, 0.15); tp.SetBold(bold); tp.SetFontFamilyToArial(); tp.SetBackgroundColor(1, 1, 1); tp.SetBackgroundOpacity(0.75)
     t.SetDisplayPosition(*pos); ren.AddActor2D(t); return t
-title = text(int(H * 0.032), (int(W * 0.025), int(H * 0.93)), True); title.SetInput("MASMAX 4x8 CNC router - Rev C3 (Alucobond, no welding)")
+title = text(int(H * 0.032), (int(W * 0.025), int(H * 0.93)), True); title.SetInput("MASMAX 4x8 CNC router - Rev C3")
 cap = text(int(H * 0.026), (int(W * 0.025), int(H * 0.035)))
 pos_t = text(int(H * 0.022), (int(W * 0.025), int(H * 0.885)))
 
@@ -222,7 +246,6 @@ def card(sub1, sub2):
     return np.asarray(im, np.uint8)
 INTRO = card("4x8 CNC Router  -  1450 x 2700 working bed", "Assembly and motion  |  Rev C3  |  Alucobond, no welding")
 OUTRO = card("Designed and built by MASMAX", "4x8 CNC Router  |  Rev C3  |  Dar es Salaam")
-T_INTRO, T_OUTRO, T_FADE = 3.5, 4.0, 0.8
 def apply(insts, prog):
     for it, m in zip(insts, mx_cache):
         k = 1.0 - prog[it.sa]
@@ -232,12 +255,12 @@ def apply(insts, prog):
             m.SetElement(i, 3, t[i])
         m.Modified()
 
-OUT = os.path.join(RD.OUT, "CNC_animation.mp4")
+SILENT = OUT[:-4] + "_silent.mp4"
 N = int(T_TOTAL * FPS)
 ff = None
 if not args.preview and not args.times:
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                           "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
+                           "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart", SILENT], stdin=subprocess.PIPE)
 w2i = vtk.vtkWindowToImageFilter(); w2i.SetInput(win); w2i.SetInputBufferTypeToRGB(); w2i.ReadFrontBufferOff()
 last_name = None
 TIMES = [float(x) for x in args.times.split(",") if x]
@@ -287,4 +310,6 @@ if TIMES and last_img is not None:
     Image.fromarray(INTRO).save(os.path.join(os.environ.get("PREVIEW_DIR", "."), "anim_intro.png"))
     Image.fromarray(OUTRO).save(os.path.join(os.environ.get("PREVIEW_DIR", "."), "anim_outro.png"))
 if ff:
-    ff.stdin.close(); ff.wait(); print("wrote", OUT, os.path.getsize(OUT) // 1024, "kB")
+    ff.stdin.close(); ff.wait()
+    wav = OUT[:-4] + ".wav"; make_audio(wav); SND.mux(SILENT, wav, OUT); os.remove(wav); os.remove(SILENT)
+    print("wrote", OUT, os.path.getsize(OUT) // 1024, "kB")
