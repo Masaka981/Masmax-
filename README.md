@@ -46,3 +46,20 @@ No robot nearby? Tap **Simulator** to try every feature on screen.
 * The robot refuses postures outside its safe height window (`@ERR posture`).
 * The app warns before moves that leave fewer than three feet on the ground, and before running risky routines.
 * Optional link watchdog (`btWdMs`) stops walking if Bluetooth goes silent.
+
+---
+
+# PORT-CRANE — desktop remote-control container crane
+
+A tabletop ship-to-shore crane that loads and unloads HO-scale containers between a model ship and the quay,
+driven from a desktop console over USB or Bluetooth. **Full design: [`docs/crane/DESIGN.md`](docs/crane/DESIGN.md)**
+(mechanics, bill of materials ≈ $185, wiring, safety, anti-sway, calibration).
+
+![Port crane console](docs/crane/console.png)
+
+| Path | Contents |
+|---|---|
+| `firmware/PortCrane/` | Arduino Uno + CNC Shield V3: 3 stepper axes, homing, soft limits, interlocks, anti-sway input shaper, automatic pick & place, EEPROM parameters |
+| `firmware/test/crane_test.cpp` | Runs the real firmware against a simulated crane (`g++ -std=c++17 -O2 -I stubs -x c++ crane_test.cpp && ./a.out`) |
+| `desktop/crane-console.html` | Desktop console: open it in Chrome/Edge. Built-in simulator, or **Connect crane** (Web Serial) to drive the real one with the keyboard, a gamepad or the mouse |
+| `docs/crane/PROTOCOL.md` | Every command, status field and parameter |

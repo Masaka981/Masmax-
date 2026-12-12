@@ -7,3 +7,4 @@ android/.kotlin/
 .idea/
 firmware/test/host_test
 deliver/
+firmware/test/crane_test

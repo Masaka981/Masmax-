@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Port crane console</title>
+<meta name="claude:search" content="A desktop control console for a tabletop ship-to-shore container crane model. Drive the gantry, trolley and hoist with the keyboard, a gamepad or on-screen buttons, lock and unlock the spreader, and run automatic pick-and-place moves between ship and quay. A live side view shows the crane, swinging spreader, ship and container stacks, with a built-in simulator and a USB/Bluetooth serial link.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#e9edf0,#121619);--panel:light-dark(#ffffff,#1b2126);--line:light-dark(#c9d1d8,#2d363e);
+  --ink:light-dark(#11171c,#e8edf1);--mute:light-dark(#56636e,#93a1ad);
+  --sea:light-dark(#1d5f8a,#123f5e);--sky:light-dark(#cfe3f0,#1a2833);--quay:light-dark(#9aa4ab,#4a535a);
+  --crane:#f2b705;--steel:light-dark(#2b333a,#c7d0d6);--red:#e2231a;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,button{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:700}
+h2{font-size:20px;margin:0 0 8px;font-weight:600}
+button{font-size:17px;font-weight:600;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;touch-action:none;user-select:none}
+button:hover{border-color:var(--mute)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--crane);outline-offset:2px}
+button.on{background:var(--crane);color:#111;border-color:var(--crane)}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input{font:16px Barlow,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px;background:#14191d;color:#eef2f5}
+header .sub{color:#9fb0bd;font-size:14px}
+header .grow{flex:1}
+header select,header button{background:#222a30;color:#eef2f5;border-color:#39434b}
+#estop{background:var(--red);color:#fff;border:3px solid #ffdf6b;font-size:22px;min-width:130px;min-height:56px;border-radius:50px}
+#link{display:inline-flex;align-items:center;gap:8px;font-size:15px}
+#link i{width:12px;height:12px;border-radius:50%;background:#6b757d;display:inline-block}
+#link.live i{background:var(--ok)}#link.sim i{background:var(--crane)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+#scene{width:100%;height:auto;display:block;border-radius:10px;background:var(--sky)}
+#strip{width:100%;height:56px;display:block;margin-top:10px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.reads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.read{background:var(--bg);border-radius:8px;padding:8px 10px}
+.read b{display:block;font:600 13px Barlow,sans-serif;color:var(--mute)}
+.big{font-size:32px;font-weight:600;line-height:1.1}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.flag{font-size:14px;padding:3px 10px;border-radius:20px;background:var(--bg);color:var(--mute)}
+.flag.hot{background:var(--crane);color:#111}.flag.bad{background:var(--red);color:#fff}.flag.good{background:var(--ok);color:#fff}
+#state{font-size:40px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.pad button{min-height:52px;font-size:18px}
+.pad small{display:block;font:500 12px Barlow,sans-serif;color:var(--mute)}
+.side{display:flex;flex-direction:column;gap:16px}
+label{font-size:15px;color:var(--mute)}
+#log{height:170px;overflow:auto;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;background:#0f1418;color:#cfe0ea;border-radius:8px;padding:8px;margin:0}
+#log .tx{color:#f2c94c}#log .er{color:#ff7b72}
+.task{font-size:15px;color:var(--mute);margin:6px 0}
+.task b{color:var(--ink)}
+.keys{font-size:14px;color:var(--mute);margin-top:8px}
+kbd{font:600 12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg);color:var(--ink)}
+details summary{cursor:pointer;font-family:"Barlow Condensed";font-weight:600;font-size:18px;min-height:32px}
+#params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;max-height:320px;overflow:auto}
+#params label{display:flex;flex-direction:column;font-size:13px}
+#params input{min-height:36px}
+.note{font-size:14px;color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 18px;border-radius:8px;font-weight:600;display:none;max-width:90vw}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Port crane console</h1>
+    <div class="sub">Ship-to-shore container crane · gantry, trolley, hoist, spreader</div>
+  </div>
+  <div class="grow"></div>
+  <span id="link"><i></i><span id="linkTxt">Simulator</span></span>
+  <select id="baud" aria-label="Baud rate"><option>9600</option><option>115200</option></select>
+  <button id="connect">Connect crane</button>
+  <button id="simBtn" class="on">Simulator</button>
+  <button id="estop" title="Emergency stop (Esc)">E-STOP</button>
+</header>
+
+<main>
+  <section class="card">
+    <svg id="scene" viewBox="-40 0 840 640" role="img" aria-label="Side view of the crane over the quay and ship"></svg>
+    <svg id="strip" viewBox="-20 0 560 56" role="img" aria-label="Top view of the gantry position along the quay"></svg>
+    <div class="row" style="margin-top:10px">
+      <span class="note">Bay shown:</span>
+      <span id="bays" class="row"></span>
+      <span class="grow" style="flex:1"></span>
+      <span class="note">Click a stack to pick from, then a slot to place on.</span>
+    </div>
+    <div class="task" id="taskTxt">No automatic move planned.</div>
+    <div class="row">
+      <button id="runTask" disabled>Run pick &amp; place</button>
+      <button id="clearTask">Clear</button>
+      <button id="shaper" class="on" title="ZV input shaper on trolley and gantry">Anti-sway on</button>
+      <button id="resetYard">Reset containers</button>
+    </div>
+  </section>
+
+  <aside class="side">
+    <section class="card">
+      <div class="row" style="justify-content:space-between">
+        <div class="big" id="state">IDLE</div>
+        <button id="reset">Reset E-stop</button>
+      </div>
+      <div class="reads" style="margin-top:8px">
+        <div class="read"><b>Gantry</b><span class="big" id="rg">0.0</span></div>
+        <div class="read"><b>Trolley</b><span class="big" id="rt">0.0</span></div>
+        <div class="read"><b>Hoist</b><span class="big" id="rh">0.0</span></div>
+      </div>
+      <div class="flags" id="flags"></div>
+    </section>
+
+    <section class="card">
+      <h2>Drive</h2>
+      <div class="row">
+        <button id="home">Home all</button>
+        <button id="lock">Lock</button>
+        <button id="unlock">Unlock</button>
+        <button id="stop">Stop</button>
+      </div>
+      <div class="pad">
+        <button data-j="0,-1">Gantry ◀<small>A</small></button>
+        <button data-j="2,1">Hoist up ▲<small>↑</small></button>
+        <button data-j="0,1">Gantry ▶<small>D</small></button>
+        <button data-j="1,-1">Trolley ◀<small>←  land</small></button>
+        <button data-j="2,-1">Hoist down ▼<small>↓</small></button>
+        <button data-j="1,1">Trolley ▶<small>→  sea</small></button>
+      </div>
+      <label for="speed" style="display:block;margin-top:10px">Jog speed <span id="speedTxt">60</span>%</label>
+      <input id="speed" type="range" min="5" max="100" value="60" style="width:100%">
+      <div class="keys"><kbd>A</kbd><kbd>D</kbd> gantry · <kbd>←</kbd><kbd>→</kbd> trolley · <kbd>↑</kbd><kbd>↓</kbd> hoist · <kbd>L</kbd> lock · <kbd>U</kbd> unlock · <kbd>H</kbd> home · <kbd>Space</kbd> stop · <kbd>Esc</kbd> E-stop · gamepad sticks work too <span id="pad"></span></div>
+    </section>
+
+    <section class="card">
+      <h2>Link</h2>
+      <pre id="log" aria-live="polite"></pre>
+      <form id="cmdForm" class="row" style="margin-top:8px">
+        <input id="cmd" placeholder="Command, e.g. M 250 600 330" autocomplete="off" style="flex:1">
+        <button>Send</button>
+      </form>
+      <details style="margin-top:8px">
+        <summary>Crane parameters</summary>
+        <div class="row" style="margin-top:6px"><button id="readP">Read</button><button id="saveP">Save to crane</button></div>
+        <div id="params"></div>
+      </details>
+    </section>
+  </aside>
+</main>
+<div id="toast" role="alert"></div>
+
+<script>
+{
+// =================================================================
+//  World model (shared by simulator and drawing). Units: mm.
+// =================================================================
+const BOX_H = 30, DECK = 40, HTOP = 450;
+const BAYS = [100, 250, 400];                         // gantry positions (40 ft bays)
+const SLOTS = [                                       // trolley positions across the quay/ship
+  {t: 70, k: 'quay'}, {t: 120, k: 'quay'},            // backreach (hatch covers / buffer)
+  {t: 270, k: 'quay'}, {t: 320, k: 'quay'}, {t: 370, k: 'quay'}, {t: 420, k: 'quay'},  // truck lanes
+  {t: 585, k: 'ship'}, {t: 620, k: 'ship'}, {t: 655, k: 'ship'}, {t: 690, k: 'ship'}   // ship rows
+];
+const COLORS = ['#d9472b', '#1f6fb2', '#2f8f5b', '#e39b18', '#7a4fa0', '#b8bec4', '#0e7c86', '#a33a5a'];
+let yard;                                              // yard[bay][slot] = [colors bottom->top]
+function newYard() {
+  const init = [[0,0,0,0,0,0,2,3,1,2],[0,0,1,0,0,0,3,2,4,1],[0,0,0,0,0,0,1,2,2,3]];
+  let c = 0;
+  yard = init.map(b => b.map(n => Array.from({length: n}, () => COLORS[(c++ * 5) % COLORS.length])));
+}
+newYard();
+const groundAt = t => (t > 545 && t < 565) || t > 712 ? 10 : DECK;
+function slotNear(t, tol) { let best = -1; SLOTS.forEach((s, i) => { if (Math.abs(s.t - t) < tol && (best < 0 || Math.abs(s.t - t) < Math.abs(SLOTS[best].t - t))) best = i; }); return best; }
+function bayNear(g, tol) { let best = -1; BAYS.forEach((b, i) => { if (Math.abs(b - g) < tol) best = i; }); return best; }
+const stackTop = (b, s) => DECK + yard[b][s].length * BOX_H;
+
+// =================================================================
+//  Simulator: speaks the same text protocol as firmware/PortCrane
+// =================================================================
+const PDEF = [
+  ['gSpm',100,32000,4000],['tSpm',100,32000,4000],['hSpm',100,32000,25465],['gInv',0,1,0],['tInv',0,1,0],['hInv',0,1,0],
+  ['gMin',0,2000,5],['gMax',0,2000,500],['tMin',0,2000,5],['tMax',0,2000,700],['hMin',0,2000,20],['hTop',50,2000,450],
+  ['gV',1,500,80],['tV',1,500,120],['hV',1,300,40],['gA',10,3000,150],['tA',10,3000,250],['hA',10,3000,150],
+  ['homeV',2,100,20],['homeOff',1,50,5],['unhPct',5,100,25],['hSafe',0,2000,300],['hTravel',0,2000,320],['slowPct',5,100,30],
+  ['landSw',0,1,1],['jogWd',0,5000,500],['shaper',0,1,1],['ropeL0',10,1000,70],['approach',0,200,25],['landV',1,100,8],
+  ['overTr',0,50,6],['dwell',0,5000,400],['stMs',0,5000,200],['echo',0,1,1]];
+
+class Sim {
+  constructor(out) {
+    this.out = out; this.P = {}; PDEF.forEach(d => this.P[d[0]] = d[3]);
+    this.ax = [0,1,2].map(() => ({p: 0, v: 0, pc: 0, vo: 0, mode: 0, jog: 0, target: 0, cap: 0, ns: false, hist: [], rest: 999, delay: 30}));
+    this.real = [180, 300, 380];      // where the machine really is (unknown until homed)
+    this.ax.forEach((a, i) => a.p = a.pc = i === 2 ? HTOP : this.real[i]);
+    this.offs = [0, 0, 380 - HTOP];   // real = firmware coordinate + offset
+    this.homed = false; this.estop = false; this.mag = false; this.carry = null;
+    this.home = null; this.task = null; this.jogOn = false; this.lastJog = 0; this.t = 0; this.lastSt = 0;
+    this.th = 0; this.thd = 0; this.lastX = null; this.lastV = 0;
+    setTimeout(() => this.say('@INFO PORT-CRANE 1.0 axes=3 params=' + PDEF.length + ' (simulator)'), 50);
+  }
+  say(s) { this.out(s); }
+  ev(s) { if (this.P.echo) this.say('@EV ' + s); }
+  err(s) { this.say('@ERR ' + s); }
+  pos(i) { return this.ax[i].pc; }
+  realPos(i) { return this.ax[i].pc + this.offs[i]; }
+  pMin(i) { return i === 2 ? this.P.hMin : this.P[i ? 'tMin' : 'gMin']; }
+  pMax(i) { return i === 2 ? this.P.hTop - this.P.homeOff : this.P[i ? 'tMax' : 'gMax']; }
+  vmax(i) { return this.P[['gV','tV','hV'][i]]; }
+  amax(i) { return this.P[['gA','tA','hA'][i]]; }
+  limit(i) { const r = this.realPos(i); return i === 2 ? r >= this.P.hTop : r <= 0; }
+  surface() {
+    const g = this.realPos(0), t = this.realPos(1), b = bayNear(g, 69), s = slotNear(t, 14);
+    return b >= 0 && s >= 0 ? stackTop(b, s) : groundAt(t);
+  }
+  landed() { const h = this.realPos(2) - (this.carry ? BOX_H : 0); return h <= this.surface() + 0.3; }
+  moving() { return this.ax.some(a => a.mode || Math.abs(a.vo) > 0.01); }
+  state() { return this.estop ? 'ESTOP' : this.home ? 'HOME' : this.task ? 'AUTO' : this.jogOn ? 'JOG' : this.moving() ? 'MOVE' : 'IDLE'; }
+  status() {
+    const f = x => x.toFixed(1);
+    this.say(`@ST st=${this.state()} hm=${+this.homed} g=${f(this.pos(0))} t=${f(this.pos(1))} h=${f(this.pos(2))} lk=${+this.mag} ld=${+this.landed()} lim=${[0,1,2].map(i => this.limit(i) ? 'GTH'[i] : '-').join('')} es=${+this.estop} tk=${this.task ? this.task.step : -1}`);
+  }
+  hardStop(i) { const a = this.ax[i]; a.mode = 0; a.v = a.vo = a.jog = 0; a.p = a.pc; a.hist = []; a.rest = 999; }
+  softStop() { this.ax.forEach(a => { a.mode = 0; a.jog = 0; }); this.jogOn = false; this.task = null; this.home = null; }
+  moveTo(i, mm, cap = 0, ns = false) { const a = this.ax[i]; a.target = Math.min(Math.max(mm, this.pMin(i)), this.pMax(i)); a.mode = 2; a.cap = cap; a.ns = ns; }
+  idle(i) { return this.ax[i].mode === 0 && Math.abs(this.ax[i].vo) < 0.01; }
+  doEstop(why) { if (!this.estop) this.err(why); this.estop = true; this.softStop(); [0,1,2].forEach(i => this.hardStop(i)); }
+  setMag(on) { this.mag = on; this.ev(on ? 'LOCK' : 'UNLOCK'); }
+
+  recv(line) {
+    if (line.includes('!')) { this.doEstop('ESTOP software'); return; }
+    const s = line.trim(); if (!s) return;
+    const w = s.split(/[\s,]+/), P = this.P;
+    const ready = needHome => { if (this.estop) { this.err('ESTOP'); return false; } if (needHome && !this.homed) { this.err('NOT HOMED'); return false; } return true; };
+    if (s === '?' || s === '$INFO') this.say('@INFO PORT-CRANE 1.0 axes=3 params=' + PDEF.length + ' (simulator)');
+    else if (s === '$PING') this.say('@PONG');
+    else if (s === '$ST') this.status();
+    else if (s === 'S') { this.softStop(); this.ev('STOP'); }
+    else if (s === 'X') this.doEstop('ESTOP software');
+    else if (s === '$RESET') { this.estop = false; this.ev('RESET'); }
+    else if (s.startsWith('$H')) { if (ready(false)) { this.softStop(); this.homed = false; this.home = {ax: [2, 1, 0], k: 0, ph: 0}; this.ev('HOME START'); } }
+    else if (w[0] === 'J') {
+      if (!ready(false)) return; if (this.home || this.task) { this.err('BUSY'); return; }
+      let any = false;
+      [0,1,2].forEach(i => { const pct = Math.max(-100, Math.min(100, +w[i + 1] || 0)); const a = this.ax[i]; a.mode = 1; a.ns = false; a.cap = 0; a.jog = pct / 100 * this.vmax(i); if (pct) any = true; });
+      this.jogOn = any; this.lastJog = this.t;
+    } else if (w[0] === 'M') {
+      if (!ready(true)) return; if (this.home || this.task) { this.err('BUSY'); return; }
+      const v = w.slice(1, 4);
+      if (v.length < 3) { this.err('SYNTAX M g t h'); return; }
+      if (v[0] !== '*' && Math.abs(+v[0] - this.pos(0)) > 0.05 && (this.pos(2) < P.hSafe || (v[2] !== '*' && +v[2] < P.hSafe))) { this.err('INTERLOCK hoist below hSafe'); return; }
+      this.jogOn = false; v.forEach((x, i) => { if (x !== '*') this.moveTo(i, +x); }); this.ev('MOVE');
+    } else if (s === 'L1') { if (this.estop) this.err('ESTOP'); else this.setMag(true); }
+    else if (s === 'L0') { if (P.landSw ? this.landed() : this.idle(2)) this.setMag(false); else this.err('UNLOCK refused: spreader not landed'); }
+    else if (w[0] === 'P') {
+      if (!ready(true)) return; if (this.home || this.task) { this.err('BUSY'); return; }
+      if (this.mag) { this.err('AUTO refused: spreader already locked'); return; }
+      const v = w.slice(1, 7).map(Number);
+      if (v.length < 6 || v.some(isNaN)) { this.err('SYNTAX P g1 t1 h1 g2 t2 h2'); return; }
+      if (v.some((x, k) => x < this.pMin(k % 3) - 0.01 || x > this.pMax(k % 3) + 0.01)) { this.err('AUTO target outside envelope'); return; }
+      this.softStop(); this.task = {v, step: 0, timer: 0}; this.ev('TASK START');
+    } else if (s === '$LIST') { PDEF.forEach(d => this.say(`@P ${d[0]} ${P[d[0]]} ${d[1]} ${d[2]}`)); this.say('@END LIST'); }
+    else if (w[0] === '$GET' || w[0] === '$SET') {
+      const d = PDEF.find(x => x[0] === w[1]); if (!d) { this.err('UNKNOWN PARAM'); return; }
+      if (w[0] === '$SET') { if (this.moving() || this.task || this.home) { this.err('BUSY stop first'); return; } P[d[0]] = Math.max(d[1], Math.min(d[2], parseInt(w[2]) || 0)); }
+      this.say(`@P ${d[0]} ${P[d[0]]} ${d[1]} ${d[2]}`);
+    } else if (s === '$SAVE') this.ev('SAVED');
+    else if (['$LOAD','$DEFAULTS','$ON','$OFF'].includes(s)) this.ev(s.slice(1));
+    else this.err('UNKNOWN');
+  }
+
+  homing() {
+    const h = this.home, i = h.ax[h.k], P = this.P, a = this.ax[i], dir = i === 2 ? 1 : -1;
+    if (h.ph === 0 || h.ph === 2) {
+      if (this.limit(i)) {
+        this.hardStop(i);
+        if (h.ph === 2) { const zero = i === 2 ? P.hTop : 0; this.offs[i] = this.realPos(i) - zero; a.p = a.pc = zero; }
+        this.moveTo(i, a.p - dir * P.homeOff, P.homeV, true); a.target = a.p - dir * P.homeOff; h.ph++; return;
+      }
+      a.mode = 1; a.ns = true; a.jog = dir * (h.ph === 0 ? P.homeV : P.homeV / 5);
+    } else if (this.idle(i)) {
+      if (h.ph === 1) h.ph = 2;
+      else { h.k++; h.ph = 0; if (h.k >= 3) { this.home = null; this.homed = true; this.ev('HOME DONE'); } }
+    }
+  }
+
+  taskRun() {
+    const k = this.task, P = this.P, [g1, t1, h1, g2, t2, h2] = k.v, travel = Math.max(P.hTravel, P.hSafe) + 1;
+    const fail = m => { this.err(m); this.softStop(); };
+    const go = () => { k.timer = 0; k.step++; };
+    switch (k.step) {
+      case 0: if (!this.ax[2].mode && this.pos(2) < travel - 0.5) this.moveTo(2, travel); else if (this.idle(2)) go(); break;
+      case 1: case 6: { const f = k.step === 1;
+        if (!k.timer) { this.moveTo(0, f ? g1 : g2); this.moveTo(1, f ? t1 : t2); k.timer = 1; }
+        else if (this.idle(0) && this.idle(1)) go(); break; }
+      case 2: case 7: { const hz = (k.step === 2 ? h1 : h2) + P.approach;
+        if (P.landSw && this.landed()) { fail('LANDED EARLY obstacle'); break; }
+        if (!k.timer) { this.moveTo(2, hz); k.timer = 1; } else if (this.idle(2)) go(); break; }
+      case 3: case 8: { const hz = k.step === 3 ? h1 : h2;
+        if (P.landSw) { if (this.landed()) { this.hardStop(2); go(); break; }
+          if (!k.timer) { this.moveTo(2, hz - P.overTr, P.landV); k.timer = 1; } else if (this.idle(2)) fail('NO LANDING'); }
+        else { if (!k.timer) { this.moveTo(2, hz, P.landV); k.timer = 1; } else if (this.idle(2)) go(); }
+        break; }
+      case 4: case 9:
+        if (!k.timer) { this.setMag(k.step === 4); k.timer = this.t; } else if (this.t - k.timer >= P.dwell) go(); break;
+      case 5: case 10:
+        if (!k.timer) { this.moveTo(2, travel); k.timer = 1; }
+        else if (this.idle(2)) { if (k.step === 10) { this.task = null; this.ev('TASK DONE'); } else go(); } break;
+    }
+  }
+
+  ropeL() { return Math.max(10, this.P.ropeL0 + (this.P.hTop - this.pos(2))) / 1000; }
+
+  step(dt) {   // one 10 ms control tick, same order as the firmware
+    this.t += dt * 1000; const P = this.P;
+    const ld = this.landed();
+    if (this.jogOn && P.jogWd && this.t - this.lastJog > P.jogWd) { this.ax.forEach(a => a.jog = 0); this.jogOn = false; this.ev('WATCHDOG'); }
+    if (!this.estop) { if (this.home) this.homing(); if (this.task) this.taskRun(); }
+    this.ax.forEach(a => { if (a.mode === 1 && !a.jog && !a.v) a.mode = 0; });
+    const low = this.homed && this.pos(2) < P.hSafe;
+    let inter = false;
+    this.ax.forEach((a, i) => {
+      const homingThis = this.home && this.home.ax[this.home.k] === i;
+      let vm = this.vmax(i), am = this.amax(i);
+      if (!this.homed && !homingThis) vm *= P.unhPct / 100;
+      if (a.cap) vm = Math.min(vm, a.cap);
+      if (i === 1 && low) vm *= P.slowPct / 100;
+      const into = this.limit(i) && !homingThis, sd = i === 2 ? 1 : -1;
+      if (into && a.v * sd > 0) { this.err('LIMIT ' + 'GTH'[i]); this.hardStop(i); }
+      if (i === 2 && a.v < 0 && ld && P.landSw && !this.home) { this.hardStop(2); this.ev('LANDED'); }
+      let vd = 0;
+      if (a.mode === 1) vd = Math.max(-vm, Math.min(vm, a.jog));
+      else if (a.mode === 2) {
+        const e = a.target - a.p; let v = Math.min(vm, Math.sqrt(2 * am * Math.abs(e)), Math.abs(e) / dt); vd = e < 0 ? -v : v;
+        if (Math.abs(e) < 0.02 && Math.abs(a.v) <= am * dt * 1.5) { a.p = a.target; a.v = 0; vd = 0; a.mode = 0; a.cap = 0; }
+      }
+      if (this.homed && !this.home) {
+        const up = this.pMax(i) - a.p, dn = a.p - this.pMin(i);
+        if (vd > 0) vd = Math.min(vd, Math.sqrt(2 * am * Math.max(up, 0)));
+        if (vd < 0) vd = Math.max(vd, -Math.sqrt(2 * am * Math.max(dn, 0)));
+      }
+      if (i === 0 && low && vd) { vd = 0; inter = true; }
+      if (i === 2 && vd < 0 && ld && P.landSw && !this.home) vd = 0;
+      if (into && vd * sd > 0) vd = 0;
+      const lim = am * dt * (Math.abs(vd) < Math.abs(a.v) ? 1.5 : 1);
+      a.v += Math.max(-lim, Math.min(lim, vd - a.v)); if (Math.abs(a.v) < 1e-4) a.v = 0;
+      a.p += a.v * dt;
+      if (a.mode === 2 && ((a.v > 0 && a.p > a.target) || (a.v < 0 && a.p < a.target))) a.p = a.target;
+      if (i < 2) {   // ZV input shaper
+        const shaping = P.shaper && !a.ns && !this.home;
+        a.hist.push(shaping ? a.v : 0); if (a.hist.length > 80) a.hist.shift();
+        a.rest = a.v === 0 ? a.rest + 1 : 0;
+        if (a.rest > a.delay && a.v === 0) { a.delay = Math.max(1, Math.min(79, Math.round(Math.PI * Math.sqrt(this.ropeL() / 9.81) / dt))); a.pc = a.p; a.vo = 0; }
+        else if (shaping) { const old = a.hist.length > a.delay ? a.hist[a.hist.length - 1 - a.delay] : 0; a.vo = 0.5 * a.v + 0.5 * old; a.pc += a.vo * dt; }
+        else { a.vo = a.v; a.pc = a.p; }
+      } else { a.vo = a.v; a.pc = a.p; }
+    });
+    if (inter && !this.inter) this.err('INTERLOCK hoist below hSafe');
+    this.inter = inter;
+    // physics: container pick/drop + pendulum swing of the spreader across the quay
+    if (this.mag && !this.carry && this.landed()) {
+      const b = bayNear(this.realPos(0), 5), s = slotNear(this.realPos(1), 5);
+      if (b >= 0 && s >= 0 && yard[b][s].length && Math.abs(stackTop(b, s) - this.realPos(2)) < 1) this.carry = yard[b][s].pop();
+    }
+    if (!this.mag && this.carry) {
+      const b = bayNear(this.realPos(0), 20), s = slotNear(this.realPos(1), 20);
+      if (b >= 0 && s >= 0) yard[b][s].push(this.carry);
+      this.carry = null;
+    }
+    const x = this.realPos(1) / 1000, L = this.ropeL();
+    if (this.lastX === null) this.lastX = x;
+    const v = (x - this.lastX) / dt, acc = (v - this.lastV) / dt; this.lastX = x; this.lastV = v;
+    const hang = !ld;
+    for (let n = 0; n < 10; n++) {
+      this.thd += (hang ? (-(9.81 / L) * Math.sin(this.th) - acc / L * Math.cos(this.th)) : -this.th * 400 - this.thd * 40) * dt / 10 - this.thd * 0.0004;
+      this.th += this.thd * dt / 10;
+    }
+    if (P.stMs && this.t - this.lastSt >= P.stMs) { this.lastSt = this.t; this.status(); }
+  }
+}
+
+// =================================================================
+//  Link: simulator or Web Serial (USB cable / paired HC-05 COM port)
+// =================================================================
+const $ = id => document.getElementById(id);
+const logEl = $('log');
+let sim = null, port = null, writer = null, mode = 'sim';
+let st = {st: 'IDLE', hm: 0, g: 0, t: 0, h: HTOP, lk: 0, ld: 0, lim: '---', es: 0, tk: -1};
+let shown = {g: 0, t: 0, h: HTOP};
+let task = {from: null, to: null}, pendingTask = null;
+let viewBay = 1;
+
+function log(s, cls) {
+  const d = document.createElement('div'); d.textContent = s; if (cls) d.className = cls;
+  logEl.appendChild(d); while (logEl.childNodes.length > 200) logEl.firstChild.remove();
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function toast(s) { const t = $('toast'); t.textContent = s; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 3500); }
+
+function onLine(line) {
+  line = line.trim(); if (!line) return;
+  if (line.startsWith('@ST ')) {
+    line.slice(4).split(' ').forEach(kv => { const [k, v] = kv.split('='); st[k] = isNaN(+v) || k === 'lim' ? v : +v; });
+    return;
+  }
+  log(line, line.startsWith('@ERR') ? 'er' : '');
+  if (line.startsWith('@ERR')) toast(line.slice(5));
+  if (line.startsWith('@P ')) paramLine(line);
+  if (line === '@EV TASK DONE' && pendingTask && mode === 'serial') applyTaskToYard(pendingTask);
+  if (line === '@EV TASK DONE') { pendingTask = null; draw(); }
+  if (line.startsWith('@INFO')) { send('$ST', true); }
+}
+function applyTaskToYard(p) { const c = yard[p.from.b][p.from.s].pop(); if (c) yard[p.to.b][p.to.s].push(c); }
+
+function send(s, quiet) {
+  if (!quiet) log('> ' + s, 'tx');
+  if (mode === 'sim') sim.recv(s);
+  else if (writer) writer.write(new TextEncoder().encode(s + '\n')).catch(e => log('write failed: ' + e.message, 'er'));
+}
+
+function startSim() {
+  mode = 'sim'; sim = new Sim(onLine); newYard();
+  $('link').className = 'sim'; $('linkTxt').textContent = 'Simulator'; $('simBtn').classList.add('on');
+}
+async function connectSerial() {
+  if (!('serial' in navigator)) { toast('Web Serial needs Chrome or Edge on a desktop, with this file opened directly (not inside another page).'); return; }
+  try {
+    port = await navigator.serial.requestPort();
+    await port.open({baudRate: +$('baud').value});
+  } catch (e) { toast('Not connected: ' + e.message); return; }
+  writer = port.writable.getWriter();
+  mode = 'serial'; sim = null;
+  $('link').className = 'live'; $('linkTxt').textContent = 'Crane @ ' + $('baud').value; $('simBtn').classList.remove('on');
+  log('serial port open');
+  const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = '';
+  (async () => {
+    try {
+      for (;;) {
+        const {value, done} = await reader.read(); if (done) break;
+        buf += value; let i;
+        while ((i = buf.search(/\r?\n/)) >= 0) { onLine(buf.slice(0, i)); buf = buf.slice(i + 1).replace(/^\n/, ''); }
+      }
+    } catch (e) { log('serial closed: ' + e.message, 'er'); }
+    $('link').className = ''; $('linkTxt').textContent = 'Disconnected';
+  })();
+  setTimeout(() => send('?'), 300);
+}
+
+// =================================================================
+//  Inputs: buttons, keyboard, gamepad -> "J g t h" at 8 Hz while held
+// =================================================================
+const held = new Map();            // source -> [g, t, h] in -1..1
+let lastJogSent = '', lastJogTime = 0;
+function jogVector() {
+  const v = [0, 0, 0];
+  held.forEach(x => x.forEach((c, i) => v[i] += c));
+  const sp = +$('speed').value;
+  return v.map(c => Math.round(Math.max(-1, Math.min(1, c)) * sp));
+}
+function jogPump(now) {
+  const v = jogVector(), s = 'J ' + v.join(' '), zero = v.every(c => c === 0);
+  if (zero && lastJogSent && lastJogSent !== 'J 0 0 0') { send('J 0 0 0', true); lastJogSent = 'J 0 0 0'; }
+  if (!zero && (s !== lastJogSent || now - lastJogTime > 120)) { send(s, true); lastJogSent = s; lastJogTime = now; }
+}
+document.querySelectorAll('[data-j]').forEach(b => {
+  const [ax, d] = b.dataset.j.split(',').map(Number), key = 'btn' + b.dataset.j;
+  const on = e => { e.preventDefault(); const v = [0, 0, 0]; v[ax] = d; held.set(key, v); b.classList.add('on'); };
+  const off = () => { held.delete(key); b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => b.addEventListener(t, off));
+});
+const KEYS = {KeyA: [0, -1], KeyD: [0, 1], ArrowLeft: [1, -1], ArrowRight: [1, 1], ArrowUp: [2, 1], ArrowDown: [2, -1]};
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+  if (KEYS[e.code]) { const v = [0, 0, 0]; v[KEYS[e.code][0]] = KEYS[e.code][1]; held.set(e.code, v); e.preventDefault(); return; }
+  if (e.repeat) return;
+  if (e.code === 'Escape') estop();
+  else if (e.code === 'Space') { e.preventDefault(); send('S'); }
+  else if (e.code === 'KeyL') send('L1');
+  else if (e.code === 'KeyU') send('L0');
+  else if (e.code === 'KeyH') send('$H');
+});
+addEventListener('keyup', e => held.delete(e.code));
+addEventListener('blur', () => held.clear());
+let padBtns = [];
+function pollPad() {
+  const gp = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(Boolean);
+  if (!gp) { held.delete('pad'); $('pad').textContent = ''; return; }
+  $('pad').textContent = '· gamepad connected';
+  const dz = x => Math.abs(x) < 0.15 ? 0 : x;
+  held.set('pad', [dz(gp.axes[0] || 0), dz(gp.axes[2] || 0), -dz(gp.axes[3] || 0)]);
+  const b = gp.buttons.map(x => x.pressed);
+  const edge = i => b[i] && !padBtns[i];
+  if (edge(0)) send('L1'); if (edge(1)) send('L0'); if (edge(9)) send('S'); if (edge(8)) estop();
+  padBtns = b;
+}
+function estop() { if (mode === 'sim') sim.recv('!'); else if (writer) writer.write(new TextEncoder().encode('!\n')); log('> ! (E-STOP)', 'er'); held.clear(); }
+
+$('estop').onclick = estop;
+$('reset').onclick = () => send('$RESET');
+$('home').onclick = () => send('$H');
+$('lock').onclick = () => send('L1');
+$('unlock').onclick = () => send('L0');
+$('stop').onclick = () => send('S');
+$('connect').onclick = connectSerial;
+$('simBtn').onclick = async () => { if (port) { try { writer.releaseLock(); await port.close(); } catch (e) {} port = null; writer = null; } startSim(); };
+$('speed').oninput = () => $('speedTxt').textContent = $('speed').value;
+$('cmdForm').onsubmit = e => { e.preventDefault(); const v = $('cmd').value.trim(); if (v) send(v); $('cmd').value = ''; };
+$('shaper').onclick = () => { const on = !$('shaper').classList.contains('on'); send('$SET shaper ' + (on ? 1 : 0)); $('shaper').classList.toggle('on', on); $('shaper').textContent = on ? 'Anti-sway on' : 'Anti-sway off'; };
+$('resetYard').onclick = () => { newYard(); clearTask(); draw(); };
+$('readP').onclick = () => send('$LIST');
+$('saveP').onclick = () => send('$SAVE');
+
+// parameters
+function paramLine(line) {
+  const [, name, val, mn, mx] = line.split(' ');
+  let el = document.getElementById('p_' + name);
+  if (!el) {
+    const l = document.createElement('label'); l.textContent = name;
+    el = document.createElement('input'); el.type = 'number'; el.id = 'p_' + name; el.min = mn; el.max = mx;
+    el.onchange = () => send(`$SET ${name} ${el.value}`);
+    l.appendChild(el); $('params').appendChild(l);
+  }
+  el.value = val;
+}
+
+// =================================================================
+//  Automatic pick & place planning (click stacks in the drawing)
+// =================================================================
+function clearTask() { task = {from: null, to: null}; updateTask(); }
+function updateTask() {
+  const n = p => p ? `bay ${p.b + 1}, ${SLOTS[p.s].k} slot ${p.s + 1}` : '—';
+  $('taskTxt').innerHTML = task.from ? `Pick from <b>${n(task.from)}</b> → place on <b>${n(task.to)}</b>` : 'No automatic move planned. Click a stack to pick from.';
+  $('runTask').disabled = !(task.from && task.to);
+  draw();
+}
+function clickSlot(s) {
+  const p = {b: viewBay, s};
+  if (!task.from || (task.from && task.to)) {
+    if (!yard[viewBay][s].length) { toast('That slot is empty: pick a stack with containers.'); return; }
+    task = {from: p, to: null};
+  } else {
+    if (p.b === task.from.b && p.s === task.from.s) { clearTask(); return; }
+    if (yard[p.b][p.s].length >= 5) { toast('Stacks are limited to 5 high in this model.'); return; }
+    task.to = p;
+  }
+  updateTask();
+}
+$('clearTask').onclick = clearTask;
+$('runTask').onclick = () => {
+  const f = task.from, t = task.to;
+  const h1 = stackTop(f.b, f.s), h2 = stackTop(t.b, t.s) + BOX_H - (f.b === t.b && f.s === t.s ? BOX_H : 0);
+  pendingTask = {from: f, to: t};
+  send(`P ${BAYS[f.b]} ${SLOTS[f.s].t} ${h1} ${BAYS[t.b]} ${SLOTS[t.s].t} ${h2}`);
+  clearTask();
+};
+BAYS.forEach((g, i) => {
+  const b = document.createElement('button'); b.textContent = 'Bay ' + (i + 1); b.id = 'bay' + i;
+  b.onclick = () => { viewBay = i; document.querySelectorAll('#bays button').forEach((x, k) => x.classList.toggle('on', k === i)); draw(); };
+  $('bays').appendChild(b);
+});
+$('bay1').classList.add('on');
+$('strip').onclick = e => {
+  const r = $('strip').getBoundingClientRect(), g = (e.clientX - r.left) / r.width * 560 - 20;
+  let best = 0; BAYS.forEach((b, i) => { if (Math.abs(b - g) < Math.abs(BAYS[best] - g)) best = i; });
+  $('bay' + best).click();
+};
+
+// =================================================================
+//  Drawing (side view across the quay, and a top-view strip)
+// =================================================================
+const Y = h => 600 - h;      // desk height 0 -> y 600
+const LEG_L = 200, LEG_W = 500, BOOM = 500;
+function box(x, y, w, h, fill, extra = '') { return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`; }
+function draw() {
+  const g = shown.g, t = shown.t, h = shown.h;
+  const sway = mode === 'sim' && sim ? sim.th : 0;
+  const L = 70 + (HTOP - h), sx = t + L * Math.sin(sway), sy = h;
+  let s = '';
+  // sky, sea, quay
+  s += box(-40, Y(12), 840, 60, 'var(--sea)');
+  s += box(-40, Y(DECK), 588, DECK + 30, 'var(--quay)');
+  s += `<text x="0" y="${Y(-14)}" font-size="15" fill="var(--steel)" font-family="Barlow">Quay</text><text x="640" y="${Y(-14)}" font-size="15" fill="#fff" font-family="Barlow">Sea side</text>`;
+  // ship hull
+  s += `<path d="M560 ${Y(DECK)} H712 L700 ${Y(4)} H572 Z" fill="#7d2a22"/>` + box(560, Y(DECK) - 3, 152, 5, '#3e464d');
+  // rails
+  s += box(LEG_L - 8, Y(DECK) - 4, 16, 4, 'var(--steel)') + box(LEG_W - 8, Y(DECK) - 4, 16, 4, 'var(--steel)');
+  // slots + stacks of the bay being shown
+  SLOTS.forEach((sl, i) => {
+    const st0 = yard[viewBay][i], base = DECK;
+    const isFrom = task.from && task.from.b === viewBay && task.from.s === i, isTo = task.to && task.to.b === viewBay && task.to.s === i;
+    st0.forEach((c, k) => { s += box(sl.t - 14, Y(base + (k + 1) * BOX_H), 28, BOX_H - 1, c, 'rx="1.5"') + `<path d="M${sl.t - 9} ${Y(base + (k + 1) * BOX_H) + 5}v19M${sl.t - 3} ${Y(base + (k + 1) * BOX_H) + 5}v19M${sl.t + 3} ${Y(base + (k + 1) * BOX_H) + 5}v19M${sl.t + 9} ${Y(base + (k + 1) * BOX_H) + 5}v19" stroke="rgba(0,0,0,.22)" stroke-width="1.4"/>`; });
+    const top = base + st0.length * BOX_H;
+    if (isFrom || isTo) s += box(sl.t - 17, Y(top + (isTo ? BOX_H : 0)) - 2, 34, (isTo ? BOX_H : 0) + 4 + (isFrom ? 0 : 0), 'none', `stroke="${isFrom ? '#f2b705' : '#1f9d55'}" stroke-width="3" stroke-dasharray="${isTo ? '5 3' : ''}"`);
+    s += `<rect x="${sl.t - 16}" y="${Y(top + 160)}" width="32" height="${160 + top - DECK + 10}" fill="transparent" data-slot="${i}" style="cursor:pointer"/>`;
+  });
+  // crane portal (A-frame STS style)
+  const leg = (x) => box(x - 7, Y(BOOM), 14, BOOM - DECK, 'var(--crane)') + box(x - 14, Y(DECK + 14), 28, 14, 'var(--steel)');
+  s += leg(LEG_L) + leg(LEG_W);
+  s += box(LEG_L - 7, Y(110), LEG_W - LEG_L + 14, 12, 'var(--crane)');                   // portal beam (truck lanes pass below)
+  s += `<path d="M${LEG_L} ${Y(BOOM)} L${(LEG_L + LEG_W) / 2} ${Y(BOOM + 70)} L${LEG_W} ${Y(BOOM)}" fill="none" stroke="var(--crane)" stroke-width="7"/>`; // apex
+  s += `<path d="M${(LEG_L + LEG_W) / 2} ${Y(BOOM + 70)} L760 ${Y(BOOM + 8)} M${(LEG_L + LEG_W) / 2} ${Y(BOOM + 70)} L-10 ${Y(BOOM + 8)}" stroke="var(--steel)" stroke-width="2.5"/>`; // forestays
+  s += box(-20, Y(BOOM + 4), 790, 16, 'var(--crane)');                                    // boom + girder
+  s += box(-20, Y(BOOM + 36), 90, 32, '#e6e9ec', 'stroke="var(--steel)" stroke-width="1.5"') + `<text x="-12" y="${Y(BOOM + 16)}" font-size="13" fill="#333" font-family="Barlow">machinery</text>`;
+  s += box(LEG_W + 18, Y(BOOM + 2) + 16, 36, 24, '#e6e9ec', 'stroke="var(--steel)" stroke-width="1.5"');   // cabin (operator)
+  // trolley, ropes, spreader
+  s += box(t - 22, Y(BOOM) + 14, 44, 14, 'var(--steel)') + `<circle cx="${t - 12}" cy="${Y(BOOM) + 14}" r="4" fill="#111"/><circle cx="${t + 12}" cy="${Y(BOOM) + 14}" r="4" fill="#111"/>`;
+  s += `<path d="M${t - 10} ${Y(BOOM) + 28} L${sx - 10} ${Y(sy) - 8} M${t + 10} ${Y(BOOM) + 28} L${sx + 10} ${Y(sy) - 8}" stroke="var(--steel)" stroke-width="1.6"/>`;
+  const carry = mode === 'sim' && sim && sim.carry;
+  if (carry) s += box(sx - 14, Y(sy - BOX_H) - BOX_H, 28, BOX_H - 1, carry, 'rx="1.5"');
+  s += box(sx - 17, Y(sy) - 8, 34, 8, st.lk ? '#f2b705' : '#59646d', 'rx="2"');
+  if (st.lk) s += `<circle cx="${sx}" cy="${Y(sy) - 4}" r="2.6" fill="#e2231a"/>`;
+  // labels
+  s += `<text x="${LEG_W + 60}" y="${Y(BOOM + 40)}" font-size="15" fill="var(--ink)" font-family="Barlow">outreach →</text>`;
+  if (st.es) s += `<rect x="-40" y="0" width="840" height="640" fill="rgba(226,35,26,.12)"/><text x="380" y="140" text-anchor="middle" font-size="40" font-weight="700" fill="#e2231a" font-family="Barlow Condensed">EMERGENCY STOP</text>`;
+  $('scene').innerHTML = s;
+  // top-view strip: rails along the quay, bays, gantry
+  let p = box(-20, 18, 560, 20, 'var(--quay)', 'rx="3"');
+  BAYS.forEach((b, i) => { p += box(b - 69, 21, 138, 14, i === viewBay ? '#1f6fb2' : 'rgba(0,0,0,.22)', 'rx="2"') + `<text x="${b}" y="52" font-size="12" text-anchor="middle" fill="var(--mute)" font-family="Barlow">bay ${i + 1}</text>`; });
+  p += box(g - 16, 6, 32, 44, 'none', 'stroke="#f2b705" stroke-width="4" rx="3"') + ``;
+  $('strip').innerHTML = p;
+}
+$('scene').addEventListener('click', e => { const s = e.target.dataset && e.target.dataset.slot; if (s !== undefined) clickSlot(+s); });
+
+function readouts() {
+  $('state').textContent = st.st;
+  $('state').style.color = st.es ? 'var(--red)' : '';
+  $('rg').textContent = (+st.g).toFixed(1); $('rt').textContent = (+st.t).toFixed(1); $('rh').textContent = (+st.h).toFixed(1);
+  const f = [[st.hm ? 'Homed' : 'Not homed', st.hm ? 'good' : 'hot'], [st.lk ? 'Locked' : 'Unlocked', st.lk ? 'hot' : ''],
+    [st.ld ? 'Landed' : 'Hanging', st.ld ? 'good' : ''], [+st.h < 300 && st.hm ? 'Low: gantry locked' : 'Clear to travel', +st.h < 300 && st.hm ? 'hot' : '']];
+  if (st.lim && st.lim !== '---') f.push(['Limit ' + st.lim.replace(/-/g, ''), 'bad']);
+  if (st.es) f.push(['E-STOP', 'bad']);
+  if (+st.tk >= 0) f.push(['Auto step ' + st.tk, 'hot']);
+  $('flags').innerHTML = f.map(([t, c]) => `<span class="flag ${c}">${t}</span>`).join('');
+}
+
+// =================================================================
+//  Main loop
+// =================================================================
+let last = performance.now(), acc = 0;
+function frame(now) {
+  pollPad(); jogPump(now);
+  if (mode === 'sim' && sim) {
+    acc += Math.min(now - last, 100);
+    while (acc >= 10) { sim.step(0.01); acc -= 10; }
+    shown = {g: sim.realPos(0), t: sim.realPos(1), h: sim.realPos(2)};
+  } else {
+    const k = 0.25; shown.g += (+st.g - shown.g) * k; shown.t += (+st.t - shown.t) * k; shown.h += (+st.h - shown.h) * k;
+  }
+  last = now;
+  draw(); readouts();
+  requestAnimationFrame(frame);
+}
+startSim();
+updateTask();
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

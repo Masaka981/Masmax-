@@ -14,8 +14,12 @@ typedef uint8_t byte;
 #define HIGH 1
 #define LOW 0
 #define OUTPUT 1
+#define INPUT 0
+#define INPUT_PULLUP 2
 #define A0 14
 #define A1 15
+#define A2 16
+#define A3 17
 #define PI 3.14159265358979323846
 #define DEG_TO_RAD 0.017453292519943295
 #define RAD_TO_DEG 57.29577951308232
@@ -27,11 +31,18 @@ inline float min(float a, int b) { return a < b ? a : b; }
 inline float max(float a, int b) { return a > b ? a : b; }
 inline void *memcpy_P(void *d, const void *s, size_t n) { return memcpy(d, s, n); }
 inline int strcmp_P(const char *a, const char *b) { return strcmp(a, b); }
+inline int strncmp_P(const char *a, const char *b, size_t n) { return strncmp(a, b, n); }
+inline char *strncpy_P(char *d, const char *s, size_t n) { return strncpy(d, s, n); }
+#define PSTR(s) (s)
+inline void noInterrupts() {}
+inline void interrupts() {}
+using std::lround;
 extern uint32_t g_millis;
 inline uint32_t millis() { return g_millis; }
 extern int g_pins[64];
 inline void digitalWrite(int p, int v) { g_pins[p] = v; }
 inline void pinMode(int, int) {}
+inline int digitalRead(int p) { return g_pins[p]; }
 struct FakeSerial {
   std::deque<char> in; std::string out;
   void begin(long) {}
