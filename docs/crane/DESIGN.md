@@ -6,6 +6,8 @@ Bluetooth, or let it run **automatic pick-and-place** moves.
 
 ![Desktop console](console.png)
 
+**3D views and simulation:** [PDF](PORT-CRANE_3D_and_simulation.pdf) · [video (MP4, 84 s)](PORT-CRANE_simulation.mp4)
+
 | Part | Where |
 |---|---|
 | Firmware (Arduino Uno + CNC Shield V3) | `firmware/PortCrane/` |
