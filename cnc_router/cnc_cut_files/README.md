@@ -3,6 +3,7 @@
 ## Where every cutting file of the whole machine is
 | What | File |
 |---|---|
+| **To send to the Alucobond cutting shop** (order sheet, board layout, one page per part + DXFs) | `python3 cnc_cut_files/make_acp_order.py` → `cnc_cut_files/acp_order/MASMAX_ACP_order.pdf` + `MASMAX_ACP_order.zip` |
 | **One zip with everything below** | `python3 cnc_cut_files/make_cut_pack.py` → `CNC_cut_pack.zip` |
 | ACP board for the CNC router (all ACP parts, one 4x8 board) | `cnc_cut_files/ACP4_board1.dxf` |
 | Board layout, cut list, bar-stock parts and full saw cut list (PDF) | `cnc_cut_files/CNC_cut_sheets_4x8.pdf` |
