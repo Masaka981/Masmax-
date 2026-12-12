@@ -361,7 +361,8 @@ fh = K.fk_leg(*HOME)
 lines.append(f"- INFO: HOME {HOME}: foot {-fh[2]:.0f} mm below the hip axis, body underside "
              f"{-fh[2] - P.Z_A + P.FOOT_D / 2:.0f} mm above the ground, foot {fh[0]:.1f} mm fore/aft of the hip")
 MG_STALL = 0.94   # N m at 4.8 V (9.4 kg cm, STD); 1.08 N m at 6 V
-m_robot = 2.4     # kg, PROV estimate incl. battery (M30)
+import mass_budget  # noqa: E402  (stage 9: robot mass from the slicer weights + bought parts)
+m_robot = mass_budget.robot_mass()[0]   # kg (stage 9: was 2.4 PROV); full joint-torque check: mass_budget.py
 for n_st, lab in ((4, "4 feet on the ground"), (2, "trot, 2 feet")):
     for t1 in (0.0, -15.0):
         a1 = math.radians(t1)

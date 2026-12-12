@@ -11,8 +11,8 @@ Printed parts: files `out/step/<stem>.step`, `out/stl/<stem>.stl`, `out/3mf/<ste
 | DD-113-01 | Abduction servo ear bar (MG996R 4-hole mount, 2 x M3 nut) | BODY | printed (PLA) | 8 | 0.5 | 6 x 21 x 5 | DD-113-01_abd_ear_bar_x8 |
 | DD-210-01 | Shoulder pod, front left (hip-pitch MG996R) | LEG | printed (PLA) | 1 | 45.2 | 65 x 99 x 38 | DD-210-01_shoulder_pod_FL |
 | DD-210-02 | Shoulder pod, front right | LEG | printed (PLA) | 1 | 45.2 | 65 x 99 x 38 | DD-210-02_shoulder_pod_FR |
-| DD-210-03 | Shoulder pod, rear left (inboard beam) | LEG | printed (PLA) | 1 | 51.2 | 76 x 99 x 34 | DD-210-03_shoulder_pod_RL |
-| DD-210-04 | Shoulder pod, rear right (inboard beam) | LEG | printed (PLA) | 1 | 51.2 | 76 x 99 x 34 | DD-210-04_shoulder_pod_RR |
+| DD-210-03 | Shoulder pod, rear left (inboard beam) | LEG | printed (PLA) | 1 | 51.0 | 76 x 99 x 34 | DD-210-03_shoulder_pod_RL |
+| DD-210-04 | Shoulder pod, rear right (inboard beam) | LEG | printed (PLA) | 1 | 51.0 | 76 x 99 x 34 | DD-210-04_shoulder_pod_RR |
 | DD-213-01 | Hip lead key (refills the boot channel, locks the rear ear nuts) | LEG | printed (PLA) | 4 | 1.5 | 7 x 21 x 8 | DD-213-01_hip_lead_key_x4 |
 | DD-212-01 | Hip cheek, left (outer 608 of hip pitch) | LEG | printed (PLA) | 2 | 9.9 | 59 x 27 x 8 | DD-212-01_hip_cheek_L_x2 |
 | DD-212-02 | Hip cheek, right | LEG | printed (PLA) | 2 | 9.9 | 59 x 27 x 8 | DD-212-02_hip_cheek_R_x2 |
@@ -23,25 +23,25 @@ Printed parts: files `out/step/<stem>.step`, `out/stl/<stem>.stl`, `out/3mf/<ste
 | DD-221-01 | Knee crank, left (R16, parallelogram) | LEG | printed (PLA) | 2 | 2.0 | 24 x 33 x 4 | DD-221-01_knee_crank_L_x2 |
 | DD-221-02 | Knee crank, right | LEG | printed (PLA) | 2 | 2.0 | 24 x 33 x 4 | DD-221-02_knee_crank_R_x2 |
 | DD-222-01 | Knee link (parallelogram coupler) | LEG | printed (PLA) | 4 | 1.9 | 10 x 50 x 4 | DD-222-01_knee_link_x4 |
-| DD-124-01 | Electronics shelf (2 x XL4015, HC-05, battery bay) | BODY | printed (PLA) | 1 | 40.0 | 124 x 98 x 11 | DD-124-01_elec_shelf |
+| DD-124-01 | Electronics shelf (2 x XL4015, HC-05, battery bay) | BODY | printed (PLA) | 1 | 39.7 | 124 x 98 x 11 | DD-124-01_elec_shelf |
 | DD-122-01 | Dorsal ridge (spines) | BODY | printed (PLA) | 1 | 5.7 | 121 x 26 x 4 | DD-122-01_dorsal_ridge |
 | DD-123-01 | Rump fairing | BODY | printed (PLA) | 1 | 17.8 | 7 x 91 x 72 | DD-123-01_rump_fairing |
 | DD-125-01 | PCB clamp | BODY | printed (PLA) | 2 | 2.1 | 10 x 57 x 3 | DD-125-01_pcb_clamp_x2 |
 | DD-900-10 | Tolerance coupon (print first) | TEST | printed (PLA) | 1 | 90.5 | 150 x 70 x 9 | DD-900-10_COUPON_print_first |
-| DD-310-01 | Neck mount (yaw SG90) | HEAD | printed (PLA) | 1 | 51.9 | 108 x 91 x 37 | DD-310-01_neck_mount |
+| DD-310-01 | Neck mount (yaw SG90) | HEAD | printed (PLA) | 1 | 51.6 | 108 x 91 x 37 | DD-310-01_neck_mount |
 | DD-310-02 | Yaw yoke (pitch SG90, pivot) | HEAD | printed (PLA) | 1 | 24.5 | 55 x 80 x 54 | DD-310-02_yaw_yoke |
-| DD-320-01 | Head half, left | HEAD | printed (PLA) | 1 | 24.8 | 131 x 57 x 25 | DD-320-01_head_L |
+| DD-320-01 | Head half, left | HEAD | printed (PLA) | 1 | 24.6 | 131 x 57 x 25 | DD-320-01_head_L |
 | DD-320-02 | Head half, right | HEAD | printed (PLA) | 1 | 24.2 | 131 x 57 x 30 | DD-320-02_head_R |
 | DD-410-01 | Tail mount (on rear station end wall) | TAIL | printed (PLA) | 1 | 10.1 | 32 x 29 x 15 | DD-410-01_tail_mount |
 | DD-430-01 | Tail drive cassette (2 x MG90S) | TAIL | printed (PLA) | 1 | 36.1 | 52 x 39 x 53 | DD-430-01_tail_cassette |
 | DD-430-02 | Tail cable drum A (UD servo), 12 mm, 2 grooves for 1.5 mm cord, 2 anchors | TAIL | printed (PLA) | 1 | 3.7 | 24 x 24 x 8 | DD-430-02_tail_drum_UD |
 | DD-430-03 | Tail cable drum B (LR servo), 12 mm, 2 grooves for 1.5 mm cord, 2 anchors | TAIL | printed (PLA) | 1 | 3.7 | 24 x 24 x 8 | DD-430-03_tail_drum_LR |
 | DD-110-11 | Station front: end plate (tray screws, cap screws) | BODY | printed (PLA) | 1 | 46.5 | 61 x 105 x 9 | DD-110-11_abd_station_front_plate |
-| DD-110-12 | Station front: left half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 73.5 | 72 x 53 x 61 | DD-110-12_abd_station_front_half_L |
-| DD-110-13 | Station front: right half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 73.5 | 72 x 53 x 61 | DD-110-13_abd_station_front_half_R |
+| DD-110-12 | Station front: left half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 73.1 | 72 x 54 x 61 | DD-110-12_abd_station_front_half_L |
+| DD-110-13 | Station front: right half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 73.1 | 72 x 54 x 61 | DD-110-13_abd_station_front_half_R |
 | DD-110-21 | Station rear: end plate (tray screws, cap screws) | BODY | printed (PLA) | 1 | 46.5 | 61 x 105 x 9 | DD-110-21_abd_station_rear_plate |
-| DD-110-22 | Station rear: left half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 66.1 | 72 x 53 x 61 | DD-110-22_abd_station_rear_half_L |
-| DD-110-23 | Station rear: right half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 66.2 | 72 x 53 x 61 | DD-110-23_abd_station_rear_half_R |
+| DD-110-22 | Station rear: left half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 65.6 | 72 x 53 x 61 | DD-110-22_abd_station_rear_half_L |
+| DD-110-23 | Station rear: right half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 65.7 | 72 x 53 x 61 | DD-110-23_abd_station_rear_half_R |
 | DD-120-11 | Belly tray, rear piece (x < -30) | BODY | printed (PLA) | 1 | 54.8 | 39 x 105 x 61 | DD-120-11_tray_rear |
 | DD-120-12 | Belly tray, middle piece (PCB ledges) | BODY | printed (PLA) | 1 | 55.3 | 60 x 105 x 61 | DD-120-12_tray_mid |
 | DD-120-13 | Belly tray, front piece (charging port) | BODY | printed (PLA) | 1 | 55.1 | 39 x 105 x 61 | DD-120-13_tray_front |

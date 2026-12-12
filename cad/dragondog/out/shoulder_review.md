@@ -9,7 +9,7 @@ Front-left joint; the other three are the same parts (rear: mirror image). Leg f
 | station 608 seats (bores, 22.0 + fit) | 2 | 11.05..11.05 | 0.0000 | 0.0000 |
 | station shoulder / end-wall bores | 1 | 9.50..9.50 | 0.0000 | 0.0000 |
 | servo output spline / horn boss | 3 | 3.00..12.00 | 0.0000 | 0.0000 |
-| coupler (bores; the 4 M2 holes are on a PCD) | 5 | 3.20..10.00 | 0.0000 | 0.0000 |
+| coupler (bores; the 4 M2 holes are on a PCD) | 4 | 3.20..10.00 | 0.0000 | 0.0000 |
 | 8 mm sleeve | 2 | 3.10..4.00 | 0.0000 | 0.0000 |
 | M6 bolt | 1 | 3.00..3.00 | 0.0000 | 0.0000 |
 | spacer | 2 | 4.15..5.50 | 0.0000 | 0.0000 |
@@ -64,17 +64,17 @@ Smallest gap over the sweep: abd_coupler-cap 31.00 mm, abd_coupler-station 1.17 
 - PASS: no interference over theta1 -40 .. +30 deg (max 0.000 mm3)
 - PASS: running clearance pod / coupler to station and cap >= 0.5 mm over the sweep (min 0.80 mm)
 
-## 4. Loads (trot, 2 feet, dynamic factor 2; robot 2.25 kg PROV)
+## 4. Loads (trot, 2 feet, dynamic factor 2; robot 2.98 kg, mass_budget.py)
 
-- foot force per foot: Fz = 22.1 N vertical, Fx = 11.0 N fore-aft (mu 0.5)
+- foot force per foot: Fz = 29.2 N vertical, Fx = 14.6 N fore-aft (mu 0.5)
 - bearing centres x = 134.0 / 145.0 (span 11.0 mm); foot at x = 132.0 (between / just inboard of the pair), lateral lever L1 = 86.4 mm
-- radial load inner 608: 91 N, outer 608: 87 N (608 static rating C0 = 1370 N, dynamic C = 3290 N)
-- axial (thrust) load: 11 N, taken by the 4 mm station shoulder between the outer rings (both directions: back-to-back stack clamped by the M6 bolt)
-- PLA seat pressure (projected 22 x 7 mm): 0.59 MPa (PLA yield ~50 MPa; creep limit ~10 MPa)
-- servo torque: see doc 04 section 8: trot at theta1 = 0 needs 108 % of stall, at theta1 = -15 deg 66 % (STAND recommendation kept)
+- radial load inner 608: 120 N, outer 608: 115 N (608 static rating C0 = 1370 N, dynamic C = 3290 N)
+- axial (thrust) load: 15 N, taken by the 4 mm station shoulder between the outer rings (both directions: back-to-back stack clamped by the M6 bolt)
+- PLA seat pressure (projected 22 x 7 mm): 0.78 MPa (PLA yield ~50 MPa; creep limit ~10 MPa)
+- servo torque: see out/mass_budget.md (stage 9): stand and slow creep walk OK at 6 V in the STAND / LOW-LOAD pose, trot beyond the MG996R
 
-- PASS: 608 load < 10 % of static rating (91 N)
-- PASS: PLA bearing seat pressure low (0.59 MPa)
+- PASS: 608 load < 10 % of static rating (120 N)
+- PASS: PLA bearing seat pressure low (0.78 MPa)
 
-Result: all checks PASS (sweep 1615 s; section 1 re-run after the probe fix)
+Result: all checks PASS (1183 s)
 

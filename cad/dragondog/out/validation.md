@@ -37,10 +37,10 @@ Each joint is swept from HOME in 5 deg steps, with the other two joints at HOME,
 - PASS: walking box (foot 90..135 mm below the hip, stride +/-40 mm, lateral +/-15 mm): 60/60 targets reachable inside the limits
 - PASS: single-leg lift: foot raised 40 mm from a 120 mm stance stays inside the limits
 - INFO: HOME (0.0, 40.0, -80.0): foot 119 mm below the hip axis, body underside 109 mm above the ground, foot -3.2 mm fore/aft of the hip
-- INFO: abduction servo, 4 feet on the ground, theta1 = 0: foot 86 mm outboard of the abduction axis -> 0.51 N m = 54 % of MG996R stall (4.8 V)
-- INFO: abduction servo, 4 feet on the ground, theta1 = -15: foot 53 mm outboard of the abduction axis -> 0.31 N m = 33 % of MG996R stall (4.8 V)
-- INFO: abduction servo, trot, 2 feet, theta1 = 0: foot 86 mm outboard of the abduction axis -> 1.02 N m = 108 % of MG996R stall (4.8 V)
-- INFO: abduction servo, trot, 2 feet, theta1 = -15: foot 53 mm outboard of the abduction axis -> 0.62 N m = 66 % of MG996R stall (4.8 V)
+- INFO: abduction servo, 4 feet on the ground, theta1 = 0: foot 86 mm outboard of the abduction axis -> 0.63 N m = 67 % of MG996R stall (4.8 V)
+- INFO: abduction servo, 4 feet on the ground, theta1 = -15: foot 53 mm outboard of the abduction axis -> 0.38 N m = 41 % of MG996R stall (4.8 V)
+- INFO: abduction servo, trot, 2 feet, theta1 = 0: foot 86 mm outboard of the abduction axis -> 1.26 N m = 134 % of MG996R stall (4.8 V)
+- INFO: abduction servo, trot, 2 feet, theta1 = -15: foot 53 mm outboard of the abduction axis -> 0.77 N m = 82 % of MG996R stall (4.8 V)
 
 ## 5. Head (2-DOF, 2 x SG90) and continuum tail (2-axis, 2 x SG90-size servos)
 
@@ -91,7 +91,7 @@ Tail: 10 segments, scale ratio 0.92 (log-spiral taper), +/-16 deg wedge stop per
 | left | LR / upper | CCW | 242 deg | 190.7 mm |
 | right | LR / lower | CW | 94 deg | 190.7 mm |
 
-- PASS: pitch SG90: head 53 g (printed solid + 4 g LEDs/wires), centre of mass 31.6 mm from the pitch axis -> worst gravity torque 16.4 mN m = 9 % of stall (limit 40 %)
+- PASS: pitch SG90: head 53 g (printed solid + 4 g LEDs/wires), centre of mass 31.7 mm from the pitch axis -> worst gravity torque 16.4 mN m = 9 % of stall (limit 40 %)
 - INFO: yaw SG90 carries no gravity torque (vertical axis). Head + yoke + pitch servo = 87 g, centre of mass 31 mm ahead of the yaw axis -> tipping moment 27 mN m, carried by the yoke skirt on the neck tube (servo spline sees only the yaw torque)
 - PASS: tail UD servo holding the straight tail level: tail 38 g (segments at ~55 % fill + 6 g TPU core), moment 0.026 N m at joint 0 -> up-cable 2.7 N -> 33 mN m on the 12 mm drum = 15 % of MG90S stall (19 % of SG90); limit 50 %. Core bending stiffness adds to this (PROV, measure)
 
@@ -143,42 +143,42 @@ Lead lengths, boot -> PCB header zone (PROV, M25), including the loops; 30 mm re
 |---|---|---|---|---|
 | abd_station_cap_front | 1 | 29.2 | 72 x 98 x 13 | DD-111-01 |
 | abd_station_cap_rear | 1 | 28.5 | 72 x 98 x 13 | DD-111-02 |
-| abd_coupler_x4 | 4 | 3.0 | 20 x 20 x 11 | DD-211-01 |
+| abd_coupler_x4 | 4 | 2.9 | 20 x 20 x 11 | DD-211-01 |
 | abd_spacer_x4 | 4 | 0.2 | 11 x 11 x 4 | DD-211-02 |
 | abd_ear_bar_x8 | 8 | 0.5 | 6 x 21 x 5 | DD-113-01 |
 | shoulder_pod_FL | 1 | 45.2 | 65 x 99 x 38 | DD-210-01 |
 | shoulder_pod_FR | 1 | 45.2 | 65 x 99 x 38 | DD-210-02 |
-| shoulder_pod_RL | 1 | 51.2 | 76 x 99 x 34 | DD-210-03 |
-| shoulder_pod_RR | 1 | 51.2 | 76 x 99 x 34 | DD-210-04 |
+| shoulder_pod_RL | 1 | 51.0 | 76 x 99 x 34 | DD-210-03 |
+| shoulder_pod_RR | 1 | 51.0 | 76 x 99 x 34 | DD-210-04 |
 | hip_lead_key_x4 | 4 | 1.5 | 7 x 21 x 8 | DD-213-01 |
 | hip_cheek_L_x2 | 2 | 9.9 | 59 x 27 x 8 | DD-212-01 |
 | hip_cheek_R_x2 | 2 | 9.9 | 59 x 27 x 8 | DD-212-02 |
-| thigh_L_x2 | 2 | 24.0 | 34 x 106 x 12 | DD-220-01 |
-| thigh_R_x2 | 2 | 24.0 | 34 x 106 x 12 | DD-220-02 |
+| thigh_L_x2 | 2 | 23.8 | 34 x 106 x 12 | DD-220-01 |
+| thigh_R_x2 | 2 | 23.8 | 34 x 106 x 12 | DD-220-02 |
 | shank_L_x2 | 2 | 12.0 | 30 x 101 x 8 | DD-230-01 |
 | shank_R_x2 | 2 | 12.0 | 30 x 101 x 8 | DD-230-02 |
 | knee_crank_L_x2 | 2 | 2.0 | 24 x 33 x 4 | DD-221-01 |
 | knee_crank_R_x2 | 2 | 2.0 | 24 x 33 x 4 | DD-221-02 |
 | knee_link_x4 | 4 | 1.9 | 10 x 50 x 4 | DD-222-01 |
-| elec_shelf | 1 | 40.0 | 124 x 98 x 11 | DD-124-01 |
+| elec_shelf | 1 | 39.7 | 124 x 98 x 11 | DD-124-01 |
 | dorsal_ridge | 1 | 5.7 | 121 x 26 x 4 | DD-122-01 |
 | rump_fairing | 1 | 17.8 | 7 x 91 x 72 | DD-123-01 |
 | pcb_clamp_x2 | 2 | 2.1 | 10 x 57 x 3 | DD-125-01 |
 | COUPON_print_first | 1 | 90.5 | 150 x 70 x 9 | DD-900-10 |
-| neck_mount | 1 | 51.9 | 108 x 91 x 37 | DD-310-01 |
+| neck_mount | 1 | 51.6 | 108 x 91 x 37 | DD-310-01 |
 | yaw_yoke | 1 | 24.5 | 55 x 80 x 54 | DD-310-02 |
-| head_L | 1 | 24.8 | 131 x 57 x 25 | DD-320-01 |
+| head_L | 1 | 24.6 | 131 x 57 x 25 | DD-320-01 |
 | head_R | 1 | 24.2 | 131 x 57 x 30 | DD-320-02 |
 | tail_mount | 1 | 10.1 | 32 x 29 x 15 | DD-410-01 |
 | tail_cassette | 1 | 36.1 | 52 x 39 x 53 | DD-430-01 |
 | tail_drum_UD | 1 | 3.7 | 24 x 24 x 8 | DD-430-02 |
 | tail_drum_LR | 1 | 3.7 | 24 x 24 x 8 | DD-430-03 |
 | abd_station_front_plate | 1 | 46.5 | 61 x 105 x 9 | DD-110-11 |
-| abd_station_front_half_L | 1 | 73.5 | 72 x 53 x 61 | DD-110-12 |
-| abd_station_front_half_R | 1 | 73.5 | 72 x 53 x 61 | DD-110-13 |
+| abd_station_front_half_L | 1 | 73.1 | 72 x 54 x 61 | DD-110-12 |
+| abd_station_front_half_R | 1 | 73.1 | 72 x 54 x 61 | DD-110-13 |
 | abd_station_rear_plate | 1 | 46.5 | 61 x 105 x 9 | DD-110-21 |
-| abd_station_rear_half_L | 1 | 66.1 | 72 x 53 x 61 | DD-110-22 |
-| abd_station_rear_half_R | 1 | 66.2 | 72 x 53 x 61 | DD-110-23 |
+| abd_station_rear_half_L | 1 | 65.6 | 72 x 53 x 61 | DD-110-22 |
+| abd_station_rear_half_R | 1 | 65.7 | 72 x 53 x 61 | DD-110-23 |
 | tray_rear | 1 | 54.8 | 39 x 105 x 61 | DD-120-11 |
 | tray_mid | 1 | 55.3 | 60 x 105 x 61 | DD-120-12 |
 | tray_front | 1 | 55.1 | 39 x 105 x 61 | DD-120-13 |
@@ -194,4 +194,4 @@ Lead lengths, boot -> PCB header zone (PROV, M25), including the loops; 30 mm re
 | tail_seg08 | 1 | 2.3 | 20 x 15 x 17 | DD-420-08 |
 | tail_seg09 | 1 | 1.8 | 18 x 14 x 15 | DD-420-09 |
 | tail_seg10_spade | 1 | 3.3 | 17 x 28 x 44 | DD-420-10 |
-| **total printed, solid volume** | | **1370 g** | at ~35 % infill expect about 822 g |
+| **total printed, solid volume** | | **1366 g** | at ~35 % infill expect about 820 g |

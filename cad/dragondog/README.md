@@ -1,15 +1,25 @@
-# DragonDog CAD: stage 8 (shoulder review + close-up video; station / tray / cover split into M3-bolted pieces, every print < 3 h), stage 7 (wiring from every servo to the battery, charging port; MG996R on all 4 ear holes, M3 nuts, tail cables; round barrel body, side shoulders, knees backward, continuum tail)
+# DragonDog CAD: stage 9 (MASMAX lettering, 10 x 4 mm wire passages, mass budget + servo check), stage 8 (shoulder review + close-up video; station / tray / cover split into M3-bolted pieces, every print < 3 h), stage 7 (wiring from every servo to the battery, charging port; MG996R on all 4 ear holes, M3 nuts, tail cables; round barrel body, side shoulders, knees backward, continuum tail)
 
 **Status:** development model. Every automated check passes (`out/validation.md`).
 **Print only `COUPON_print_first.stl` until the PROV values in `out/params.md` are measured.**
 
 ![hero](out/renders/hero_head_left_tail_curled.png)
 
-- **Stage 8 (current):**
+- **Stage 9 (current):**
+  - **Raised MASMAX lettering**: "MAS" on the left and "MAX" on the right flank of the front and rear stations
+    (6.5 mm letters, 1 mm proud, PROV; placed where the pods never pass over the abduction range). Renders:
+    `out/renders/lettering_*.png`.
+  - **Wire passages ≥ 10 × 4 mm, rectangular**: abduction lead groove 5 × 3.4 -> 10 × 4, hip-lead drop notch
+    8.2 -> 10.2, tray harness ports now rectangular 10 × 6, shelf cable pass 8 -> 10, yaw cable hole 7 -> 10 × 8,
+    eye-LED hole ⌀4 -> 10 × 4 slot.
+  - **Mass and servo check** (`mass_budget.py` -> `out/mass_budget.md`, sheet DD-900-03): robot **2.98 kg**. MG996R
+    legs can stand and creep-walk at 6 V in the STAND / new LOW-LOAD pose; a trot is beyond them (abduction joint).
+  - Design and flags: **`docs/dragondog/10_STAGE9_LETTERING_MASS_WIRING_HOLES.md`**.
+- **Stage 8:**
   - **Shoulder (abduction) joint reviewed** (`shoulder_review.py` -> `out/shoulder_review.md`): coaxial by construction,
     no clash over theta1 -40..+30, 0.8 mm running gap, 608 loads 7 % of static rating. Close-up video with transparent
     station / pod, exploded stack and a section: `out/video/DragonDog_shoulder_joint_closeup.mp4` (`shoulder_video.py`).
-  - **Split parts, every print < 3 h** (Kobra 3 Max profile, longest 2 h 44): stations = end plate + 2 halves (each half
+  - **Split parts, every print < 3 h** (Kobra 3 Max profile, longest 2 h 46 after the stage 9 lettering): stations = end plate + 2 halves (each half
     keeps its servo pocket and both 608 seats), tray = 3 pieces, cover = 2 halves (printed on the seam face), all joined
     with M3 screws + nuts (+24). Cover lip ring now joined to the dome (was loose). Rump prints standing.
   - Design and flags: **`docs/dragondog/09_STAGE8_SHOULDER_REVIEW_SPLIT_PARTS.md`**. Sheets DD-215-01, DD-110-11, DD-120-11.
@@ -31,7 +41,7 @@
 - Leg joint mechanisms (stage 2): `docs/dragondog/02_3DOF_LEG_DESIGN.md`.
 - Head and neck (stage 3): `docs/dragondog/03_HEAD_TAIL_DESIGN.md` (its passive tail is replaced).
 - **Release files, part numbers, exploded views:** `docs/dragondog/06_RELEASE_FILES_PART_NUMBERS.md`.
-- **Drawing set (PDF, 24 A3 sheets, rev J: shoulder review DD-215-01, split parts DD-110-11 / DD-120-11, exploded views, part numbers, MG996R mounting DD-260-01, tail cable routing DD-460-01, wiring DD-170-01):** `out/DragonDog_CAD_Documentation.pdf`. Shaded renders: `out/renders/`.
+- **Drawing set (PDF, 25 A3 sheets, rev K: mass budget DD-900-03, shoulder review DD-215-01, split parts DD-110-11 / DD-120-11, exploded views, part numbers, MG996R mounting DD-260-01, tail cable routing DD-460-01, wiring DD-170-01):** `out/DragonDog_CAD_Documentation.pdf`. Shaded renders: `out/renders/`.
 - Stage 1 analysis and measurement list: `docs/dragondog/01_ANALYSIS_ARCHITECTURE_DIMENSIONS.md`.
 
 ## Per leg
@@ -68,6 +78,8 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | `kinematics.py` | Leg FK / IK / Jacobian / servo mapping; head FK and look-at; tail cable model and FK (run it for the self-test) |
 | `matlab/` | The same kinematics for MATLAB/Simulink (`dragondog_tail.m` for the tail) |
 | `build.py` | Builds everything, runs the checks, exports STL/STEP/views/limits |
+| `mass_budget.py` | Stage 9: robot mass (slicer weights + bought parts) and leg / head / tail servo torque check -> `out/mass_budget.md` |
+| `lettering_render.py` | Stage 9: close-up renders of the MASMAX lettering |
 | `drawings_pdf.py` | Generates the PDF drawing set (HLR projections, dimensions from the model, BOM, kinematics, validation, VTK renders) |
 | `out/step/` | STEP per printed part, named `<part no>_<name>.step` |
 | `out/stl/`, `out/3mf/` | Print-oriented STL and 3MF per part, same names |

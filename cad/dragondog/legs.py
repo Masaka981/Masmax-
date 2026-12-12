@@ -53,6 +53,7 @@ def abd_station(rear=False):
             .loft()
         boss = xcyl(2 * BOSS_R, x1 + 2.9, xb1, y=y, z=Z_A).faces(">X").edges().chamfer(1.0)
         s = s.union(flare).union(boss)
+    s = s.union(station_text(rear))           # stage 9: raised MAS / MAX lettering (before the cuts: no hole is filled)
     for sy in (1, -1):
         y = sy * Y_A
         cuts = [
@@ -159,14 +160,69 @@ def abd_lead_recess():
         bb = env.BoundingBox()
         r = cq.Workplane().add(env).union(box(bb.xmin, bb.xmax, bb.ymin, bb.ymax, ABD_GROOVE_Z[0], bb.zmax))
         yw = Y_A - SV_W / 2 - 3.0
-        g = box(bb.xmin + 0.2, bb.xmax - 0.2, yw - 3.0, Y_A + 1.0, *ABD_GROOVE_Z)       # built on +y, mirrored
+        g = box(bb.xmin + 0.2, bb.xmin + 0.2 + ABD_GROOVE_L, yw - 3.0, Y_A + 1.0, *ABD_GROOVE_Z)  # +y, mirrored
         r = r.union(g)
         r = r if sy > 0 else r.mirror("XZ")
         out = r if out is None else out.union(r)
     return out
 
 
-ABD_GROOVE_Z = (1.6, 5.0)                       # stage 7: abduction lead groove (floor 1.6 mm thick under it)
+ABD_GROOVE_Z = (1.6, 5.6)                       # stage 7: abduction lead groove (floor 1.6 mm thick under it);
+#                                                 stage 9: 3.4 -> 4.0 high
+ABD_GROOVE_L = 10.0                             # stage 9: groove width along x 5.0 -> 10.0 (10 x 4 wire passage)
+
+
+# --------------------------------------------------------------- stage 9: MASMAX lettering on the station flanks
+# Asked: "MAS" on the LEFT station flank, "MAX" on the RIGHT one, front and rear. One row of upright letters per flank,
+# reading correctly from outside. Placement is set by the free flank area over the whole theta1 range (-40..+30):
+# - front: the flat full-width flank x 78..100 (the pods start at x 113);
+# - rear: the rear pods reach inboard over the narrowed flank (|x| 86..163, world); a sweep map of the pod about the
+#   abduction axis leaves a free band z 12..28 at |x| 89..112 (>= 7 mm to the pod), while z 30..46 there comes within
+#   0.6 mm of the pod's inboard beam. Both rows sit in z 15.5..22.5 so all four flanks match.
+TXT_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # DejaVu Sans Bold (free font)
+TXT_CAP = 6.5                                   # PROV: cap height (mm); stroke ~1.2 mm = 3 perimeters at 0.4
+TXT_GAP = 0.6                                   # PROV: gap between letters (MAX 21.8 mm long)
+TXT_RAISE = 1.0                                 # PROV: letters stand 1.0 mm proud of the flank
+TXT_ROOT = 2.0                                  # glyph root sunk into the wall (union, no floating edge)
+TXT_Z0 = 15.5                                   # baseline (bottom of the letters)
+TXT_XC = {False: 88.8, True: 100.5}             # word centre |x| (front flank 77.9..99.7: seam x 77, ramp from 100;
+#                                                 rear 89.6..111.4)
+TXT_YF = {False: Y_WALL_OUT, True: W_STN}       # flank face |y| at the letters (rear: narrowed flank)
+
+
+def _glyph(ch, sy, yf):
+    """One raised letter in WORLD orientation for the flank y = sy * yf (sy = +1 left, -1 right), at x = 0, bottom
+    at z = 0. Read from outside: left flank -> reading direction -x, right flank -> +x; letters upright (+z)."""
+    fs = TXT_CAP / 0.729                        # DejaVu Sans Bold cap height = 0.729 em
+    pl = cq.Plane(origin=(0, 0, 0), xDir=(-sy, 0, 0), normal=(0, sy, 0))
+    try:
+        g = cq.Workplane(pl).text(ch, fs, TXT_ROOT + TXT_RAISE, fontPath=TXT_FONT, kind="bold", combine=False).val()
+    except Exception:
+        g = cq.Workplane(pl).text(ch, fs, TXT_ROOT + TXT_RAISE, font="DejaVu Sans", kind="bold", combine=False).val()
+    bb = g.BoundingBox()
+    return g.translate(cq.Vector(-(bb.xmin + bb.xmax) / 2, sy * (yf - TXT_ROOT), -bb.zmin))
+
+
+def station_text(rear=False):
+    """Raised lettering of one station in its MODELLING frame (FL orientation). The rear station is placed by the
+    YZ mirror (corner(s, -1, 1)), so its letters are built in world orientation at x = -xc and mirrored here: they
+    then read correctly on the robot (mirroring would otherwise reverse the letters)."""
+    xc, yf = TXT_XC[rear], TXT_YF[rear]
+    xw = -xc if rear else xc
+    gl = []
+    for sy, word in ((1, "MAS"), (-1, "MAX")):
+        gs = [_glyph(ch, sy, yf) for ch in word]
+        ws = [g.BoundingBox().xlen for g in gs]
+        tot = sum(ws) + TXT_GAP * (len(ws) - 1)
+        u = -tot / 2
+        for g, w in zip(gs, ws):
+            uc = u + w / 2                       # along the reading direction (world x = xw - sy * uc)
+            gl.append(g.translate(cq.Vector(xw - sy * uc, 0, TXT_Z0)))
+            u += w + TXT_GAP
+    c = cq.Compound.makeCompound(gl)
+    if rear:
+        c = c.mirror("YZ")
+    return cq.Workplane().add(c)
 
 
 # stage 6: the standing abduction MG996R is held by its 4 ear holes: 2 ear bars (one per ear tab) bolted to the ears
@@ -350,7 +406,7 @@ HIP_CH_Z = MG_BOOT_W / 2 + 0.4                                   # channel half-
 HIP_CH_Y0 = YS0 + MG_BOOT_ZC - MG_BOOT_H / 2 - 0.4               # channel floor (inner end) y
 KEY_Y0 = YS0 + MG_BOOT_ZC + MG_BOOT_H / 2 + 0.3                  # key inner face: 0.3 above the boot
 DROP_X = (PX0 - 2.0, CASE_X[0] - MG_BOOT_P - 0.2)                # ribbon drop notch x (2 mm into the rear beam)
-DROP_Y = (HIP_CH_Y0, HIP_CH_Y0 + 8.2)                            # passes the 3-pin DuPont connector (7.6 x 2.6)
+DROP_Y = (HIP_CH_Y0, HIP_CH_Y0 + 10.2)                           # stage 9: 8.2 -> 10.2 (notch 4.65 x 10.2 >= 10 x 4)
 LUG = 8.0                                                        # tie lug size (along x across the bundle)
 
 

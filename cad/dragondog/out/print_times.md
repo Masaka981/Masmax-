@@ -4,28 +4,28 @@ Profile: `slicer/kobra3max_pla.ini`. Limit 3 h per part.
 
 | Part file | Time | Filament (g) | Under limit |
 |---|---|---|---|
-| DD-110-11_abd_station_front_plate | 1h 19m 34s | 31.53 | yes |
-| DD-110-12_abd_station_front_half_L | 2h 43m 38s | 61.80 | yes |
-| DD-110-13_abd_station_front_half_R | 2h 43m 14s | 61.84 | yes |
-| DD-110-21_abd_station_rear_plate | 1h 19m 42s | 31.55 | yes |
-| DD-110-22_abd_station_rear_half_L | 2h 40m 58s | 61.00 | yes |
-| DD-110-23_abd_station_rear_half_R | 2h 41m 20s | 61.12 | yes |
+| DD-110-11_abd_station_front_plate | 1h 19m 29s | 31.50 | yes |
+| DD-110-12_abd_station_front_half_L | 2h 46m 19s | 62.26 | yes |
+| DD-110-13_abd_station_front_half_R | 2h 44m 59s | 62.28 | yes |
+| DD-110-21_abd_station_rear_plate | 1h 19m 39s | 31.52 | yes |
+| DD-110-22_abd_station_rear_half_L | 2h 44m 38s | 61.71 | yes |
+| DD-110-23_abd_station_rear_half_R | 2h 43m 39s | 61.87 | yes |
 | DD-111-01_abd_station_cap_front | 49m 42s | 22.75 | yes |
 | DD-111-02_abd_station_cap_rear | 48m 36s | 22.03 | yes |
 | DD-113-01_abd_ear_bar_x8 | 3m 5s | 0.55 | yes |
-| DD-120-11_tray_rear | 2h 26m 51s | 68.60 | yes |
+| DD-120-11_tray_rear | 2h 26m 27s | 68.56 | yes |
 | DD-120-12_tray_mid | 2h 30m 9s | 74.92 | yes |
 | DD-120-13_tray_front | 2h 22m 10s | 64.93 | yes |
 | DD-121-11_top_cover_rear | 1h 25m 0s | 38.11 | yes |
 | DD-121-12_top_cover_front | 1h 14m 38s | 36.39 | yes |
 | DD-122-01_dorsal_ridge | 13m 23s | 5.14 | yes |
 | DD-123-01_rump_fairing | 41m 16s | 19.35 | yes |
-| DD-124-01_elec_shelf | 1h 18m 12s | 36.26 | yes |
+| DD-124-01_elec_shelf | 1h 17m 41s | 36.06 | yes |
 | DD-125-01_pcb_clamp_x2 | 4m 20s | 1.84 | yes |
-| DD-210-01_shoulder_pod_FL | 1h 57m 15s | 47.37 | yes |
-| DD-210-02_shoulder_pod_FR | 1h 57m 22s | 47.02 | yes |
-| DD-210-03_shoulder_pod_RL | 2h 2m 10s | 48.53 | yes |
-| DD-210-04_shoulder_pod_RR | 2h 2m 13s | 48.25 | yes |
+| DD-210-01_shoulder_pod_FL | 1h 57m 6s | 47.35 | yes |
+| DD-210-02_shoulder_pod_FR | 1h 57m 19s | 47.00 | yes |
+| DD-210-03_shoulder_pod_RL | 2h 2m 50s | 48.67 | yes |
+| DD-210-04_shoulder_pod_RR | 2h 2m 36s | 48.41 | yes |
 | DD-211-01_abd_coupler_x4 | 11m 55s | 3.26 | yes |
 | DD-211-02_abd_spacer_x4 | 1m 50s | 0.20 | yes |
 | DD-212-01_hip_cheek_L_x2 | 19m 11s | 8.06 | yes |
@@ -38,10 +38,10 @@ Profile: `slicer/kobra3max_pla.ini`. Limit 3 h per part.
 | DD-222-01_knee_link_x4 | 4m 16s | 1.67 | yes |
 | DD-230-01_shank_L_x2 | 21m 49s | 9.81 | yes |
 | DD-230-02_shank_R_x2 | 21m 48s | 9.82 | yes |
-| DD-310-01_neck_mount | 1h 38m 34s | 46.30 | yes |
+| DD-310-01_neck_mount | 1h 38m 3s | 46.30 | yes |
 | DD-310-02_yaw_yoke | 1h 2m 48s | 28.34 | yes |
-| DD-320-01_head_L | 1h 27m 4s | 35.47 | yes |
-| DD-320-02_head_R | 1h 24m 48s | 33.84 | yes |
+| DD-320-01_head_L | 1h 27m 6s | 35.27 | yes |
+| DD-320-02_head_R | 1h 24m 39s | 33.79 | yes |
 | DD-410-01_tail_mount | 29m 49s | 9.72 | yes |
 | DD-420-01_tail_seg01 | 36m 33s | 11.93 | yes |
 | DD-420-02_tail_seg02 | 31m 4s | 9.60 | yes |

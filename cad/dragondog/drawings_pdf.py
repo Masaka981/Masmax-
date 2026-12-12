@@ -48,7 +48,7 @@ REN = os.path.join(OUT, "renders")
 os.makedirs(REN, exist_ok=True)
 PDF = os.path.join(OUT, "DragonDog_CAD_Documentation.pdf")
 DATE = datetime.date.today().isoformat()
-REV = "J"          # J = stage 8 (split parts < 3 h print, shoulder review); A..D = stages 1-4, E = stage 5, F = stage 5 release, G = stage 6 (MG996R 4-hole mounts, M3 nuts, tail cables), H = stage 7 (wiring, battery, charging port)
+REV = "K"          # K = stage 9 (MASMAX lettering, 10 x 4 wire passages, mass budget); J = stage 8 (split parts < 3 h print, shoulder review); A..D = stages 1-4, E = stage 5, F = stage 5 release, G = stage 6 (MG996R 4-hole mounts, M3 nuts, tail cables), H = stage 7 (wiring, battery, charging port)
 PLA = 1.24e-3
 
 
@@ -418,8 +418,9 @@ SHEET_LIST = [("DD-000-00", "COVER SHEET AND DRAWING INDEX"), ("DD-100-01", "GEN
               ("DD-210-01", "PART DRAWINGS - SHOULDER PODS (FRONT / REAR)"),
               ("DD-310-01", "PART DRAWINGS - NECK MOUNT, YAW YOKE"), ("DD-320-01", "PART DRAWINGS - HEAD HALVES"),
               ("DD-410-01", "PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)"),
-              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 8)"),
+              ("DD-800-01", "BILL OF MATERIALS - COMPLETE ROBOT (STAGE 9)"),
               ("DD-900-02", "KINEMATICS, FRAMES AND SERVO MAPPING"),
+              ("DD-900-03", "MASS BUDGET AND SERVO LOAD CHECK"),
               ("DD-900-01", "DESIGN VALIDATION AND PROVISIONAL VALUES")]
 INK = colors.Color(0.08, 0.10, 0.14)
 ACC = colors.Color(0.78, 0.37, 0.05)          # burnt carrot accent
@@ -491,7 +492,7 @@ def frame(title, number, scale="NTS", proj_sym=True, material="PLA (printed part
     field(x0, rows[0], "Units / tolerances", "mm  |  ISO 2768-m unless noted", 7.5)
     field(cols[0], rows[0], "Material", material, 7.2)
     field(cols[1], rows[0], "Drawing no.", number, 9, True)
-    field(cols[2], rows[0], "Revision", f"{REV}  (stage 8)", 9, True)
+    field(cols[2], rows[0], "Revision", f"{REV}  (stage 9)", 9, True)
     fs = 13
     while c.stringWidth(title, "Helvetica-Bold", fs) > 115 * mm:
         fs -= 0.5
@@ -1648,8 +1649,8 @@ para("<b>Stack (from the body outward):</b> MG996R standing in the station (case
      "the servo spline carries torque only. "
      "<b>Assembly order:</b> servo in loosely -> stack -> tighten the M6 (low torque, PLA spacer) -> then the 4 ear "
      "screws, so the servo centres itself on the bearing axis. "
-     "<b>Residual risks:</b> gear backlash of the MG996R stays (never zero); trot at theta1 = 0 needs 108 % of stall "
-     "-> stand at theta1 = -15 deg (66 %). Video: out/video/DragonDog_shoulder_joint_closeup.mp4.",
+     "<b>Residual risks:</b> gear backlash of the MG996R stays (never zero); servo loads at the computed robot mass: "
+     "sheet DD-900-03 (stand + slow creep walk OK at 6 V in the STAND / LOW-LOAD pose, no trot). Video: out/video/DragonDog_shoulder_joint_closeup.mp4.",
      DRAW_X0 + 248 * mm, y - 4 * mm, 142 * mm, st_small)
 c.showPage()
 
@@ -1665,7 +1666,9 @@ part_sheet("PART DRAWINGS - STATION SPLIT (END PLATE, HALF)", "DD-110-11",
             "2. Plate -> half: 3 x M3 x 12 along x, heads in d6.2 counterbores (tray face), nuts in slots into the "
             "servo well / floor: fit nuts before the servo.",
             "3. Half <-> half: 1 x M3 x 10 through the boss on the end-wall inside; the 4 cap screws also tie the halves.",
-            "4. Print plate on its tray face (1 h 20), halves bottom down (2 h 41 - 2 h 44, Kobra 3 Max profile)."])
+            "4. Print plate on its tray face (1 h 20), halves bottom down (2 h 44 - 2 h 46, Kobra 3 Max profile).",
+            "5. Stage 9: raised lettering on the half flanks, MAS left / MAX right, one row, z 15.5 - 22, "
+            f"cap {legs.TXT_CAP} mm, {legs.TXT_RAISE} mm proud (PROV); lead groove under the divider 10 x 4."])
 part_sheet("PART DRAWINGS - TRAY PIECE, COVER HALF (SPLIT PARTS)", "DD-120-11",
            [("1  DD-120-12  TRAY MIDDLE PIECE (rear -11, front -13)", sb_(B["tray"], x0=-parts.TRAY_SEAM,
                                                                          x1=parts.TRAY_SEAM), 1.5, (0, 0, 190, 195), None),
@@ -1708,7 +1711,7 @@ part_sheet("PART DRAWINGS - TAIL MOUNT, TAIL SEGMENT (TYPICAL)", "DD-410-01",
             "3. Print segments knob up with supports under the fin, 3 walls, 50 % infill."])
 
 # =========================================================================== SHEET: BOM
-frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 8)", "DD-800-01", proj_sym=False)
+frame("BILL OF MATERIALS - COMPLETE ROBOT (STAGE 9)", "DD-800-01", proj_sym=False)
 heading(DRAW_X0, DRAW_Y1 - 4 * mm, "Printed parts (PLA) - files out/step|stl|3mf/<part no>_<name>.*")
 rows = [["Part no.", "Name", "Qty", "g each", "Print size (mm)"]]
 for n_, q, g, sz in PP:
@@ -1800,8 +1803,55 @@ poses = [["Pose", "theta (deg)", "FL foot in body frame (mm)"],
          ["HOME (CAD reference)", str(P.HOME), str(tuple(round(v, 1) for v in K.fk("FL", *P.HOME)))],
          ["STAND (recommended: foot under the abduction side)", "(-15, 40, -80)",
           str(tuple(round(v, 1) for v in K.fk("FL", -15, 40, -80)))]]
+_lo = re.search(r"theta = \((-?[0-9.]+), (-?[0-9.]+), (-?[0-9.]+)\)", open(os.path.join(OUT, "mass_budget.md")).read()) \
+    if os.path.exists(os.path.join(OUT, "mass_budget.md")) else None
+if _lo:
+    _t = tuple(float(g_) for g_ in _lo.groups())
+    poses.append(["LOW-LOAD (stage 9, mass_budget.py: least servo load)", str(_t),
+                  str(tuple(round(v, 1) for v in K.fk("FL", *_t)))])
 heading(xR, DRAW_Y0 + 92 * mm, "Reference poses")
 table(poses, xR, DRAW_Y0 + 88 * mm, [50 * mm, 40 * mm, 70 * mm])
+c.showPage()
+
+# =========================================================================== SHEET: mass budget (stage 9)
+def md_tables(path):
+    """Markdown tables of a report: list of (heading, rows)."""
+    out_, head_, cur = [], "", None
+    for ln in open(path).read().splitlines():
+        if ln.startswith("#"):
+            head_ = ln.lstrip("# ").strip()
+        if ln.startswith("|"):
+            cells = [c_.strip().replace("**", "") for c_ in ln.strip("|").split("|")]
+            if set("".join(cells)) <= set("-: "):
+                continue
+            if cur is None:
+                cur = (head_, [])
+                out_.append(cur)
+            cur[1].append(cells)
+        else:
+            cur = None
+    return out_
+
+
+frame("MASS BUDGET AND SERVO LOAD CHECK", "DD-900-03", proj_sym=False)
+MB = os.path.join(OUT, "mass_budget.md")
+if os.path.exists(MB):
+    tabs = md_tables(MB)
+    txt_ = open(MB).read()
+    mass_rows = tabs[0][1]
+    heading(DRAW_X0, DRAW_Y1 - 4 * mm, "1. Robot mass (mass_budget.py: slicer weights + catalogue masses, PROV)")
+    table(mass_rows, DRAW_X0, DRAW_Y1 - 8 * mm, [118 * mm, 22 * mm])
+    xR_ = DRAW_X0 + 150 * mm
+    heading(xR_, DRAW_Y1 - 4 * mm, "2. Leg servo torque per joint (MG996R stall 0.94 N m at 4.8 V, 1.08 at 6 V)")
+    y_ = table(tabs[1][1], xR_, DRAW_Y1 - 8 * mm, [34 * mm, 58 * mm, 48 * mm, 30 * mm, 30 * mm])
+    heading(xR_, y_ - 5 * mm, "Walking box of build.py, worst joint torque")
+    y_ = table(tabs[2][1], xR_, y_ - 9 * mm, [34 * mm, 58 * mm, 48 * mm, 60 * mm])
+    for key_ in ("Low-load stance", "**Verdict.**"):
+        i_ = txt_.find(key_)
+        if i_ >= 0:
+            t_ = txt_[i_:txt_.find("\n", i_)]
+            t_ = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", t_)
+            y_ = para(t_, xR_, y_ - 4 * mm, 238 * mm, st_small)
 c.showPage()
 
 # =========================================================================== SHEET: validation + provisional values

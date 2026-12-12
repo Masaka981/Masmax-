@@ -449,15 +449,13 @@ HARN_PORT = (-60.0, 10.0, 10.0, 6.0)     # stage 7: rear-leg harness side ports 
 
 
 def rear_harness_ports():
-    """Stage 7: one 10 x 6 slot in each tray flank near the rear end, low (belly curve): the rear legs' leads come in
-    here from under the rear pods (the rear well is full with the tail drive cassette)."""
+    """Stage 7: one slot in each tray flank near the rear end, low (belly curve): the rear legs' leads come in here
+    from under the rear pods (the rear well is full with the tail drive cassette). Stage 9: RECTANGULAR 10 x 6 (was a
+    10 x 6 round-ended slot, which only passes a 10 x 4 rectangle with its corners cut)."""
     x, z, L, h = HARN_PORT
     out = None
     for sy in (-1, 1):
-        v = cq.Vector(0, sy, 0)
-        t = cq.Solid.makeCylinder(h / 2, 22.0, cq.Vector(x - L / 2 + h / 2, sy * 36.0, z), v).fuse(
-            cq.Solid.makeCylinder(h / 2, 22.0, cq.Vector(x + L / 2 - h / 2, sy * 36.0, z), v)).fuse(
-            box(x - L / 2 + h / 2, x + L / 2 - h / 2, *sorted((sy * 36.0, sy * 58.0)), z - h / 2, z + h / 2).val())
+        t = box(x - L / 2, x + L / 2, *sorted((sy * 36.0, sy * 58.0)), z - h / 2, z + h / 2).val()
         out = t if out is None else out.fuse(t)
     return cq.Workplane().add(out.clean())
 
@@ -500,8 +498,8 @@ def elec_shelf():
         sh = sh.union(box(xb0 + 4, xb1 - 4, min(y0, y0 + sy * 2.4), max(y0, y0 + sy * 2.4), SHELF_Z - 0.01, SHELF_Z + 8))
         ys = sy * (BATT_L / 2 + 4.6)
         sh = sh.cut(box(xb0 + 8, xb1 - 8, min(ys, ys + sy * 3.0), max(ys, ys + sy * 3.0), z0 - 1, SHELF_Z + 1))
-    for xx, y0, y1 in ((-4.0, -18, 18), (xh + 2, HC05_Y0 + HC05_L + 3, HC05_Y0 + HC05_L + 11)):   # cable passes to the PCB
-        sh = sh.cut(box(xx, xx + 8 if xx < 0 else xx + HC05_W - 4, y0, y1, z0 - 1, SHELF_Z + 1))
+    for xx, y0, y1 in ((-5.0, -18, 18), (xh + 2, HC05_Y0 + HC05_L + 3, HC05_Y0 + HC05_L + 11)):   # cable passes to the PCB
+        sh = sh.cut(box(xx, xx + 10 if xx < 0 else xx + HC05_W - 4, y0, y1, z0 - 1, SHELF_Z + 1))   # stage 9: 8 -> 10 wide
     return sh
 
 

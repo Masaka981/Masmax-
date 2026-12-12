@@ -192,7 +192,8 @@ check(min(dmin_all.values()) >= 0.5, f"running clearance pod / coupler to statio
 
 # ------------------------------------------------------------------ 4. loads
 g = 9.81
-m_robot = 2.25                     # kg: doc 02 2.05 + head/tail 0.09 + battery bay (PROV) ~0.11
+import mass_budget  # noqa: E402
+m_robot = mass_budget.robot_mass()[0]   # kg, stage 9: slicer weights + bought parts (was 2.25 PROV)
 Fz = m_robot * g / 2 * 2.0         # trot: 2 feet carry the robot, dynamic factor 2
 Fx = 0.5 * Fz                      # fore-aft (axial to the abduction axis) = friction limit mu 0.5
 x_in = (130.5 + 137.5) / 2
@@ -209,7 +210,7 @@ couple = Fx * lat / span
 R_in = math.hypot(R_in_z, couple)
 R_out = math.hypot(R_out_z, couple)
 seat_p = max(R_in, R_out) / (22.0 * 7.0)
-lines += ["", "## 4. Loads (trot, 2 feet, dynamic factor 2; robot 2.25 kg PROV)", "",
+lines += ["", f"## 4. Loads (trot, 2 feet, dynamic factor 2; robot {m_robot:.2f} kg, mass_budget.py)", "",
           f"- foot force per foot: Fz = {Fz:.1f} N vertical, Fx = {Fx:.1f} N fore-aft (mu 0.5)",
           f"- bearing centres x = {x_in:.1f} / {x_out:.1f} (span {span:.1f} mm); foot at x = {x_foot:.1f} "
           f"(between / just inboard of the pair), lateral lever L1 = {lat:.1f} mm",
@@ -218,8 +219,8 @@ lines += ["", "## 4. Loads (trot, 2 feet, dynamic factor 2; robot 2.25 kg PROV)"
           f"- axial (thrust) load: {Fx:.0f} N, taken by the 4 mm station shoulder between the outer rings "
           "(both directions: back-to-back stack clamped by the M6 bolt)",
           f"- PLA seat pressure (projected 22 x 7 mm): {seat_p:.2f} MPa (PLA yield ~50 MPa; creep limit ~10 MPa)",
-          f"- servo torque: see doc 04 section 8: trot at theta1 = 0 needs 108 % of stall, at theta1 = -15 deg "
-          "66 % (STAND recommendation kept)", ""]
+          "- servo torque: see out/mass_budget.md (stage 9): stand and slow creep walk OK at 6 V in the STAND / "
+          "LOW-LOAD pose, trot beyond the MG996R", ""]
 check(max(R_in, R_out) < 0.1 * 1370, f"608 load < 10 % of static rating ({max(R_in, R_out):.0f} N)")
 check(seat_p < 5.0, f"PLA bearing seat pressure low ({seat_p:.2f} MPa)")
 lines += ["", f"Result: {'all checks PASS' if not fails else str(len(fails)) + ' FAIL'} "

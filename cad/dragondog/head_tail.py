@@ -151,7 +151,7 @@ def neck_mount():
         m = m.cut(S(zcyl(1.6, YAW_EAR_Z - 8, YAW_EAR_Z + 0.01, x=NECK_X + SG_C_X + s * SG_EAR_HOLE)))
     for xx, yy in CAP_SCREWS:                                                              # cap screws M3 x 14
         m = m.cut(S(zcyl(M3_CLR, NECK_Z0 - 0.01, NECK_Z0 + 3.01, x=xx, y=yy)))
-    m = m.cut(S(box(YAW_CASE_X[0] - 6.0, YAW_CASE_X[0] + 1.0, -4.0, 4.0, NECK_Z0 - 0.01, YAW_SV_Z0 + 2)))  # yaw cable
+    m = m.cut(S(box(YAW_CASE_X[0] - 9.0, YAW_CASE_X[0] + 1.0, -4.0, 4.0, NECK_Z0 - 0.01, YAW_SV_Z0 + 2)))  # yaw cable (stage 9: 7 -> 10 x 8)
     m = m.cut(S(box(X_SV_BOT + 12, X_SV_BOT + 34, -6.0, 6.0, NECK_Z0 - 0.01, NECK_Z0 + 3.01)))   # head cable pass
     return m
 
@@ -280,7 +280,8 @@ def head_solid():
         h = scut(h, S(ycyl(5.2, 8.0, 26.0, x=42, z=6.5) if side > 0 else ycyl(5.2, -26.0, -8.0, x=42, z=6.5)), 'head')
         h = scut(h, S(xcyl(3.0, 87.0, 100.0, y=side * 3.6, z=0.5)), 'head')
     # cable from the eye LEDs: through the left cheek above the horn
-    h = scut(h, S(ycyl(4.0, CHEEK_Y - 8.0, CHEEK_Y + 0.01, x=-2.0, z=10.5)), 'head')
+    # stage 9: d4 hole -> 10 x 4 slot, raised to z 10.2 so it stays outside the 20 mm horn disc (r > 10 everywhere)
+    h = scut(h, S(box(-9.0, 1.0, CHEEK_Y - 8.0, CHEEK_Y + 0.01, 10.2, 14.2)), 'head')
     return cl(h)
 
 
