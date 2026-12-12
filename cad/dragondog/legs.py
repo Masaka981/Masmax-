@@ -504,8 +504,10 @@ def thigh3():
         t = t.cut(nut_slot("y", (X_H + dx, THIGH_NUT_Y, xc + dz), "+x" if dx > 0 else "-x",
                            X_H + 16.0 * (1 if dx > 0 else -1)))
     # hip hub: horn-screw recess, captive bolt head (from horn side), M2 x4 to horn, sleeve socket
-    t = t.cut(ycyl(HORN_SCREW_HEAD_D + 1.0, Y_T0 - 0.01, Y_T0 + CPL_RECESS, x=X_H, z=Z_A))
-    t = t.cut(yhex(M6_HEAD_AF + FIT_HEX, Y_T0 + CPL_RECESS - 0.01, Y_T0 + CPL_RECESS + M6_HEAD_H, x=X_H, z=Z_A, rot=30))
+    # stage 8.1 fix: the bolt-head hex was closed behind the 7 mm horn-screw recess (the head could not get in); it
+    # now runs out to the horn face (bolt fitted from the horn side before the horn; tension pulls the head onto the
+    # pocket floor, the horn closes the opening)
+    t = t.cut(yhex(M6_HEAD_AF + FIT_HEX, Y_T0 - 0.01, Y_T0 + CPL_RECESS + M6_HEAD_H, x=X_H, z=Z_A, rot=30))
     for zc in (Z_A, ZK):
         t = t.cut(ycyl(6.4, Y_T0, Y_BRG + 0.01, x=X_H, z=zc))
         t = t.cut(ycyl(FIT_SLEEVE, Y_BRG - SLEEVE_SOCKET, Y_BRG + 0.01, x=X_H, z=zc))

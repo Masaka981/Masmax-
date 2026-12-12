@@ -26,13 +26,13 @@ Profile: `slicer/kobra3max_pla.ini`. Limit 3 h per part.
 | DD-210-02_shoulder_pod_FR | 1h 57m 22s | 47.02 | yes |
 | DD-210-03_shoulder_pod_RL | 2h 2m 10s | 48.53 | yes |
 | DD-210-04_shoulder_pod_RR | 2h 2m 13s | 48.25 | yes |
-| DD-211-01_abd_coupler_x4 | 12m 29s | 3.42 | yes |
+| DD-211-01_abd_coupler_x4 | 11m 55s | 3.26 | yes |
 | DD-211-02_abd_spacer_x4 | 1m 50s | 0.20 | yes |
 | DD-212-01_hip_cheek_L_x2 | 19m 11s | 8.06 | yes |
 | DD-212-02_hip_cheek_R_x2 | 19m 11s | 8.06 | yes |
 | DD-213-01_hip_lead_key_x4 | 4m 58s | 1.49 | yes |
-| DD-220-01_thigh_L_x2 | 56m 20s | 22.80 | yes |
-| DD-220-02_thigh_R_x2 | 56m 40s | 22.79 | yes |
+| DD-220-01_thigh_L_x2 | 54m 56s | 22.40 | yes |
+| DD-220-02_thigh_R_x2 | 55m 5s | 22.39 | yes |
 | DD-221-01_knee_crank_L_x2 | 6m 24s | 2.03 | yes |
 | DD-221-02_knee_crank_R_x2 | 6m 26s | 2.04 | yes |
 | DD-222-01_knee_link_x4 | 4m 16s | 1.67 | yes |

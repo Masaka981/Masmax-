@@ -197,8 +197,10 @@ def coupler():
     """Torque-only link: servo horn -> M6 nut -> clamped bearing stack."""
     c = ycyl(CPL_D, Y_HORN, Y_CPL_END, z=HIP_Z)
     c = c.union(ycyl(BRG_INNER_LAND, Y_CPL_END, Y_B1, z=HIP_Z))          # inner-race nose
-    c = c.cut(ycyl(HORN_SCREW_HEAD_D + 1.0, Y_HORN, Y_NUT0, z=HIP_Z))   # horn screw head recess
-    c = c.cut(yhex(M6_NUT_AF + FIT_HEX, Y_NUT0 - 0.01, Y_NUT0 + M6_NUT_H, z=HIP_Z, rot=30))  # captive nut
+    # stage 8.1 fix: the nut pocket was closed behind the 7 mm horn-screw recess (the nut could not get in). The hex
+    # now runs out to the horn face: the nut drops in from the horn side before the coupler goes on the horn; bolt
+    # tension pulls it onto the pocket floor (bearing side), the horn closes the opening. Also clears the horn screw.
+    c = c.cut(yhex(M6_NUT_AF + FIT_HEX, Y_HORN - 0.01, Y_NUT0 + M6_NUT_H, z=HIP_Z, rot=30))  # nut, open to horn face
     c = c.cut(ycyl(6.4, Y_HORN, Y_B1, z=HIP_Z))                          # bolt
     c = c.cut(ycyl(FIT_SLEEVE, Y_B1 - SLEEVE_SOCKET, Y_B1, z=HIP_Z))      # sleeve socket
     for a in (45, 135, 225, 315):                                        # 4 x M2 into horn

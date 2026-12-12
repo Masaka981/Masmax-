@@ -186,3 +186,49 @@ Re-run it with your own profile (`--ini`) to confirm on your printer.
   No GIVEN dimension or component was changed.
 - The printer profile is my assumption (section 5).
 - θ1 = −15° stance recommendation: unchanged.
+
+## 8. Stage 8.1: nut and bolt-head pockets that could not be reached (fixed)
+
+Two hex pockets were closed: the only way in was through the 7 mm horn-screw recess, which is smaller than the nut or
+bolt head. The part could only have been printed by pausing the print to drop the nut in.
+
+| Part | Pocket | Fix |
+|---|---|---|
+| Abduction coupler **DD-211-01** | M6 nut (10 AF) | the hex now runs out to the **horn face** |
+| Thighs **DD-220-01 / -02** (hip hub) | M6 × 25 bolt head (10 AF) | the hex now runs out to the **horn face** |
+
+**Why one part and not two:** tightening the bolt pulls the nut (or head) away from the horn, onto the solid floor
+of the pocket. The open side carries no load, and the horn covers it once it is fitted. The torque path stays in
+one piece, with no extra joint.
+
+**The horn-screw recess** is now inside the hex, so the horn's centre screw still clears.
+
+**Wall left:**
+- The wall between the hex and the 4 M2 horn-screw holes is about 1.1 mm. The nut zone of the old design had the same wall.
+- The hex is only 2.9 mm deeper, in the clamped horn-face zone.
+
+**Check (CAD):** I slid the nut and the bolt head straight out of their pockets past the horn face.
+- **Old design:** both were blocked (139 mm³ of material in the way).
+- **Now:** both slide out clear (0 mm³).
+
+Both parts are still single valid solids.
+
+**Print:**
+- Coupler: horn face down, as before. The pocket opens onto the bed; its roof is a short 10 mm bridge. 12 min.
+- Thighs: as before, 55 min.
+
+**Assembly:**
+- **Coupler:** drop the M6 nut into the coupler from the horn face, then screw the coupler onto the horn (4 × M2). Next, fit the stack, the M6 × 30 from the hub side, and tighten.
+- **Thigh:** put the M6 × 25 through the thigh from the horn face *before* the hip servo horn is screwed on.
+
+**Other nut pockets:** every other nut pocket and slot in the printed parts opens to a face (checked).
+
+**Leg parts that have no STL are bought parts:**
+- servo horns (the 25T disc horns that come with each MG996R, DD-B05; an aluminium 25T disc horn is a better choice for the hip and knee);
+- 608 bearings;
+- steel sleeves;
+- brass bushes;
+- M3/M6 screws, nuts and washers;
+- rubber feet.
+
+The BOM lists them under DD-B01 to DD-B31.

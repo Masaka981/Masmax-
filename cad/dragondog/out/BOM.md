@@ -6,7 +6,7 @@ Printed parts: files `out/step/<stem>.step`, `out/stl/<stem>.stl`, `out/3mf/<ste
 |---|---|---|---|---|---|---|---|
 | DD-111-01 | Station cap, front (servo presser) | BODY | printed (PLA) | 1 | 29.2 | 72 x 98 x 13 | DD-111-01_abd_station_cap_front |
 | DD-111-02 | Station cap, rear (servo presser) | BODY | printed (PLA) | 1 | 28.5 | 72 x 98 x 13 | DD-111-02_abd_station_cap_rear |
-| DD-211-01 | Abduction coupler (horn to hub, through 2 x 608) | LEG | printed (PLA) | 4 | 3.0 | 20 x 20 x 11 | DD-211-01_abd_coupler_x4 |
+| DD-211-01 | Abduction coupler (horn to hub, through 2 x 608) | LEG | printed (PLA) | 4 | 2.9 | 20 x 20 x 11 | DD-211-01_abd_coupler_x4 |
 | DD-211-02 | Abduction spacer | LEG | printed (PLA) | 4 | 0.2 | 11 x 11 x 4 | DD-211-02_abd_spacer_x4 |
 | DD-113-01 | Abduction servo ear bar (MG996R 4-hole mount, 2 x M3 nut) | BODY | printed (PLA) | 8 | 0.5 | 6 x 21 x 5 | DD-113-01_abd_ear_bar_x8 |
 | DD-210-01 | Shoulder pod, front left (hip-pitch MG996R) | LEG | printed (PLA) | 1 | 45.2 | 65 x 99 x 38 | DD-210-01_shoulder_pod_FL |
@@ -16,8 +16,8 @@ Printed parts: files `out/step/<stem>.step`, `out/stl/<stem>.stl`, `out/3mf/<ste
 | DD-213-01 | Hip lead key (refills the boot channel, locks the rear ear nuts) | LEG | printed (PLA) | 4 | 1.5 | 7 x 21 x 8 | DD-213-01_hip_lead_key_x4 |
 | DD-212-01 | Hip cheek, left (outer 608 of hip pitch) | LEG | printed (PLA) | 2 | 9.9 | 59 x 27 x 8 | DD-212-01_hip_cheek_L_x2 |
 | DD-212-02 | Hip cheek, right | LEG | printed (PLA) | 2 | 9.9 | 59 x 27 x 8 | DD-212-02_hip_cheek_R_x2 |
-| DD-220-01 | Thigh, left (knee MG996R frame) | LEG | printed (PLA) | 2 | 24.0 | 34 x 106 x 12 | DD-220-01_thigh_L_x2 |
-| DD-220-02 | Thigh, right | LEG | printed (PLA) | 2 | 24.0 | 34 x 106 x 12 | DD-220-02_thigh_R_x2 |
+| DD-220-01 | Thigh, left (knee MG996R frame) | LEG | printed (PLA) | 2 | 23.8 | 34 x 106 x 12 | DD-220-01_thigh_L_x2 |
+| DD-220-02 | Thigh, right | LEG | printed (PLA) | 2 | 23.8 | 34 x 106 x 12 | DD-220-02_thigh_R_x2 |
 | DD-230-01 | Shank, left (knee 608, foot boss) | LEG | printed (PLA) | 2 | 12.0 | 30 x 101 x 8 | DD-230-01_shank_L_x2 |
 | DD-230-02 | Shank, right | LEG | printed (PLA) | 2 | 12.0 | 30 x 101 x 8 | DD-230-02_shank_R_x2 |
 | DD-221-01 | Knee crank, left (R16, parallelogram) | LEG | printed (PLA) | 2 | 2.0 | 24 x 33 x 4 | DD-221-01_knee_crank_L_x2 |
