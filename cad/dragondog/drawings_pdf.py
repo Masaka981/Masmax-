@@ -1391,7 +1391,9 @@ exploded_sheet("EXPLODED VIEW - LEG (FRONT LEFT), PART NUMBERS", "DD-250-01", LX
                ["NOTES: 1. Zero pose, leg frame. Right legs use the -02 mirror parts; rear legs pod DD-210-03/04,",
                 "    all other parts identical. The 608 pair (abduction) presses into station DD-110-01/02.",
                 "2. Order: abduction servo on its 2 ear bars (4 x M3x8) + coupler + 608s -> hub/pod (M6x30) -> hip servo into",
-                "    the pod (4 x M3x12) -> thigh on the hip horn -> hip cheek (2 x M3x14) -> knee servo (4 x M3x12), crank, link, shank."],
+                "    the pod (4 x M3x12) -> thigh on the hip horn -> hip cheek (2 x M3x14) -> knee servo (4 x M3x12), crank, link, shank.",
+                "3. M6 nut into coupler DD-211-01 and M6x25 head into the thigh hip hub from the HORN face, before the horn is",
+                "    screwed on (hex pockets open to the horn face; bolt tension pulls them onto the pocket floor)."],
                "exploded_leg.png", (1.0, 1.0, 0.6))
 
 
@@ -1638,7 +1640,7 @@ if os.path.exists(rv):
             rrows.append(["PASS" if m_.group(1) == "PASS" else "FAIL", m_.group(2)])
 y = table(rrows, DRAW_X0 + 248 * mm, DRAW_Y1 - 8 * mm, [12 * mm, 130 * mm])
 para("<b>Stack (from the body outward):</b> MG996R standing in the station (case located by the pocket + ear bars) -> "
-     "25T horn -> coupler (4 x M2 into the horn, captive M6 nut) -> M6 x 30 bolt, head hex-locked in the pod hub -> "
+     "25T horn -> coupler (4 x M2 into the horn; M6 nut in a hex pocket open to the horn face, fitted first) -> M6 x 30 bolt, head hex-locked in the pod hub -> "
      "8 mm steel sleeve through both 608 inner races, spacer between the inner races -> 608 inner + outer in the "
      "station end wall against a 4 mm shoulder -> hub (0.8 mm gap) -> pod. "
      "<b>Load path:</b> the bolt clamps hub + sleeve + inner races + spacer + coupler into one rotating stack; radial "
