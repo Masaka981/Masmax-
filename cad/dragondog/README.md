@@ -7,8 +7,8 @@
 
 - **Stage 9 (current):**
   - **Raised MASMAX lettering**: "MAS" on the left and "MAX" on the right flank of the front and rear stations
-    (6.5 mm letters, 1 mm proud, PROV; placed where the pods never pass over the abduction range). Renders:
-    `out/renders/lettering_*.png`.
+    (6.5 mm letters, 1 mm proud, PROV; one row at z 50 … 56.5 above the shoulder pods, clear of them over the whole
+    abduction range and visible from the side). The PDF renders draw the letters dark. Renders: `out/renders/lettering_*.png`.
   - **Wire passages ≥ 10 × 4 mm, rectangular**: abduction lead groove 5 × 3.4 -> 10 × 4, hip-lead drop notch
     8.2 -> 10.2, tray harness ports now rectangular 10 × 6, shelf cable pass 8 -> 10, yaw cable hole 7 -> 10 × 8,
     eye-LED hole ⌀4 -> 10 × 4 slot.

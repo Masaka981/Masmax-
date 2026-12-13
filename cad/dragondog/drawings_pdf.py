@@ -137,12 +137,38 @@ METAL, BRASS = REL.METAL, REL.BRASS     # colour scheme shared with the release 
 
 
 def colour(name):
+    if name.startswith("lettering_"):
+        return (0.08, 0.08, 0.10)
     return REL.colour_of(name)
+
+
+# stage 9: the raised MASMAX letters are the station's own material (same colour, 1 mm relief): in the renders they
+# are drawn DARK (a thin copy 0.06 mm proud of the letter faces) so they read on the page. Only where a station is shown
+# in its assembled place.
+_LET = {}
+for _k, _rear in (("F_station", False), ("R_station", True)):
+    _t = S(legs.station_text(_rear))
+    if _rear:
+        _t = _t.mirror("YZ")
+    _LET[_k] = [_s.translate(cq.Vector(0, 0.06 if _s.Center().y > 0 else -0.06, 0)) for _s in _t.Solids()]
+
+
+def with_lettering(items):
+    out_ = list(items)
+    for name, s in items:
+        for k_, sols in _LET.items():
+            if name.endswith(k_) and S(s).isSame(S(BODY[k_])):      # same shape, same place (not exploded)
+                out_ += [(f"lettering_{k_}_{i}", v) for i, v in enumerate(sols)]
+    return out_
 
 
 def render(items, fname, d, size=(2400, 1500), zoom=1.0, up=(0, 0, 1), edges=True, alpha=None, tess=0.12):
     if "--reuse-renders" in sys.argv and os.path.exists(os.path.join(REN, fname)):
         return os.path.join(REN, fname)
+    n0 = len(items)
+    items = with_lettering(items)
+    if len(items) > n0:
+        print(f"  {fname}: +{len(items) - n0} lettering overlays", flush=True)
     import vtk
     from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray
     ren = vtk.vtkRenderer()
@@ -316,6 +342,8 @@ abd_w = [("F_station", BODY["F_station"].intersect(SECA)), ("FL_abd_servo", FLB[
          ("harness_front_abd_L", BODY["harness_front_abd_L"])]
 R["w_abd"] = render(abd_w, "wiring_abduction_boot.png", (-1.0, 0.35, 0.25), zoom=1.4)
 print("renders done")
+if os.environ.get("DD_RENDERS_ONLY"):          # quick check of the shaded renders only
+    sys.exit(0)
 
 # =========================================================================== HLR projection
 
@@ -1548,9 +1576,20 @@ c.showPage()
 # =========================================================================== SHEETS 7-8: part drawings
 
 
-def part_sheet(title, number, items, notes):
-    """items: list of (name, shape, scale, region (x0, y0, x1, y1) in mm on the drawing area, dims_fn)"""
+def part_sheet(title, number, items, notes, extra_images=()):
+    """items: list of (name, shape, scale, region (x0, y0, x1, y1) in mm on the drawing area, dims_fn).
+    extra_images: (png, caption) shown in the top-right corner of the drawing area (stage 9)."""
     frame(title, number, scale="as noted", notes=notes, material="PLA, 0.2 mm layers, 4 perimeters")
+    ytop = DRAW_Y1 - 2 * mm
+    for png, cap_, wi in extra_images:
+        if not os.path.exists(png):
+            continue
+        from PIL import Image as _Im
+        iw_, ih_ = _Im.open(png).size
+        hi = wi * ih_ / iw_
+        xi = DRAW_X1 - wi - 2 * mm
+        image(png, xi, ytop - hi, wi, hi)
+        ytop = para(cap_, xi, ytop - hi - 1.5 * mm, wi, st_small) - 4 * mm
     for name, shp, k_, reg, extra in items:
         x0, y0, x1, y1 = [DRAW_X0 + reg[0] * mm, DRAW_Y0 + reg[1] * mm, DRAW_X0 + reg[2] * mm, DRAW_Y0 + reg[3] * mm]
         bb = shp.BoundingBox()
@@ -1667,8 +1706,13 @@ part_sheet("PART DRAWINGS - STATION SPLIT (END PLATE, HALF)", "DD-110-11",
             "servo well / floor: fit nuts before the servo.",
             "3. Half <-> half: 1 x M3 x 10 through the boss on the end-wall inside; the 4 cap screws also tie the halves.",
             "4. Print plate on its tray face (1 h 20), halves bottom down (2 h 44 - 2 h 46, Kobra 3 Max profile).",
-            "5. Stage 9: raised lettering on the half flanks, MAS left / MAX right, one row, z 15.5 - 22, "
-            f"cap {legs.TXT_CAP} mm, {legs.TXT_RAISE} mm proud (PROV); lead groove under the divider 10 x 4."])
+            "5. Stage 9: raised lettering on the half flanks, MAS left / MAX right, one row above the pods, z 50 - 56.5, "
+            f"cap {legs.TXT_CAP} mm, {legs.TXT_RAISE} mm proud (PROV); lead groove under the divider 10 x 4."],
+           extra_images=[(os.path.join(REN, "lettering_left_MAS.png"), "Stage 9 raised lettering, left side: MAS on the "
+                          "front and rear station half (right side: MAX). Drawn dark here; printed in the station "
+                          "filament.", 112 * mm),
+                         (os.path.join(REN, "lettering_rear_MAX_closeup.png"), "Rear station, right flank: MAX "
+                          f"(cap {legs.TXT_CAP} mm, {legs.TXT_RAISE} mm relief).", 62 * mm)])
 part_sheet("PART DRAWINGS - TRAY PIECE, COVER HALF (SPLIT PARTS)", "DD-120-11",
            [("1  DD-120-12  TRAY MIDDLE PIECE (rear -11, front -13)", sb_(B["tray"], x0=-parts.TRAY_SEAM,
                                                                          x1=parts.TRAY_SEAM), 1.5, (0, 0, 190, 195), None),

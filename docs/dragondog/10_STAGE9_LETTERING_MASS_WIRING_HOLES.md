@@ -13,8 +13,8 @@ No GIVEN dimension or component changed. New values are tagged PROV.
 | Where | Outer flank of each station HALF (DD-110-12/13 front, DD-110-22/23 rear), not on the end plate |
 | Left flank (+y) | **MAS** (DD-110-12 front, DD-110-22 rear) |
 | Right flank (−y) | **MAX** (DD-110-13 front, DD-110-23 rear) |
-| Layout | One row of upright letters per flank, baseline z = 15.5, top z = 22.0 |
-| Position | Front: x 77.9 … 99.7 on the full-width flank (y = ±52.5). Rear: \|x\| 89.6 … 111.4 on the narrowed flank (y = ±47.5) |
+| Layout | One row of upright letters per flank, baseline z = 50.0, top z = 56.5, on the upper flank above the shoulder pods, so a side view shows them |
+| Position | Front: x 77.9 … 99.7 on the full-width flank (y ≈ ±52.3). Rear: \|x\| 89.6 … 111.4 on the narrowed flank (y ≈ ±47.3). The flank leans inward by about 8° there, as the barrel turns towards the top, so each letter is tilted by the same angle and stands 1 mm proud along its whole height |
 | Font | DejaVu Sans Bold (free font, `TXT_FONT` in `legs.py`) |
 | Size | Cap height 6.5 mm (**PROV**), 0.6 mm between letters (**PROV**); "MAX" is 21.8 mm long. Stroke about 1.2 mm, which is 3 perimeters at 0.4 mm |
 | Relief | 1.0 mm proud of the flank (**PROV**); each glyph is rooted 2 mm into the wall, so no edge floats |
@@ -29,10 +29,11 @@ No GIVEN dimension or component changed. New values are tagged PROV.
   limits the letter size.
 - **Rear.** The rear pods reach inboard over the narrowed flank (world |x| 86 … 163). A sweep map of the rear pod
   about the abduction axis shows where the flank stays free:
-  - a band at z 12 … 28, \|x\| 89 … 112, at least 7 mm from the pod: the letters sit there;
-  - the upper flank there (z 30 … 46) comes within 0.6 mm of the pod's inboard beam.
+  - a band at z 12 … 28, \|x\| 89 … 112, at least 7 mm from the pod, but in a side view it is hidden behind the pod;
+  - z 30 … 46 comes within 0.6 mm of the pod's inboard beam;
+  - z 48 … 58 is free (4 … 9 mm) and sits above the pod, where it can be seen: the letters sit there (z 50 … 56.5).
 
-  Both rows use the same height, so all four flanks match.
+  All four words use the same height, so the flanks match.
 
 **Reading direction.** Each word reads correctly from outside the robot: on the left flank it reads towards −x, on the
 right flank towards +x. The rear station is modelled in the front-left frame and placed with a YZ mirror, so its
@@ -44,8 +45,8 @@ come out reversed.
 
 | Station | Nearest moving part | Distance |
 |---|---|---|
-| Front | pod bracket (θ1 −10, θ2 130, θ3 −20) | 15.8 mm |
-| Rear | pod bracket (θ1 −17.5) | 8.4 mm |
+| Front | knee servo (θ1 +30, θ2 130, θ3 −20) | 7.6 mm |
+| Rear | pod bracket (θ1 +30) | 5.9 mm |
 
 The full build's joint sweeps and the static check at HOME are in section 4.
 
@@ -54,6 +55,12 @@ using the pod position in the leg frame, without the −264 mm shift. In the rea
 column, and the build's θ1 sweep showed the bracket touching it at +35°. The 5° margin rule would then have cut the
 rear abduction limit from +30° to +25°. I replaced the column by the row above, placed from the world-frame sweep map,
 and re-ran the build.
+
+*Second correction (visibility).* The first committed row (z 15.5 … 22) cleared everything, but the rear words were
+hidden behind the rear pods in side views, and the PDF renders drew the letters in the body colour, so the words could
+not be seen in the PDF. The row moved to the free band above the pods (z 50 … 56.5). The PDF renders now draw the
+letters dark (`with_lettering()` in `drawings_pdf.py`; the printed part is one colour), and DD-110-11 carries two
+lettering views. The clearances above are for the new row.
 
 **Printing.** The halves print bottom down, so the letters are on a vertical wall. They need no support.
 

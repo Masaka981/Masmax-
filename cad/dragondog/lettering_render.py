@@ -46,9 +46,14 @@ def go(fname, pos, focal, size=(2000, 1100), zoom=1.0):
     win = vtk.vtkRenderWindow(); win.SetOffScreenRendering(1); win.SetSize(*size); win.AddRenderer(ren); win.Render()
     w2i = vtk.vtkWindowToImageFilter(); w2i.SetInput(win); w2i.Update()
     wr = vtk.vtkPNGWriter(); wr.SetFileName(fname); wr.SetInputConnection(w2i.GetOutputPort()); wr.Write()
+    from PIL import Image, ImageChops                     # trim the white margin
+    im = Image.open(fname).convert("RGB")
+    bb = ImageChops.difference(im, Image.new("RGB", im.size, (255, 255, 255))).getbbox()
+    if bb:
+        im.crop((max(bb[0] - 20, 0), max(bb[1] - 20, 0), min(bb[2] + 20, im.width), min(bb[3] + 20, im.height))).save(fname)
     print(fname)
 O = os.path.join(HERE, "out", "renders") + os.sep
 go(O + "lettering_left_MAS.png", (-60, 520, 140), (0, 0, 30))
 go(O + "lettering_right_MAX.png", (60, -520, 140), (0, 0, 30))
-go(O + "lettering_front_MAS_closeup.png", (115, 230, 30), (89, 50, 19), size=(1400, 1100))
-go(O + "lettering_rear_MAX_closeup.png", (-128, -228, 30), (-100, -46, 19), size=(1400, 1100))
+go(O + "lettering_front_MAS_closeup.png", (115, 230, 70), (89, 50, 53), size=(1400, 1100))
+go(O + "lettering_rear_MAX_closeup.png", (-128, -228, 70), (-100, -46, 53), size=(1400, 1100))

@@ -174,25 +174,26 @@ ABD_GROOVE_L = 10.0                             # stage 9: groove width along x 
 
 # --------------------------------------------------------------- stage 9: MASMAX lettering on the station flanks
 # Asked: "MAS" on the LEFT station flank, "MAX" on the RIGHT one, front and rear. One row of upright letters per flank,
-# reading correctly from outside. Placement is set by the free flank area over the whole theta1 range (-40..+30):
-# - front: the flat full-width flank x 78..100 (the pods start at x 113);
-# - rear: the rear pods reach inboard over the narrowed flank (|x| 86..163, world); a sweep map of the pod about the
-#   abduction axis leaves a free band z 12..28 at |x| 89..112 (>= 7 mm to the pod), while z 30..46 there comes within
-#   0.6 mm of the pod's inboard beam. Both rows sit in z 15.5..22.5 so all four flanks match.
+# reading correctly from outside, in the UPPER flank band z 50..56.5 above the shoulder pods:
+# - visible from the side (the pods cover the flank below z ~37 at HOME; at the rear the pod reaches inboard over the
+#   narrowed flank, |x| 86..163 world);
+# - free over the whole theta1 range: a sweep map of the rear pod about the abduction axis keeps >= 7.5 mm there;
+# - the flank curves inward there (|y| 52.34 -> 51.44 front, 47.26 -> 46.32 rear over the letter height), so each
+#   letter is tilted to the mean slope (~8 deg) and keeps an even ~1 mm relief.
+# x: front flat full-width flank 77..100 (plate seam at 77, narrowing from 100); rear narrowed flank |x| 89..112.
 TXT_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # DejaVu Sans Bold (free font)
 TXT_CAP = 6.5                                   # PROV: cap height (mm); stroke ~1.2 mm = 3 perimeters at 0.4
 TXT_GAP = 0.6                                   # PROV: gap between letters (MAX 21.8 mm long)
 TXT_RAISE = 1.0                                 # PROV: letters stand 1.0 mm proud of the flank
 TXT_ROOT = 2.0                                  # glyph root sunk into the wall (union, no floating edge)
-TXT_Z0 = 15.5                                   # baseline (bottom of the letters)
-TXT_XC = {False: 88.8, True: 100.5}             # word centre |x| (front flank 77.9..99.7: seam x 77, ramp from 100;
-#                                                 rear 89.6..111.4)
-TXT_YF = {False: Y_WALL_OUT, True: W_STN}       # flank face |y| at the letters (rear: narrowed flank)
+TXT_Z0 = 50.0                                   # baseline (bottom of the letters)
+TXT_XC = {False: 88.8, True: 100.5}             # word centre |x| (front 77.9..99.7, rear 89.6..111.4)
+TXT_YF = {False: (52.34, 51.44), True: (47.26, 46.32)}   # flank |y| at z0 and z0 + cap (measured on the station)
 
 
 def _glyph(ch, sy, yf):
     """One raised letter in WORLD orientation for the flank y = sy * yf (sy = +1 left, -1 right), at x = 0, bottom
-    at z = 0. Read from outside: left flank -> reading direction -x, right flank -> +x; letters upright (+z)."""
+    at z = 0, upright. Read from outside: left flank -> reading direction -x, right flank -> +x."""
     fs = TXT_CAP / 0.729                        # DejaVu Sans Bold cap height = 0.729 em
     pl = cq.Plane(origin=(0, 0, 0), xDir=(-sy, 0, 0), normal=(0, sy, 0))
     try:
@@ -207,11 +208,12 @@ def station_text(rear=False):
     """Raised lettering of one station in its MODELLING frame (FL orientation). The rear station is placed by the
     YZ mirror (corner(s, -1, 1)), so its letters are built in world orientation at x = -xc and mirrored here: they
     then read correctly on the robot (mirroring would otherwise reverse the letters)."""
-    xc, yf = TXT_XC[rear], TXT_YF[rear]
+    xc, (y0, y1) = TXT_XC[rear], TXT_YF[rear]
+    tilt = math.degrees(math.atan2(y0 - y1, TXT_CAP))
     xw = -xc if rear else xc
     gl = []
     for sy, word in ((1, "MAS"), (-1, "MAX")):
-        gs = [_glyph(ch, sy, yf) for ch in word]
+        gs = [_glyph(ch, sy, y0).rotate(cq.Vector(0, sy * y0, 0), cq.Vector(1, sy * y0, 0), sy * tilt) for ch in word]
         ws = [g.BoundingBox().xlen for g in gs]
         tot = sum(ws) + TXT_GAP * (len(ws) - 1)
         u = -tot / 2
