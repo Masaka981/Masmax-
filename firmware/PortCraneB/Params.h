@@ -9,15 +9,15 @@
 
 #define PARAM_LIST(X)                                                          \
   /* --- Drive calibration (see mechanical/revB/README.md)              */   \
-  X(gCpm, 50, 30000, 833)  /* gantry: 40 counts/rev, 24T GT2 = 48 mm/rev  */   \
-  X(tCpm, 50, 30000, 833)  /* trolley: same pulley                       */   \
+  X(gCpm, 50, 30000, 1011) /* gantry: 40 counts/rev, capstan 39.6 mm/rev */   \
+  X(tCpm, 50, 30000, 1011) /* trolley: same capstan                      */   \
   X(hCpm, 50, 30000, 1273) /* hoist: drum D20 direct, 2 falls = 31.4 mm/rev */ \
   X(gInv, 0, 1, 0) X(tInv, 0, 1, 0) X(hInv, 0, 1, 0) /* flip motor dir   */   \
   /* --- Working envelope (home switch = 0 for gantry/trolley)          */   \
   X(gMin, 0, 2000, 5) X(gMax, 0, 2000, 500)                                    \
   X(tMin, 0, 2000, 5) X(tMax, 0, 2000, 690)                                    \
   X(hMin, 0, 2000, 20)   /* lowest spreader height above the desk      */     \
-  X(hTop, 50, 2000, 495) /* spreader height when the screw limit trips */     \
+  X(hTop, 50, 2000, 475) /* spreader height when the screw limit trips */     \
   /* --- Speeds and accelerations                                       */   \
   X(gV, 1, 500, 80) X(tV, 1, 500, 120) X(hV, 1, 300, 60)                       \
   X(gA, 10, 3000, 150) X(tA, 10, 3000, 250) X(hA, 10, 3000, 150)              \
@@ -25,9 +25,10 @@
   X(homeOff, 1, 50, 5)   /* back-off after a switch trips              */     \
   X(unhPct, 5, 100, 25)  /* jog speed limit before homing (%)          */     \
   /* --- DC motor loop (per motor: PWM = ff*v + kP*e + kI*sum(e))       */   \
-  X(gFf, 0, 1000, 135)   /* PWM at 100 mm/s, gantry                    */     \
-  X(tFf, 0, 1000, 135)   /* PWM at 100 mm/s, trolley                   */     \
+  X(gFf, 0, 1000, 164)   /* PWM at 100 mm/s, gantry                    */     \
+  X(tFf, 0, 1000, 164)   /* PWM at 100 mm/s, trolley                   */     \
   X(hFf, 0, 1000, 205)   /* PWM at 100 mm/s, hoist                     */     \
+  X(hLoad, 0, 100, 15)   /* extra PWM when hoisting up (load weight)   */     \
   X(kP, 0, 2000, 120)    /* PWM per mm of error x10                    */     \
   X(kI, 0, 2000, 150)    /* PWM per mm.s of error x10                  */     \
   X(pwmMin, 0, 200, 40)  /* PWM where the motor starts to turn         */     \

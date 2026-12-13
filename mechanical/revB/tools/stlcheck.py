@@ -1,5 +1,6 @@
-"""Check STLs: size, bed contact area, watertightness, volume and PETG mass
-(0.2 mm layers, 4 walls, ~40 % infill, estimated as 55 % of the solid mass). --reseat centres each part on z=0."""
+"""Check STLs: size, bed contact area, watertightness, volume and PETG mass.
+petg_g: 3 perimeters + 4 top/bottom layers (about 1.2 mm of shell over the whole surface) and 15 % gyroid
+infill in the rest; petg_g_40pct: the older 55 %-of-solid estimate. --reseat centres each part on z=0."""
 import sys, struct, re, collections, numpy as np
 
 def load(path):
@@ -36,9 +37,11 @@ def report(path, reseat=False):
         for i in range(3):
             a, b = tuple(tri[i]), tuple(tri[(i + 1) % 3])
             edges[(min(a, b), max(a, b))] += 1
+    shell = min(abs(vol), area.sum() * 1.2)   # 1.2 mm under every surface
+    petg = (shell + 0.15 * max(0.0, abs(vol) - shell)) / 1000 * 1.27
     open_edges = sum(1 for c in edges.values() if c != 2)
     return dict(size=[float(x) for x in np.round(mx - mn, 1)], bed_mm2=int(round(bed)), vol_cm3=float(round(abs(vol) / 1000, 2)),
-                petg_g_40pct=float(round(abs(vol) / 1000 * 1.27 * 0.55, 1)), open_edges=open_edges)
+                petg_g=float(round(petg, 1)), petg_g_40pct=float(round(abs(vol) / 1000 * 1.27 * 0.55, 1)), open_edges=open_edges)
 
 if __name__ == '__main__':
     # usage: stlcheck.py [--reseat] [--json] file.stl ...

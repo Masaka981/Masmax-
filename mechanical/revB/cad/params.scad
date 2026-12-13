@@ -1,18 +1,20 @@
 // =====================================================================
 //  PORT-CRANE Rev B: shared dimensions (mm)
 //  Frame: 3/4" aluminium square tube; drives: yellow "TT" DC gear motors
-//  with slot encoders; every rolling part runs on a 608 bearing;
-//  spreader with two servo-driven twistlocks (no electromagnet).
+//  with slot encoders and thread capstans (no belts); every rolling part
+//  runs on a 608 bearing; MG996R servo turns two twistlocks.
+//  Printed walls are WALL = 3 mm unless a part needs more or less.
 // =====================================================================
 $fn = 56;
 CLR = 0.25;
+WALL = 3;                    // default printed wall / plate thickness
 
 // ---- frame tube: 0.75 in square aluminium tube, 0.85 mm wall ----
 TUBE = 19.05;  TUBE_WALL = 0.85;  T2 = TUBE / 2;
 TS   = TUBE + 0.45;          // printed pocket (slip fit, tube slides through)
-JW   = 3.2;                  // joint wall
-JB   = TS / 2 + JW;          // 12.95: half width of a joint block
-SOCK = 20;                   // blind socket depth
+JW   = WALL;                 // joint wall
+JB   = TS / 2 + JW;          // 12.75: half width of a joint block
+SOCK = 16;                   // blind socket depth
 
 // ---- fasteners ----
 M8 = 8.4;  M8_NUT = 15.0;  M8_HEAD = 13.5;
@@ -39,12 +41,15 @@ ENC_Z = TT_GB[2] + CR_T + 0.5 + 5; // disc underside in the TT frame (= shaft en
 SENS_PCB = [14, 32, 1.6];          // board: width, length, thickness
 SENS_Y = -19.5;                    // board front face (TT frame y)
 
-// ---- GT2 belt, printed 24T pulley, 608 idler tyre ----
-GT2_W = 6;  GT2_T = 1.4;
-PULLEY_T = 24;  PULLEY_PR = PULLEY_T * 2 / (2 * PI);   // 7.64
-PULLEY_H = TT_SH[2];                                     // fits the drive-side shaft
-TYRE_PR = B_R + 1.5 + GT2_T / 2;                         // 13.2
-TYRE_FL = 15;                                            // tyre flange radius
+// ---- drive thread + capstan (replaces the GT2 belts) ----
+// Braided PE (Dyneema) line 0.6 mm, both ends fixed; it wraps 4 turns round a
+// printed capstan with a helical groove on the TT output shaft (friction drive,
+// the wraps walk along the capstan as it turns).
+THREAD_D = 0.6;
+CAP_R  = 6;                          // groove root radius
+CAP_PR = CAP_R + THREAD_D / 2;       // 6.3: thread centre radius, 39.6 mm per turn
+CAP_PITCH = 1.2;  CAP_L = 24;        // groove pitch, grooved length (20 turns)
+CAP_FL = 8.5;                        // flange radius
 
 // ---- ropes and sheaves (all on 608) ----
 SHEAVE_PR = 13.5;  SHEAVE_R = 15.5;  SHEAVE_W = 9;
@@ -52,9 +57,11 @@ SHEAVE_X = 2 * SHEAVE_PR;      // trolley sheaves at t -+ 27: all falls vertical
 ROPE_Y = 36;
 
 // ---- bought electro-mechanics ----
-SG90 = [22.8, 12.2, 22.7];  SG90_TAB = [32.3, 2.5, 15.9];   // body; tab length, thickness, height above the bottom
-SG90_SHAFT = 5.9;                                           // shaft offset from the body centre
-SG90_HOLES = 27.8;                                          // tab hole spacing
+// MG996R servo (typical, measure yours): body L x W x H (without the spline boss),
+// tabs: overall length, thickness, height of the tab underside above the bottom.
+MG = [40.7, 19.7, 37.0];  MG_TAB = [54.5, 2.5, 26.6];
+MG_SO = 10.1;                        // output shaft offset from the body centre (along L)
+MG_HOLES = [49.5, 10];               // tab holes: along L, across W
 KW12 = [20, 6.4, 10];  KW12_HOLES = 9.5;
 
 // ---- layout (world X across the quay, Y along the rails, Z up) ----
@@ -65,14 +72,14 @@ RAIL_Y = [-191, 689];
 LEG_Y = 112;  GY = 90;               // legs at Y -+112, girders at Y -+90 (22 = TS + 2.5)
 // bogie (rail frame)
 BG_WY = 22;                          // load rollers at y -+22
-BG_PLATE = [23, 28];
+BG_PLATE = [23, 23 + WALL];
 SILL_Z = BG_PLATE[1] + TS / 2;       // 37.725
 LEG_Z0 = RAIL_TOP + BG_PLATE[1] + TS + JW;   // leg foot (world)
-// gantry drive (rail frame)
-G_BELT_X = -38;  G_BELT_Z = -T2;
-G_IDLER_X = G_BELT_X - TYRE_PR;  G_IDLER_Y = 30;
-G_PULLEY_X = G_IDLER_X - 24;
-G_TT_Z = G_BELT_Z + 4.25;            // TT drive face: the belt runs 4.25 below it
+// gantry drive (rail frame): thread along the rail at x = G_TH_X, capstan tangent to it
+G_TH_X = -38;
+G_CAP_X = G_TH_X - CAP_PR;           // capstan axis
+G_TT_Z = 11;                         // TT drive face; capstan hangs below it
+G_TH_Z = G_TT_Z - 1.5 - CAP_L / 2;   // -2.5: mid height of the thread on the capstan
 // portal
 BEAM_Z = 160;
 GIRDER_Z = 560;
@@ -84,18 +91,24 @@ LEG_Z1 = TOP_Z - JB;                 // leg top
 HOIST_X = -45;  DRUM_PR = 10;  DRUM_Z = GIRDER_Z;
 ROPE_Z = DRUM_Z + DRUM_PR;           // 570
 SHEAVE_Z = ROPE_Z - SHEAVE_PR;       // 556.5
-HB_Y = GY + JB;                      // hoist block outer face of the sleeve (102.95)
-HB_F = HB_Y + 8;                     // bearing boss outer face (110.95)
+HB_Y = GY + JB;                      // hoist block outer face of the sleeve (102.75)
+HB_F = HB_Y + 8;                     // bearing boss outer face (110.75)
 HM_TT_Y = 131;                       // hoist motor drive face
 // trolley (trolley frame: x from t, world y and z)
 TW_X = 25;  TW_R = 13;  TW_FL = 16;  // wheels: tread and flange radius
 TW_Z = GIRDER_Z + T2 + TW_R;         // 582.525
 TP_Z = TW_Z + TW_FL + 1;             // truck plate underside
-CT_X = 27;  CT_Z = TP_Z + 5 + TS / 2;   // cross tubes
-// trolley drive
-BELT_Y = 56;  BELT_Z = 575.5;
-T_PULLEY_X = -80;  TIP_IDLER_X = 802;
-T_TT_Z = BELT_Z + 4.25;
+CT_X = 27;  CT_Z = TP_Z + WALL + TS / 2;   // cross tubes
+// trolley drive: horizontal thread loop capstan -> tip sheave, both ends on the +Y truck
+THREAD_Y = 56;  THREAD_Z = 580;      // capstan / tip sheave axis line, thread height
+T_ANCH_Y = THREAD_Y + 10;            // thread anchors on the trolley
+T_CAP_X = -80;  TIP_IDLER_X = 802;
+T_TT_Z = THREAD_Z + 1.5 + CAP_L / 2; // TT drive face
+TSW_Z = 573.5;                       // trolley home switch tab bottom
 // spreader (spreader frame: x from t, world y, z from the underside)
-SP_AXLE_Z = 25;  TL_Y = 55;  SP_W = 30;  SP_L = 145;
-HORN_R = 13;  LOCK_Z = 8;            // horn / crank arms
+// Sheave axles above the servo so the spreader hangs stable (centre of mass
+// below the axle line).
+SP_AXLE_Z = 42;  TL_Y = 55;  SP_W = 30;  SP_L = 145;
+HORN_R = 14;  LOCK_Z = 8;            // horn / crank arms (stock MG996R double horn, hole at 14 mm)
+SV_Z = 14;                           // servo output face (servo hangs upside down)
+SP_HY = -MG_SO;                      // servo shaft y: body centred on the spreader

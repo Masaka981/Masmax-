@@ -69,16 +69,6 @@ function pathPts(nodes) {
   out.push(tang[tang.length - 1][1]);
   return out;
 }
-function belt(pts3, wAx, parent) {
-  const g = grp(parent);
-  for (let i = 0; i < pts3.length - 1; i++) {
-    const a = pts3[i], b = pts3[i + 1], len = a.distanceTo(b); if (len < 1e-3) continue;
-    const m = mesh(new THREE.BoxGeometry(len + 0.15, P.GT2_T, P.GT2_W), MAT.belt, g);
-    const d = b.clone().sub(a).normalize(), w = wAx.clone().normalize(), n = new THREE.Vector3().crossVectors(w, d);
-    m.matrixAutoUpdate = false; m.matrix.makeBasis(d, n, w).setPosition(a.clone().add(b).multiplyScalar(0.5));
-  }
-  return g;
-}
 function rope(pts3, parent, r = 0.6) {
   const g = grp(parent);
   for (let i = 0; i < pts3.length - 1; i++) {
@@ -89,6 +79,12 @@ function rope(pts3, parent, r = 0.6) {
   return g;
 }
 
+// thread wrapped round a capstan (TT frame of the group): n turns centred at height zc
+function coil(parent, zc, n, r = P.CAP_PR) {
+  const pts = [], k = Math.ceil(n * 24);
+  for (let i = 0; i <= k; i++) { const a = 2 * Math.PI * n * i / k; pts.push(V(r * Math.cos(a), r * Math.sin(a), zc + (i / k - 0.5) * n * P.CAP_PITCH)); }
+  return rope(pts, parent, 0.35);
+}
 const X = V(1, 0, 0), Y = V(0, 1, 0), Z = V(0, 0, 1);
 Object.assign(MAT, {
   tt: M('#f3c013', {roughness: 0.5}), white: M('#f4f4f0', {roughness: 0.5}), can: M('#b9bec3', {metalness: 0.8, roughness: 0.3}),
@@ -136,18 +132,21 @@ function ttMotor(parent, name, sensor = true) {
   g.userData.shaft = sh;
   return g;
 }
-function sg90(parent) {               // spreader frame, hanging upside down, shaft at (0,0) pointing down
-  const g = reg('servo', grp(parent)), b = P.SG90;
-  mesh(new THREE.BoxGeometry(b[1], b[0], b[2]), MAT.servo, g).position.set(0, P.SG90_SHAFT, 12 + b[2] / 2);
-  mesh(new THREE.BoxGeometry(b[1], P.SG90_TAB[0], P.SG90_TAB[1]), MAT.servo, g).position.set(0, P.SG90_SHAFT, 12 + b[2] - P.SG90_TAB[2] - P.SG90_TAB[1] / 2);
-  cyl(5.8, 4, MAT.servo, g, 24).position.set(0, 0, 10);
-  for (const y of [P.SG90_SHAFT - P.SG90_HOLES / 2, P.SG90_SHAFT + P.SG90_HOLES / 2]) rod(1, 8, MAT.dark, g, [0, y, 16], Z, 8);
-  const wire = mesh(new THREE.BoxGeometry(3, 1, 30), M('#a05a2c'), g); wire.position.set(0, P.SG90_SHAFT + b[0] / 2 + 0.6, 30);
+function mg996r(parent) {             // spreader frame, hanging upside down, body centred, shaft at (0, SP_HY) pointing down
+  const g = reg('servo', grp(parent)), b = P.MG, t = P.MG_TAB, tz = P.SV_Z + b[2] - t[2] - t[1];
+  mesh(new THREE.BoxGeometry(b[1], b[0], b[2]), MAT.black, g).position.set(0, 0, P.SV_Z + b[2] / 2);
+  mesh(new THREE.BoxGeometry(b[1], t[0], t[1]), MAT.black, g).position.set(0, 0, tz + t[1] / 2);
+  cyl(6.5, 2.5, MAT.black, g, 24).position.set(0, P.SP_HY, P.SV_Z - 1.25);
+  cyl(2.9, 3, MAT.brass, g, 16).position.set(0, P.SP_HY, P.SV_Z - 3);
+  for (const x of [-P.MG_HOLES[1] / 2, P.MG_HOLES[1] / 2]) for (const y of [-P.MG_HOLES[0] / 2, P.MG_HOLES[0] / 2]) rod(1.5, 10, MAT.dark, g, [x, y, tz + 1], Z, 8);
+  const lab = mesh(new THREE.BoxGeometry(0.3, 30, 14), MAT.white, g); lab.position.set(b[1] / 2 + 0.1, 0, P.SV_Z + 20);
+  const wire = mesh(new THREE.BoxGeometry(3, 1, 30), M('#a05a2c'), g); wire.position.set(0, b[0] / 2 + 0.6, P.SV_Z + 24);
   return g;
 }
-function horn(parent) {               // double arm, length HORN_R each side, at z LOCK_Z
-  const g = grp(parent); cyl(3.6, 3, MAT.white, g, 16).position.z = P.LOCK_Z + 1.5;
-  mesh(new THREE.BoxGeometry(2 * P.HORN_R + 5, 5, 1.5), MAT.white, g).position.z = P.LOCK_Z + 0.75;
+function horn(parent) {               // stock double horn, arm HORN_R each side, under the servo face
+  const g = grp(parent); cyl(4, 3, MAT.white, g, 16).position.z = P.SV_Z - 4.5 - 1.5;
+  mesh(new THREE.BoxGeometry(2 * P.HORN_R + 6, 6, 2), MAT.white, g).position.z = P.SV_Z - 4.5 - 1;
+  for (const x of [-P.HORN_R, P.HORN_R]) rod(1, P.SV_Z - 4.5 - P.LOCK_Z + 3.4, MAT.steel, g, [x, 0, (P.SV_Z - 4.5 + P.LOCK_Z - 3.4) / 2], Z, 8);
   return g;
 }
 function kw12(parent, drop = 6) {     // body centred: L on x, T on y, H on z; roller lever on the -z face
@@ -164,7 +163,7 @@ function bolt(parent, pos, axis, len, head = 6.5) {   // M8 by default
 // =================================================================
 //  Crane
 // =================================================================
-const S = {g: 250, t: 300, h: 300, lk: 0, carry: false, hTop: 495};
+const S = {g: 250, t: 300, h: 300, lk: 0, carry: false, hTop: 475};
 const TX = 34, GY0 = -22;             // world X = t + 34, crane centre Y = g - 22
 const world = grp(scene); let crane, trolley, spreader, dyn; const rot = {};
 
@@ -195,8 +194,8 @@ function buildQuay() {
 function placeTT(parent, pos, a, b, c, name) {   // TT frame axes x, y, z -> a, b, c
   const g = grp(parent, ...pos); basis(g, a, b, c); const m = ttMotor(g, name);
   part('enc_disc', g, MAT.print2); const disc = g.children[g.children.length - 1];
-  part('gt2_pulley', g, MAT.print2); const pul = g.children[g.children.length - 1];
-  return {g, m, disc, pul};
+  part('capstan', g, MAT.print2); const cap = g.children[g.children.length - 1];
+  return {g, m, disc, cap};
 }
 
 function buildCrane() {
@@ -217,9 +216,9 @@ function buildCrane() {
     }
     tube(V(0, -P.LEG_Y - 20, P.SILL_Z), Y, 2 * P.LEG_Y + 40, rail, Z, 'sill');
     part('gantry_drive', rail);
-    const td = placeTT(rail, [P.G_PULLEY_X, 0, P.G_TT_Z], V(-1, 0, 0), V(0, -1, 0), Z, 'gantry_motor');
-    for (const o of [td.m.userData.shaft, td.disc, td.pul]) spin(o, 'z', 1 / P.PULLEY_PR, 'g');
-    for (const y of [-P.G_IDLER_Y, P.G_IDLER_Y]) { const ig = grp(rail, P.G_IDLER_X, y, P.G_BELT_Z); spin(bearing608(ig), 'z', -1 / P.TYRE_PR, 'g'); part('belt_tyre', ig, MAT.print2); spin(ig.children[1], 'z', -1 / P.TYRE_PR, 'g'); bolt(rail, [P.G_IDLER_X, y, 4], V(0, 0, -1), 34); }
+    const td = placeTT(rail, [P.G_CAP_X, 0, P.G_TT_Z], V(-1, 0, 0), V(0, -1, 0), Z, 'gantry_motor');
+    for (const o of [td.m.userData.shaft, td.disc, td.cap]) spin(o, 'z', 1 / P.CAP_PR, 'g');
+    reg('gthread', coil(td.g, P.G_TH_Z - P.G_TT_Z, 4));
     for (const y of [-P.LEG_Y, P.LEG_Y]) {
       tube(V(rx, y, P.LEG_Z0), Z, P.LEG_Z1 - P.LEG_Z0, crane, X, 'legs');
       const pt = grp(crane, rx, y, P.BEAM_Z); land ? basis(pt, Z, Y, V(-1, 0, 0)) : basis(pt, Z, V(0, -1, 0), X); part('tee', pt);
@@ -240,17 +239,19 @@ function buildCrane() {
   rod(4, 276, MAT.steel, rot.drum, [0, -17, 0], Y, 16);
   for (const s of [-1, 1]) { const bg = grp(crane, P.HOIST_X, s * (P.HB_F - 3.5), P.DRUM_Z); aim(bg, Y); bearing608(bg); }
   part('hoist_motor_mount', crane); part('shaft_coupler', grp(rot.drum, -P.HOIST_X, 0, -P.DRUM_Z), MAT.print2);
-  const hm = placeTT(crane, [P.HOIST_X, P.HM_TT_Y, P.DRUM_Z], Z, X, Y, 'hoist_motor'); hm.pul.visible = false;
+  const hm = placeTT(crane, [P.HOIST_X, P.HM_TT_Y, P.DRUM_Z], Z, X, Y, 'hoist_motor'); hm.cap.visible = false;
   rot.hoistTT = [hm.m.userData.shaft, hm.disc];
   part('hoist_limit', crane); rot.slider = grp(crane); part('limit_slider', rot.slider);
   const ls = grp(crane, P.HOIST_X, -161, P.GIRDER_Z + 15); basis(ls, Z, V(-1, 0, 0), V(0, -1, 0)); reg('limit_switch', kw12(ls, 3));
   // --- trolley drive and boom tip ---
   part('trolley_drive', crane);
-  const tdr = placeTT(crane, [P.T_PULLEY_X, P.BELT_Y, P.T_TT_Z], V(-1, 0, 0), V(0, -1, 0), Z, 'trolley_motor');
-  for (const o of [tdr.m.userData.shaft, tdr.disc, tdr.pul]) spin(o, 'z', 1 / P.PULLEY_PR, 't');
+  const tdr = placeTT(crane, [P.T_CAP_X, P.THREAD_Y, P.T_TT_Z], V(-1, 0, 0), V(0, -1, 0), Z, 'trolley_motor');
+  for (const o of [tdr.m.userData.shaft, tdr.disc, tdr.cap]) spin(o, 'z', 1 / P.CAP_PR, 't');
+  reg('tthread', coil(tdr.g, P.THREAD_Z - P.T_TT_Z, 4));
   part('tip_bracket', crane);
-  const ti = grp(crane, P.TIP_IDLER_X, P.BELT_Y, P.BELT_Z); spin(bearing608(ti), 'z', 1 / P.TYRE_PR, 't'); part('belt_tyre', ti, MAT.print2); spin(ti.children[1], 'z', 1 / P.TYRE_PR, 't');
-  bolt(crane, [P.TIP_IDLER_X, P.BELT_Y, P.BELT_Z + 2], V(0, 0, -1), 30);
+  const ti = grp(crane, P.TIP_IDLER_X, P.THREAD_Y, P.THREAD_Z); ti.rotation.x = Math.PI / 2; part('sheave', ti, MAT.print2); const tb = grp(ti); aim(tb, Y); bearing608(tb);
+  spin(ti, 'y', 1 / P.SHEAVE_PR, 't'); reg('tip_sheave', ti);
+  bolt(crane, [P.TIP_IDLER_X, P.THREAD_Y, P.THREAD_Z + 6], V(0, 0, -1), 34);
   // --- trolley ---
   trolley = grp(crane, S.t + TX, 0, 0);
   for (const s of [1, -1]) {
@@ -260,7 +261,7 @@ function buildCrane() {
       spin(w, 'y', s / P.TW_R, 't'); reg('wheels', w);
       bolt(tk, [x, P.GY - 5, P.TW_Z], Y, 24);
     }
-    if (s > 0) { const tsw = grp(tk, P.TSW[0] + 5, P.TSW[1] + 3.2, P.BELT_Z + 13); basis(tsw, Z, V(0, -1, 0), X); reg('trolley_switch', kw12(tsw, 3)); }
+    if (s > 0) { const tsw = grp(tk, P.TSW[0] + 5, P.TSW[1] + 3.2, P.TSW_Z + 15); basis(tsw, Z, V(0, -1, 0), X); reg('trolley_switch', kw12(tsw, 3)); }
   }
   for (const x of [-P.CT_X, P.CT_X]) tube(V(x, -100, P.CT_Z), Y, 200, trolley, Z, 'cross_tubes');
   rot.tsheaves = [];
@@ -278,13 +279,13 @@ function buildCrane() {
   for (const sx of [1, -1]) for (const sy of [1, -1]) { const c = grp(spreader); c.scale.set(sx, sy, 1); part('spreader_guide', c); }
   rot.ssheaves = [];
   for (const y of [-P.ROPE_Y, P.ROPE_Y]) { const sv = grp(spreader, 0, y, P.SP_AXLE_Z); part('sheave', sv, MAT.print2); const b = grp(sv); aim(b, Y); bearing608(b); rot.ssheaves.push(sv); bolt(spreader, [0, y + Math.sign(y) * 3, P.SP_AXLE_Z], V(0, -Math.sign(y), 0), 30); }
-  sg90(spreader); rot.horn = horn(grp(spreader)); reg('linkage', rot.horn);
+  mg996r(spreader); rot.horn = horn(grp(spreader, 0, P.SP_HY, 0)); reg('linkage', rot.horn);
   rot.locks = [];
   for (const s of [1, -1]) {
     const side = grp(spreader); side.rotation.z = s > 0 ? 0 : Math.PI;
     const piv = grp(side, 0, P.TL_Y, 0), inner = grp(piv, 0, -P.TL_Y, 0);
     part('twistlock', inner, MAT.dark); part('lock_crank', inner, MAT.print2); reg('linkage', piv);
-    const link = grp(side); part('lock_link', link, MAT.print2); reg('linkage', link);
+    const link = grp(side); part(s > 0 ? 'lock_link' : 'lock_link_b', link, MAT.print2); reg('linkage', link);
     rot.locks.push([piv, link]);
   }
   const lsw = grp(spreader, P.LSW[0] + 3.2, P.LSW[1] + 10, 9); basis(lsw, Y, V(-1, 0, 0), Z); reg('landed_switch', kw12(lsw, 5));
@@ -299,17 +300,14 @@ function update() {
   rot.box.visible = !!S.carry;
   const src = {g, t: S.t};
   for (const [o, ax, k, s] of rot.spin) o.rotation[ax] = src[s] * k;
-  // gantry: belt fixed at both rail ends, omega round 2 idlers + the motor pulley
+  // gantry: thread fixed at both rail ends, tangent to the capstan (4 wraps, drawn in buildCrane)
   for (const rx of P.RAIL_X) {
-    const bx = rx + P.G_BELT_X, z = P.RAIL_TOP + P.G_BELT_Z;
-    const pts = pathPts([{p: [bx, P.RAIL_Y[0] + 3]}, {c: [rx + P.G_IDLER_X, yc - P.G_IDLER_Y], r: P.TYRE_PR, s: 1},
-      {c: [rx + P.G_PULLEY_X, yc], r: P.PULLEY_PR, s: -1}, {c: [rx + P.G_IDLER_X, yc + P.G_IDLER_Y], r: P.TYRE_PR, s: 1}, {p: [bx, P.RAIL_Y[1] - 3]}]);
-    reg('gbelt', belt(pts.map(p => V(p[0], p[1], z)), Z, dyn));
+    const x = rx + P.G_TH_X, z = P.RAIL_TOP + P.G_TH_Z;
+    reg('gthread', rope([V(x, P.RAIL_Y[0] + 2, z), V(x, P.RAIL_Y[1] - 2, z)], dyn, 0.35));
   }
-  // trolley: horizontal loop, both ends clamped on the +Y truck
-  const cy = P.BELT_Y + P.PULLEY_PR;
-  const tp = pathPts([{p: [t - 49, cy]}, {c: [P.T_PULLEY_X, P.BELT_Y], r: P.PULLEY_PR, s: 1}, {c: [P.TIP_IDLER_X, P.BELT_Y], r: P.TYRE_PR, s: 1}, {p: [t + 49, cy]}]);
-  reg('tbelt', belt(tp.map(p => V(p[0], yc + p[1], P.BELT_Z)), Z, dyn));
+  // trolley: horizontal loop capstan -> tip sheave, both ends anchored on the +Y truck
+  const tp = pathPts([{p: [t - 38, P.T_ANCH_Y]}, {c: [P.T_CAP_X, P.THREAD_Y], r: P.CAP_PR, s: 1}, {c: [P.TIP_IDLER_X, P.THREAD_Y], r: P.SHEAVE_PR, s: 1}, {p: [t + 38, P.T_ANCH_Y]}]);
+  reg('tthread', rope(tp.map(p => V(p[0], yc + p[1], P.THREAD_Z)), dyn, 0.35));
   // ropes: drum -> trolley sheave A -> spreader sheave -> trolley sheave B -> dead end on the tip bracket
   const sz = h + P.SP_AXLE_Z, paid = 2 * (S.hTop - h);
   for (const y of [-P.ROPE_Y, P.ROPE_Y]) {
@@ -326,7 +324,6 @@ function update() {
   rot.ssheaves.forEach(s => s.rotation.y = -((S.hTop - h) + S.t) / P.SHEAVE_PR);
   // twistlocks: crank from -45 (open) to +45 deg (locked); parallelogram links follow the horn
   const th = (-45 + 90 * S.lk) * Math.PI / 180, r = P.HORN_R, a0 = -Math.PI / 4;
-  rot.horn.rotation.z = th - a0 - Math.PI / 4 + Math.PI / 4;
   rot.horn.rotation.z = th;
   for (const [piv, link] of rot.locks) { piv.rotation.z = th - a0; link.position.set(r * Math.cos(th) - r * Math.cos(a0), r * Math.sin(th) - r * Math.sin(a0), 0); }
 }

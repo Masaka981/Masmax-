@@ -30,8 +30,8 @@ const double DEAD = 35;      // PWM below which the motor does not turn
 bool estopPressed = false;
 
 void initMotors() {
-  const double vm[NMOT] = {165, 165, 160, 105};
-  const double cp[NMOT] = {833.3, 833.3, 833.3, 1273.2};
+  const double vm[NMOT] = {136, 136, 132, 105};   // mm/s at full PWM (capstan 39.6 mm/rev)
+  const double cp[NMOT] = {1010.6, 1010.6, 1010.6, 1273.2};
   const int ep[NMOT] = {PIN_ENC0, PIN_ENC1, PIN_ENC2, PIN_ENC3};
   for (int m = 0; m < NMOT; m++) { mot[m].vmax = vm[m]; mot[m].cpm = cp[m]; mot[m].encPin = ep[m]; }
   mot[0].gain = 1.06; mot[1].gain = 0.93;   // land and sea gantry motors are not identical
@@ -149,7 +149,7 @@ int main() {
   setup();
   updateWorld();
   CHECK(!locksTurned() && g_servoUs[0] > 0, "twistlocks driven OPEN at power-up");
-  CHECK(has(Serial.out, "@INFO PORT-CRANE 2.0B"), "prints @INFO at boot");
+  CHECK(has(Serial.out, "@INFO PORT-CRANE 2.1B"), "prints @INFO at boot");
   CHECK(g_isr[PIN_ENC0] && g_isr[PIN_ENC1] && g_isr[PIN_ENC2] && g_isr[PIN_ENC3], "4 encoder interrupts attached");
   cmd("$SET stMs 0\n");
 
@@ -261,7 +261,7 @@ int main() {
 
   // ---- stall and skew protection ----
   cmd("M * * 330\n"); waitIdle(12000);
-  mot[2].gain = 0;                                   // jam the trolley (belt off, obstacle...)
+  mot[2].gain = 0;                                   // jam the trolley (thread off, obstacle...)
   r = cmd("M * 300 *\n"); r += waitFor("@ERR", 5000);
   CHECK(has(r, "STALL T") && state() == ST_IDLE, "jammed trolley motor -> STALL stop");
   mot[2].gain = 1;

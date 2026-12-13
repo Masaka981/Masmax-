@@ -2,7 +2,8 @@
 // PORT-CRANE Rev B firmware - hardware configuration
 // Target: Arduino Mega 2560 + 2 x TB6612FNG dual H-bridge, 4 yellow "TT"
 // DC gear motors (1:48) with 20-slot encoder discs and LM393 slot sensors,
-// SG90 servo for the twistlocks. See mechanical/revB/README.md for wiring.
+// MG996R servo for the twistlocks (own 5-6 V / 3 A UBEC, common GND).
+// Gantry and trolley are thread capstan drives. See mechanical/revB/README.md.
 //
 //   Motor (TB6612 channel)        PWM   IN1  IN2   Encoder (INT pin)
 //   M0 gantry, land rail (U1 A)   D5    D22  D23   D2
@@ -11,7 +12,7 @@
 //   M3 hoist             (U2 B)   D8    D28  D29   D20
 //   STBY (both TB6612)            D30   (HIGH = drivers on)
 //
-//   Gantry home switch    D31      Twistlock servo (SG90)     D9
+//   Gantry home switch    D31      Twistlock servo (MG996R)   D9
 //   Trolley home switch   D32      Amber beacon (+LED13)      D13
 //   Hoist top (screw lim) D33      E-stop (NC to GND)         A0
 //   Landed switch         D34      Reset button               A2
@@ -20,7 +21,7 @@
 #pragma once
 
 #define FW_NAME "PORT-CRANE"
-#define FW_VERSION "2.0B"
+#define FW_VERSION "2.1B"
 
 #define SERIAL_BAUD 9600
 

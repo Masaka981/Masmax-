@@ -1,5 +1,5 @@
 // =====================================================================
-//  PORT-CRANE 2.0B - desktop ship-to-shore container crane, Rev B
+//  PORT-CRANE 2.1B - desktop ship-to-shore container crane, Rev B
 //  Arduino Mega 2560 + 2 x TB6612FNG. Four TT DC gear motors with slot
 //  encoders (gantry land + sea, trolley, hoist), each in its own position
 //  loop; servo-driven twistlock spreader; limit/landed/E-stop switches;
@@ -21,7 +21,7 @@ int16_t P[PARAM_COUNT];
 
 #define EE_MAGIC0 0xC5
 #define EE_MAGIC1 0xA7
-#define EE_VER 2
+#define EE_VER 3   // 3: capstan drives (gCpm/tCpm 1011), hLoad
 
 void readDef(uint8_t i, ParamDef &d) { memcpy_P(&d, &PDEF[i], sizeof(ParamDef)); }
 void loadDefaults() {
@@ -139,6 +139,7 @@ bool jogActive = false;
 // homing
 int8_t homeAxis = -1;    // axis being homed (AH, AT, AG order)
 uint8_t homePhase = 0;
+uint8_t homeSettle = 0;   // 1 = braking after a switch hit (see homingStep)
 uint32_t homeStart = 0;
 uint8_t homeMask = 0;
 
@@ -254,7 +255,7 @@ void startHoming(uint8_t mask) {
   softStopAll();
   homeMask = mask;
   homeAxis = -1;
-  homePhase = 0;
+  homePhase = 0; homeSettle = 0;
   // order: hoist first (clears everything), then trolley, then gantry
   const uint8_t order[NAX] = {AH, AT, AG};
   for (uint8_t i = 0; i < NAX; i++)
@@ -274,7 +275,7 @@ void nextHomeAxis() {
     if (past && (homeMask & (1 << order[i]))) { homeAxis = order[i]; break; }
     if (order[i] == cur) past = true;
   }
-  homePhase = 0;
+  homePhase = 0; homeSettle = 0;
   homeStart = millis();
   if (homeAxis < 0) {
     homed = true;
@@ -285,21 +286,30 @@ void nextHomeAxis() {
 
 // Two-pass homing: fast approach (phase 0), back off (1), slow approach at homeV/5 (2),
 // set the coordinate and back off to the working envelope (3).
+// After each switch hit the motor is braked for HOME_SETTLE ms before it is reversed:
+// the encoders are single-channel, so counts taken while it still coasts toward the
+// switch must not be counted in the new (reverse) direction.
+#define HOME_SETTLE 150
 void homingStep() {
   uint8_t a = homeAxis;
   float span = (a == AH ? P[P_hTop] - P[P_hMin] : pMax(a)) + 50;
+  if (homeSettle) {
+    if (millis() - homeStart < HOME_SETTLE) return;
+    homeSettle = 0;
+    ax[a].pRef = ax[a].pCmd = posMm(a);
+    float back = (homePhase == 1 ? ax[a].pRef : (a == AH ? P[P_hTop] : 0)) - switchDir(a) * P[P_homeOff];
+    moveTo(a, back, P[P_homeV], true);
+    if (homePhase == 1) ax[a].target = back;  // no envelope yet
+    homeStart = millis();
+    return;
+  }
   if (homePhase == 0 || homePhase == 2) {
     float v = homePhase == 0 ? P[P_homeV] : max(P[P_homeV] / 5.0f, 1.0f);
     if (limitHit(a)) {
       hardStop(a);
-      if (homePhase == 2) {
-        float zero = a == AH ? P[P_hTop] : 0;
-        setAxisPos(a, zero);
-        ax[a].pRef = ax[a].pCmd = zero;
-      }
-      moveTo(a, ax[a].pRef - switchDir(a) * P[P_homeOff], P[P_homeV], true);
-      if (homePhase == 0) ax[a].target = ax[a].pRef - switchDir(a) * P[P_homeOff];  // no envelope yet
+      if (homePhase == 2) setAxisPos(a, a == AH ? P[P_hTop] : 0);   // coast after the hit still counts forward
       homePhase++;
+      homeSettle = 1;
       homeStart = millis();
       return;
     }
@@ -486,6 +496,8 @@ void control() {
       x.vOut = x.vRef; x.pCmd = x.pRef;
     }
     if (!driversOn || estop) { x.vOut = 0; x.pCmd = x.pRef = posMm(a); x.vRef = 0; }
+    bool settling = homeSettle && homeAxis == (int8_t)a;   // braked after a homing switch hit
+    if (settling) { x.vOut = x.vRef = 0; x.pCmd = x.pRef = posMm(a); }
 
     // 6. one position loop per motor: feed-forward + PI on the encoder count
     const float ff = P[P_gFf + a] / 100.0f, kp = P[P_kP] / 10.0f, ki = P[P_kI] / 10.0f;
@@ -493,13 +505,15 @@ void control() {
     for (uint8_t m = 0; m < NMOT; m++) {
       if (MOT_AX[m] != a) continue;
       float e = x.pCmd - motMm(m);
-      if (!driversOn || estop) { motorOut(m, 0); motI[m] = 0; continue; }
+      if (!driversOn || estop || settling) { motorOut(m, 0); motI[m] = 0; continue; }
       bool rest = fabs(x.vOut) < 0.01f && fabs(x.vRef) < 0.01f;
       if (rest && fabs(e) <= 1.01f * cnt) { motorOut(m, 0); motI[m] = 0; continue; }   // in the dead band: brake
       if (fabs(e) > P[P_ferr] && homeAxis != (int8_t)a) { stallErr = MOT_NAME[m]; continue; }
       motI[m] = constrain(motI[m] + ki * e * dt, -150.0f, 150.0f);
       float u = ff * x.vOut + kp * e + motI[m];
-      if (u > 0.5f) u += P[P_pwmMin]; else if (u < -0.5f) u -= P[P_pwmMin]; else u = 0;
+      // dead-band compensation; lifting also needs hLoad, or a weak "up" command would let the load
+      // sink while the single-channel encoder still counts up
+      if (u > 0.5f) u += P[P_pwmMin] + (a == AH ? P[P_hLoad] : 0); else if (u < -0.5f) u -= P[P_pwmMin]; else u = 0;
       motorOut(m, (int16_t)lround(constrain(u, -255.0f, 255.0f)));
     }
   }
