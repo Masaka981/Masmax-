@@ -392,6 +392,8 @@ window.API = {
   solo(n, c) { return showSolo(n, c); },
   unsolo() { useSolo = false; },
   shadow(c, r) { Object.assign(key.shadow.camera, {left: -r, right: r, top: r, bottom: -r}); key.target.position.set(...c); key.position.set(c[0] - 700, c[1] - 1100, c[2] + 1700); key.shadow.camera.updateProjectionMatrix(); },
-  names: () => Object.keys(NAMED), S
+  names: () => Object.keys(NAMED), count: n => (NAMED[n] || []).length,
+  where(n) { crane.updateMatrixWorld(true); const inv = crane.matrixWorld.clone().invert(); return (NAMED[n] || []).map(o => { const b = new THREE.Box3().setFromObject(o); return [b.min.applyMatrix4(inv), b.max.applyMatrix4(inv)].map(v => [v.x, v.y, v.z].map(q => +q.toFixed(1))); }); },
+  S
 };
 }

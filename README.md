@@ -57,6 +57,8 @@ driven from a desktop console over USB or Bluetooth. **Full design: [`docs/crane
 3D views and simulation: [PDF](docs/crane/PORT-CRANE_3D_and_simulation.pdf) · [video](docs/crane/PORT-CRANE_simulation.mp4).
 Mechanical design to manufacture (3D-printed parts, motor brackets, BOM, assembly): [`mechanical/`](mechanical/README.md) · [build PDF](docs/crane/PORT-CRANE_mechanical_design.pdf) · [mechanism animation](docs/crane/PORT-CRANE_mechanisms.mp4).
 
+**Rev B** (yellow TT DC gear motors with encoders, ¾ in aluminium square-tube frame, 608 bearings, servo twistlock gripper; Arduino Mega + TB6612FNG): [`mechanical/revB/`](mechanical/revB/README.md) · [Rev B build PDF](docs/crane/PORT-CRANE_RevB_mechanical_design.pdf) · [Rev B mechanism animation](docs/crane/PORT-CRANE_RevB_mechanisms.mp4) · firmware [`firmware/PortCraneB`](firmware/PortCraneB).
+
 ![Port crane console](docs/crane/console.png)
 
 | Path | Contents |
