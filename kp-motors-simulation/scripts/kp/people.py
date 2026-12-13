@@ -6,6 +6,7 @@ medium and wide distances). Poses are joint rotations; animations are keyframed 
 import bpy, math, random
 from mathutils import Vector
 from . import common as C
+from . import human_body as HB
 
 OUTFITS = {
     # torso, legs, arms(sleeve), extra
@@ -14,97 +15,92 @@ OUTFITS = {
     "whitecoat": ("cloth_white", "cloth_black", "cloth_white"),
     "office": ("cloth_lblue", "cloth_black", "cloth_lblue"),
     "tshirt": ("cloth_black", "cloth_black", None),
-    "welder": ("cloth_leather", "cloth_navy", "cloth_leather"),
+    "welder": ("cloth_welder", "cloth_navy", "cloth_welder"),
     "painter": ("cloth_white", "cloth_white", "cloth_white"),
 }
 
 
-def _seg(name, r_top, r_bot, length, m, parent, flat=1.0):
-    """Limb segment hanging down from its joint (local -Z), tapered, with rounded ends."""
-    o = C.cyl(name, r_bot, length, (0, 0, -length / 2), m, verts=20, r2=r_top, parent=parent)
-    o.scale = (1.0, flat, 1.0)
-    for p in o.data.polygons:
-        p.use_smooth = True
-    # rounded joint at the top of the segment hides the seam when the joint bends
-    C.sphere(name + "_j", r_top * 1.02, (0, 0, 0), m, parent=parent, segs=16, rings=8)
-    return o
+FEMALE_IDS = set()      # filled by the film builder (a few engineers / office staff are women)
 
 
 def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest=False, glasses=False,
-           height=1.0, M=None, seed=0):
+           height=1.0, M=None, seed=0, gender=None):
     rnd = random.Random(seed)
-    h = height * rnd.uniform(0.95, 1.05)
+    if gender is None:
+        gender = "female" if seed in FEMALE_IDS else "male"
+    h = height * rnd.uniform(0.95, 1.04) * (0.965 if gender == "female" else 1.0)
+    HB.body_mats(M)
     top_m, leg_m, arm_m = (M[k] if k else None for k in OUTFITS[outfit])
     sk = C.skin_mat(skin)
     J = {}
+    lay = HB.joint_layout()
     root = C.empty(name, loc, rot=(0, 0, rot_z), size=0.3)
     root.scale = (h, h, h)
     J["root"] = root
-    pelvis = C.empty(name + "_pelvis", (0, 0, 0.95), parent=root); J["pelvis"] = pelvis
+
+    def rel(a, b):
+        return tuple(x - y for x, y in zip(lay[a], lay[b]))
+    pelvis = C.empty(name + "_pelvis", lay["pelvis"], parent=root); J["pelvis"] = pelvis
     chest = C.empty(name + "_chest", (0, 0, 0.0), parent=pelvis); J["chest"] = chest
-    # torso: hips->shoulders
-    t = C.cyl(name + "_torso", 0.155, 0.50, (0, 0, 0.25), top_m, verts=20, r2=0.185, parent=chest)
-    t.scale = (0.62, 1.0, 1.0)  # x is the person's front/back depth (person faces +X)
-    C.sphere(name + "_hips", 0.165, (0, 0, -0.01), leg_m, scale=(0.62, 1.0, 0.55), parent=pelvis)
-    for p in t.data.polygons:
-        p.use_smooth = True
-    sh = C.sphere(name + "_shoulders", 0.19, (0, 0, 0.47), top_m, scale=(0.62, 1.15, 0.45), parent=chest)
-    if vest:
-        v = C.cyl(name + "_vest", 0.165, 0.36, (0, 0, 0.30), M["hiviz"], verts=20, r2=0.195, parent=chest)
-        v.scale = (0.66, 1.0, 1.0)
-        for z in (0.22, 0.33):
-            st = C.cyl(name + f"_tape{z}", 0.172 if z < 0.3 else 0.185, 0.035, (0, 0, z), M["reflect"], verts=20, parent=chest)
-            st.scale = (0.68, 1.0, 1.0)
-    if outfit in ("shopcoat", "whitecoat"):  # coat skirt
-        sk_o = C.cyl(name + "_coatskirt", 0.18, 0.30, (0, 0, -0.12), top_m, verts=20, r2=0.16, parent=chest)
-        sk_o.scale = (0.68, 1.0, 1.0)
-    # neck + head
-    neck = C.empty(name + "_neck", (0, 0, 0.56), parent=chest); J["neck"] = neck
-    C.cyl(name + "_neckm", 0.055, 0.12, (0, 0, 0.04), sk, verts=12, parent=neck)
-    head = C.empty(name + "_head", (0.0, 0, 0.10), parent=neck); J["head"] = head
-    C.sphere(name + "_skull", 0.105, (0.0, 0, 0.10), sk, scale=(1.05, 0.88, 1.12), parent=head)
-    C.sphere(name + "_jaw", 0.08, (0.03, 0, 0.03), sk, scale=(1.0, 0.95, 0.9), parent=head)
-    C.sphere(name + "_nose", 0.022, (0.105, 0, 0.08), sk, scale=(0.9, 1.0, 1.1), parent=head)
-    for s in (-1, 1):
-        C.sphere(name + f"_ear{s}", 0.025, (-0.005, s * 0.095, 0.10), sk, scale=(0.6, 0.4, 1.0), parent=head)
-        C.sphere(name + f"_eye{s}", 0.012, (0.095, s * 0.035, 0.115), M["black_plastic"], parent=head)
+    neck = C.empty(name + "_neck", rel("neck", "chest"), parent=chest); J["neck"] = neck
+    head = C.empty(name + "_head", rel("head", "neck"), parent=neck); J["head"] = head
+    for side in ("L", "R"):
+        J["sh" + side] = C.empty(f"{name}_sh{side}", rel("sh" + side, "chest"), parent=chest)
+        J["el" + side] = C.empty(f"{name}_el{side}", rel("el" + side, "sh" + side), parent=J["sh" + side])
+        J["hand" + side] = C.empty(f"{name}_hand{side}", rel("hand" + side, "el" + side), parent=J["el" + side])
+        J["hip" + side] = C.empty(f"{name}_hip{side}", rel("hip" + side, "pelvis"), parent=pelvis)
+        J["knee" + side] = C.empty(f"{name}_knee{side}", rel("knee" + side, "hip" + side), parent=J["hip" + side])
+        J["ankle" + side] = C.empty(f"{name}_ankle{side}", rel("ankle" + side, "knee" + side), parent=J["knee" + side])
+    # skinned body, clothing by material region
+    sleeve = arm_m or sk
+    hand_m = M["glove"] if outfit in ("coverall", "welder", "painter") else sk
+    vm = HB.vest_mat(top_m, gender) if vest else top_m
+    slots = [sk, top_m, sleeve, leg_m, hand_m, M["boot"], M["_hair"], M["_sclera"], M["_iris"],
+             vm, vm, HB.lip_mat(skin)]
+    HB.attach_body(name, J, root, gender, slots)
+    for side in ("L", "R"):
+        HB.set_grip(J, side, 18)
+    dm = J["dims"]
+    ez, top = dm["eye_z"], dm["head_top"]
+    wr = dm["waist_ring"]
+    if outfit not in ("coverall", "painter"):
+        belt = C.cyl(name + "_belt", 1.0, 0.04, (0.5 * (wr[0] + wr[1]) - 0.004, 0, dm["waist_z"] - lay["pelvis"][2]),
+                     M["cloth_black"], verts=40, parent=pelvis)
+        belt.scale = (0.5 * (wr[1] - wr[0]) - 0.004, wr[2] + 0.004, 1)
+    # shirt / coverall collar over the neckline
+    col = C.cyl(name + "_collar", 1.0, 0.046, (0.012, 0, dm["neck_z"] - 0.024 - lay["chest"][2]), top_m, verts=32, r2=0.86,
+                parent=chest, rot=(0, math.radians(-16), 0))
+    col.scale = (0.072, 0.080, 1)
+    if outfit in ("shopcoat", "whitecoat"):  # coat skirt below the waist
+        sk_o = C.cyl(name + "_coatskirt", 0.215, 0.36, (0.01, 0, dm["waist_z"] - lay["pelvis"][2] - 0.17), top_m, verts=32,
+                     r2=0.185, parent=pelvis)
+        sk_o.scale = (0.80, 1.0, 1.0)
     if helmet in ("white", "yellow", "blue"):
         hm = M["helmet_" + helmet]
-        hs = C.sphere(name + "_helmet", 0.13, (0.0, 0, 0.16), hm, scale=(1.08, 0.95, 0.85), parent=head, rings=8)
-        C.cyl(name + "_brim", 0.135, 0.012, (0.02, 0, 0.13), hm, verts=24, parent=head).scale = (1.15, 0.98, 1)
+        cz = ez + 0.035
+        HB.dome(name + "_helmet", (0.138, 0.114, top - cz + 0.024), (-0.006, 0, cz), hm, head)
+        b = C.cyl(name + "_brim", 0.126, 0.008, (0.016, 0, cz + 0.004), hm, verts=32, parent=head)
+        b.scale = (1.12, 0.93, 1)
+        C.cyl(name + "_hband", 0.118, 0.018, (-0.004, 0, cz - 0.004), M["black_plastic"], verts=24, parent=head).scale = (1.12, 0.95, 1)
     elif helmet == "welding":
-        C.box(name + "_weldmask", (0.06, 0.24, 0.30), (0.12, 0, 0.08), M["black_plastic"], parent=head, bevel=0.03)
-        C.box(name + "_weldlens", (0.01, 0.10, 0.05), (0.152, 0, 0.12), C.mat("weld_lens", (0.1, 0.25, 0.1), rough=0.05), parent=head)
-        C.sphere(name + "_weldcap", 0.12, (0.0, 0, 0.14), M["black_plastic"], scale=(1.05, 0.95, 0.9), parent=head)
+        C.box(name + "_weldmask", (0.05, 0.22, 0.27), (dm["head_front"] + 0.04, 0, ez - 0.02), M["black_plastic"], parent=head, bevel=0.025)
+        C.box(name + "_weldlens", (0.01, 0.10, 0.045), (dm["head_front"] + 0.066, 0, ez + 0.005),
+              C.mat("weld_lens", (0.1, 0.25, 0.1), rough=0.05), parent=head)
+        HB.dome(name + "_weldcap", (0.122, 0.10, top - ez + 0.01), (-0.01, 0, ez + 0.01), M["black_plastic"], head)
     elif helmet == "hood":
-        C.sphere(name + "_hood", 0.14, (0.0, 0, 0.10), M["cloth_white"], scale=(1.05, 0.95, 1.2), parent=head)
-        C.box(name + "_visor", (0.02, 0.18, 0.14), (0.14, 0, 0.11), C.mat("visor", (0.3, 0.35, 0.4), rough=0.05, metal=0.5), parent=head)
-    else:
-        C.sphere(name + "_hair", 0.108, (-0.005, 0, 0.13), C.mat("hair", (0.01, 0.008, 0.006), rough=0.9),
-                 scale=(1.05, 0.9, 1.0), parent=head)
-        if helmet == "cap":
-            C.sphere(name + "_cap", 0.112, (0.0, 0, 0.15), M["cloth_black"], scale=(1.05, 0.95, 0.8), parent=head)
-            C.box(name + "_capbill", (0.09, 0.15, 0.01), (0.11, 0, 0.16), M["cloth_black"], parent=head)
+        C.sphere(name + "_hood", 0.14, (0.0, 0, ez + 0.0), M["cloth_white"], scale=(1.02, 0.9, 1.25), parent=head)
+        C.box(name + "_visor", (0.02, 0.17, 0.12), (dm["head_front"] + 0.03, 0, ez - 0.005),
+              C.mat("visor", (0.3, 0.35, 0.4), rough=0.05, metal=0.5), parent=head)
+    elif helmet == "cap":
+        cz = ez + 0.04
+        HB.dome(name + "_cap", (0.118, 0.098, top - cz + 0.012), (-0.008, 0, cz), M["cloth_black"], head, thickness=0.004)
+        C.box(name + "_capbill", (0.09, 0.15, 0.008), (dm["head_front"] + 0.02, 0, cz + 0.004), M["cloth_black"], parent=head)
     if glasses:
-        C.box(name + "_glasses", (0.02, 0.17, 0.035), (0.105, 0, 0.115), C.mat("safety_glass", (0.2, 0.25, 0.3), rough=0.05, metal=0.3), parent=head)
-    # arms
-    for side, s in (("L", 1), ("R", -1)):
-        shp = C.empty(f"{name}_sh{side}", (0, s * 0.215, 0.46), parent=chest); J["sh" + side] = shp
-        sleeve = arm_m or sk
-        _seg(f"{name}_uarm{side}", 0.055, 0.045, 0.30, sleeve, shp)
-        el = C.empty(f"{name}_el{side}", (0, 0, -0.30), parent=shp); J["el" + side] = el
-        _seg(f"{name}_farm{side}", 0.045, 0.038, 0.26, arm_m if outfit in ("welder", "painter", "whitecoat", "shopcoat", "coverall") else sk, el)
-        hand_m = M["glove"] if outfit in ("coverall", "welder", "painter") else sk
-        hd = C.empty(f"{name}_hand{side}", (0, 0, -0.26), parent=el); J["hand" + side] = hd
-        C.sphere(f"{name}_handm{side}", 0.05, (0.0, 0, -0.06), hand_m, scale=(0.55, 0.9, 1.5), parent=hd, segs=12, rings=8)
-    # legs
-    for side, s in (("L", 1), ("R", -1)):
-        hp = C.empty(f"{name}_hip{side}", (0, s * 0.095, -0.02), parent=pelvis); J["hip" + side] = hp
-        _seg(f"{name}_thigh{side}", 0.085, 0.065, 0.45, leg_m, hp)
-        kn = C.empty(f"{name}_knee{side}", (0, 0, -0.45), parent=hp); J["knee" + side] = kn
-        _seg(f"{name}_shin{side}", 0.062, 0.048, 0.43, leg_m, kn)
-        an = C.empty(f"{name}_ankle{side}", (0, 0, -0.43), parent=kn); J["ankle" + side] = an
-        C.box(f"{name}_boot{side}", (0.27, 0.105, 0.10), (0.06, 0, -0.03), M["boot"], parent=an, bevel=0.03)
+        gz = ez + 0.004
+        C.box(name + "_glasses", (0.012, 0.155, 0.036), (dm["head_front"] - 0.008, 0, gz),
+              C.mat("safety_glass", (0.2, 0.25, 0.3), rough=0.05, metal=0.3), parent=head)
+    for side in ("L", "R"):
+        C.box(f"{name}_boot{side}", (0.275, 0.11, 0.095), (0.06, 0, -0.03), M["boot"], parent=J["ankle" + side], bevel=0.03)
     J["h"] = h
     return J
 
@@ -140,16 +136,20 @@ POSES = {
 }
 
 
-PELVIS_Z = {"crouch": 0.50, "reach_low": 0.89}
+PELVIS_Z = {"crouch": 0.50, "reach_low": 0.91}
 
 
 def apply_pose(J, name):
     pose(J, **POSES[name])
-    J["pelvis"].location.z = PELVIS_Z.get(name, 0.95)
+    J["pelvis"].location.z = PELVIS_Z.get(name, HB.RIG["pelvis_z"])
 
 
 def add_prop_tablet(J, M, side="L"):
-    t = C.box(J["root"].name + "_tablet", (0.02, 0.22, 0.16), (0.03, 0, -0.10), M["screen"], parent=J["hand" + side])
+    HB.set_grip(J, side, 48); J["_grip_set" + side] = True
+    t = C.box(J["root"].name + "_tablet", (0.02, 0.22, 0.16), (0.03, 0, -0.10), M["black_plastic"], parent=J["hand" + side], bevel=0.006)
+    sm = C.mat_image("tablet_screen_mat", "tablet_progress.png", rough=0.15, emit=0.8)
+    for k, sgn in (("a", 1), ("b", -1)):
+        C.plane(J["root"].name + "_tabscr" + k, (0.20, 0.14), (sgn * 0.0105, 0, 0), sm, rot=(math.pi / 2, 0, sgn * math.pi / 2), parent=t)
     return t
 
 
@@ -236,7 +236,10 @@ def idle(J, f0, f1, seed=0):
 # chest matrix captured at build time stays valid; workers that shuffle sideways pass root_track.
 from mathutils import Matrix, Quaternion, Euler
 
-L_UP, L_FORE = 0.30, 0.33          # shoulder->elbow, elbow->palm centre (unscaled)
+L_UP = HB.RIG["L_up"]              # shoulder->elbow (unscaled)
+L_FA = HB.RIG["L_fore"]            # elbow->wrist
+L_FORE = L_FA + 0.07               # elbow->palm centre
+SH_Y, SH_Z = HB.RIG["sh_y"], HB.RIG["sh_dz"]
 PALM = (0.0, 0.0, -0.07)           # palm centre in hand-joint space
 
 
@@ -284,7 +287,7 @@ def arm_solve(J, side, target, f=None, root_track=None, pole=None, aim=None, too
     tw = Vector(target)
     if root_track is not None:
         tw = tw - (_track_at(root_track, f) - J["_root0"])
-    p = Mc.inverted() @ tw - Vector((0, s * 0.215, 0.46))
+    p = Mc.inverted() @ tw - Vector((0, s * SH_Y, SH_Z))
     pole = Vector(pole) if pole is not None else Vector((-0.35, s * 0.55, -1.0))
     if aim is None:
         r1, e = _two_bone(p, s, pole, L_FORE)
@@ -293,7 +296,7 @@ def arm_solve(J, side, target, f=None, root_track=None, pole=None, aim=None, too
     palm = Vector(PALM)
     pw = p.copy()
     for _ in range(4):
-        r1, e = _two_bone(pw, s, pole, 0.26)
+        r1, e = _two_bone(pw, s, pole, L_FA)
         Q = r1 @ Quaternion((0, 1, 0), e)
         he = Vector(tool_axis).rotation_difference(Q.inverted() @ dc)
         pw = p - (Q @ he) @ palm
@@ -332,6 +335,8 @@ def rest_arm(J, side, frame, pose_name="stand"):
 
 def hold(J, side, f0, f1, fn, step=4, rest_pose="stand", **kw):
     """Keep a palm on a moving/handled point: fn(frame) -> target or (target, aim) or None (let go)."""
+    if "rig" in J and not J.get("_grip_set" + side):
+        HB.set_grip(J, side, 50)
     f = f0
     was_free = None
     while True:
@@ -358,6 +363,7 @@ def local_pt(J, p):
 def tool_on_hand(J, side, name, M, length, kind="wrench"):
     """Hand tool lying along hand-local +X from the palm; returns tip empty (for aim=tool direction)."""
     hd = J["hand" + side]
+    HB.set_grip(J, side, 72); J["_grip_set" + side] = True
     px, py, pz = PALM
     if kind == "wrench":
         C.cyl(name + "_grip", 0.016, 0.12, (px + 0.02, py, pz), M["black_plastic"], rot=(0, math.pi / 2, 0), parent=hd, verts=10)
@@ -385,6 +391,8 @@ def tool_on_hand(J, side, name, M, length, kind="wrench"):
 def clap(J, f0, f1, seed=0):
     """Celebration: hands meet in front of the chest."""
     rnd = random.Random(seed)
+    for sd in ("L", "R"):
+        HB.set_grip(J, sd, 6); J["_grip_set" + sd] = True
     f = f0
     c = local_pt(J, (0.30, 0.0, 1.20))
     while f < f1:

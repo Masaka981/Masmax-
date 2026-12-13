@@ -75,6 +75,41 @@ def portrait_placeholder(name, title_sw, fname):
     im.save(os.path.join(OUT, fname))
 
 
+def portrait_photo(src, fname):
+    """Official portrait supplied by the client: crop to the 4:5 frame, upscale, light sharpening, cream mat."""
+    from PIL import ImageFilter
+    im = Image.open(src).convert("RGB")
+    w, h = im.size
+    if w / h > 0.8:                      # too wide: crop the sides around the centre
+        nw = int(h * 0.8); x0 = (w - nw) // 2
+        im = im.crop((x0, 0, x0 + nw, h))
+    else:                                # too tall: keep the top (head and shoulders)
+        nh = int(w / 0.8)
+        im = im.crop((0, 0, w, nh))
+    W, H, b = 800, 1000, 34
+    ph = im.resize((W - 2 * b, H - 2 * b), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
+    out = Image.new("RGB", (W, H), (236, 230, 214))
+    out.paste(ph, (b, b))
+    out.save(os.path.join(OUT, fname))
+
+
+def tablet_progress():
+    """Supervisor tablet screen: assembly progress board."""
+    W, H = 640, 440
+    im = Image.new("RGB", (W, H), (18, 28, 44))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, 54), fill=(20, 70, 140))
+    f1, f2 = font(FONT_B, 30), font(FONT_R, 22)
+    d.text((18, 10), "KP MOTORS  LINE STATUS", font=f1, fill=(255, 255, 255))
+    rows = [("Chassis", 1.0), ("Wheels & hubs", 0.9), ("Powertrain", 0.75), ("Cab fit", 0.6), ("Paint", 0.82), ("QC", 0.4)]
+    for i, (t, v) in enumerate(rows):
+        y = 78 + i * 58
+        d.text((18, y), t, font=f2, fill=(220, 225, 235))
+        d.rectangle((250, y + 4, 600, y + 30), fill=(45, 58, 78))
+        d.rectangle((250, y + 4, 250 + int(350 * v), y + 30), fill=(40, 190, 90) if v >= 0.75 else (240, 170, 30))
+    im.save(os.path.join(OUT, "tablet_progress.png"))
+
+
 def plaque(line1, line2, fname):
     W, H = 1200, 220
     im = Image.new("RGB", (W, H), (176, 141, 66))
@@ -116,8 +151,15 @@ def hv_sign():
 if __name__ == "__main__":
     logo()
     flag()
-    portrait_placeholder("H.E. Dr. Samia Suluhu Hassan", "Rais wa Jamhuri ya Muungano wa Tanzania", "portrait_president.png")
-    portrait_placeholder("Mwalimu Julius K. Nyerere", "Baba wa Taifa", "portrait_nyerere.png")
+    SRC = os.path.join(OUT, "source")
+    for fname, src, name, title in (("portrait_president.png", "portrait_president_src.webp", "H.E. Dr. Samia Suluhu Hassan",
+                                     "Rais wa Jamhuri ya Muungano wa Tanzania"),
+                                    ("portrait_nyerere.png", "portrait_nyerere_src.webp", "Mwalimu Julius K. Nyerere", "Baba wa Taifa")):
+        if os.path.exists(os.path.join(SRC, src)):
+            portrait_photo(os.path.join(SRC, src), fname)
+        else:
+            portrait_placeholder(name, title, fname)
+    tablet_progress()
     plaque("Mhe. Dkt. Samia Suluhu Hassan", "Rais wa Jamhuri ya Muungano wa Tanzania", "plaque_president.png")
     plaque("Mwalimu Julius Kambarage Nyerere", "Baba wa Taifa", "plaque_nyerere.png")
     sign(["KP MOTORS INDUSTRY"], "sign_facade.png", bg=(245, 245, 242), fg=(25, 25, 28), W=3000, H=400, size=230)

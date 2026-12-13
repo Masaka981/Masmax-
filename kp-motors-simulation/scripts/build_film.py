@@ -263,11 +263,11 @@ def build():
     veh = C.coll("15_vehicles")
     pid = [0]
 
-    def worker(loc, rz_deg, outfit="coverall", helmet="white", vest=False, glasses=True, pose_name="stand"):
+    def worker(loc, rz_deg, outfit="coverall", helmet="white", vest=False, glasses=True, pose_name="stand", gender="male"):
         C.set_coll(people)
         pid[0] += 1
         J = P.person(f"W{pid[0]:02d}", (loc[0], loc[1], 0), math.radians(rz_deg), outfit=outfit, skin=pid[0] % 5,
-                     helmet=helmet, vest=vest, glasses=glasses, M=M, seed=pid[0])
+                     helmet=helmet, vest=vest, glasses=glasses, M=M, seed=pid[0], gender=gender)
         P.apply_pose(J, pose_name)
         return J
 
@@ -295,7 +295,7 @@ def build():
         key_loc(d, 950, (x, d.location.y, d.location.z)); key_loc(d, 1000, (x + dx, d.location.y, d.location.z))
         key_loc(d, 1160, (x + dx, d.location.y, d.location.z)); key_loc(d, 1210, (x, d.location.y, d.location.z))
     # receptionist + visiting engineer
-    rcp = worker((26.6, -5.2), 90, "office", "none", glasses=False, pose_name="stand"); P.idle(rcp, 900, 1500, seed=3)
+    rcp = worker((26.6, -5.2), 90, "office", "none", glasses=False, pose_name="stand", gender="female"); P.idle(rcp, 900, 1500, seed=3)
     vis = worker((25.2, -3.6), -60, "office", "none", glasses=True, pose_name="tablet"); P.add_prop_tablet(vis, M); P.idle(vis, 900, 1500, seed=4)
     rc2 = worker((27.6, -3.2), 200, "whitecoat", "none", glasses=True, pose_name="hand_chin"); P.idle(rc2, 900, 1500, seed=8)
 
@@ -565,7 +565,16 @@ def build():
     C.tube_between("HOIST_m3_pcable", pend_pt + Vector((0, 0, 0.08)), (54.8 - 0.92 + 0.05, 19.6, 3.0), 0.006, M["black_plastic"])
     P.hold(m3, "L", 1, LAST, lambda f: (pend_pt + Vector((0, 0, 0.003 * (int(f / 11) % 2))), Vector((0, 0, 1))), step=600)
     P.idle_head(m3, 1, LAST, seed=33, amp=6)
-    m3b = worker((53.4, 20.9), -60, "shopcoat", "white", glasses=True, pose_name="point"); P.idle(m3b, 1, LAST, seed=31)
+    # production supervisor: tablet with the assembly progress board, held in both hands while he
+    # follows the hoist lift and talks it through with the hoist operator (no empty pointing hand)
+    m3b = worker((53.4, 20.9), -60, "shopcoat", "white", glasses=True, pose_name="tablet")
+    P.add_prop_tablet(m3b, M)
+    tl, tr = tablet_hold(m3b)
+    P.hold(m3b, "L", 1, LAST, tl, step=600); P.hold(m3b, "R", 1, LAST, tr, step=7)
+    look = [(1, 0), (2990, 0), (3040, -35), (3150, -35), (3190, 10), (3260, 10), (3300, -40), (3420, -40), (3460, 0), (LAST, 0)]
+    for f, deg in look:
+        m3b["head"].rotation_euler = (0, math.radians(14 if deg == 0 else 4), math.radians(deg))
+        m3b["head"].keyframe_insert("rotation_euler", frame=f)
     m4 = worker((57.85, 19.0), 90, "coverall", "white", vest=True, pose_name="crouch")
     def steady(f, xx):
         p = world_at(bat, f, (xx, -0.285, 0.36))
@@ -610,7 +619,7 @@ def build():
     mist = C.cyl("SPRAY_mist", 0.02, 0.30, (0.15, 0, 0), C.mat("mist", (0.85, 0.80, 0.66), alpha=0.45, rough=1.0),
                  rot=(0, math.pi / 2, 0), parent=gun_tip, r2=0.10)
     mist.visible_shadow = False
-    pt2 = worker((52.0, 27.2), 180, "coverall", "white", pose_name="tablet"); P.add_prop_tablet(pt2, M); P.idle_head(pt2, 1, LAST, seed=41)
+    pt2 = worker((52.0, 27.2), 180, "coverall", "white", pose_name="tablet", gender="female"); P.add_prop_tablet(pt2, M); P.idle_head(pt2, 1, LAST, seed=41)
     tl, tr = tablet_hold(pt2)
     P.hold(pt2, "L", 1, LAST, tl, step=600); P.hold(pt2, "R", 1, LAST, tr, step=7)
 
@@ -695,7 +704,9 @@ def build():
     for side, xl in (("L", -0.50), ("R", -0.95)):
         P.hold(a6, side, 1, LAST, lambda f, xl=xl: box_guide(f, xl), step=4)
     P.idle_head(a6, 1, LAST, seed=56, amp=8)
-    a7 = worker((33.4, 8.6), -120, "coverall", "white", vest=True, pose_name="point"); P.idle(a7, 1, LAST, seed=51)
+    a7 = worker((33.4, 8.6), -120, "coverall", "white", vest=True, pose_name="tablet"); P.add_prop_tablet(a7, M)
+    tl, tr = tablet_hold(a7)
+    P.hold(a7, "L", 1, LAST, tl, step=600); P.hold(a7, "R", 1, LAST, tr, step=7); P.idle_head(a7, 1, LAST, seed=51)
 
     # =============================================================== STAGE 8 QC + hero vehicle (S13, S14)
     E.four_post_lift("QC_LIFT", (17.5, 6.8), M)
@@ -707,7 +718,7 @@ def build():
     for i, w in enumerate(hero["wheels"]):
         h = C.box(f"QC_alignhead{i}", (0.12, 0.08, 0.12), (0, (0.13 if i % 2 == 0 else -0.13), 0), M["machine_dark"], parent=w)
         heads.append(h)
-    q1 = worker((16.1, 4.45), 95, "whitecoat", "none", glasses=True, pose_name="tablet"); P.add_prop_tablet(q1, M); P.idle_head(q1, 1, LAST, seed=61)
+    q1 = worker((16.1, 4.45), 95, "whitecoat", "none", glasses=True, pose_name="tablet", gender="female"); P.add_prop_tablet(q1, M); P.idle_head(q1, 1, LAST, seed=61)
     tl, tr = tablet_hold(q1)
     P.hold(q1, "L", 1, LAST, tl, step=600); P.hold(q1, "R", 1, LAST, tr, step=7)
     # inspector: feeler gauge along the door shut-line, then fixes the PASS tag
@@ -781,7 +792,8 @@ def build():
         x, y = TX + 3.15 * math.cos(a_), TY + 3.15 * math.sin(a_)
         clapper = i in (1, 3, 6, 8)
         J = worker((x, y), ang + 180, outfits[i], "white" if outfits[i] == "coverall" else "none", vest=(i % 3 == 0),
-                   pose_name="stand" if clapper else ["stand", "arms_crossed", "hand_chin", "stand", "arms_crossed"][i % 5])
+                   pose_name="stand" if clapper else ["stand", "arms_crossed", "hand_chin", "stand", "arms_crossed"][i % 5],
+                   gender="female" if i in (2, 4) else "male")
         appear(J["root"], 4741, (x, y, 0))
         if clapper:
             P.idle_head(J, 4741, LAST, seed=100 + i, amp=10)

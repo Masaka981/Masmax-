@@ -1,0 +1,358 @@
+"""Build the realistic worker body assets from the CC0 MakeHuman base mesh.
+
+Input  (blender/assets/makehuman/, CC0 assets from the MakeHuman / MPFB2 project):
+  base.obj, rig.game_engine.json, weights.game_engine.json, african-{male,female}-young.target.gz
+Output (blender/assets/):
+  human_male.npz, human_female.npz   body mesh fitted to the film's joint rig (rest pose, arms down,
+                                     person facing +X, feet on z=0, 1.0 = standard stature),
+                                     clothing regions, skin weights per rig joint, finger bones
+  human_rig.json                     joint layout of the rig (derived from the male body)
+
+Run with any Python 3 that has numpy:  python3 make_humans.py
+"""
+import gzip, json, os
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+SRC = os.path.join(ROOT, "blender", "assets", "makehuman")
+OUT = os.path.join(ROOT, "blender", "assets")
+STATURE = 1.76          # metres for the reference (h = 1.0) worker
+
+# material slots (people.py relies on this order)
+SKIN, TOP, SLEEVE, LEGS, HAND, BOOT, HAIR, SCLERA, IRIS, VEST, STRIPE, LIPS = range(12)
+
+FINGERS = ["thumb", "index", "middle", "ring", "pinky"]
+
+
+def load_obj(path):
+    V, groups, faces, cur = [], {}, [], None
+    for line in open(path):
+        if line.startswith("v "):
+            V.append([float(x) for x in line.split()[1:4]])
+        elif line.startswith("g "):
+            cur = line.split()[1]
+        elif line.startswith("f "):
+            idx = [int(t.split("/")[0]) - 1 for t in line.split()[1:]]
+            groups.setdefault(cur, []).append(len(faces))
+            faces.append(idx)
+    return np.array(V), groups, faces
+
+
+def load_target(path, n):
+    d = np.zeros((n, 3))
+    for line in gzip.open(path, "rt"):
+        p = line.split()
+        if len(p) == 4 and p[0].isdigit():
+            d[int(p[0])] = [float(x) for x in p[1:]]
+    return d
+
+
+def to_film(v):
+    """MakeHuman (decimetres, Y up, facing +Z) -> film (metres, Z up, facing +X, left = +Y)."""
+    return np.stack([v[:, 2], v[:, 0], v[:, 1]], axis=1) * 0.1
+
+
+def rot_between(a, b):
+    a = a / np.linalg.norm(a); b = b / np.linalg.norm(b)
+    v = np.cross(a, b); c = float(np.dot(a, b))
+    if np.linalg.norm(v) < 1e-9:
+        return np.eye(3)
+    vx = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + vx + vx @ vx * (1 / (1 + c))
+
+
+def frame_from(y, z_hint):
+    """Rotation matrix whose columns are X, Y, Z with Y along y and Z as close as possible to z_hint."""
+    y = y / np.linalg.norm(y)
+    z = z_hint - np.dot(z_hint, y) * y
+    z /= np.linalg.norm(z)
+    x = np.cross(y, z)
+    return np.stack([x, y, z], axis=1)
+
+
+def align_two(d_src, k_src, d_dst, k_dst):
+    """Rotation taking direction d_src -> d_dst while k_src (a second, roughly orthogonal axis) -> k_dst."""
+    A = frame_from(d_src, k_src)
+    B = frame_from(d_dst, k_dst)
+    return B @ A.T
+
+
+def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
+    n = len(V0)
+    V = V0 + load_target(os.path.join(SRC, f"african-{gender}-young.target.gz"), n)
+    P = to_film(V)
+
+    P_raw = P.copy()
+
+    def joint(name):
+        vs = sorted({i for f in groups["joint-" + name] for i in faces[f]})
+        return P_raw[vs].mean(axis=0)
+
+    body_faces = groups["body"]
+    eye_faces = groups["helper-l-eye"] + groups["helper-r-eye"]
+    used = sorted({i for f in body_faces + eye_faces for i in faces[f]})
+    zmin = P[sorted({i for f in body_faces for i in faces[f]}), 2].min()
+    ztop = P[sorted({i for f in body_faces for i in faces[f]}), 2].max()
+    scale = STATURE / (ztop - zmin) if gender == "male" else rig["female_scale"]
+    off = np.array([0.0, 0.0, -zmin])
+    P = (P + off) * scale
+
+    def J(name):
+        return (joint(name) + off) * scale
+
+    # ---------------------------------------------------------------- MakeHuman joints
+    mh = {"pelvis": J("pelvis"), "neck": J("neck"), "head": J("head"), "head2": J("head-2")}
+    for s, side in (("l", "L"), ("r", "R")):
+        mh["sh" + side] = J(f"{s}-shoulder"); mh["el" + side] = J(f"{s}-elbow"); mh["hand" + side] = J(f"{s}-hand")
+        mh["hip" + side] = J(f"{s}-upper-leg"); mh["knee" + side] = J(f"{s}-knee"); mh["ankle" + side] = J(f"{s}-ankle")
+        mh["toe" + side] = J(f"{s}-foot-1")
+        for k in range(1, 6):
+            for m in range(1, 5):
+                mh[f"f{side}{k}{m}"] = J(f"{s}-finger-{k}-{m}")
+        mh["eye" + side] = J(f"{s}-eye")
+
+    # ---------------------------------------------------------------- rig layout (from the male body)
+    if rig is None:
+        sh_y = (mh["shL"][1] - mh["shR"][1]) / 2
+        hip_y = (mh["hipL"][1] - mh["hipR"][1]) / 2
+        L_up = (np.linalg.norm(mh["shL"] - mh["elL"]) + np.linalg.norm(mh["shR"] - mh["elR"])) / 2
+        L_fa = (np.linalg.norm(mh["elL"] - mh["handL"]) + np.linalg.norm(mh["elR"] - mh["handR"])) / 2
+        L_th = (np.linalg.norm(mh["hipL"] - mh["kneeL"]) + np.linalg.norm(mh["hipR"] - mh["kneeR"])) / 2
+        L_sh = (np.linalg.norm(mh["kneeL"] - mh["ankleL"]) + np.linalg.norm(mh["kneeR"] - mh["ankleR"])) / 2
+        ankle_z = (mh["ankleL"][2] + mh["ankleR"][2]) / 2
+        hip_dz = (mh["hipL"][2] + mh["hipR"][2]) / 2 - mh["pelvis"][2]
+        pelvis_z = ankle_z + L_sh + L_th - hip_dz
+        rig = dict(pelvis_z=pelvis_z, hip_y=hip_y, hip_dz=hip_dz, L_thigh=L_th, L_shin=L_sh,
+                   neck_dz=mh["neck"][2] - mh["pelvis"][2], head_dz=mh["head"][2] - mh["neck"][2],
+                   sh_y=sh_y, sh_dz=(mh["shL"][2] + mh["shR"][2]) / 2 - mh["pelvis"][2],
+                   L_up=L_up, L_fore=L_fa, ankle_z=ankle_z, stature=STATURE)
+    R = rig
+    pz = R["pelvis_z"]
+    tgt = {"pelvis": np.array([0, 0, pz]), "chest": np.array([0, 0, pz]),
+           "neck": np.array([0, 0, pz + R["neck_dz"]]), "head": np.array([0, 0, pz + R["neck_dz"] + R["head_dz"]])}
+    for side, s in (("L", 1), ("R", -1)):
+        sh = np.array([0, s * R["sh_y"], pz + R["sh_dz"]])
+        tgt["sh" + side] = sh
+        tgt["el" + side] = sh - [0, 0, R["L_up"]]
+        tgt["hand" + side] = sh - [0, 0, R["L_up"] + R["L_fore"]]
+        hp = np.array([0, s * R["hip_y"], pz + R["hip_dz"]])
+        tgt["hip" + side] = hp
+        tgt["knee" + side] = hp - [0, 0, R["L_thigh"]]
+        tgt["ankle" + side] = hp - [0, 0, R["L_thigh"] + R["L_shin"]]
+
+    # ---------------------------------------------------------------- per-joint rigid fit (MakeHuman -> rig rest)
+    down = np.array([0.0, 0, -1])
+    T = {}
+
+    def put(name, Rm, pivot_mh, pivot_rig):
+        T[name] = (Rm, pivot_mh, pivot_rig)
+
+    put("pelvis", np.eye(3), mh["pelvis"], tgt["pelvis"])
+    put("chest", np.eye(3), mh["pelvis"], tgt["chest"])
+    put("neck", np.eye(3), mh["neck"], tgt["neck"])
+    put("head", np.eye(3), mh["head"], tgt["head"])
+    for side in ("L", "R"):
+        knuck = mh[f"f{side}21"] - mh[f"f{side}51"]          # index -> pinky knuckle line
+        fing = mh[f"f{side}31"] - mh["hand" + side]
+        # arm chain: point down, knuckle line (index->pinky) to -X  => palm faces the thigh, thumb forward
+        Ru = align_two(mh["el" + side] - mh["sh" + side], -knuck, down, np.array([1.0, 0, 0]))
+        Rf = align_two(mh["hand" + side] - mh["el" + side], -knuck, down, np.array([1.0, 0, 0]))
+        Rh = align_two(fing, -knuck, down, np.array([1.0, 0, 0]))
+        put("sh" + side, Ru, mh["sh" + side], tgt["sh" + side])
+        put("el" + side, Rf, mh["el" + side], tgt["el" + side])
+        put("hand" + side, Rh, mh["hand" + side], tgt["hand" + side])
+        put("hip" + side, rot_between(mh["knee" + side] - mh["hip" + side], down), mh["hip" + side], tgt["hip" + side])
+        put("knee" + side, rot_between(mh["ankle" + side] - mh["knee" + side], down), mh["knee" + side], tgt["knee" + side])
+        put("ankle" + side, np.eye(3), mh["ankle" + side], tgt["ankle" + side])
+        for k, fn in enumerate(FINGERS, start=1):
+            for m in range(1, 4):
+                put(f"{fn}{m}{side}", Rh, mh["hand" + side], tgt["hand" + side])
+
+    # ---------------------------------------------------------------- weights
+    bone_map = {"Root": "pelvis", "pelvis": "pelvis", "spine_01": "chest", "spine_02": "chest", "spine_03": "chest",
+                "clavicle_l": "chest", "clavicle_r": "chest", "neck_01": "neck", "head": "head"}
+    for s, side in (("l", "L"), ("r", "R")):
+        bone_map.update({f"upperarm_{s}": "sh" + side, f"lowerarm_{s}": "el" + side, f"hand_{s}": "hand" + side,
+                         f"thigh_{s}": "hip" + side, f"calf_{s}": "knee" + side, f"foot_{s}": "ankle" + side,
+                         f"ball_{s}": "ankle" + side})
+        for fn in FINGERS:
+            for m in range(1, 4):
+                bone_map[f"{fn}_0{m}_{s}"] = f"{fn}{m}{side}"
+    gnames = list(T.keys())
+    gi = {g: i for i, g in enumerate(gnames)}
+    W = np.zeros((n, len(gnames)))
+    for b, lst in wjson["weights"].items():
+        for vi, w in lst:
+            W[vi, gi[bone_map[b]]] += w
+    eye_vs = sorted({i for f in eye_faces for i in faces[f]})
+    W[eye_vs] = 0; W[eye_vs, gi["head"]] = 1
+    s = W.sum(1); W[s == 0, gi["chest"]] = 1; W /= W.sum(1, keepdims=True)
+
+    # ---------------------------------------------------------------- linear-blend fit to the rig rest pose
+    out = np.zeros_like(P)
+    for g, (Rm, pm, pr) in T.items():
+        w = W[:, gi[g]][:, None]
+        if w.max() == 0:
+            continue
+        out += w * ((P - pm) @ Rm.T + pr)
+    P2 = out
+
+    # ---------------------------------------------------------------- subset, regions
+    remap = -np.ones(n, int); remap[used] = np.arange(len(used))
+    Vs, Ws = P2[used], W[used]
+    flist = [faces[f] for f in body_faces] + [faces[f] for f in eye_faces]
+    is_eye = np.array([False] * len(body_faces) + [True] * len(eye_faces))
+    dom = Ws.argmax(1)
+    gname = np.array(gnames)[dom]
+    neck_z = tgt["neck"][2]; head_z = tgt["head"][2]; pel_z = tgt["pelvis"][2]
+    sh_z = tgt["shL"][2]
+    eye_mid = ((J("l-eye") + J("r-eye")) / 2 - mh["head"]) @ T["head"][0].T + tgt["head"]
+    mat = np.zeros(len(flist), int)
+    for i, f in enumerate(flist):
+        ids = remap[f]
+        c = Vs[ids].mean(0)
+        if is_eye[i]:
+            cen = eye_mid.copy(); cen[1] = np.sign(c[1]) * abs(eye_mid[1] - tgt["head"][1]) if False else c[1]
+            mat[i] = SCLERA
+            continue
+        g = gname[ids]
+        vals, cnt = np.unique(g, return_counts=True)
+        G = vals[cnt.argmax()]
+        if G.startswith(("hand", "thumb", "index", "middle", "ring", "pinky")):
+            m = HAND
+        elif G.startswith("ankle") or (G.startswith("knee") and c[2] < tgt["ankleL"][2] + 0.14):
+            m = BOOT
+        elif G.startswith(("knee", "hip")) or G == "pelvis":
+            m = LEGS if c[2] < pel_z + 0.06 else TOP
+        elif G.startswith("el"):
+            m = SLEEVE if c[2] < tgt["elL"][2] - 0.02 or True else TOP
+        elif G.startswith("sh"):
+            m = TOP
+        elif G == "chest":
+            m = TOP if c[2] < neck_z - 0.012 else SKIN
+        else:   # neck / head
+            m = SKIN
+            if G == "neck" and c[2] < neck_z - 0.012:
+                m = TOP
+            if G == "head":
+                rel = c - tgt["head"]
+                er = eye_mid - tgt["head"]
+                # short hair: skull above the brow line, behind the forehead / temples
+                if rel[2] > er[2] + 0.045 - 0.25 * max(0.0, -(rel[0] - 0.02)) and rel[0] < er[0] - 0.005:
+                    m = HAIR
+                if rel[2] > er[2] + 0.075:
+                    m = HAIR
+                if rel[0] < er[0] - 0.10 and rel[2] > er[2] - 0.05:
+                    m = HAIR
+        mat[i] = m
+    # vest (hi-viz) over the torso; two reflective stripes
+    for i, f in enumerate(flist):
+        if mat[i] != TOP:
+            continue
+        ids = remap[f]; c = Vs[ids].mean(0)
+        G = gname[ids][0]
+        if G in ("chest",) and pel_z + 0.06 < c[2] < sh_z + 0.05:
+            mat[i] = VEST          # the vest's exact edges and stripes are cut in the shader (generated z)
+    # eyes: iris where the eyeball faces forward
+    for i, f in enumerate(flist):
+        if not is_eye[i]:
+            continue
+        ids = remap[f]
+        c = Vs[ids].mean(0)
+        side_c = Vs[[remap[v] for v in f]].mean(0)
+    eyes = {}
+    for side, gname_e in (("L", "helper-l-eye"), ("R", "helper-r-eye")):
+        vs = remap[sorted({i for f in groups[gname_e] for i in faces[f]})]
+        cen = Vs[vs].mean(0); eyes[side] = cen
+    k0 = len(body_faces)
+    for j, f in enumerate([faces[f] for f in eye_faces]):
+        ids = remap[f]
+        c = Vs[ids].mean(0)
+        side = "L" if c[1] > 0 else "R"
+        d = c - eyes[side]
+        d /= np.linalg.norm(d) + 1e-9
+        mat[k0 + j] = IRIS if d[0] > 0.86 else SCLERA
+
+    # lips: small region in front of the mouth
+    mouth = (J("mouth") - mh["head"]) @ T["head"][0].T + tgt["head"]
+    for i, f in enumerate(flist):
+        if mat[i] != SKIN or is_eye[i]:
+            continue
+        c = Vs[remap[f]].mean(0)
+        d = c - mouth
+        if abs(d[1]) < 0.026 and abs(d[2]) < 0.011 and d[0] > -0.012:
+            mat[i] = LIPS
+
+    # ---------------------------------------------------------------- clothing thickness (offset along normals)
+    nrm = np.zeros_like(Vs)
+    for f in flist:
+        ids = remap[f]
+        p = Vs[ids]
+        nrm[ids] += np.cross(p[1] - p[0], p[2] - p[0])
+        if len(ids) == 4:
+            nrm[ids] += np.cross(p[2] - p[0], p[3] - p[0])
+    nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-12
+    inflate = {TOP: 0.006, SLEEVE: 0.006, LEGS: 0.007, BOOT: 0.012, VEST: 0.011, STRIPE: 0.0115, HAIR: 0.004}
+    push = np.zeros(len(Vs))
+    for i, f in enumerate(flist):
+        a = inflate.get(mat[i], 0.0)
+        ids = remap[f]
+        push[ids] = np.maximum(push[ids], a)
+    Vs = Vs + nrm * push[:, None]
+
+    # ---------------------------------------------------------------- finger bones (rest, in rig space)
+    def fitp(p, g):
+        Rm, pm, pr = T[g]
+        return (p - pm) @ Rm.T + pr
+    fb = {}
+    for side, s in (("L", 1), ("R", -1)):
+        palm = np.array([0.0, -s, 0.0])          # palm faces the body centre-line
+        for k, fn in enumerate(FINGERS, start=1):
+            for m in range(1, 4):
+                h0 = fitp(mh[f"f{side}{k}{m}"], "hand" + side)
+                h1 = fitp(mh[f"f{side}{k}{m + 1}"], "hand" + side)
+                z = palm if fn != "thumb" else (palm + np.array([0.6, 0, 0]))
+                fb[f"{fn}{m}{side}"] = dict(head=h0.tolist(), tail=h1.tolist(), z=z.tolist(),
+                                          parent=("hand" + side) if m == 1 else f"{fn}{m - 1}{side}")
+
+    flat = np.concatenate([remap[f] for f in flist])
+    counts = np.array([len(f) for f in flist])
+    head_v = Vs[gname == "head"] if False else Vs[(Ws[:, gi["head"]] > 0.5)]
+    hl = head_v - tgt["head"]
+    def ring(z, groups_ok, tol=0.012):
+        sel = (np.abs(Vs[:, 2] - z) < tol) & np.isin(gname, groups_ok)
+        q = Vs[sel]
+        return [float(q[:, 0].min()), float(q[:, 0].max()), float(np.abs(q[:, 1]).max())]
+    dims_extra = dict(neck_ring=ring(neck_z - 0.01, ["neck"]), collar_ring=ring(neck_z - 0.03, ["neck", "chest"], 0.006), waist_ring=ring(pel_z + 0.06, ["chest", "pelvis"]),
+                      neck_z=float(neck_z), waist_z=float(pel_z + 0.06), vest_z=[float(pel_z + 0.10), float(sh_z + 0.02)],
+                      stripes=[float(pel_z + 0.20), float(pel_z + 0.33)], zmin=float(Vs[:, 2].min()), zmax=float(Vs[:, 2].max()),
+                      xmin=float(Vs[:, 0].min()), xmax=float(Vs[:, 0].max()), ymax=float(np.abs(Vs[:, 1]).max()))
+    dims = dict(**dims_extra, head_top=float(hl[:, 2].max()), head_front=float(hl[:, 0].max()), head_back=float(hl[:, 0].min()),
+                head_half_w=float(np.abs(hl[:, 1]).max()), eye_z=float((eye_mid - tgt["head"])[2]),
+                eye_x=float((eye_mid - tgt["head"])[0]))
+    np.savez_compressed(os.path.join(OUT, f"human_{gender}.npz"), verts=Vs.astype(np.float32), loops=flat.astype(np.int32),
+                        counts=counts.astype(np.int32), mat=mat.astype(np.int8), weights=Ws.astype(np.float32),
+                        groups=np.array(gnames), fingers=json.dumps(fb), dims=json.dumps(dims))
+    print(gender, "verts", len(Vs), "faces", len(flist), "height", Vs[:, 2].max(), dims)
+    return rig
+
+
+def main():
+    V0, groups, faces = load_obj(os.path.join(SRC, "base.obj"))
+    rig_json = json.load(open(os.path.join(SRC, "rig.game_engine.json")))
+    wjson = json.load(open(os.path.join(SRC, "weights.game_engine.json")))
+    rig = build("male", V0, groups, faces, rig_json, wjson)
+    rig["female_scale"] = rig["stature"] / 1.76 * 0.97 * STATURE / STATURE * (1.76 / 1.0) / 1.76 * 1.0
+    # female body fitted to the same joint layout (the fit stretches it gently to the rig)
+    V = V0 + load_target(os.path.join(SRC, "african-female-young.target.gz"), len(V0))
+    P = to_film(V)
+    bf = sorted({i for f in groups["body"] for i in faces[f]})
+    rig["female_scale"] = 1.70 / (P[bf, 2].max() - P[bf, 2].min())
+    build("female", V0, groups, faces, rig_json, wjson, rig)
+    json.dump({k: float(v) for k, v in rig.items()}, open(os.path.join(OUT, "human_rig.json"), "w"), indent=1)
+    print(json.dumps(rig, indent=1, default=float))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,224 @@
+"""Realistic worker bodies: the CC0 MakeHuman base mesh (African male/female shapes), fitted to the
+film's joint rig by scripts/make_humans.py and skinned to an armature that follows the joint empties.
+
+The joint empties stay the animation interface (poses, walk cycles, arm IK); each person gets an
+armature whose bones copy those empties, so all existing animation drives the new bodies unchanged.
+"""
+import os, json, math
+import bpy, bmesh
+import numpy as np
+from mathutils import Vector, Matrix
+from . import common as C
+
+_ASSET = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "blender", "assets")
+RIG = json.load(open(os.path.join(_ASSET, "human_rig.json")))
+SKIN, TOP, SLEEVE, LEGS, HAND, BOOT, HAIR, SCLERA, IRIS, VEST, STRIPE, LIPS = range(12)
+FINGERS = ["thumb", "index", "middle", "ring", "pinky"]
+MAIN_BONES = ["pelvis", "chest", "neck", "head", "shL", "elL", "handL", "shR", "elR", "handR",
+              "hipL", "kneeL", "ankleL", "hipR", "kneeR", "ankleR"]
+_TPL = {}
+
+
+def joint_layout():
+    """Joint positions in the person's root frame (h = 1), for people.person()."""
+    R = RIG
+    pz = R["pelvis_z"]
+    heads = {"pelvis": (0, 0, pz), "chest": (0, 0, pz), "neck": (0, 0, pz + R["neck_dz"]),
+             "head": (0, 0, pz + R["neck_dz"] + R["head_dz"])}
+    for side, s in (("L", 1), ("R", -1)):
+        shz = pz + R["sh_dz"]
+        heads["sh" + side] = (0, s * R["sh_y"], shz)
+        heads["el" + side] = (0, s * R["sh_y"], shz - R["L_up"])
+        heads["hand" + side] = (0, s * R["sh_y"], shz - R["L_up"] - R["L_fore"])
+        hz = pz + R["hip_dz"]
+        heads["hip" + side] = (0, s * R["hip_y"], hz)
+        heads["knee" + side] = (0, s * R["hip_y"], hz - R["L_thigh"])
+        heads["ankle" + side] = (0, s * R["hip_y"], hz - R["L_thigh"] - R["L_shin"])
+    return heads
+
+
+def _bone_dir(b):
+    if b.startswith(("sh", "el", "hand", "hip", "knee")):
+        return Vector((0, 0, -1))
+    if b.startswith("ankle"):
+        return Vector((1, 0, -0.35)).normalized()
+    return Vector((0, 0, 1))
+
+
+def template(gender):
+    """Shared body mesh + armature data (rest pose of the film rig) for one body type."""
+    if gender in _TPL:
+        return _TPL[gender]
+    d = np.load(os.path.join(_ASSET, f"human_{gender}.npz"))
+    verts, loops, counts = d["verts"], d["loops"], d["counts"]
+    faces, k = [], 0
+    for c in counts:
+        faces.append(loops[k:k + c].tolist()); k += c
+    me = bpy.data.meshes.new(f"HUMAN_{gender}")
+    me.from_pydata(verts.tolist(), [], faces)
+    me.polygons.foreach_set("material_index", d["mat"].astype(np.int32))
+    me.polygons.foreach_set("use_smooth", np.ones(len(faces), dtype=bool))
+    for i in range(12):
+        me.materials.append(None)
+    me.update()
+    groups = [str(g) for g in d["groups"]]
+    W = d["weights"]
+    holder = bpy.data.objects.new(f"HUMAN_{gender}_weights", me)
+    for gi, g in enumerate(groups):
+        vg = holder.vertex_groups.new(name=g)
+        idx = np.nonzero(W[:, gi] > 0.002)[0]
+        q = np.round(W[idx, gi], 3)
+        for w in np.unique(q):
+            vg.add(idx[q == w].tolist(), float(w), "REPLACE")
+    heads = joint_layout()
+    fingers = json.loads(str(d["fingers"]))
+    ad = bpy.data.armatures.new(f"HUMAN_{gender}_rig")
+    tmp = bpy.data.objects.new("_tmp_rig", ad)
+    bpy.context.scene.collection.objects.link(tmp)
+    bpy.context.view_layer.objects.active = tmp
+    bpy.ops.object.mode_set(mode="EDIT")
+    for b in MAIN_BONES:
+        eb = ad.edit_bones.new(b)
+        h = Vector(heads[b])
+        eb.head = h
+        eb.tail = h + _bone_dir(b) * 0.12
+        eb.align_roll(Vector((1, 0, 0)) if abs(_bone_dir(b).x) < 0.5 else Vector((0, 0, 1)))
+    for b, fd in fingers.items():
+        eb = ad.edit_bones.new(b)
+        eb.head = Vector(fd["head"]); eb.tail = Vector(fd["tail"])
+        eb.align_roll(Vector(fd["z"]))
+    for b, fd in fingers.items():
+        ad.edit_bones[b].parent = ad.edit_bones[fd["parent"]]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    rest = {b: ad.bones[b].matrix_local.copy() for b in MAIN_BONES}
+    bpy.context.scene.collection.objects.unlink(tmp)
+    bpy.data.objects.remove(tmp)
+    dims = json.loads(str(d["dims"]))
+    _TPL[gender] = dict(mesh=me, arm=ad, rest=rest, heads=heads, fingers=list(fingers), dims=dims, holder=holder)
+    return _TPL[gender]
+
+
+def dome(name, radii, loc, m, parent, thickness=0.006):
+    """Upper half of an ellipsoid (hard-hat shell, cap crown)."""
+    me = bpy.data.meshes.new(name)
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=1.0)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -1e-4], context="VERTS")
+    for v in bm.verts:
+        v.co = Vector((v.co.x * radii[0], v.co.y * radii[1], v.co.z * radii[2]))
+    bm.to_mesh(me); bm.free()
+    ob = bpy.data.objects.new(name, me)
+    ob.location = loc; ob.parent = parent
+    me.materials.append(m)
+    for p in me.polygons:
+        p.use_smooth = True
+    if thickness:
+        sol = ob.modifiers.new("shell", "SOLIDIFY"); sol.thickness = thickness
+    C.link(ob)
+    return ob
+
+
+def body_mats(M):
+    if "_hair" not in M:
+        M["_hair"] = C.mat_noise("hair_short", (0.006, 0.005, 0.004), (0.018, 0.013, 0.010), scale=900, rough=(0.75, 0.95), bump=0.4)
+        M["_sclera"] = C.mat("eye_sclera", (0.78, 0.74, 0.68), rough=0.15, coat=0.6)
+        M["_iris"] = C.mat("eye_iris", (0.035, 0.018, 0.01), rough=0.1, coat=0.8)
+        M["cloth_welder"] = C.mat_noise("cloth_welder", (0.05, 0.10, 0.06), (0.07, 0.13, 0.08), scale=40, rough=(0.8, 0.95), bump=0.05)
+    return M
+
+
+def lip_mat(skin):
+    c = C.SKIN_TONES[skin % len(C.SKIN_TONES)]
+    return C.mat(f"lips_{skin}", (c[0] * 0.55, c[1] * 0.42, c[2] * 0.42), rough=0.35)
+
+
+def attach_body(name, J, root, gender, slots):
+    """Armature that copies the joint empties + the skinned body mesh. slots: 12 materials."""
+    T = template(gender)
+    arm = bpy.data.objects.new(name + "_rig", T["arm"])
+    arm.parent = root
+    C.link(arm)
+    if arm.pose is None:
+        bpy.context.view_layer.update()
+    for b in MAIN_BONES:
+        rest = T["rest"][b]
+        off = bpy.data.objects.new(f"{name}_off_{b}", None)
+        off.empty_display_size = 0.02
+        off.parent = J[b]
+        off.matrix_parent_inverse = Matrix.Identity(4)
+        # bone rest = joint rest (no rotation) @ offset; the joint sits on the bone head
+        off.matrix_basis = rest.to_3x3().to_4x4()
+        off.hide_render = True; off.hide_viewport = True
+        C.link(off)
+        c = arm.pose.bones[b].constraints.new("COPY_TRANSFORMS")
+        c.target = off
+    ob = bpy.data.objects.new(name + "_body", T["mesh"])
+    ob.parent = arm
+    C.link(ob)
+    md = ob.modifiers.new("skin", "ARMATURE"); md.object = arm
+    for i, m in enumerate(slots):
+        ob.material_slots[i].link = "OBJECT"
+        ob.material_slots[i].material = m
+    J["rig"] = arm
+    J["body"] = ob
+    J["dims"] = T["dims"]
+    return ob
+
+
+def set_grip(J, side, curl=55.0):
+    """Close the fingers (degrees per joint): a hand holding a handle, a part or a tablet."""
+    pb = J["rig"].pose.bones
+    for fn in FINGERS:
+        for m in range(1, 4):
+            b = pb[f"{fn}{m}{side}"]
+            b.rotation_mode = "XYZ"
+            k = 0.5 if fn == "thumb" else 1.0
+            b.rotation_euler = (math.radians(curl * k * (0.75 if m == 1 else 1.0)), 0, 0)
+
+
+TOP_COLORS = {"cloth_navy": (0.03, 0.05, 0.12), "cloth_lightblue": (0.45, 0.58, 0.70), "cloth_white": (0.80, 0.80, 0.80),
+              "cloth_black": (0.02, 0.02, 0.022), "leather_brown": (0.18, 0.10, 0.05),
+              "cloth_welder": (0.06, 0.115, 0.07)}
+
+
+def vest_mat(top_m, gender):
+    """Hi-viz vest over the shirt: vest edges and the two reflective stripes are cut by the rest-pose height
+    (generated coordinates follow the undeformed body), so they stay straight and crisp while the body moves."""
+    name = f"vest_over_{top_m.name}_{gender}"
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    dm = template(gender)["dims"]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree; n = nt.nodes; L = nt.links
+    n.clear()
+    out = n.new("ShaderNodeOutputMaterial")
+    tc = n.new("ShaderNodeTexCoord")
+    sep = n.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sep.inputs[0])
+    zm = n.new("ShaderNodeMapRange"); zm.inputs["From Min"].default_value = 0; zm.inputs["From Max"].default_value = 1
+    zm.inputs["To Min"].default_value = dm["zmin"]; zm.inputs["To Max"].default_value = dm["zmax"]
+    zm.clamp = False
+    L.new(sep.outputs["Z"], zm.inputs["Value"])
+    z = zm.outputs["Result"]
+
+    def band(lo, hi):
+        a = n.new("ShaderNodeMath"); a.operation = "GREATER_THAN"; a.inputs[1].default_value = lo; L.new(z, a.inputs[0])
+        b = n.new("ShaderNodeMath"); b.operation = "LESS_THAN"; b.inputs[1].default_value = hi; L.new(z, b.inputs[0])
+        c = n.new("ShaderNodeMath"); c.operation = "MULTIPLY"; L.new(a.outputs[0], c.inputs[0]); L.new(b.outputs[0], c.inputs[1])
+        return c.outputs[0]
+
+    def bsdf(col, rough, metal=0.0):
+        p = n.new("ShaderNodeBsdfPrincipled")
+        p.inputs["Base Color"].default_value = (*col, 1); p.inputs["Roughness"].default_value = rough
+        p.inputs["Metallic"].default_value = metal
+        return p.outputs[0]
+    top = bsdf(TOP_COLORS.get(top_m.name, (0.3, 0.3, 0.3)), 0.9)
+    viz = bsdf((0.85, 0.95, 0.04), 0.7)
+    tape = bsdf((0.75, 0.76, 0.78), 0.35, 0.6)
+    m1 = n.new("ShaderNodeMixShader"); L.new(band(*dm["vest_z"]), m1.inputs[0]); L.new(top, m1.inputs[1]); L.new(viz, m1.inputs[2])
+    st = n.new("ShaderNodeMath"); st.operation = "MAXIMUM"
+    L.new(band(dm["stripes"][0] - 0.022, dm["stripes"][0] + 0.022), st.inputs[0])
+    L.new(band(dm["stripes"][1] - 0.022, dm["stripes"][1] + 0.022), st.inputs[1])
+    m2 = n.new("ShaderNodeMixShader"); L.new(st.outputs[0], m2.inputs[0]); L.new(m1.outputs[0], m2.inputs[1]); L.new(tape, m2.inputs[2])
+    L.new(m2.outputs[0], out.inputs["Surface"])
+    return m
