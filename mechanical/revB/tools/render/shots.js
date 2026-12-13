@@ -23,7 +23,7 @@ module.exports = [
       {p: [190, -20, 112], text: 'gantry_drive (printed)\nclamps the sill tube', dx: 160, dy: -150},
       {p: [200, -112, 120], text: 'bogie', dx: 200, dy: -20}]},
 
-  {id: 'omega_top', title: '1a. Capstan drive from above', sub: 'The thread enters and leaves the capstan in a straight line: it needs no idlers. 39.6 mm of travel per motor turn; the helical groove keeps the 4 wraps from riding over each other.',
+  {id: 'omega_top', title: '1a. Capstan drive from above', sub: 'The thread runs straight on and off the capstan, so no idlers. 39.6 mm per motor turn; the helical groove keeps the 4 wraps apart.',
     set: {g: 250, t: T, h: 300}, look: ['gantry_drive', 'legs', 'sill', 'tee', 'portal', 'girders', 'ties', 'bogie', 'cross_clamp', 'girder_saddle', 'gantry_motor', 'enc_disc'], mode: 'ghost',
     p: [140, -60, 260], t: [160, 0, 56], fov: 30, labels: [
       {p: [155.7, 0, 66], text: 'capstan (on the TT shaft)', dx: -230, dy: -40},
@@ -102,7 +102,7 @@ module.exports = [
 
   {id: 'spreader', title: '4. Spreader: servo twistlocks, LOCKED', sub: 'The MG996R turns both twistlocks 90 deg through parallelogram links: they hook under the slots in the container roof.',
     set: {g: 250, t: T, h: 300, carry: true, lk: 1}, p: [TX + 190, -230, 420], t: [TX, 0, 318], fov: 30, labels: [
-      {f: 'spreader', p: [0, 6, 45], text: 'MG996R servo (upside down,\nsheave axles above it)', dx: -230, dy: -120},
+      {f: 'spreader', p: [0, 6, 45], text: 'MG996R (upside down)\nsheave axles above it', dx: -230, dy: -120},
       {f: 'spreader', p: [3, 52, 9], text: 'crank + link', dx: 170, dy: -90},
       {f: 'spreader', p: [0, -55, 2], text: 'twistlock in the roof slot', dx: -230, dy: 110},
       {f: 'spreader', p: [12, -57, 10], text: 'landed switch (KW12)', dx: -230, dy: 10},
