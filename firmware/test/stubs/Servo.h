@@ -7,4 +7,5 @@ class Servo {
   Servo() : idx(g_servoCount++) {}
   void attach(int) {}
   void writeMicroseconds(int us) { g_servoUs[idx] = us; }
+  void write(int deg) { g_servoUs[idx] = 544 + (long)deg * (2400 - 544) / 180; }
 };

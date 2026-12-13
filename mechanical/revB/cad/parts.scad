@@ -1,0 +1,643 @@
+// =====================================================================
+//  PORT-CRANE Rev B: 3D-printed parts (PETG, 0.2 mm layers, 4 walls)
+//  Each module is drawn in its ASSEMBLY frame (comment above it):
+//    rail frame    : x from the rail centre, y from the crane centre, z from the rail top
+//    crane frame   : world x and z, y from the crane centre
+//    trolley frame : x from the trolley centre t, y from the crane centre, world z
+//    spreader frame: as trolley, z from the spreader underside
+//  print_part(name) lays it flat for slicing.
+// =====================================================================
+include <params.scad>
+
+// ---------------- helpers ----------------
+module rbox(size, r = 2) {
+  hull() for (x = [r, size[0] - r], y = [r, size[1] - r]) translate([x, y, 0]) cylinder(r = r, h = size[2], $fn = 24);
+}
+module cbox(c, s) translate(c - s / 2) cube(s);          // box by centre and size
+module slot2d(len, d) { hull() for (s = [-1, 1]) translate([s * len / 2, 0]) circle(d = d); }
+module nut_trap(d = M3_NUT, h = 3) cylinder(d = d / cos(30), h = h, $fn = 6);
+// set screw into a tube pocket: M3 hole + nut slot, along -z from the outer face at height zt
+module set_screw(zt) {
+  translate([0, 0, zt - 6]) cylinder(d = M3, h = 8);
+  translate([0, 0, zt - JW + 0.4]) rotate([0, 0, 30]) hull() { nut_trap(h = 2.6); translate([0, 20, 0]) nut_trap(h = 2.6); }
+}
+// GT2 belt clamp slot along X (belt on edge, width along Z), teeth on the +y wall
+module belt_grip(len, z0 = 0) {
+  translate([-len / 2, -0.8, z0 - 3.3]) cube([len, 1.6, 6.6]);
+  for (i = [0 : 2 : len - 1]) translate([-len / 2 + i, 0.8 - 0.01, z0 - 3.3]) cube([1.0, 0.75, 6.6]);
+}
+module d_bore(h, d = TT_SH[0] + 0.25, f = TT_SH[1] + 0.2) {
+  intersection() { cylinder(d = d, h = h, $fn = 32); translate([-d / 2, -f / 2, 0]) cube([d, f, h]); }
+}
+// pocket for a square tube along +X (centred), through if len = 0
+module pocket_x(len = 200) cube([len, TS, TS], center = true);
+
+// ---- TT motor cradle (TT frame): plate on the ENCODER side + sensor post ----
+module tt_cradle_solid() {
+  translate([-TT_SX - 1, -TT_GB[1] / 2 - 1, TT_GB[2]]) cube([TT_GB[0] + 2, TT_GB[1] + 2, CR_T]);
+  translate([-5, SENS_Y - SENS_PCB[2] - 4.3, TT_GB[2]]) cube([10, 4.3 + 2 + SENS_PCB[2] + 6, CR_T]);   // neck to the post
+  translate([-5, SENS_Y - SENS_PCB[2] - 4.3, TT_GB[2]]) cube([10, 4, CR_T + 0.5 + 28]);                 // sensor post
+}
+module tt_cradle_cut() {
+  translate([0, 0, TT_GB[2] - 1]) cylinder(d = 8, h = CR_T + 2);                       // shaft + boss
+  for (h = TT_HOLES) translate([h[0], h[1], -1]) cylinder(d = M3, h = 40);
+  // sensor board screw: M3 near the top end of the vertical board
+  translate([0, SENS_Y + 1, TT_GB[2] + CR_T + 0.5 + 26]) rotate([90, 0, 0]) cylinder(d = 2.8, h = 12);
+}
+
+// =====================================================================
+// 1. BOGIE (x4)  rail frame, at y = -+LEG_Y.
+//    Two 608 load rollers run on top of the rail tube (M8 axles along X).
+//    On the LAND rail two more 608 guide rollers run on the rail sides
+//    (vertical M8 bolts in the hanging bosses); the sea-rail bogies leave
+//    them out so the sea side can float. The sill tube passes through,
+//    the leg plugs in on top. Land -Y bogie carries the gantry home switch.
+// =====================================================================
+GSW = [16, -21, BG_PLATE[1]];        // KW12 corner: lever face toward -y
+module bogie() {
+  difference() {
+    union() {
+      translate([-29, -32, BG_PLATE[0]]) rbox([58, 64, BG_PLATE[1] - BG_PLATE[0]], 5);
+      for (s = [-1, 1]) translate([s > 0 ? B_W / 2 + 0.6 : -B_W / 2 - 0.6 - 5, -32, 2]) cube([5, 64, BG_PLATE[0] - 2 + 0.01]);   // roller cheeks
+      for (s = [-1, 1], y = [-BG_WY, BG_WY]) translate([s * (B_W / 2 + 0.6), y, B_R]) rotate([0, s * -90, 0]) cylinder(d = RACE_D, h = 0.6);
+      for (sx = [-1, 1], y = [-BG_WY, BG_WY]) translate([sx * (T2 + B_R), y, -T2 + B_W / 2 + 0.4]) {      // guide-roller bosses
+        cylinder(d = RACE_D, h = 1); translate([0, 0, 1]) cylinder(d = 16, h = BG_PLATE[0] + T2 - B_W / 2);
+      }
+      cbox([0, 0, BG_PLATE[1] + (TS + JW) / 2], [2 * JB, 40, TS + JW]);                              // sill block
+      cbox([0, 0, BG_PLATE[1] + TS + JW + SOCK / 2], [2 * JB, 2 * JB, SOCK]);                           // leg socket
+      translate([GSW[0] - 3.2, GSW[1] - 11, BG_PLATE[1]]) cube([3.2, 12, 21]);                           // switch tab
+    }
+    translate([0, 0, SILL_Z]) rotate([0, 0, 90]) pocket_x();                                            // sill through
+    translate([0, 0, BG_PLATE[1] + TS + JW]) cbox([0, 0, SOCK / 2 + 0.5], [TS, TS, SOCK + 1.01]);      // leg socket
+    for (y = [-BG_WY, BG_WY]) translate([-40, y, B_R]) rotate([0, 90, 0]) cylinder(d = M8, h = 80);   // load axles
+    for (sx = [-1, 1], y = [-BG_WY, BG_WY]) translate([sx * (T2 + B_R), y, -30]) cylinder(d = M8, h = 80);   // guide bolts
+    for (sx = [-1, 1], y = [-BG_WY, BG_WY]) translate([sx * (T2 + B_R), y, BG_PLATE[1] - 4]) cylinder(d = M8_HEAD + 1, h = 10);
+    for (y = [-12, 12]) translate([0, y, BG_PLATE[1] + TS + JW]) rotate([0, 90, 0]) translate([0, 0, -20]) cylinder(d = M4, h = 40);  // drill-through pins
+    translate([0, 0, BG_PLATE[1] + TS + JW + SOCK / 2]) rotate([0, 90, 0]) translate([0, 0, -20]) cylinder(d = M4, h = 40);
+    for (z = [GSW[2] + 5.25, GSW[2] + 5.25 + KW12_HOLES]) translate([GSW[0] - 5, GSW[1] - 5, z]) rotate([0, 90, 0]) cylinder(d = M2, h = 10);
+  }
+}
+
+// =====================================================================
+// 2. RAIL END (x4)  rail frame, at the -Y end of a rail (rail runs +y).
+//    The other end uses the same part turned 180 deg about Z. Sits over the
+//    rail end, screws to the base board, and grips the gantry belt (the
+//    unused grip on the other side lets you put the drive on either side).
+//    The +x post is the striker for the gantry home switch.
+// =====================================================================
+module rail_end() {
+  difference() {
+    union() {
+      translate([-JB, -3, -TUBE]) cube([2 * JB, SOCK + 3, TUBE + JW]);
+      translate([-53, -3, -TUBE]) cube([106, 22, 4]);                                          // foot
+      for (s = [-1, 1]) translate([s * -G_BELT_X - 6, -3, -TUBE]) cube([12, 22, TUBE - 2]);   // belt grips
+      translate([15, 15, -TUBE]) cube([9, 4, TUBE + 70]);                                      // home striker
+    }
+    translate([-TS / 2, 0, -TUBE - 1]) cube([TS, SOCK + 1, TUBE + 1 + CLR]);                   // rail pocket (open bottom)
+    for (s = [-1, 1]) translate([s * -G_BELT_X, 8, G_BELT_Z]) rotate([0, 0, 90]) belt_grip(30);
+    for (x = [-48, 48]) translate([x, 8, -TUBE - 1]) cylinder(d = 4, h = 10);                 // wood screws
+    translate([0, 10, 5]) rotate([0, 90, 0]) translate([0, 0, -20]) cylinder(d = M4, h = 40);
+  }
+}
+
+// =====================================================================
+// 3. GANTRY DRIVE (x2)  rail frame, at the sill centre (y = 0).
+//    Slides on the sill tube. A TT motor hangs under the plate (encoder
+//    disc on top), its 24T pulley and two 608 idlers make an omega loop in
+//    the GT2 belt that is fixed along the rail. One per rail; the firmware
+//    keeps the land and sea motors in step from their encoders.
+// =====================================================================
+module gantry_drive() {
+  pz = G_TT_Z + TT_GB[2];
+  difference() {
+    union() {
+      cbox([0, 0, SILL_Z], [2 * JB, 30, 2 * JB]);                                               // sill sleeve
+      translate([-JB - 30, -15, pz]) cube([30.01, 30, SILL_Z - pz]);                              // web
+      translate([-106, -G_IDLER_Y - 9, pz]) rbox([106 - 38, 2 * G_IDLER_Y + 18, CR_T], 6);
+      translate([G_PULLEY_X, 0, G_TT_Z]) rotate([0, 0, 180]) tt_cradle_solid();
+      for (y = [-G_IDLER_Y, G_IDLER_Y]) translate([G_IDLER_X, y, G_BELT_Z + B_W / 2 + 0.5]) {
+        cylinder(d = RACE_D, h = 1); translate([0, 0, 1]) cylinder(d = 16, h = pz - G_BELT_Z - B_W / 2 - 1.5 + 0.01);
+      }
+    }
+    translate([0, 0, SILL_Z]) rotate([0, 0, 90]) pocket_x();
+    translate([0, 0, SILL_Z + JB]) set_screw(0);
+    translate([G_PULLEY_X, 0, G_TT_Z]) rotate([0, 0, 180]) tt_cradle_cut();
+    for (y = [-G_IDLER_Y, G_IDLER_Y]) translate([G_IDLER_X, y, -40]) cylinder(d = M8, h = 80);
+    for (y = [-G_IDLER_Y, G_IDLER_Y]) translate([G_IDLER_X, y, pz + CR_T - 4]) cylinder(d = M8_HEAD + 1, h = 10);
+  }
+}
+
+// =====================================================================
+// 4. TEE (x8)  generic: through pocket along X, blind socket below (-Z).
+//    Leg tops (top tie through, leg plugged in) and the low portal beams.
+// =====================================================================
+module tee() {
+  difference() {
+    union() { cbox([0, 0, 0], [2 * JB, 2 * JB, 2 * JB]); cbox([0, 0, -JB - SOCK / 2], [2 * JB, 2 * JB, SOCK]); }
+    pocket_x();
+    translate([0, 0, -JB - SOCK - 1]) cbox([0, 0, (SOCK + 1) / 2], [TS, TS, SOCK + 1.01]);
+    translate([0, 0, JB]) set_screw(0);
+    translate([0, -JB, -JB - SOCK / 2]) rotate([90, 0, 0]) set_screw(0);
+  }
+}
+
+// =====================================================================
+// 5. CROSS CLAMP (x4)  generic: tube along X on top, tube along Y 22 mm below.
+//    Girder ends onto the end ties.
+// =====================================================================
+module cross_clamp() {
+  difference() {
+    union() { cbox([0, 0, 0], [2 * JB, 2 * JB, 2 * JB]); cbox([0, 0, -22], [2 * JB, 2 * JB, 2 * JB]); }
+    pocket_x();
+    translate([0, 0, -22]) rotate([0, 0, 90]) pocket_x();
+    translate([0, 0, JB]) set_screw(0);
+    translate([JB, 0, -22]) rotate([0, 90, 0]) set_screw(0);
+  }
+}
+
+// =====================================================================
+// 6. GIRDER SADDLE (x4)  crane frame for the +Y leg on the land rail;
+//    the leg passes through, the girder lies in an open U (its top stays
+//    clear for the trolley wheels) and is pinned by an M4 bolt across.
+//    Other legs: turn 180 deg about Z / mirror in X (symmetric part).
+// =====================================================================
+module girder_saddle() {
+  difference() {
+    union() {
+      cbox([0, LEG_Y, GIRDER_Z], [2 * JB, 2 * JB, 2 * JB]);
+      translate([-JB, GY - JB, GIRDER_Z - JB]) cube([2 * JB, LEG_Y - GY + 0.01, JB]);
+    }
+    translate([0, LEG_Y, GIRDER_Z]) cbox([0, 0, 0], [TS, TS, 60]);
+    translate([0, GY, GIRDER_Z]) pocket_x();
+    translate([0, GY - 20, GIRDER_Z - 5]) rotate([-90, 0, 0]) cylinder(d = M4, h = 60);   // M4 x 60 through girder and leg
+    translate([JB, LEG_Y, GIRDER_Z + 5]) rotate([0, 90, 0]) set_screw(0);
+  }
+}
+
+// =====================================================================
+// 7. TROLLEY TRUCK (x2)  trolley frame, the +Y truck (the -Y truck is the
+//    same part turned 180 deg about Z). Two flanged 608 wheels (part 8) on
+//    cantilevered M8 axles run on the girder top; their inner flanges keep
+//    the trolley on gauge. The cross tubes pass through the two blocks.
+//    Belt grips under the inner edge; home switch at the -X end.
+// =====================================================================
+TSW = [-60, 83];                    // KW12 body corner (x, y): lever face toward -X
+module trolley_truck() {
+  cy = GY - T2 - 0.75 - 2 - 0.6;   // inner cheek outer face (77.1)
+  difference() {
+    union() {
+      translate([-50, 52, TP_Z]) rbox([100, GY + T2 - 52 + 0.5, 5], 4);
+      translate([TSW[0], 79, TP_Z]) cube([12, 20, 5]);
+      translate([-42, cy - 5, GIRDER_Z + T2 + 1.5]) cube([84, 5, TP_Z - GIRDER_Z - T2 - 1.5 + 0.01]);   // inner cheek
+      for (x = [-TW_X, TW_X]) translate([x, cy, TW_Z]) rotate([-90, 0, 0]) cylinder(d = RACE_D, h = GY - 3.5 - cy);   // race boss
+      for (x = [-CT_X, CT_X]) translate([x - JB, 58, TP_Z + 4.99]) cube([2 * JB, 42, TS + JW + 0.01]);
+      for (s = [-1, 1]) translate([s * 44.5 - 4.5, BELT_Y + PULLEY_PR - 5.5, BELT_Z - 6]) cube([9, 11, TP_Z - BELT_Z + 6.01]);   // belt grip blocks
+      translate([TSW[0], TSW[1] - 3.2, BELT_Z - 2]) cube([10, 3.2, TP_Z - BELT_Z + 2.01]);                 // switch tab
+    }
+    for (x = [-CT_X, CT_X]) translate([x, 0, CT_Z]) rotate([0, 0, 90]) pocket_x(300);
+    for (x = [-CT_X, CT_X]) translate([x, 90, CT_Z + JB]) set_screw(0);
+    for (x = [-TW_X, TW_X]) translate([x, 40, TW_Z]) rotate([-90, 0, 0]) cylinder(d = M8, h = 80);
+    for (x = [-TW_X, TW_X]) translate([x, cy - 5 - 1, TW_Z]) rotate([-90, 0, 0]) rotate([0, 0, 30]) cylinder(d = M8_NUT / cos(30), h = 4, $fn = 6);
+    for (s = [-1, 1]) translate([s * 44.5, BELT_Y + PULLEY_PR, BELT_Z]) rotate([0, 0, s > 0 ? 0 : 180]) belt_grip(14);
+    for (z = [BELT_Z + 8.25, BELT_Z + 8.25 + KW12_HOLES]) translate([TSW[0] + 5, TSW[1] - 5, z]) rotate([-90, 0, 0]) cylinder(d = M2, h = 10);
+  }
+}
+
+// =====================================================================
+// 8. TROLLEY WHEEL (x4)  axis along Y, centred on the bearing; the flange
+//    is on -y (the girder's inner face side of the +Y truck).
+// =====================================================================
+module trolley_wheel() {
+  rotate([-90, 0, 0]) difference() {
+    union() {
+      translate([0, 0, -(T2 + 0.75)]) cylinder(r = TW_R, h = T2 + 0.75 + 4.5);
+      translate([0, 0, -(T2 + 0.75) - 2]) cylinder(r = TW_FL, h = 2);
+      translate([0, 0, -(T2 + 0.75) - 2]) cylinder(r1 = TW_FL, r2 = TW_R, h = 2 + 1.2);
+    }
+    translate([0, 0, -B_W / 2]) cylinder(d = B608[1] - 0.05, h = 20);              // 608 press fit
+    translate([0, 0, -30]) cylinder(d = B608[1] - 3, h = 60);
+  }
+}
+
+// =====================================================================
+// 9. SHEAVE (x6)  grooved tyre pressed on a 608; axis along Y, centred.
+// =====================================================================
+module sheave() {
+  rotate([-90, 0, 0]) difference() {
+    rotate_extrude($fn = 72) polygon([[B_R - 0.6, -SHEAVE_W / 2], [SHEAVE_R, -SHEAVE_W / 2], [SHEAVE_R, -3.4], [SHEAVE_PR + 0.3, -0.9], [SHEAVE_PR - 0.2, 0],
+                                      [SHEAVE_PR + 0.3, 0.9], [SHEAVE_R, 3.4], [SHEAVE_R, SHEAVE_W / 2], [B_R - 0.6, SHEAVE_W / 2]]);
+    translate([0, 0, -B_W / 2]) cylinder(d = B608[1] - 0.05, h = B_W + 0.01);
+    translate([0, 0, -10]) cylinder(d = B608[1] - 3, h = 20);
+  }
+}
+
+// =====================================================================
+// 10. BELT TYRE (x5)  smooth flanged tyre pressed on a 608 (belt back side
+//     runs on it): 4 gantry omega idlers + the trolley tip idler. Axis Z.
+// =====================================================================
+module belt_tyre() {
+  difference() {
+    union() {
+      translate([0, 0, -GT2_W / 2 - 0.5]) cylinder(r = TYRE_PR - GT2_T / 2, h = GT2_W + 1);
+      for (z = [-GT2_W / 2 - 1.7, GT2_W / 2 + 0.5]) translate([0, 0, z]) cylinder(r = TYRE_FL, h = 1.2);
+    }
+    translate([0, 0, -B_W / 2]) cylinder(d = B608[1] - 0.05, h = B_W + 0.01);
+    translate([0, 0, -10]) cylinder(d = B608[1] - 3, h = 20);
+  }
+}
+
+// =====================================================================
+// 11. GT2 PULLEY 24T (x3)  D-bore for the TT shaft; axis Z, drive face of
+//     the motor at z = 0, pulley below (z -8.5..0).
+// =====================================================================
+module gt2_pulley() {
+  n = PULLEY_T; pr = PULLEY_PR; rr = pr - 0.254;
+  difference() {
+    union() {
+      translate([0, 0, -PULLEY_H]) cylinder(r = pr + 3, h = 1);
+      translate([0, 0, -1.2]) cylinder(r = pr + 3, h = 1.0);
+      translate([0, 0, -PULLEY_H + 0.99]) linear_extrude(PULLEY_H - 2.18) difference() {
+        circle(r = rr, $fn = 96);
+        for (i = [0 : n - 1]) rotate(i * 360 / n) translate([rr + 0.15, 0]) scale([1, 1.25]) circle(r = 0.62, $fn = 16);
+      }
+    }
+    translate([0, 0, -PULLEY_H - 1]) d_bore(PULLEY_H + 2);
+  }
+}
+
+// =====================================================================
+// 12. ENCODER DISC (x4)  20 slots; TT frame (disc above the cradle plate).
+// =====================================================================
+module enc_disc() {
+  z0 = TT_GB[2] + CR_T + 0.5;
+  difference() {
+    union() {
+      translate([0, 0, z0]) cylinder(d = 9, h = ENC_Z - z0 + ENC_T);
+      translate([0, 0, ENC_Z]) cylinder(d = ENC_D, h = ENC_T, $fn = 80);
+    }
+    translate([0, 0, z0 - 1]) d_bore(ENC_Z - z0 + 1);
+    for (i = [0 : ENC_SLOTS - 1]) rotate(i * 360 / ENC_SLOTS) translate([7.5, -0.9, ENC_Z - 1]) cube([4.6, 1.8, ENC_T + 2]);
+  }
+}
+
+// =====================================================================
+// 13. TROLLEY DRIVE (x1)  crane frame. Slides on the +Y girder behind the
+//     hoist (slide it back to tension the trolley belt, then lock the set
+//     screw). The TT motor hangs under the plate, pulley at the belt line.
+// =====================================================================
+module trolley_drive() {
+  pz = T_TT_Z + TT_GB[2];
+  difference() {
+    union() {
+      cbox([T_PULLEY_X, GY, GIRDER_Z], [26, 2 * JB, 2 * JB]);
+      translate([T_PULLEY_X - 13, GY - JB, GIRDER_Z + JB - 0.01]) cube([26, 5, pz + CR_T - GIRDER_Z - JB]);       // upright
+      translate([T_PULLEY_X - 13, BELT_Y + 6, pz]) cube([26, GY - JB + 5 - BELT_Y - 6, CR_T]);                   // bridge
+      translate([T_PULLEY_X, BELT_Y, T_TT_Z]) rotate([0, 0, 180]) tt_cradle_solid();
+    }
+    translate([0, GY, GIRDER_Z]) pocket_x(400);
+    translate([T_PULLEY_X, GY + JB, GIRDER_Z]) rotate([-90, 0, 0]) set_screw(0);
+    translate([T_PULLEY_X, BELT_Y, T_TT_Z]) rotate([0, 0, 180]) tt_cradle_cut();
+  }
+}
+
+// =====================================================================
+// 14. TIP BRACKET (x1)  crane frame, on the sea-end tie: the two rope dead
+//     ends (M3 screw clamps) and the 608 trolley-belt idler (vertical M8).
+// =====================================================================
+module tip_bracket() {
+  tx = TIE_X[1];
+  zl = BELT_Z - GT2_W / 2 - 1.7 - 0.6;      // lower arm top
+  zu = BELT_Z + GT2_W / 2 + 1.7 + 0.6;      // upper arm bottom
+  difference() {
+    union() {
+      cbox([tx, 10, TIE_Z], [2 * JB, 100, 2 * JB]);
+      for (y = [-ROPE_Y, ROPE_Y]) translate([tx - 4, y - 6, TIE_Z]) cube([10, 12, ROPE_Z + 6 - TIE_Z]);       // rope posts
+      translate([tx + 1, BELT_Y - 10, TIE_Z]) cube([7, 20, zu + 5 - TIE_Z]);                                  // idler web
+      for (z = [zl - 5, zu]) hull() {
+        translate([tx + 1, BELT_Y - 10, z]) cube([7, 20, 5]);
+        translate([TIP_IDLER_X, BELT_Y, z]) cylinder(d = 18, h = 5);
+      }
+      translate([TIP_IDLER_X, BELT_Y, zl - 0.01]) cylinder(d = RACE_D, h = BELT_Z - B_W / 2 - zl + 0.01);       // inner-race spacers
+      translate([TIP_IDLER_X, BELT_Y, BELT_Z + B_W / 2]) cylinder(d = RACE_D, h = zu - BELT_Z - B_W / 2 + 0.01);
+    }
+    translate([tx, 0, TIE_Z]) rotate([0, 0, 90]) pocket_x(300);
+    translate([tx, -20, TIE_Z - JB]) rotate([180, 0, 0]) set_screw(0);
+    for (y = [-ROPE_Y, ROPE_Y]) {
+      translate([tx - 10, y, ROPE_Z]) rotate([0, 90, 0]) cylinder(d = 1.6, h = 30);            // rope hole
+      translate([tx + 1, y - 10, ROPE_Z]) rotate([-90, 0, 0]) cylinder(d = 2.8, h = 20);        // M3 pinch screw
+    }
+    translate([TIP_IDLER_X, BELT_Y, BELT_Z - 30]) cylinder(d = M8, h = 60);
+  }
+}
+
+// =====================================================================
+// 15. HOIST BLOCK (x2)  crane frame, +Y girder at HOIST_X (the -Y one is
+//     the same part turned 180 deg about the X axis). Slides on the girder,
+//     holds a 608 for the drum shaft (drill the girder D9 through both
+//     walls). The rib on top is the trolley home striker.
+// =====================================================================
+HB_HOLES = [[-10, -16], [10, -16], [-10, 16], [10, 16]];     // (x, z) from the shaft
+module hoist_block() {
+  difference() {
+    union() {
+      cbox([HOIST_X, GY, GIRDER_Z], [30, 2 * JB, 2 * JB]);
+      translate([HOIST_X - 15, HB_Y - 0.01, GIRDER_Z - 20]) rbox([30, HB_F - HB_Y + 0.01, 40], 4);
+      translate([HOIST_X + 11, GY - 10, GIRDER_Z + JB - 0.01]) cube([4, 20, 13]);
+    }
+    translate([0, GY, GIRDER_Z]) pocket_x(400);
+    translate([HOIST_X - 8, GY, GIRDER_Z + JB]) set_screw(0);
+    translate([HOIST_X, 0, GIRDER_Z]) rotate([-90, 0, 0]) cylinder(d = 10, h = 200);
+    translate([HOIST_X, HB_F - B_W, GIRDER_Z]) rotate([-90, 0, 0]) cylinder(d = B608[1] + 0.1, h = 10);
+    translate([HOIST_X, HB_Y - 1, GIRDER_Z]) rotate([-90, 0, 0]) cylinder(d = 16, h = 10);
+    for (h = HB_HOLES) translate([HOIST_X + h[0], HB_Y - 2, GIRDER_Z + h[1]]) rotate([-90, 0, 0]) {
+      cylinder(d = M3, h = 20); translate([0, 0, -1]) rotate([0, 0, 30]) nut_trap(h = 3.6);
+    }
+  }
+}
+
+// =====================================================================
+// 16. HOIST DRUM (x1)  crane frame. On the M8 threaded-rod shaft, locked by
+//     two M8 nuts in hex pockets. Two winding zones, rope ends tied
+//     through the D1.6 holes at y -+ROPE_Y.
+// =====================================================================
+module hoist_drum() {
+  difference() {
+    union() {
+      translate([HOIST_X, -44, DRUM_Z]) rotate([-90, 0, 0]) cylinder(r = DRUM_PR - 0.2, h = 88);
+      for (y = [-46, -21, 19, 44]) translate([HOIST_X, y, DRUM_Z]) rotate([-90, 0, 0]) cylinder(r = 16, h = 2);
+    }
+    translate([HOIST_X, -60, DRUM_Z]) rotate([-90, 0, 0]) cylinder(d = M8, h = 120);
+    for (y = [-46.01, 46 - 7]) translate([HOIST_X, y, DRUM_Z]) rotate([-90, 0, 0]) rotate([0, 0, 30]) cylinder(d = M8_NUT / cos(30), h = 7.01, $fn = 6);
+    for (y = [-ROPE_Y, ROPE_Y]) translate([HOIST_X - 20, y, DRUM_Z + 6.8]) rotate([0, 90, 0]) cylinder(d = 1.6, h = 40);
+  }
+}
+
+// =====================================================================
+// 17. HOIST MOTOR MOUNT (x1)  crane frame: bolts to the +Y hoist block;
+//     TT motor (encoder side out) drives the shaft through the coupler.
+// =====================================================================
+module hoist_motor_mount() {
+  pz = HM_TT_Y + TT_GB[2];
+  difference() {
+    union() {
+      translate([HOIST_X - 15, HB_F, GIRDER_Z - 20]) cube([30, 4, 40]);
+      for (x = [HOIST_X - 15, HOIST_X + 12]) translate([x, HB_F, GIRDER_Z - 20]) cube([3, pz + CR_T - HB_F, 40]);
+      translate([HOIST_X - 15, pz, GIRDER_Z - TT_SX - 1]) cube([30, CR_T, TT_GB[0] + 2]);
+      translate([HOIST_X, HM_TT_Y, GIRDER_Z]) multmatrix([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0]]) tt_cradle_solid();
+    }
+    translate([HOIST_X, HB_F - 1, GIRDER_Z]) rotate([-90, 0, 0]) cylinder(d = 20, h = 10);
+    for (h = HB_HOLES) translate([HOIST_X + h[0], HB_F - 1, GIRDER_Z + h[1]]) rotate([-90, 0, 0]) cylinder(d = M3, h = 10);
+    translate([HOIST_X, HM_TT_Y, GIRDER_Z]) multmatrix([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 0]]) tt_cradle_cut();
+  }
+}
+
+// =====================================================================
+// 18. SHAFT COUPLER (x1)  crane frame: TT D-shaft to the M8 rod.
+// =====================================================================
+module shaft_coupler() {
+  y0 = HB_F + 0.5;
+  translate([HOIST_X, 0, GIRDER_Z]) rotate([-90, 0, 0]) difference() {
+    translate([0, 0, y0]) cylinder(d = 16, h = HM_TT_Y - 0.5 - y0);
+    translate([0, 0, y0 - 1]) cylinder(d = 8.3, h = 11);
+    translate([0, 0, HM_TT_Y - TT_SH[2]]) d_bore(10);
+    for (z = [y0 + 5, HM_TT_Y - 4]) translate([0, 0, z]) rotate([0, 90, 0]) {
+      cylinder(d = M3, h = 10); translate([0, 0, 4]) rotate([0, 0, 30]) hull() { nut_trap(h = 2.6); translate([-10, 0, 0]) nut_trap(h = 2.6); }
+    }
+  }
+}
+
+// =====================================================================
+// 19. HOIST LIMIT (x1) + 20. LIMIT SLIDER (x1)  crane frame, on the -Y hoist
+//     block. A screw limit switch as on real hoists: the M8 nut in the
+//     slider rides the threaded drum shaft, the tail in the slot stops it
+//     turning, so it walks 1.25 mm per drum turn and presses the KW12 when
+//     the spreader reaches the top. Set the trip height by turning the
+//     slider on the rod before you fit the tail into the slot.
+// =====================================================================
+LIM_Y = [-(HB_F), -170];
+module hoist_limit() {
+  difference() {
+    union() {
+      translate([HOIST_X - 15, LIM_Y[0] - 4, GIRDER_Z - 20]) cube([30, 4, 50]);
+      translate([HOIST_X - 8, LIM_Y[1], GIRDER_Z + 24]) cube([16, LIM_Y[0] - LIM_Y[1], 6]);       // guide bar
+      translate([HOIST_X - 8, LIM_Y[1], GIRDER_Z]) cube([16, 4, 30]);                               // end wall
+      translate([HOIST_X + 3.2, LIM_Y[1], GIRDER_Z + 4]) cube([3.2, 14, 26]);                        // switch tab
+    }
+    translate([HOIST_X, LIM_Y[0] - 10, GIRDER_Z]) rotate([-90, 0, 0]) cylinder(d = 12, h = 20);
+    for (h = HB_HOLES) translate([HOIST_X + h[0], LIM_Y[0] - 10, GIRDER_Z + h[1]]) rotate([-90, 0, 0]) cylinder(d = M3, h = 20);
+    translate([HOIST_X - 2.4, LIM_Y[1] + 4, GIRDER_Z + 23]) cube([4.8, LIM_Y[0] - LIM_Y[1] - 12, 8]);  // tail slot
+    for (z = [GIRDER_Z + 10.25, GIRDER_Z + 10.25 + KW12_HOLES]) translate([HOIST_X, LIM_Y[1] + 9, z]) rotate([0, 90, 0]) cylinder(d = M2, h = 10);
+  }
+}
+LIMIT_SLIDER_Y = -132;               // drawn at about mid travel
+module limit_slider() {
+  translate([HOIST_X, LIMIT_SLIDER_Y, GIRDER_Z]) difference() {
+    union() { cbox([0, 0, 2], [16, 10, 20]); cbox([0, 0, 20], [4, 8, 18]); }
+    rotate([90, 0, 0]) translate([0, 0, -10]) cylinder(d = M8 + 0.6, h = 20);
+    rotate([90, 0, 0]) translate([0, 0, -3.5]) rotate([0, 0, 30]) cylinder(d = (M8_NUT - 1.6) / cos(30), h = 7, $fn = 6);
+  }
+}
+
+// =====================================================================
+// 21. SHEAVE HANGER (x4)  trolley frame, on the +X cross tube at y = +16.
+//     Two per axle (y -+16); the M8 axle carries a sheave outboard of each.
+// =====================================================================
+module sheave_hanger() {
+  difference() {
+    union() {
+      cbox([CT_X, 16, CT_Z], [2 * JB, 14, 2 * JB]);
+      hull() {
+        cbox([CT_X, 16, CT_Z - JB + 2], [2 * JB, 14, 4]);
+        translate([CT_X, 9, SHEAVE_Z]) rotate([-90, 0, 0]) cylinder(d = 18, h = 14);
+      }
+      translate([CT_X, 23, SHEAVE_Z]) rotate([-90, 0, 0]) cylinder(d = RACE_D + 2, h = ROPE_Y - B_W / 2 - 23 - 0.01);   // spacer to the inner race
+    }
+    translate([CT_X, 0, CT_Z]) rotate([0, 0, 90]) pocket_x(300);
+    translate([CT_X, 16, CT_Z + JB]) set_screw(0);
+    translate([CT_X, -10, SHEAVE_Z]) rotate([-90, 0, 0]) cylinder(d = M8, h = 60);
+    translate([CT_X, 7, SHEAVE_Z]) rotate([-90, 0, 0]) rotate([0, 0, 30]) cylinder(d = M8_NUT / cos(30), h = 6.5, $fn = 6);
+  }
+}
+
+// =====================================================================
+// 22. SPREADER (x1)  spreader frame. Two 608 sheaves on M8 stub axles,
+//     an SG90 servo hanging upside down in the middle drives the two
+//     twistlocks (y -+TL_Y) through a parallelogram linkage, KW12 "landed"
+//     switch at -Y with its lever through the plate.
+// =====================================================================
+LSW = [8.6, -68];                    // landed switch body corner (x, y)
+module ycheek(y0, t) hull() {
+  translate([-7, y0, 3]) cube([14, t, 1]);
+  translate([0, y0, SP_AXLE_Z]) rotate([-90, 0, 0]) cylinder(r = 7, h = t);
+}
+module spreader() {
+  sb = SG90[2] + 12;                 // servo body top (upside down: shaft face at z 12)
+  yi = ROPE_Y - SHEAVE_W / 2 - 1;    // inner cheek face toward the sheave (30.5)
+  yo = ROPE_Y + SHEAVE_W / 2 + 1;    // outer cheek face (41.5)
+  posts = [SG90_SHAFT - SG90_HOLES / 2, SG90_SHAFT + SG90_HOLES / 2];
+  difference() {
+    union() {
+      translate([-SP_W / 2, -SP_L / 2, 0]) rbox([SP_W, SP_L, 4], 3);
+      ycheek(yi - 7.5, 7.5); ycheek(yo, 3); ycheek(-yi, 7.5); ycheek(-yo - 3, 3);
+      for (s = [-1, 1]) {
+        translate([0, s * yi, SP_AXLE_Z]) rotate([s * -90, 0, 0]) cylinder(d = RACE_D, h = ROPE_Y - B_W / 2 - yi);
+        translate([0, s * yo, SP_AXLE_Z]) rotate([s * 90, 0, 0]) cylinder(d = RACE_D, h = yo - ROPE_Y - B_W / 2);
+      }
+      for (y = [-TL_Y, TL_Y]) translate([0, y, 0]) cylinder(d = 12, h = 5.5);
+      for (y = posts) translate([0, y, 0]) cylinder(d = 7, h = sb - SG90_TAB[2] - SG90_TAB[1]);   // servo tab posts
+      translate([LSW[0] - 3.2, LSW[1], 0]) cube([3.2, 20, 14]);                                   // switch tab
+    }
+    for (y = [-TL_Y, TL_Y]) translate([0, y, -1]) cylinder(d = 6.4, h = 10);
+    for (s = [-1, 1]) translate([0, s * 15, SP_AXLE_Z]) rotate([s * -90, 0, 0]) cylinder(d = M8, h = 40);
+    for (s = [-1, 1]) translate([0, s * (yi - 7.51), SP_AXLE_Z]) rotate([s * -90, 0, 0]) rotate([0, 0, 30]) cylinder(d = M8_NUT / cos(30), h = 6.5, $fn = 6);
+    for (y = posts) translate([0, y, 3]) cylinder(d = 1.8, h = 40);
+    translate([LSW[0] + 1.4, LSW[1] + 2, -1]) cube([4, 16, 7]);                                   // lever slot
+    for (y = [LSW[1] + 5.25, LSW[1] + 5.25 + KW12_HOLES]) translate([LSW[0] - 5, y, 9]) rotate([0, 90, 0]) cylinder(d = M2, h = 10);
+    translate([-9, -20, -1]) cylinder(d = 4, h = 10);                                              // cable
+    for (x = [-11, 11], y = [-68, 68]) translate([x, y, -1]) cylinder(d = 1.8, h = 10);           // guide clip screws
+  }
+}
+
+// 23. SPREADER GUIDE CLIP (x4)  spreader frame, +X +Y corner (as Rev A).
+module spreader_guide() {
+  difference() {
+    union() {
+      translate([6, 63, 4]) cube([9, 9.5, 2.4]);
+      translate([15, 63, -6]) cube([1.6, 9.5, 12.4]);
+      translate([6, 72.5, -6]) cube([10.6, 1.6, 12.4]);
+    }
+    translate([11, 68, 0]) cylinder(d = 2.3, h = 20);
+    translate([14.2, 62, -7]) rotate([0, -20, 0]) cube([2, 12, 5]);
+  }
+}
+
+// 24. TWISTLOCK (x2)  spreader frame at y = +TL_Y, unlocked (head along X).
+//     T-head under the container roof, D-flat top for the crank.
+module twistlock() {
+  translate([0, TL_Y, 0]) difference() {
+    union() {
+      translate([-5.5, -2.8, -5]) cube([11, 5.6, 3]);
+      translate([0, 0, -2.01]) cylinder(d = 6, h = LOCK_Z + 1.5 + 2.01, $fn = 32);
+    }
+    translate([-5, 2.2, 5.6]) cube([10, 5, 10]);                                     // D flat for the crank
+    translate([0, 0, LOCK_Z - 4]) cylinder(d = 1.8, h = 10);                         // M2 retaining screw
+  }
+}
+// 25. LOCK CRANK (x2)  spreader frame at y = +TL_Y, shown unlocked (arm at -45 deg).
+module lock_crank() {
+  translate([0, TL_Y, 0]) rotate([0, 0, -45]) difference() {
+    union() {
+      translate([0, 0, 5.6]) cylinder(d = 10, h = LOCK_Z + 1.5 - 5.6);
+      hull() { translate([0, 0, LOCK_Z]) cylinder(d = 7, h = 1.5); translate([HORN_R, 0, LOCK_Z]) cylinder(d = 5, h = 1.5); }
+    }
+    rotate([0, 0, 45]) intersection() { translate([0, 0, 5]) cylinder(d = 6.3, h = 10); translate([-5, -5, 5]) cube([10, 2.2 + 5 + 0.15, 10]); }
+    translate([HORN_R, 0, 0]) cylinder(d = 2.1, h = 20);
+  }
+}
+// 26. LOCK LINK (x2)  spreader frame: +Y link in the unlocked position.
+module lock_link() {
+  a = -45; p = [HORN_R * cos(a), HORN_R * sin(a)];
+  translate([p[0], p[1], LOCK_Z - 2]) difference() {
+    hull() { cylinder(d = 5, h = 1.8); translate([0, TL_Y, 0]) cylinder(d = 5, h = 1.8); }
+    for (y = [0, TL_Y]) translate([0, y, -1]) cylinder(d = 2.3, h = 4);
+  }
+}
+
+// =====================================================================
+// 27. CONTAINER 40 ft 1:87 (any number)  bottom centre. Two twistlock slots
+//     in the roof at y -+TL_Y.
+// =====================================================================
+module container40() {
+  L = 139; W = 28; H = 30; w = 1.6;
+  difference() {
+    translate([-W / 2, -L / 2, 0]) cube([W, L, H]);
+    translate([-W / 2 + w, -L / 2 + w, -1]) cube([W - 2 * w, L - 2 * w, H - w + 1]);
+    for (y = [-TL_Y, TL_Y]) translate([0, y, H - w - 1]) linear_extrude(4) slot2d(6, 6.6);
+    for (y = [-L / 2 + 6 : 3 : L / 2 - 6]) for (x = [-W / 2 - 0.5, W / 2 - 0.1]) translate([x, y, 3]) cube([0.6, 1.4, H - 6]);
+  }
+}
+
+// =====================================================================
+// 28. ELECTRONICS TRAY (x1)  Arduino Mega 2560 + half-size breadboard
+//     (2 x TB6612FNG, buck converter) ; screws to the base board.
+// =====================================================================
+module electronics_tray() {
+  holes = [[13.97, 2.54], [15.24, 50.8], [66.04, 7.62], [66.04, 35.56], [90.17, 50.8], [96.52, 2.54]];
+  difference() {
+    union() {
+      translate([-8, -8, 0]) rbox([118, 135, 3], 4);
+      for (h = holes) translate([h[0], h[1], 0]) cylinder(d = 6, h = 9);
+      translate([-2, 60, 0]) difference() { cube([88, 61, 7]); translate([2, 2, 2]) cube([84, 57, 6]); }   // breadboard pocket
+    }
+    for (h = holes) translate([h[0], h[1], 1]) cylinder(d = 2.8, h = 10);
+    for (p = [[-3, 30], [105, 30], [-3, 110], [105, 110]]) translate([p[0], p[1], -1]) cylinder(d = 4.2, h = 5);
+  }
+}
+
+// =====================================================================
+//  Print orientation
+// =====================================================================
+module print_part(name) {
+  if (name == "bogie")             rotate([180, 0, 0]) bogie();
+  if (name == "rail_end")          rail_end();
+  if (name == "gantry_drive")      gantry_drive();
+  if (name == "tee")               tee();
+  if (name == "cross_clamp")       cross_clamp();
+  if (name == "girder_saddle")     rotate([90, 0, 0]) girder_saddle();
+  if (name == "trolley_truck")     rotate([180, 0, 0]) trolley_truck();
+  if (name == "trolley_wheel")     rotate([90, 0, 0]) trolley_wheel();
+  if (name == "sheave")            rotate([90, 0, 0]) sheave();
+  if (name == "belt_tyre")         belt_tyre();
+  if (name == "gt2_pulley")        gt2_pulley();
+  if (name == "enc_disc")          rotate([180, 0, 0]) enc_disc();
+  if (name == "trolley_drive")     trolley_drive();
+  if (name == "tip_bracket")       rotate([0, 90, 0]) tip_bracket();
+  if (name == "hoist_block")       rotate([-90, 0, 0]) hoist_block();
+  if (name == "hoist_drum")        rotate([90, 0, 0]) hoist_drum();
+  if (name == "hoist_motor_mount") rotate([0, 90, 0]) hoist_motor_mount();
+  if (name == "shaft_coupler")     rotate([90, 0, 0]) shaft_coupler();
+  if (name == "hoist_limit")       rotate([-90, 0, 0]) hoist_limit();
+  if (name == "limit_slider")      rotate([90, 0, 0]) limit_slider();
+  if (name == "sheave_hanger")     rotate([0, 90, 0]) sheave_hanger();
+  if (name == "spreader")          spreader();
+  if (name == "spreader_guide")    rotate([0, 90, 0]) spreader_guide();
+  if (name == "twistlock")         twistlock();
+  if (name == "lock_crank")        rotate([180, 0, 0]) lock_crank();
+  if (name == "lock_link")         lock_link();
+  if (name == "container40")       rotate([180, 0, 0]) container40();
+  if (name == "electronics_tray")  electronics_tray();
+}
+module asm_part(name) {
+  if (name == "bogie") bogie();
+  if (name == "rail_end") rail_end();
+  if (name == "gantry_drive") gantry_drive();
+  if (name == "tee") tee();
+  if (name == "cross_clamp") cross_clamp();
+  if (name == "girder_saddle") girder_saddle();
+  if (name == "trolley_truck") trolley_truck();
+  if (name == "trolley_wheel") trolley_wheel();
+  if (name == "sheave") sheave();
+  if (name == "belt_tyre") belt_tyre();
+  if (name == "gt2_pulley") gt2_pulley();
+  if (name == "enc_disc") enc_disc();
+  if (name == "trolley_drive") trolley_drive();
+  if (name == "tip_bracket") tip_bracket();
+  if (name == "hoist_block") hoist_block();
+  if (name == "hoist_drum") hoist_drum();
+  if (name == "hoist_motor_mount") hoist_motor_mount();
+  if (name == "shaft_coupler") shaft_coupler();
+  if (name == "hoist_limit") hoist_limit();
+  if (name == "limit_slider") limit_slider();
+  if (name == "sheave_hanger") sheave_hanger();
+  if (name == "spreader") spreader();
+  if (name == "spreader_guide") spreader_guide();
+  if (name == "twistlock") twistlock();
+  if (name == "lock_crank") lock_crank();
+  if (name == "lock_link") lock_link();
+  if (name == "container40") container40();
+  if (name == "electronics_tray") electronics_tray();
+}
+
+part = "";
+mode = "print";
+if (part != "") { if (mode == "print") print_part(part); else asm_part(part); }

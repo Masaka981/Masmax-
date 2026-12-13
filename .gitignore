@@ -8,3 +8,4 @@ android/.kotlin/
 firmware/test/host_test
 deliver/
 firmware/test/crane_test
+firmware/test/crane_b_test

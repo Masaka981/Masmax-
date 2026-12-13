@@ -43,6 +43,13 @@ extern int g_pins[64];
 inline void digitalWrite(int p, int v) { g_pins[p] = v; }
 inline void pinMode(int, int) {}
 inline int digitalRead(int p) { return g_pins[p]; }
+// PWM, external interrupts (used by the Rev B firmware)
+#define CHANGE 1
+extern int g_pwm[64];
+extern void (*g_isr[64])();
+inline void analogWrite(int p, int v) { g_pwm[p] = v; }
+inline int digitalPinToInterrupt(int p) { return p; }
+inline void attachInterrupt(int n, void (*f)(), int) { g_isr[n] = f; }
 struct FakeSerial {
   std::deque<char> in; std::string out;
   void begin(long) {}
