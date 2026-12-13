@@ -13,6 +13,14 @@ built in a Tanzanian factory: CNC manufacturing, robotic welding and skilled Afr
 - **Preview:** `renders/KP_MOTORS_preview.mp4` (38 s).
 - Rendered with Cycles on the CPU (no GPU needed) at 1280×720, 8 samples, denoised, then upscaled with Lanczos.
 - Captions, the title, the end card and the generated soundtrack are added by `scripts/post.py`.
+  The audio is loudness-normalised to −14 LUFS (measured mean −15.3 dB, peak −0.4 dB).
+- Revision 2 (client feedback):
+  - The laser cuts a car-door blank (outer outline, window opening and slot), with a glowing kerf and sparks.
+  - Workers' hands are driven by two-bone arm IK, so they hold tools and parts instead of swinging in the air:
+    MIG torch on the weld seam, spray gun, torque wrenches, hoist pendant, tablets, feeler gauge, forklift wheel,
+    and parts at the press brake, the cab and the box.
+  - The finale shows the finished vehicle rotating on a display turntable with the team around it,
+    instead of driving out of the factory.
 
 ### Rebuild / re-render
 ```
