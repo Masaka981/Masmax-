@@ -37,11 +37,11 @@ Printed parts: files `out/step/<stem>.step`, `out/stl/<stem>.stl`, `out/3mf/<ste
 | DD-430-02 | Tail cable drum A (UD servo), 12 mm, 2 grooves for 1.5 mm cord, 2 anchors | TAIL | printed (PLA) | 1 | 3.7 | 24 x 24 x 8 | DD-430-02_tail_drum_UD |
 | DD-430-03 | Tail cable drum B (LR servo), 12 mm, 2 grooves for 1.5 mm cord, 2 anchors | TAIL | printed (PLA) | 1 | 3.7 | 24 x 24 x 8 | DD-430-03_tail_drum_LR |
 | DD-110-11 | Station front: end plate (tray screws, cap screws) | BODY | printed (PLA) | 1 | 46.5 | 61 x 105 x 9 | DD-110-11_abd_station_front_plate |
-| DD-110-12 | Station front: left half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 73.1 | 72 x 54 x 61 | DD-110-12_abd_station_front_half_L |
-| DD-110-13 | Station front: right half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 73.1 | 72 x 54 x 61 | DD-110-13_abd_station_front_half_R |
+| DD-110-12 | Station front: left half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 73.4 | 72 x 53 x 61 | DD-110-12_abd_station_front_half_L |
+| DD-110-13 | Station front: right half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 73.3 | 72 x 53 x 61 | DD-110-13_abd_station_front_half_R |
 | DD-110-21 | Station rear: end plate (tray screws, cap screws) | BODY | printed (PLA) | 1 | 46.5 | 61 x 105 x 9 | DD-110-21_abd_station_rear_plate |
 | DD-110-22 | Station rear: left half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 65.6 | 72 x 53 x 61 | DD-110-22_abd_station_rear_half_L |
-| DD-110-23 | Station rear: right half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 65.7 | 72 x 53 x 61 | DD-110-23_abd_station_rear_half_R |
+| DD-110-23 | Station rear: right half (servo pocket + 2 x 608 seat) | BODY | printed (PLA) | 1 | 66.0 | 72 x 53 x 61 | DD-110-23_abd_station_rear_half_R |
 | DD-120-11 | Belly tray, rear piece (x < -30) | BODY | printed (PLA) | 1 | 54.8 | 39 x 105 x 61 | DD-120-11_tray_rear |
 | DD-120-12 | Belly tray, middle piece (PCB ledges) | BODY | printed (PLA) | 1 | 55.3 | 60 x 105 x 61 | DD-120-12_tray_mid |
 | DD-120-13 | Belly tray, front piece (charging port) | BODY | printed (PLA) | 1 | 55.1 | 39 x 105 x 61 | DD-120-13_tray_front |

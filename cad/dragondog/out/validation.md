@@ -38,7 +38,7 @@ Each joint is swept from HOME in 5 deg steps, with the other two joints at HOME,
 - PASS: single-leg lift: foot raised 40 mm from a 120 mm stance stays inside the limits
 - INFO: HOME (0.0, 40.0, -80.0): foot 119 mm below the hip axis, body underside 109 mm above the ground, foot -3.2 mm fore/aft of the hip
 - INFO: abduction servo, 4 feet on the ground, theta1 = 0: foot 86 mm outboard of the abduction axis -> 0.63 N m = 67 % of MG996R stall (4.8 V)
-- INFO: abduction servo, 4 feet on the ground, theta1 = -15: foot 53 mm outboard of the abduction axis -> 0.38 N m = 41 % of MG996R stall (4.8 V)
+- INFO: abduction servo, 4 feet on the ground, theta1 = -15: foot 53 mm outboard of the abduction axis -> 0.39 N m = 41 % of MG996R stall (4.8 V)
 - INFO: abduction servo, trot, 2 feet, theta1 = 0: foot 86 mm outboard of the abduction axis -> 1.26 N m = 134 % of MG996R stall (4.8 V)
 - INFO: abduction servo, trot, 2 feet, theta1 = -15: foot 53 mm outboard of the abduction axis -> 0.77 N m = 82 % of MG996R stall (4.8 V)
 
@@ -174,11 +174,11 @@ Lead lengths, boot -> PCB header zone (PROV, M25), including the loops; 30 mm re
 | tail_drum_UD | 1 | 3.7 | 24 x 24 x 8 | DD-430-02 |
 | tail_drum_LR | 1 | 3.7 | 24 x 24 x 8 | DD-430-03 |
 | abd_station_front_plate | 1 | 46.5 | 61 x 105 x 9 | DD-110-11 |
-| abd_station_front_half_L | 1 | 73.1 | 72 x 54 x 61 | DD-110-12 |
-| abd_station_front_half_R | 1 | 73.1 | 72 x 54 x 61 | DD-110-13 |
+| abd_station_front_half_L | 1 | 73.4 | 72 x 53 x 61 | DD-110-12 |
+| abd_station_front_half_R | 1 | 73.3 | 72 x 53 x 61 | DD-110-13 |
 | abd_station_rear_plate | 1 | 46.5 | 61 x 105 x 9 | DD-110-21 |
 | abd_station_rear_half_L | 1 | 65.6 | 72 x 53 x 61 | DD-110-22 |
-| abd_station_rear_half_R | 1 | 65.7 | 72 x 53 x 61 | DD-110-23 |
+| abd_station_rear_half_R | 1 | 66.0 | 72 x 53 x 61 | DD-110-23 |
 | tray_rear | 1 | 54.8 | 39 x 105 x 61 | DD-120-11 |
 | tray_mid | 1 | 55.3 | 60 x 105 x 61 | DD-120-12 |
 | tray_front | 1 | 55.1 | 39 x 105 x 61 | DD-120-13 |
@@ -194,4 +194,4 @@ Lead lengths, boot -> PCB header zone (PROV, M25), including the loops; 30 mm re
 | tail_seg08 | 1 | 2.3 | 20 x 15 x 17 | DD-420-08 |
 | tail_seg09 | 1 | 1.8 | 18 x 14 x 15 | DD-420-09 |
 | tail_seg10_spade | 1 | 3.3 | 17 x 28 x 44 | DD-420-10 |
-| **total printed, solid volume** | | **1366 g** | at ~35 % infill expect about 820 g |
+| **total printed, solid volume** | | **1367 g** | at ~35 % infill expect about 820 g |

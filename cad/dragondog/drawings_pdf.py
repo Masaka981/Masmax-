@@ -950,7 +950,7 @@ c.drawString(DRAW_X0 + 4 * mm, DRAW_Y1 - 16 * mm, "DRAGONDOG")
 c.setFillColor(INK)
 c.setFont("Helvetica", 13)
 c.drawString(DRAW_X0 + 4 * mm, DRAW_Y1 - 24 * mm,
-             "Quadruped robotic dragon  |  CAD documentation set, revision G (stage 6: 4-hole servo mounts, M3 nuts, tail cables)")
+             f"Quadruped robotic dragon  |  CAD documentation set, revision {REV} (stage 9: MAS MAX lettering, 10 x 4 wire passages, mass budget)")
 image(R["hero"], DRAW_X0 + 2 * mm, DRAW_Y0 + 4 * mm, 255 * mm, DRAW_Y1 - DRAW_Y0 - 34 * mm, border=False)
 xr = DRAW_X0 + 262 * mm
 heading(xr, DRAW_Y1 - 10 * mm, "Robot at a glance")
@@ -1705,9 +1705,11 @@ part_sheet("PART DRAWINGS - STATION SPLIT (END PLATE, HALF)", "DD-110-11",
             "2. Plate -> half: 3 x M3 x 12 along x, heads in d6.2 counterbores (tray face), nuts in slots into the "
             "servo well / floor: fit nuts before the servo.",
             "3. Half <-> half: 1 x M3 x 10 through the boss on the end-wall inside; the 4 cap screws also tie the halves.",
-            "4. Print plate on its tray face (1 h 20), halves bottom down (2 h 44 - 2 h 46, Kobra 3 Max profile).",
-            "5. Stage 9: raised lettering on the half flanks, front MAS left / MAX right, rear MAX left / MAS right (each side reads MAS MAX), one row above the pods, z 50 - 56.5, "
-            f"cap {legs.TXT_CAP} mm, {legs.TXT_RAISE} mm proud (PROV); lead groove under the divider 10 x 4."],
+            "4. Print plate on its tray face (1 h 20), halves bottom down (2 h 46 - 2 h 48, Kobra 3 Max profile).",
+            "5. Stage 9: raised lettering on the half flanks, front MAS left / MAX right, rear MAX left / MAS right "
+            "(each side reads MAS MAX),",
+            f"    one row above the pods, z 50 - 56.5, cap {legs.TXT_CAP} mm, {legs.TXT_RAISE} mm proud (PROV); "
+            "lead groove under the divider 10 x 4."],
            extra_images=[(os.path.join(REN, "lettering_left_MAS_MAX.png"), "Stage 9 raised lettering, left side: reads "
                           "MAS MAX (front MAS, rear MAX; the right side also reads MAS MAX). Drawn dark here; printed "
                           "in the station filament.", 112 * mm),

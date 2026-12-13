@@ -102,14 +102,14 @@ The cable-tie slots (3.2 × 1.6) are for ties, not for leads. They are unchanged
 
 | Group | g |
 |---|---|
-| Printed parts (slicer weights for `slicer/kobra3max_pla.ini`: 4 perimeters, 35 % infill; × quantity) | 1346 (80 parts) |
+| Printed parts (slicer weights for `slicer/kobra3max_pla.ini`: 4 perimeters, 35 % infill; × quantity) | 1349 (80 parts) |
 | MG996R × 12 | 660 |
 | 608ZZ × 16 | 192 |
 | Screws (M3, M2), nuts, M6 bolts + nuts, sleeves, pins | ~365 |
 | Battery 2S 18650 + BMS | 110 |
 | PCB + 2 × XL4015 + HC-05, PCA9685, UBEC | ~124 |
 | SG90 × 2, MG90S × 2, horns, feet, wiring, jack, switch, tail cord + core | ~183 |
-| **Robot total** | **2979 g = 2.98 kg** |
+| **Robot total** | **2983 g = 2.98 kg** |
 
 Bought-part masses are catalogue values (**PROV**: weigh them and re-run `python3 mass_budget.py`). Earlier
 estimates were 2.05 kg (doc 02), 2.25 kg (doc 09) and 2.4 kg (build.py). The real robot is heavier. The printed parts
@@ -125,20 +125,20 @@ Torque in N·m / % of stall at 4.8 V. Foot force per supporting foot: stand W/4,
 
 | Case | Pose | Abduction (N m / % stall 4.8 V) | Hip pitch | Knee |
 |---|---|---|---|---|
-| stand, 4 feet | HOME (0, 40, -80) | 0.63 / 67 % | 0.02 / 2 % | 0.38 / 40 % |
+| stand, 4 feet | HOME (0, 40, -80) | 0.63 / 67 % | 0.02 / 3 % | 0.38 / 40 % |
 | stand, 4 feet | STAND (-15, 40, -80) | 0.39 / 41 % | 0.02 / 2 % | 0.36 / 39 % |
 | stand, 4 feet | LOW-LOAD (-14.7, 32.5, -62.7) | 0.37 / 39 % | 0.00 / 0 % | 0.28 / 30 % |
 | creep walk, 3 feet | HOME (0, 40, -80) | 0.84 / 90 % | 0.03 / 3 % | 0.50 / 53 % |
-| creep walk, 3 feet | STAND (-15, 40, -80) | 0.51 / 55 % | 0.03 / 3 % | 0.48 / 51 % |
+| creep walk, 3 feet | STAND (-15, 40, -80) | 0.51 / 55 % | 0.03 / 3 % | 0.48 / 52 % |
 | creep walk, 3 feet | LOW-LOAD (-14.7, 32.5, -62.7) | 0.49 / 52 % | 0.00 / 0 % | 0.38 / 40 % |
-| trot, 2 feet x 1.5 | HOME (0, 40, -80) | 1.89 / 201 % | 0.07 / 7 % | 1.13 / 120 % |
+| trot, 2 feet x 1.5 | HOME (0, 40, -80) | 1.90 / 202 % | 0.07 / 8 % | 1.13 / 120 % |
 | trot, 2 feet x 1.5 | STAND (-15, 40, -80) | 1.16 / 123 % | 0.07 / 7 % | 1.09 / 116 % |
 | trot, 2 feet x 1.5 | LOW-LOAD (-14.7, 32.5, -62.7) | 1.10 / 117 % | 0.00 / 0 % | 0.85 / 91 % |
 | trot, 2 feet x 2 | HOME (0, 40, -80) | 2.53 / 269 % | 0.09 / 10 % | 1.50 / 160 % |
-| trot, 2 feet x 2 | STAND (-15, 40, -80) | 1.54 / 164 % | 0.09 / 10 % | 1.45 / 154 % |
-| trot, 2 feet x 2 | LOW-LOAD (-14.7, 32.5, -62.7) | 1.46 / 155 % | 0.00 / 0 % | 1.14 / 121 % |
+| trot, 2 feet x 2 | STAND (-15, 40, -80) | 1.54 / 164 % | 0.09 / 10 % | 1.45 / 155 % |
+| trot, 2 feet x 2 | LOW-LOAD (-14.7, 32.5, -62.7) | 1.46 / 156 % | 0.00 / 0 % | 1.14 / 121 % |
 
-**Verdict.** At 2.98 kg the MG996R legs can **stand** (STAND / LOW-LOAD: 36 / 34 % of stall at 6 V) and **walk in a slow creep gait** (3 feet on the ground: 48 / 45 % at 6 V; at 4.8 V 55 / 52 %, just over the 50 % guideline) **if the servos run at 6 V and the robot stands in the STAND or LOW-LOAD pose**. HOME (theta1 = 0, 86 mm abduction lever) is not a standing pose at this mass (58 % standing, 78 % walking). **Trotting is beyond the MG996R**: even a slow trot in the LOW-LOAD pose peaks at 101 % of stall at 6 V (135 % for a brisk trot). The abduction joint is the limit, then the knee. Side forces load the abduction servo through the hip height: walk on flat ground. Margin without changing the design: lighter printing (3 perimeters, 20 % infill saves ~150-200 g), 6 V servo supply. A stronger leg servo in the MG996R envelope (20 kg cm class) would allow a trot; not done, the brief fixes the MG996R.
+**Verdict.** At 2.98 kg the MG996R legs can **stand** (STAND / LOW-LOAD: 36 / 34 % of stall at 6 V) and **walk in a slow creep gait** (3 feet on the ground: 48 / 45 % at 6 V; at 4.8 V 55 / 52 %, just over the 50 % guideline) **if the servos run at 6 V and the robot stands in the STAND or LOW-LOAD pose**. HOME (theta1 = 0, 86 mm abduction lever) is not a standing pose at this mass (59 % standing, 78 % walking). **Trotting is beyond the MG996R**: even a slow trot in the LOW-LOAD pose peaks at 102 % of stall at 6 V (135 % for a brisk trot). The abduction joint is the limit, then the knee. Side forces load the abduction servo through the hip height: walk on flat ground. Margin without changing the design: lighter printing (3 perimeters, 20 % infill saves ~150-200 g), 6 V servo supply. A stronger leg servo in the MG996R envelope (20 kg cm class) would allow a trot; not done, the brief fixes the MG996R.
 
 **New recommended standing pose.** `mass_budget.py` searches for the stance with the least servo load:
 
@@ -167,9 +167,10 @@ Full `build.py` run (6.3 h) on the final geometry: **FAIL = 0** (27 PASS). The r
   notch and lead groove change nothing in the insertion paths.
 - **Shoulder review** (`shoulder_review.py`) at the computed 2.98 kg: all PASS. Coaxial 0.000 mm, no clash over
   θ1 −40 … +30, 0.80 mm running gap, 608 load 120 N (9 % of C0), seat pressure 0.78 MPa.
-- **Lettering vs legs**, separate world-frame sweep: ≥ 15.8 mm (front), ≥ 8.4 mm (rear).
+- **Lettering vs legs** (final row z 50 … 56.5, MAS MAX on each side), separate world-frame sweep: ≥ 7.6 mm (front),
+  ≥ 5.9 mm (rear). Full re-build after the move: FAIL = 0, 27 PASS, joint limits unchanged.
 - **Print times** (`print_times.py`, Kobra 3 Max profile): every part < 3 h. The longest is the front left station
-  half at 2 h 46 m 19 s (was 2 h 43 m 38 s; the letters add about 3 min to a half).
+  half at 2 h 47 m 33 s (was 2 h 43 m 38 s before any lettering; the letters add about 2 … 4 min to a half).
 - **Changed print files** (STEP / STL / 3MF re-exported):
   - DD-110-11/12/13 and DD-110-21/22/23 (station plates and halves);
   - DD-210-01…04 (pods: drop notch);

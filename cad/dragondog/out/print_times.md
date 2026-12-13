@@ -4,12 +4,12 @@ Profile: `slicer/kobra3max_pla.ini`. Limit 3 h per part.
 
 | Part file | Time | Filament (g) | Under limit |
 |---|---|---|---|
-| DD-110-11_abd_station_front_plate | 1h 19m 29s | 31.50 | yes |
-| DD-110-12_abd_station_front_half_L | 2h 46m 19s | 62.26 | yes |
-| DD-110-13_abd_station_front_half_R | 2h 44m 59s | 62.28 | yes |
+| DD-110-11_abd_station_front_plate | 1h 19m 30s | 31.50 | yes |
+| DD-110-12_abd_station_front_half_L | 2h 47m 33s | 63.02 | yes |
+| DD-110-13_abd_station_front_half_R | 2h 46m 17s | 63.34 | yes |
 | DD-110-21_abd_station_rear_plate | 1h 19m 39s | 31.52 | yes |
-| DD-110-22_abd_station_rear_half_L | 2h 44m 38s | 61.71 | yes |
-| DD-110-23_abd_station_rear_half_R | 2h 43m 39s | 61.87 | yes |
+| DD-110-22_abd_station_rear_half_L | 2h 45m 34s | 62.51 | yes |
+| DD-110-23_abd_station_rear_half_R | 2h 46m 14s | 62.60 | yes |
 | DD-111-01_abd_station_cap_front | 49m 42s | 22.75 | yes |
 | DD-111-02_abd_station_cap_rear | 48m 36s | 22.03 | yes |
 | DD-113-01_abd_ear_bar_x8 | 3m 5s | 0.55 | yes |

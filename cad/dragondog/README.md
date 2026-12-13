@@ -19,7 +19,7 @@
   - **Shoulder (abduction) joint reviewed** (`shoulder_review.py` -> `out/shoulder_review.md`): coaxial by construction,
     no clash over theta1 -40..+30, 0.8 mm running gap, 608 loads 7 % of static rating. Close-up video with transparent
     station / pod, exploded stack and a section: `out/video/DragonDog_shoulder_joint_closeup.mp4` (`shoulder_video.py`).
-  - **Split parts, every print < 3 h** (Kobra 3 Max profile, longest 2 h 46 after the stage 9 lettering): stations = end plate + 2 halves (each half
+  - **Split parts, every print < 3 h** (Kobra 3 Max profile, longest 2 h 48 after the stage 9 lettering): stations = end plate + 2 halves (each half
     keeps its servo pocket and both 608 seats), tray = 3 pieces, cover = 2 halves (printed on the seam face), all joined
     with M3 screws + nuts (+24). Cover lip ring now joined to the dome (was loose). Rump prints standing.
   - Design and flags: **`docs/dragondog/09_STAGE8_SHOULDER_REVIEW_SPLIT_PARTS.md`**. Sheets DD-215-01, DD-110-11, DD-120-11.

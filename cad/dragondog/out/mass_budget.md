@@ -6,11 +6,11 @@ Stage 9. Printed masses are the slicer's filament weights (profile `slicer/kobra
 
 | Group | Mass (g) |
 |---|---|
-| printed: body (stations, tray, cover, shelf, fairings) | 707 |
+| printed: body (stations, tray, cover, shelf, fairings) | 711 |
 | printed: legs (pods, thighs, shanks, links) | 387 |
 | printed: head + neck | 144 |
 | printed: tail | 108 |
-| **printed total** (80 parts) | **1346** |
+| **printed total** (80 parts) | **1349** |
 | Servo MG996R incl. 30 cm lead (12 x 55 g; DD-B01, datasheet 55 g) | 660 |
 | Micro servo SG90 (2 x 9 g; DD-B02) | 18 |
 | Micro servo MG90S (2 x 13.4 g; DD-B03) | 27 |
@@ -39,46 +39,46 @@ Stage 9. Printed masses are the slicer's filament weights (profile `slicer/kobra
 | DC jack + power switch (1 x 12 g; DD-B26, DD-B31) | 12 |
 | Power wiring, extension lead, cable ties, strap (1 x 45 g; DD-B28..B30) | 45 |
 | **bought total** | **1633** |
-| **ROBOT TOTAL** | **2979 g = 2.98 kg** |
+| **ROBOT TOTAL** | **2983 g = 2.98 kg** |
 
 Servos alone are 705 g (24 %), printed PLA 45 %. Earlier estimates: 2.05 kg (doc 02), 2.25 kg (doc 09), 2.4 kg (build.py torque lines).
 
 ## 2. Leg servos (MG996R), joint torque from the foot force
 
-Weight W = 29.2 N. Vertical force per supporting foot: stand (4 feet) W/4 = 7.3 N; creep walk (3 feet, one leg lifted) W/3 = 9.7 N; trot (2 diagonal feet) with a peak factor 1.5 (slow trot) = 21.9 N or 2 (brisk trot) = 29.2 N. MG996R stall 0.94 N m at 4.8 V, 1.08 N m at 6 V. Guideline: <= 50 % of stall for continuous load, < 100 % for short peaks. A sideways foot force (friction, uneven ground) adds (side force) x (hip height) on the abduction servo: 0.2 x F at 140 mm adds 28 mm of lever.
+Weight W = 29.3 N. Vertical force per supporting foot: stand (4 feet) W/4 = 7.3 N; creep walk (3 feet, one leg lifted) W/3 = 9.8 N; trot (2 diagonal feet) with a peak factor 1.5 (slow trot) = 21.9 N or 2 (brisk trot) = 29.3 N. MG996R stall 0.94 N m at 4.8 V, 1.08 N m at 6 V. Guideline: <= 50 % of stall for continuous load, < 100 % for short peaks. A sideways foot force (friction, uneven ground) adds (side force) x (hip height) on the abduction servo: 0.2 x F at 140 mm adds 28 mm of lever.
 
 Low-load stance (searched: foot under the hip, h 110..150 mm below the hip axis, foot y 20..86 mm outboard of the abduction axis, stride +-30 mm reachable inside the joint limits, smallest worst-joint torque in the creep walk over the stride): **h = 150 mm, y = 50 mm -> theta = (-14.7, 32.5, -62.7)** (body underside ~140 mm above the ground, foot track 166 mm, body width 105 mm).
 
 | Case | Pose | Abduction (N m / % stall 4.8 V) | Hip pitch | Knee |
 |---|---|---|---|---|
-| stand, 4 feet | HOME (0, 40, -80) | 0.63 / 67 % | 0.02 / 2 % | 0.38 / 40 % |
+| stand, 4 feet | HOME (0, 40, -80) | 0.63 / 67 % | 0.02 / 3 % | 0.38 / 40 % |
 | stand, 4 feet | STAND (-15, 40, -80) | 0.39 / 41 % | 0.02 / 2 % | 0.36 / 39 % |
 | stand, 4 feet | LOW-LOAD (-14.7, 32.5, -62.7) | 0.37 / 39 % | 0.00 / 0 % | 0.28 / 30 % |
 | creep walk, 3 feet | HOME (0, 40, -80) | 0.84 / 90 % | 0.03 / 3 % | 0.50 / 53 % |
-| creep walk, 3 feet | STAND (-15, 40, -80) | 0.51 / 55 % | 0.03 / 3 % | 0.48 / 51 % |
+| creep walk, 3 feet | STAND (-15, 40, -80) | 0.51 / 55 % | 0.03 / 3 % | 0.48 / 52 % |
 | creep walk, 3 feet | LOW-LOAD (-14.7, 32.5, -62.7) | 0.49 / 52 % | 0.00 / 0 % | 0.38 / 40 % |
-| trot, 2 feet x 1.5 | HOME (0, 40, -80) | 1.89 / 201 % | 0.07 / 7 % | 1.13 / 120 % |
+| trot, 2 feet x 1.5 | HOME (0, 40, -80) | 1.90 / 202 % | 0.07 / 8 % | 1.13 / 120 % |
 | trot, 2 feet x 1.5 | STAND (-15, 40, -80) | 1.16 / 123 % | 0.07 / 7 % | 1.09 / 116 % |
 | trot, 2 feet x 1.5 | LOW-LOAD (-14.7, 32.5, -62.7) | 1.10 / 117 % | 0.00 / 0 % | 0.85 / 91 % |
 | trot, 2 feet x 2 | HOME (0, 40, -80) | 2.53 / 269 % | 0.09 / 10 % | 1.50 / 160 % |
-| trot, 2 feet x 2 | STAND (-15, 40, -80) | 1.54 / 164 % | 0.09 / 10 % | 1.45 / 154 % |
-| trot, 2 feet x 2 | LOW-LOAD (-14.7, 32.5, -62.7) | 1.46 / 155 % | 0.00 / 0 % | 1.14 / 121 % |
+| trot, 2 feet x 2 | STAND (-15, 40, -80) | 1.54 / 164 % | 0.09 / 10 % | 1.45 / 155 % |
+| trot, 2 feet x 2 | LOW-LOAD (-14.7, 32.5, -62.7) | 1.46 / 156 % | 0.00 / 0 % | 1.14 / 121 % |
 
 Walking box of build.py (foot 90..135 mm below the hip, stride +-40, lateral +-15 about y = L1; 60 reachable targets), worst torque per joint: the box corners load the servos far more than the low-load stance.
 
 | Case | Abduction | Hip pitch | Knee |
 |---|---|---|---|
 | stand, 4 feet | 0.74 N m = 79 % | 0.29 N m = 31 % | 0.57 N m = 61 % |
-| creep walk, 3 feet | 0.99 N m = 105 % | 0.39 N m = 41 % | 0.76 N m = 81 % |
+| creep walk, 3 feet | 0.99 N m = 105 % | 0.39 N m = 42 % | 0.76 N m = 81 % |
 
 ## 3. Can the MG996R carry 2.98 kg?
 
-- **stand, 4 feet** (holding, guideline <= 50 %): HOME abduction 0.63 N m = 67 % (4.8 V) / 58 % (6 V); STAND abduction 0.39 N m = 41 % (4.8 V) / 36 % (6 V); LOW-LOAD abduction 0.37 N m = 39 % (4.8 V) / 34 % (6 V) -> at 6 V: HOME NOT OK, STAND OK, LOW-LOAD OK.
+- **stand, 4 feet** (holding, guideline <= 50 %): HOME abduction 0.63 N m = 67 % (4.8 V) / 59 % (6 V); STAND abduction 0.39 N m = 41 % (4.8 V) / 36 % (6 V); LOW-LOAD abduction 0.37 N m = 39 % (4.8 V) / 34 % (6 V) -> at 6 V: HOME NOT OK, STAND OK, LOW-LOAD OK.
 - **creep walk, 3 feet** (continuous walking, guideline <= 50 %): HOME abduction 0.84 N m = 90 % (4.8 V) / 78 % (6 V); STAND abduction 0.51 N m = 55 % (4.8 V) / 48 % (6 V); LOW-LOAD abduction 0.49 N m = 52 % (4.8 V) / 45 % (6 V) -> at 6 V: HOME NOT OK, STAND OK, LOW-LOAD OK.
-- **trot, 2 feet x 1.5** (peaks, must stay < 100 %): HOME abduction 1.89 N m = 201 % (4.8 V) / 175 % (6 V); STAND abduction 1.16 N m = 123 % (4.8 V) / 107 % (6 V); LOW-LOAD abduction 1.10 N m = 117 % (4.8 V) / 101 % (6 V) -> at 6 V: HOME NOT OK, STAND NOT OK, LOW-LOAD NOT OK.
-- **trot, 2 feet x 2** (peaks, must stay < 100 %): HOME abduction 2.53 N m = 269 % (4.8 V) / 234 % (6 V); STAND abduction 1.54 N m = 164 % (4.8 V) / 143 % (6 V); LOW-LOAD abduction 1.46 N m = 155 % (4.8 V) / 135 % (6 V) -> at 6 V: HOME NOT OK, STAND NOT OK, LOW-LOAD NOT OK.
+- **trot, 2 feet x 1.5** (peaks, must stay < 100 %): HOME abduction 1.90 N m = 202 % (4.8 V) / 176 % (6 V); STAND abduction 1.16 N m = 123 % (4.8 V) / 107 % (6 V); LOW-LOAD abduction 1.10 N m = 117 % (4.8 V) / 102 % (6 V) -> at 6 V: HOME NOT OK, STAND NOT OK, LOW-LOAD NOT OK.
+- **trot, 2 feet x 2** (peaks, must stay < 100 %): HOME abduction 2.53 N m = 269 % (4.8 V) / 234 % (6 V); STAND abduction 1.54 N m = 164 % (4.8 V) / 143 % (6 V); LOW-LOAD abduction 1.46 N m = 156 % (4.8 V) / 135 % (6 V) -> at 6 V: HOME NOT OK, STAND NOT OK, LOW-LOAD NOT OK.
 
-**Verdict.** At 2.98 kg the MG996R legs can **stand** (STAND / LOW-LOAD: 36 / 34 % of stall at 6 V) and **walk in a slow creep gait** (3 feet on the ground: 48 / 45 % at 6 V; at 4.8 V 55 / 52 %, just over the 50 % guideline) **if the servos run at 6 V and the robot stands in the STAND or LOW-LOAD pose**. HOME (theta1 = 0, 86 mm abduction lever) is not a standing pose at this mass (58 % standing, 78 % walking). **Trotting is beyond the MG996R**: even a slow trot in the LOW-LOAD pose peaks at 101 % of stall at 6 V (135 % for a brisk trot). The abduction joint is the limit, then the knee. Side forces load the abduction servo through the hip height: walk on flat ground. Margin without changing the design: lighter printing (3 perimeters, 20 % infill saves ~150-200 g), 6 V servo supply. A stronger leg servo in the MG996R envelope (20 kg cm class) would allow a trot; not done, the brief fixes the MG996R.
+**Verdict.** At 2.98 kg the MG996R legs can **stand** (STAND / LOW-LOAD: 36 / 34 % of stall at 6 V) and **walk in a slow creep gait** (3 feet on the ground: 48 / 45 % at 6 V; at 4.8 V 55 / 52 %, just over the 50 % guideline) **if the servos run at 6 V and the robot stands in the STAND or LOW-LOAD pose**. HOME (theta1 = 0, 86 mm abduction lever) is not a standing pose at this mass (59 % standing, 78 % walking). **Trotting is beyond the MG996R**: even a slow trot in the LOW-LOAD pose peaks at 102 % of stall at 6 V (135 % for a brisk trot). The abduction joint is the limit, then the knee. Side forces load the abduction servo through the hip height: walk on flat ground. Margin without changing the design: lighter printing (3 perimeters, 20 % infill saves ~150-200 g), 6 V servo supply. A stronger leg servo in the MG996R envelope (20 kg cm class) would allow a trot; not done, the brief fixes the MG996R.
 
 ## 4. Head and tail servos
 
