@@ -16,7 +16,7 @@ Rev B redesigns the [Rev A crane](../README.md) around parts that are cheap and 
 |---|---|
 | Illustrated build document | [`docs/crane/PORT-CRANE_RevB_mechanical_design.pdf`](../../docs/crane/PORT-CRANE_RevB_mechanical_design.pdf) |
 | Mechanism animation | [`docs/crane/PORT-CRANE_RevB_mechanisms.mp4`](../../docs/crane/PORT-CRANE_RevB_mechanisms.mp4) |
-| Printable parts (STL, print orientation) | [`stl/`](stl/) (28 parts, ≈ 830 g PETG per crane) |
+| Printable parts (STL, print orientation) | [`stl/`](stl/) (28 parts, ≈ 830 g PETG per crane) · all in one zip: [`docs/crane/PORT-CRANE_RevB_STL.zip`](../../docs/crane/PORT-CRANE_RevB_STL.zip) |
 | Parametric source | [`cad/params.scad`](cad/params.scad) (dimensions) · [`cad/parts.scad`](cad/parts.scad) (parts) |
 | Firmware | [`firmware/PortCraneB`](../../firmware/PortCraneB) (same serial protocol as Rev A, so the [console](../../desktop/crane-console.html) works unchanged) |
 | Renders | [`docs/img/`](docs/img/) |
