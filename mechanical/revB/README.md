@@ -15,6 +15,7 @@ Rev B redesigns the [Rev A crane](../README.md) around parts that are cheap and 
 | | |
 |---|---|
 | Illustrated build document | [`docs/crane/PORT-CRANE_RevB_mechanical_design.pdf`](../../docs/crane/PORT-CRANE_RevB_mechanical_design.pdf) |
+| Aluminium tube cut list + drilling drawings | [`docs/crane/PORT-CRANE_RevB_aluminium_tube.pdf`](../../docs/crane/PORT-CRANE_RevB_aluminium_tube.pdf) |
 | Mechanism animation | [`docs/crane/PORT-CRANE_RevB_mechanisms.mp4`](../../docs/crane/PORT-CRANE_RevB_mechanisms.mp4) |
 | Printable parts (STL, print orientation) | [`stl/`](stl/) (28 parts, ≈ 830 g PETG per crane) · all in one zip: [`docs/crane/PORT-CRANE_RevB_STL.zip`](../../docs/crane/PORT-CRANE_RevB_STL.zip) |
 | Parametric source | [`cad/params.scad`](cad/params.scad) (dimensions) · [`cad/parts.scad`](cad/parts.scad) (parts) |
@@ -149,7 +150,7 @@ Total ≈ **830 g** for the crane (≈ 1075 g with the belt version and its thic
 | 2 | 205.5 | end ties (along Y under the girder ends) |
 | 2 | 200 | trolley cross tubes |
 
-≈ 8.2 m in all: buy 3 × 3 m lengths. Check the leg length on the assembled bogie + tee before cutting all four.
+≈ 8.2 m in all: buy 3 × 3 m lengths (cutting plan and drilling drawings in `PORT-CRANE_RevB_aluminium_tube.pdf`). Check the leg length on the assembled bogie + tee before cutting all four.
 
 ### Motion hardware
 
@@ -267,4 +268,5 @@ tools/render/export_params.sh    # build/params.json for the renderer
 node tools/render/render_stills.js docs/img
 node tools/render/render_video.js ../../docs/crane/PORT-CRANE_RevB_mechanisms.mp4
 node tools/render/make_pdf.js ../../docs/crane/PORT-CRANE_RevB_mechanical_design.pdf
+node tools/render/make_tube_pdf.js ../../docs/crane/PORT-CRANE_RevB_aluminium_tube.pdf
 ```
