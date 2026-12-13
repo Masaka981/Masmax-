@@ -6,7 +6,7 @@
 ![hero](out/renders/hero_head_left_tail_curled.png)
 
 - **Stage 9 (current):**
-  - **Raised MASMAX lettering**: "MAS" on the left and "MAX" on the right flank of the front and rear stations
+  - **Raised MASMAX lettering**: each side view reads "MAS MAX" (front station MAS left / MAX right, rear station MAX left / MAS right)
     (6.5 mm letters, 1 mm proud, PROV; one row at z 50 … 56.5 above the shoulder pods, clear of them over the whole
     abduction range and visible from the side). The PDF renders draw the letters dark. Renders: `out/renders/lettering_*.png`.
   - **Wire passages ≥ 10 × 4 mm, rectangular**: abduction lead groove 5 × 3.4 -> 10 × 4, hip-lead drop notch

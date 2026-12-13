@@ -173,7 +173,9 @@ ABD_GROOVE_L = 10.0                             # stage 9: groove width along x 
 
 
 # --------------------------------------------------------------- stage 9: MASMAX lettering on the station flanks
-# Asked: "MAS" on the LEFT station flank, "MAX" on the RIGHT one, front and rear. One row of upright letters per flank,
+# Asked: "MAS" on the LEFT station flank, "MAX" on the RIGHT one, front and rear; then (stage 9 rev.) each SIDE view
+# must read "MAS MAX": front station MAS left / MAX right, rear station MAX left / MAS right (the rear words swap).
+# Viewed from the left the front is on the viewer's left, viewed from the right the rear is. One row per flank,
 # reading correctly from outside, in the UPPER flank band z 50..56.5 above the shoulder pods:
 # - visible from the side (the pods cover the flank below z ~37 at HOME; at the rear the pod reaches inboard over the
 #   narrowed flank, |x| 86..163 world);
@@ -212,7 +214,8 @@ def station_text(rear=False):
     tilt = math.degrees(math.atan2(y0 - y1, TXT_CAP))
     xw = -xc if rear else xc
     gl = []
-    for sy, word in ((1, "MAS"), (-1, "MAX")):
+    words = ((1, "MAX"), (-1, "MAS")) if rear else ((1, "MAS"), (-1, "MAX"))   # side view reads MAS MAX both sides
+    for sy, word in words:
         gs = [_glyph(ch, sy, y0).rotate(cq.Vector(0, sy * y0, 0), cq.Vector(1, sy * y0, 0), sy * tilt) for ch in word]
         ws = [g.BoundingBox().xlen for g in gs]
         tot = sum(ws) + TXT_GAP * (len(ws) - 1)

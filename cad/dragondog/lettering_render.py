@@ -53,7 +53,7 @@ def go(fname, pos, focal, size=(2000, 1100), zoom=1.0):
         im.crop((max(bb[0] - 20, 0), max(bb[1] - 20, 0), min(bb[2] + 20, im.width), min(bb[3] + 20, im.height))).save(fname)
     print(fname)
 O = os.path.join(HERE, "out", "renders") + os.sep
-go(O + "lettering_left_MAS.png", (-60, 520, 140), (0, 0, 30))
-go(O + "lettering_right_MAX.png", (60, -520, 140), (0, 0, 30))
+go(O + "lettering_left_MAS_MAX.png", (-60, 520, 140), (0, 0, 30))
+go(O + "lettering_right_MAS_MAX.png", (60, -520, 140), (0, 0, 30))
 go(O + "lettering_front_MAS_closeup.png", (115, 230, 70), (89, 50, 53), size=(1400, 1100))
-go(O + "lettering_rear_MAX_closeup.png", (-128, -228, 70), (-100, -46, 53), size=(1400, 1100))
+go(O + "lettering_rear_MAS_closeup.png", (-128, -228, 70), (-100, -46, 53), size=(1400, 1100))

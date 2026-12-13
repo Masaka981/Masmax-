@@ -1706,12 +1706,12 @@ part_sheet("PART DRAWINGS - STATION SPLIT (END PLATE, HALF)", "DD-110-11",
             "servo well / floor: fit nuts before the servo.",
             "3. Half <-> half: 1 x M3 x 10 through the boss on the end-wall inside; the 4 cap screws also tie the halves.",
             "4. Print plate on its tray face (1 h 20), halves bottom down (2 h 44 - 2 h 46, Kobra 3 Max profile).",
-            "5. Stage 9: raised lettering on the half flanks, MAS left / MAX right, one row above the pods, z 50 - 56.5, "
+            "5. Stage 9: raised lettering on the half flanks, front MAS left / MAX right, rear MAX left / MAS right (each side reads MAS MAX), one row above the pods, z 50 - 56.5, "
             f"cap {legs.TXT_CAP} mm, {legs.TXT_RAISE} mm proud (PROV); lead groove under the divider 10 x 4."],
-           extra_images=[(os.path.join(REN, "lettering_left_MAS.png"), "Stage 9 raised lettering, left side: MAS on the "
-                          "front and rear station half (right side: MAX). Drawn dark here; printed in the station "
-                          "filament.", 112 * mm),
-                         (os.path.join(REN, "lettering_rear_MAX_closeup.png"), "Rear station, right flank: MAX "
+           extra_images=[(os.path.join(REN, "lettering_left_MAS_MAX.png"), "Stage 9 raised lettering, left side: reads "
+                          "MAS MAX (front MAS, rear MAX; the right side also reads MAS MAX). Drawn dark here; printed "
+                          "in the station filament.", 112 * mm),
+                         (os.path.join(REN, "lettering_rear_MAS_closeup.png"), "Rear station, right flank: MAS "
                           f"(cap {legs.TXT_CAP} mm, {legs.TXT_RAISE} mm relief).", 62 * mm)])
 part_sheet("PART DRAWINGS - TRAY PIECE, COVER HALF (SPLIT PARTS)", "DD-120-11",
            [("1  DD-120-12  TRAY MIDDLE PIECE (rear -11, front -13)", sb_(B["tray"], x0=-parts.TRAY_SEAM,

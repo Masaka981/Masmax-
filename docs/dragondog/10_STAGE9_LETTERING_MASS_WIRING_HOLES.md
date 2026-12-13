@@ -11,15 +11,15 @@ No GIVEN dimension or component changed. New values are tagged PROV.
 | Item | Value |
 |---|---|
 | Where | Outer flank of each station HALF (DD-110-12/13 front, DD-110-22/23 rear), not on the end plate |
-| Left flank (+y) | **MAS** (DD-110-12 front, DD-110-22 rear) |
-| Right flank (−y) | **MAX** (DD-110-13 front, DD-110-23 rear) |
+| Left flank (+y) | Front **MAS** (DD-110-12), rear **MAX** (DD-110-22): the left side view reads **MAS MAX** |
+| Right flank (−y) | Rear **MAS** (DD-110-23), front **MAX** (DD-110-13): the right side view reads **MAS MAX** |
 | Layout | One row of upright letters per flank, baseline z = 50.0, top z = 56.5, on the upper flank above the shoulder pods, so a side view shows them |
 | Position | Front: x 77.9 … 99.7 on the full-width flank (y ≈ ±52.3). Rear: \|x\| 89.6 … 111.4 on the narrowed flank (y ≈ ±47.3). The flank leans inward by about 8° there, as the barrel turns towards the top, so each letter is tilted by the same angle and stands 1 mm proud along its whole height |
 | Font | DejaVu Sans Bold (free font, `TXT_FONT` in `legs.py`) |
 | Size | Cap height 6.5 mm (**PROV**), 0.6 mm between letters (**PROV**); "MAX" is 21.8 mm long. Stroke about 1.2 mm, which is 3 perimeters at 0.4 mm |
 | Relief | 1.0 mm proud of the flank (**PROV**); each glyph is rooted 2 mm into the wall, so no edge floats |
 | Code | `legs.station_text(rear)`, fused into `abd_station()` before the pocket / screw / nut cuts, so no hole is filled |
-| Renders | `out/renders/lettering_*.png` (`lettering_render.py`; the letters are drawn dark there only for visibility) |
+| Renders | `out/renders/lettering_left_MAS_MAX.png`, `lettering_right_MAS_MAX.png`, close-ups `lettering_*_closeup.png` (`lettering_render.py`; the letters are drawn dark there only for visibility) |
 
 **Why this place and size.** The letters must stay clear of the shoulder pods over the whole abduction range
 (θ1 −40 … +30):
@@ -55,6 +55,12 @@ using the pod position in the leg frame, without the −264 mm shift. In the rea
 column, and the build's θ1 sweep showed the bracket touching it at +35°. The 5° margin rule would then have cut the
 rear abduction limit from +30° to +25°. I replaced the column by the row above, placed from the world-frame sweep map,
 and re-ran the build.
+
+*Change on request: each side reads MAS MAX.* At first both words on a side were the same (MAS MAS on the left,
+MAX MAX on the right). The user asked that a side view read "MAS MAX". The rear station's words were swapped: from the
+left the front station is on the viewer's left, from the right the rear one is, so both side views now read MAS MAX.
+"MAS" is shorter than "MAX" and sits in the same footprint, so the clearances below still hold. The full build
+re-checks them.
 
 *Second correction (visibility).* The first committed row (z 15.5 … 22) cleared everything, but the rear words were
 hidden behind the rear pods in side views, and the PDF renders drew the letters in the body colour, so the words could
