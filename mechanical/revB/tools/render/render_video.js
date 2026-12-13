@@ -57,7 +57,7 @@ const CLIPS = [
                {f: 'spreader', p: [0, -36, 42], text: 'spreader sheave', dx: 160, dy: 20}],
       note: u < 0.5 ? `trolley moving: h stays ${h.toFixed(0)} mm` : `hoist lowering: h = ${h.toFixed(0)} mm`};
   }},
-  {s: 12, title: '4. Spreader: land, lock, lift', sub: 'The landed switch closes on the roof, the MG996R turns both twistlocks 90 deg under the roof slots, then the hoist lifts (portal beams hidden)', f: u => {
+  {s: 12, title: '4. Spreader: land, lock, lift', sub: 'The landed switch closes on the roof, the MG996R turns both twistlocks 90 deg, then the hoist lifts (portal beams hidden)', f: u => {
     const h = u < 0.35 ? lerp(190, 70, seg(u, 0.02, 0.33)) : u < 0.6 ? 70 : lerp(70, 190, seg(u, 0.62, 0.98));
     const lk = u < 0.4 ? 0 : u < 0.55 ? ease(seg(u, 0.4, 0.55)) : 1, carry = u >= 0.6;
     const note = u < 0.33 ? 'lowering ...' : u < 0.4 ? 'LANDED: switch closed' : u < 0.55 ? `LOCK: servo ${(45 + 90 * lk).toFixed(0)} deg` : u < 0.6 ? 'LOCKED' : 'lifting the container';
