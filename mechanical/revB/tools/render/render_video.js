@@ -11,7 +11,7 @@ const there = (u, a, b) => u < 0.5 ? lerp(a, b, seg(u, 0.05, 0.45)) : lerp(b, a,
 const G = 250, T = 300, TX = 34;
 const shot = id => ({look: SH[id].look, mode: SH[id].mode, cam: [SH[id].p, SH[id].t, SH[id].fov, 'crane']});
 const CLIPS = [
-  {s: 6, title: 'PORT-CRANE Rev B: how the mechanisms move', sub: '4 TT gear motors with encoders (2 gantry, trolley, hoist)  +  MG996R twistlock spreader  ·  thread capstan drives  ·  19.05 mm alu tube frame', f: u => {
+  {s: 6, title: 'PORT-CRANE Rev B: how the mechanisms move', sub: '4 TT gear motors with encoders (2 gantry, trolley, hoist)  +  MG996R twistlock spreader  ·  thread capstan drives  ·  19.5 × 21.6 mm alu tube frame', f: u => {
     const a = -0.95 + u * 0.95, r = 1650;
     return {set: {g: G, t: T, h: 300, carry: true, lk: 1}, cam: [[330 + r * Math.cos(a), r * Math.sin(a) - 100, 1150], [330, 0, 300], 31, 'crane']};
   }},

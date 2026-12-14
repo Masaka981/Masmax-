@@ -24,11 +24,11 @@ const HOW = {
     'On the land rail, 608 guide rollers on vertical M8 bolts run against both sides of the rail: they steer the crane. The sea-side bogies have no guide rollers and float sideways, so slightly non-parallel rails cannot jam the crane.',
     'The sill tube passes through the bogie; the leg plugs into the socket on top. Both are pinned with M4 bolts drilled through the tube.',
     'The land −Y bogie carries the gantry home switch; it trips on the post of the rail_end.'],
-  frame: ['Every frame member is the same 19.05 × 0.85 mm aluminium tube, cut square. The printed joints have 19.5 mm pockets and M3 set screws in captured nuts.',
+  frame: ['Every frame member is the same 19.5 × 21.6 mm rectangular aluminium tube, cut square. On horizontal members the 21.6 side is vertical (stiffer); on the legs it runs across the quay. The printed joints have 19.95 × 22.05 mm pockets and M3 set screws in captured nuts. Cut list and drilling drawings: PORT-CRANE_RevB_aluminium_tube.pdf.',
     'The girders hang beside the legs in open-top saddles (M4 × 60 through girder and leg), so the trolley wheels on top of the girders pass the legs.',
     'Low portal beams (Z 160) and top ties (Z 645) make two rigid portals; end ties under the girder ends hold the boom gauge.'],
   trolley: ['Two trucks, one per girder. Each has 2 flanged printed wheels on 608s, cantilevered on M8 axles; the inner flanges run inside the girders and keep the trolley on.',
-    'Two cross tubes (19.05 tube, 200 mm) join the trucks and carry the 4 sheave hangers with the trolley rope sheaves (608s).',
+    'Two cross tubes (190 mm) join the trucks and carry the 4 sheave hangers with the trolley rope sheaves (608s).',
     'Both ends of the trolley thread are wound round M3 screws in the two cleats on the +Y truck, which also carries the trolley home switch.'],
   trolley_drive: ['The trolley TT motor stands on the trolley_drive bracket at the boom root, shaft down, with the capstan in the horizontal thread plane (z 580), above the hoist drum.',
     'The loop: +Y truck → 4 wraps round the capstan → tip sheave → back to the +Y truck. Same ratio as the gantry: 39.6 mm per turn, tCpm 1011.',
@@ -77,7 +77,7 @@ th{background:#e8eef3}code{font-size:8.6pt;background:#eef2f5;padding:0 1mm}
 let html = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>`;
 html += `<div class="page cover"><h1>PORT-CRANE Rev B: mechanical design</h1>
 <p>Desktop remote-control ship-to-shore container crane, 1:87 containers. Rev B: <b>4 yellow TT DC gear motors with encoders</b>,
-frame of <b>¾ in (19.05 × 0.85 mm) square aluminium tube</b>, <b>608 bearings</b> in every rolling part, <b>braided-thread capstan drives</b> instead of belts,
+frame of <b>19.5 × 21.6 mm rectangular aluminium tube</b>, <b>608 bearings</b> in every rolling part, <b>braided-thread capstan drives</b> instead of belts,
 an <b>MG996R servo twistlock gripper</b> and <b>3 mm printed walls</b> designed for low filament use (≈ ${TOTAL} g PETG per crane, without containers). Printed parts: STL in <code>mechanical/revB/stl</code>, parametric source in <code>mechanical/revB/cad</code>.</p>
 <img src="${img('overview.png')}"></div>`;
 

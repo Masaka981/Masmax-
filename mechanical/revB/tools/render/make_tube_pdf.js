@@ -1,4 +1,4 @@
-// Rev B aluminium square-tube cut list and drilling drawings -> PDF.
+// Rev B rectangular aluminium tube (19.5 x 21.6) cut list and drilling drawings -> PDF.
 // Usage (from a folder with three@0.149 + playwright): node make_tube_pdf.js out.pdf
 // Lengths and holes come from build/params.json (cad/params.scad), so re-run after changing the frame.
 const fs = require('fs'), path = require('path');
@@ -9,29 +9,31 @@ const KERF = 2, BAR = 3000;
 
 // ---- the tubes (lengths and holes in mm from end "0") ----
 const legLen = P.LEG_Z1 - P.LEG_Z0;
-const legPin = P.RAIL_TOP + P.BG_PLATE[1] + P.TS + P.JW + P.SOCK / 2 - P.LEG_Z0;
+const legPin = P.RAIL_TOP + P.BG_PLATE[1] + P.TPH + P.JW + P.SOCK / 2 - P.LEG_Z0;
+const TW = P.TUBE_W, TH = P.TUBE_H, TWALL = P.TUBE_WALL;
+// face 'S' = one of the two 21.6 mm faces, face 'F' = one of the two 19.5 mm faces
 const sadZ = P.GIRDER_Z - 5;
 const TUBES = [
   {id: 'A', name: 'Rail', qty: 2, len: P.RAIL_Y[1] - P.RAIL_Y[0], end0: 'either end',
-   where: 'Lies on the deck along Y; the two rails are 300 mm apart (centres). Ends sit in the rail_end caps.', holes: []},
+   where: 'Lies on the deck along Y, 21.6 side vertical (19.5 wide on the deck); the two rails are 300 mm apart (centres). Ends sit in the rail_end caps.', holes: []},
   {id: 'B', name: 'Sill', qty: 2, len: 2 * P.LEG_Y + 40, end0: 'either end (symmetric)',
-   where: 'Runs along Y through the two bogies of one rail; the gantry_drive clamps its middle.',
-   holes: [10, 30, 2 * P.LEG_Y + 40 - 30, 2 * P.LEG_Y + 40 - 10].map(x => ({x, d: 4.2, face: 'S', note: 'M4 × 35 bogie pin'}))},
+   where: 'Runs along Y through the two bogies of one rail, 21.6 side vertical; the gantry_drive clamps its middle.',
+   holes: [10, 30, 2 * P.LEG_Y + 40 - 30, 2 * P.LEG_Y + 40 - 10].map(x => ({x, d: 4.2, face: 'S', note: 'M4 × 35 bogie pin, through both 21.6 side faces'}))},
   {id: 'C', name: 'Leg', qty: 4, len: legLen, end0: 'bottom end (goes into the bogie socket)',
-   where: 'Vertical, from the bogie socket to the top tee; passes the portal tee at Z 160.',
-   holes: [{x: legPin, d: 4.2, face: 'S', note: 'M4 × 35 bogie pin (across the quay, X)'},
-           {x: sadZ - P.LEG_Z0, d: 4.2, face: 'F', note: 'M4 × 60 girder pin (along the rails, Y), 90° to the first hole'}]},
-  {id: 'D', name: 'Portal beam', qty: 2, len: P.RAIL_X[1] - P.RAIL_X[0] - 2 * P.JB, end0: 'either end',
+   where: 'Vertical, from the bogie socket to the top tee; the 21.6 side runs across the quay (X), the 19.5 side along the rails (Y). Passes the portal tee at Z 160.',
+   holes: [{x: legPin, d: 4.2, face: 'F', note: 'M4 × 35 bogie pin: drilled across the quay (X), through the two 19.5 faces'},
+           {x: sadZ - P.LEG_Z0, d: 4.2, face: 'S', note: 'M4 × 60 girder pin: drilled along the rails (Y), through the two 21.6 faces'}]},
+  {id: 'D', name: 'Portal beam', qty: 2, len: P.RAIL_X[1] - P.RAIL_X[0] - 2 * P.JBH, end0: 'either end',
    where: 'Along X between the legs at Z 160, in the lower tees.', holes: []},
-  {id: 'E', name: 'Top tie', qty: 2, len: 2 * (P.LEG_Y + P.JB), end0: 'either end',
+  {id: 'E', name: 'Top tie', qty: 2, len: 2 * (P.LEG_Y + P.JBH), end0: 'either end',
    where: 'Along Y over the two legs of one rail at Z 645, through the top tees.', holes: []},
   {id: 'F', name: 'Girder', qty: 2, len: P.G_X1 - P.G_X0, end0: 'back (land, hoist) end',
-   where: 'Boom along X at Z 560, hung beside the legs in the girder saddles; the trolley wheels run on top. Mirror pair: drill both from the hoist end.',
-   holes: [{x: P.HOIST_X - P.G_X0, d: 9, face: 'S', note: 'Ø9 drum-rod hole, on the centre line, through both side walls'},
-           ...P.RAIL_X.map(x => ({x: x - P.G_X0, d: 4.2, face: 'S', off: -5, note: 'M4 × 60 saddle pin, 5 mm below the centre line'}))]},
-  {id: 'G', name: 'End tie', qty: 2, len: 2 * (P.GY + P.JB), end0: 'either end',
+   where: 'Boom along X at Z 560, 21.6 side vertical, hung beside the legs in the girder saddles; the trolley wheels run on top. Mirror pair: drill both from the hoist end.',
+   holes: [{x: P.HOIST_X - P.G_X0, d: 9, face: 'S', note: 'Ø9 drum-rod hole, on the centre line, through both 21.6 side faces'},
+           ...P.RAIL_X.map(x => ({x: x - P.G_X0, d: 4.2, face: 'S', off: -5, note: 'M4 × 60 saddle pin, 5 mm below the centre line, through both 21.6 side faces'}))]},
+  {id: 'G', name: 'End tie', qty: 2, len: 2 * (P.GY + P.JBH), end0: 'either end',
    where: 'Along Y under the girder ends (X −117 and +817) in the cross clamps; the boom-tip one carries the tip_bracket.', holes: []},
-  {id: 'H', name: 'Trolley cross tube', qty: 2, len: 200, end0: 'either end',
+  {id: 'H', name: 'Trolley cross tube', qty: 2, len: P.CT_LEN, end0: 'either end',
    where: 'Along Y through the two trolley trucks; carries the 4 sheave hangers.', holes: []}
 ];
 for (const t of TUBES) t.len = r1(t.len);
@@ -49,18 +51,21 @@ for (const p of pieces) {
 // ---- SVG drawings ----
 const C = {line: '#10334f', dim: '#56656f', tube: '#dfe5ea', hole: '#c8231b'};
 function tubeSvg(t, W = 980) {
-  const x0 = 30, sc = Math.min((W - 80) / t.len, 1.6), L = t.len * sc, th = 19.05 * Math.max(sc, 1.2);
-  const yS = 50, yF = t.holes.some(h => h.face === 'F') ? yS + th + 70 : null, H = (yF || yS) + th + 30 + 16 * Math.max(1, t.holes.filter(h => h.face === (yF ? 'F' : 'S')).length) + 6;
+  const x0 = 30, sc = Math.min((W - 80) / t.len, 1.6), L = t.len * sc, k = Math.max(sc, 1.2);
+  const fw = f => (f === 'S' ? TH : TW) * k, two = t.holes.some(h => h.face === 'F');
+  const yS = 50, yF = two ? yS + fw('S') + 26 + 16 * t.holes.filter(h => h.face === 'S').length + 30 : null;
+  const H = (yF || yS) + fw(yF ? 'F' : 'S') + 30 + 16 * Math.max(1, t.holes.filter(h => h.face === (yF ? 'F' : 'S')).length) + 6;
   let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="12">`;
   s += `<defs><marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.dim}"/></marker></defs>`;
   const view = (y, label, face) => {
+    const th = fw(face);
     s += `<text x="${x0}" y="${y - 8}" fill="${C.line}" font-weight="bold">${label}</text>`;
     s += `<rect x="${x0}" y="${y}" width="${L}" height="${th}" fill="${C.tube}" stroke="${C.line}" stroke-width="1.4"/>`;
     s += `<line x1="${x0 - 8}" y1="${y + th / 2}" x2="${x0 + L + 8}" y2="${y + th / 2}" stroke="${C.dim}" stroke-dasharray="10 3 2 3" stroke-width="0.7"/>`;
     s += `<text x="${x0 - 4}" y="${y + th + 16}" fill="${C.dim}" font-size="11" text-anchor="start">end 0</text>`;
     const hs = t.holes.filter(h => h.face === face);
     hs.forEach((h, i) => {
-      const hx = x0 + h.x * sc, hy = y + th / 2 - (h.off || 0) * th / 19.05, r = Math.max(h.d / 2 * th / 19.05, 2.5);
+      const hx = x0 + h.x * sc, hy = y + th / 2 - (h.off || 0) * k, r = Math.max(h.d / 2 * k, 2.5);
       s += `<circle cx="${hx}" cy="${hy}" r="${r}" fill="#fff" stroke="${C.hole}" stroke-width="1.6"/>`;
       s += `<line x1="${hx - r - 3}" y1="${hy}" x2="${hx + r + 3}" y2="${hy}" stroke="${C.hole}" stroke-width="0.6"/><line x1="${hx}" y1="${hy - r - 3}" x2="${hx}" y2="${hy + r + 3}" stroke="${C.hole}" stroke-width="0.6"/>`;
       const dy = y + th + 26 + 16 * i;
@@ -69,8 +74,8 @@ function tubeSvg(t, W = 980) {
       s += `<text x="${hx + 5}" y="${dy + 4}" fill="${C.line}">${r1(h.x)}  (Ø${h.d}${h.off ? ', ' + Math.abs(h.off) + ' below CL' : ''})</text>`;
     });
   };
-  view(yS, yF ? 'View on face S (side)' : t.holes.length ? 'Side view' : 'Side view (no holes)', 'S');
-  if (yF) view(yF, 'View on face F (turned 90° about its axis)', 'F');
+  view(yS, (t.holes.length ? 'View on a 21.6 mm face (S)' : 'View on a 21.6 mm face (no holes)'), 'S');
+  if (yF) view(yF, 'View on a 19.5 mm face (F), turned 90° about the tube axis', 'F');
   const yd = 22;
   s += `<line x1="${x0}" y1="${yd}" x2="${x0 + L}" y2="${yd}" stroke="${C.dim}" stroke-width="0.8" marker-start="url(#a)" marker-end="url(#a)"/>`;
   s += `<line x1="${x0}" y1="${yd - 6}" x2="${x0}" y2="${yS}" stroke="${C.dim}" stroke-width="0.5"/><line x1="${x0 + L}" y1="${yd - 6}" x2="${x0 + L}" y2="${yS}" stroke="${C.dim}" stroke-width="0.5"/>`;
@@ -78,16 +83,18 @@ function tubeSvg(t, W = 980) {
   return s + '</svg>';
 }
 function sectionSvg() {
-  const k = 9, a = 19.05 * k, w = 0.85 * k, o = 60;
-  let s = `<svg viewBox="0 0 330 290" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="13">`;
+  const k = 8.5, a = TW * k, c = TH * k, w = TWALL * k, o = 62;
+  let s = `<svg viewBox="0 0 340 300" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="13">`;
   s += `<defs><marker id="b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.dim}"/></marker></defs>`;
-  s += `<path d="M${o} ${o}h${a}v${a}h${-a}z M${o + w} ${o + w}v${a - 2 * w}h${a - 2 * w}v${-(a - 2 * w)}z" fill="#b9c3cb" fill-rule="evenodd" stroke="${C.line}" stroke-width="1.4"/>`;
-  s += `<line x1="${o}" y1="${o - 22}" x2="${o + a}" y2="${o - 22}" stroke="${C.dim}" marker-start="url(#b)" marker-end="url(#b)"/><text x="${o + a / 2}" y="${o - 28}" text-anchor="middle" fill="${C.line}" font-weight="bold">19.05 (¾ in)</text>`;
-  s += `<line x1="${o + a + 22}" y1="${o}" x2="${o + a + 22}" y2="${o + a}" stroke="${C.dim}" marker-start="url(#b)" marker-end="url(#b)"/><text x="${o + a + 30}" y="${o + a / 2 + 4}" fill="${C.line}" font-weight="bold">19.05</text>`;
-  s += `<line x1="${o - 40}" y1="${o + a + 30}" x2="${o}" y2="${o + a + 30}" stroke="${C.dim}" marker-end="url(#b)"/><line x1="${o + w + 40}" y1="${o + a + 30}" x2="${o + w}" y2="${o + a + 30}" stroke="${C.dim}" marker-end="url(#b)"/>`;
-  s += `<line x1="${o}" y1="${o + a}" x2="${o}" y2="${o + a + 36}" stroke="${C.dim}" stroke-width="0.5"/><line x1="${o + w}" y1="${o + a - w}" x2="${o + w}" y2="${o + a + 36}" stroke="${C.dim}" stroke-width="0.5"/>`;
-  s += `<text x="${o + w + 44}" y="${o + a + 34}" fill="${C.line}" font-weight="bold">wall 0.85</text>`;
-  s += `<text x="${o + a / 2}" y="${o + a / 2 - 6}" text-anchor="middle" fill="${C.line}">inside</text><text x="${o + a / 2}" y="${o + a / 2 + 12}" text-anchor="middle" fill="${C.line}">17.35</text>`;
+  s += `<path d="M${o} ${o}h${a}v${c}h${-a}z M${o + w} ${o + w}v${c - 2 * w}h${a - 2 * w}v${-(c - 2 * w)}z" fill="#b9c3cb" fill-rule="evenodd" stroke="${C.line}" stroke-width="1.4"/>`;
+  s += `<line x1="${o}" y1="${o - 22}" x2="${o + a}" y2="${o - 22}" stroke="${C.dim}" marker-start="url(#b)" marker-end="url(#b)"/><text x="${o + a / 2}" y="${o - 28}" text-anchor="middle" fill="${C.line}" font-weight="bold">${TW}</text>`;
+  s += `<line x1="${o + a + 22}" y1="${o}" x2="${o + a + 22}" y2="${o + c}" stroke="${C.dim}" marker-start="url(#b)" marker-end="url(#b)"/><text x="${o + a + 30}" y="${o + c / 2 + 4}" fill="${C.line}" font-weight="bold">${TH}</text>`;
+  s += `<line x1="${o - 40}" y1="${o + c + 30}" x2="${o}" y2="${o + c + 30}" stroke="${C.dim}" marker-end="url(#b)"/><line x1="${o + w + 40}" y1="${o + c + 30}" x2="${o + w}" y2="${o + c + 30}" stroke="${C.dim}" marker-end="url(#b)"/>`;
+  s += `<line x1="${o}" y1="${o + c}" x2="${o}" y2="${o + c + 36}" stroke="${C.dim}" stroke-width="0.5"/><line x1="${o + w}" y1="${o + c - w}" x2="${o + w}" y2="${o + c + 36}" stroke="${C.dim}" stroke-width="0.5"/>`;
+  s += `<text x="${o + w + 44}" y="${o + c + 34}" fill="${C.line}" font-weight="bold">wall ${TWALL} (measure)</text>`;
+  s += `<text x="${o + a / 2}" y="${o + c / 2 - 6}" text-anchor="middle" fill="${C.line}">inside</text><text x="${o + a / 2}" y="${o + c / 2 + 12}" text-anchor="middle" fill="${C.line}">${r1(TW - 2 * TWALL)} × ${r1(TH - 2 * TWALL)}</text>`;
+  s += `<text x="${o - 50}" y="${o + c / 2 - 4}" fill="${C.dim}" font-size="11">face</text><text x="${o - 50}" y="${o + c / 2 + 10}" fill="${C.dim}" font-size="11">S</text>`;
+  s += `<text x="${o + a / 2}" y="${o + c + 14}" text-anchor="middle" fill="${C.dim}" font-size="11">face F</text>`;
   return s + '</svg>';
 }
 
@@ -100,12 +107,13 @@ async function renderView(file) {
     L('crane', [500, -112, 380], 'C', 170, 40), L('crane', [350, -112, 160], 'D', 60, 150),
     L('crane', [200, 60, 645], 'E', -150, -110), L('crane', [700, -90, 560], 'F', 120, -120),
     L('crane', [817.25, 40, 538], 'G', 150, 30), L('crane', [334, -60, 612], 'H', -40, -170)];
-  await page.evaluate(labels => {
+  const title = `Aluminium tube frame: ${TW} × ${TH} mm rectangular tube (21.6 side vertical)`;
+  await page.evaluate(([labels, title]) => {
     API.set({g: 250, t: 300, h: 420, carry: false, lk: 0});
     API.look(['tee', 'girder_saddle', 'cross_clamp', 'bogie', 'gantry_drive', 'trolley_truck', 'sheave_hanger', 'hoist_block', 'tip_bracket', 'trolley_drive', 'hoist_motor_mount', 'hoist_limit'], 'ghost');
     API.cam([1500, -1150, 1150], [340, 0, 330], 31, 'crane'); API.render();
-    API.labels(labels, 'Aluminium tube frame: 19.05 × 19.05 × 0.85 mm square tube', 'Printed joints ghosted. Letters match the cut list and the drilling drawings.');
-  }, labels);
+    API.labels(labels, title, 'Printed joints ghosted. Letters match the cut list and the drilling drawings.');
+  }, [labels, title]);
   await page.screenshot({path: file, type: 'jpeg', quality: 88});
   await browser.close();
 }
@@ -123,12 +131,13 @@ table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:2mm 0}th,td{bor
 .bar{display:flex;height:9mm;border:0.3mm solid #10334f;margin:1mm 0 3mm}.bar div{border-right:0.3mm solid #10334f;font-size:7.5pt;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#dfe5ea}`;
   let h = `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>`;
   // page 1: view + section + summary
-  h += `<div class="page"><h1>PORT-CRANE Rev B: square aluminium tube, dimensions and cut list</h1>
+  h += `<div class="page"><h1>PORT-CRANE Rev B: rectangular aluminium tube 19.5 × 21.6, dimensions and cut list</h1>
   <div class="two"><div style="flex:2.4"><img src="data:image/jpeg;base64,${b64}" style="width:100%;border-radius:2mm"></div>
   <div style="flex:1"><div class="box"><b>Profile</b> (all 8 tube types)${sectionSvg()}
-  <table><tr><td>Outside</td><td>19.05 × 19.05 mm (¾ in)</td></tr><tr><td>Wall</td><td>0.85 mm</td></tr><tr><td>Inside</td><td>17.35 × 17.35 mm</td></tr>
-  <tr><td>Material</td><td>aluminium 6063-T5 / 6061, square</td></tr><tr><td>Mass</td><td>≈ 0.17 kg/m</td></tr>
-  <tr><td>Printed joint pocket</td><td>19.5 × 19.5 mm (0.45 mm clearance)</td></tr></table></div></div></div></div>`;
+  <table><tr><td>Outside</td><td>${TW} × ${TH} mm (≈ 0.75 × 0.85 in)</td></tr><tr><td>Wall</td><td>${TWALL} mm assumed: measure yours</td></tr><tr><td>Inside</td><td>${r1(TW - 2 * TWALL)} × ${r1(TH - 2 * TWALL)} mm</td></tr>
+  <tr><td>Material</td><td>aluminium 6063-T5 / 6061, rectangular</td></tr><tr><td>Mass</td><td>≈ ${(2 * (TW + TH - 2 * TWALL) * TWALL * 2.7e-3).toFixed(2)} kg/m</td></tr>
+  <tr><td>Printed joint pocket</td><td>${P.TPW.toFixed(2)} × ${P.TPH.toFixed(2)} mm (0.45 mm clearance)</td></tr>
+  <tr><td>Orientation</td><td>21.6 side <b>vertical</b> on every horizontal tube; legs: 21.6 side across the quay (X)</td></tr></table></div></div></div></div>`;
   // page 2: cut list + cutting plan
   h += `<div class="page"><h2>Cut list (16 pieces, ${r1(total / 1000)} m in all)</h2><table><tr><th>Ref</th><th>Tube</th><th class="r">Qty</th><th class="r">Length (mm)</th><th class="r">Holes per piece</th><th>Where it goes</th></tr>`;
   for (const t of TUBES) h += `<tr><td><span class="tag">${t.id}</span></td><td><b>${t.name}</b></td><td class="r">${t.qty}</td><td class="r"><b>${t.len}</b></td><td class="r">${t.holes.length || '–'}</td><td>${t.where}</td></tr>`;
@@ -157,7 +166,7 @@ table{border-collapse:collapse;width:100%;font-size:9.5pt;margin:2mm 0}th,td{bor
   h += `<div class="page"><h2>Plain pieces (cut to length only)</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm">`;
   for (const t of plain) h += `<div class="box" style="margin:0"><span class="tag">${t.id}</span><b>${t.name}</b> × ${t.qty} &nbsp;·&nbsp; <b>${t.len}</b> mm${tubeSvg(t, 560)}<span class="k">${t.where}</span></div>`;
   h += `<div class="box" style="margin:0"><b>Drilling tips</b><ul style="font-size:8.6pt;padding-left:5mm;margin:1mm 0">
-  <li>Mark from end 0 with a square and a scribe; centre-punch lightly (the 0.85 mm wall dents easily: put a hardwood plug or a 17 mm wooden square inside under the punch).</li>
+  <li>Mark from end 0 with a square and a scribe; centre-punch lightly (the thin wall dents easily: put a hardwood plug that fills the inside, ≈ 17.5 × 19.6 mm, under the punch).</li>
   <li>Drill a Ø2 pilot, then Ø4.2 (Ø9: step up 4 → 6.5 → 9). Drill both walls in one pass with the tube clamped in a V-block or a square jig so the holes stay in line.</li>
   <li>Easier and always aligned: assemble the printed part on the tube first and drill through its hole as a guide (bogie pins, girder saddle pins, hoist block rod hole).</li>
   <li>The two girders (F) are a mirror pair: lay them side by side with the hoist ends together and mark both at once.</li>

@@ -4,14 +4,14 @@
 const T = 300, TX = T + 34;         // firmware t and trolley world X used for most close-ups
 const HIDE_TOP = ['girders', 'ties', 'portal', 'legs', 'tee', 'girder_saddle', 'cross_clamp'];
 module.exports = [
-  {id: 'overview', title: 'PORT-CRANE Rev B: mechanical assembly', sub: 'Frame: 3/4 in (19.05 mm) aluminium square tube  ·  4 TT gear motors with encoders  ·  608 bearings  ·  MG996R twistlock spreader  ·  thread capstan drives  ·  3 mm printed walls',
+  {id: 'overview', title: 'PORT-CRANE Rev B: mechanical assembly', sub: 'Frame: 19.5 × 21.6 mm aluminium tube  ·  4 TT gear motors with encoders  ·  608 bearings  ·  MG996R twistlock spreader  ·  thread capstan drives  ·  3 mm printed walls',
     set: {g: 250, t: T, h: 300, carry: true, lk: 1}, p: [1650, -1150, 1300], t: [330, 0, 300], fov: 31, labels: [
       {p: [95, 0, 80], text: 'Gantry drive (x2)\nTT motor + thread capstan', dx: -190, dy: 170},
       {p: [200, -112, 100], text: 'Bogies (x4)\n608 rollers on a tube rail', dx: -230, dy: 0},
       {p: [TX, 0, 630], text: 'Trolley\nflanged wheels on 608s', dx: 200, dy: -80},
       {p: [-45, 0, 575], text: 'Hoist: TT + M8 rod drum\nscrew limit switch', dx: -60, dy: -150},
       {p: [TX, 0, 316], text: 'Spreader\nMG996R twistlock gripper', dx: 290, dy: 140},
-      {p: [500, -112, 400], text: 'Legs, girders, ties:\n19.05 x 0.85 alu tube', dx: 170, dy: 60},
+      {p: [500, -112, 400], text: 'Legs, girders, ties:\n19.5 x 21.6 alu tube', dx: 170, dy: 60},
       {p: [815, 0, 575], text: 'Boom tip: 608 thread sheave\n+ rope dead-ends', dx: 40, dy: 150}]},
 
   {id: 'gantry', title: '1. Gantry travel: thread capstan on a TT motor', sub: 'A 0.6 mm braided thread is fixed at both rail ends and wraps 4 turns round the capstan: the motor winds itself along it. One drive per rail, each with its own encoder.',
@@ -37,9 +37,9 @@ module.exports = [
       {p: [200, -112, 128], text: 'leg plugs in on top', dx: -200, dy: -110},
       {p: [175, -95, 95], text: 'sill tube passes through', dx: -220, dy: 0},
       {p: [219, -139, 100], text: 'gantry home switch (KW12)', dx: 160, dy: -40},
-      {p: [240, -200, 49.5], text: 'rail: 19.05 tube on the deck', dx: 110, dy: 120}]},
+      {p: [240, -200, 49.5], text: 'rail: 19.5 x 21.6 tube on the deck', dx: 110, dy: 120}]},
 
-  {id: 'frame', title: '1c. Tube frame and printed joints', sub: 'All tubes are 19.05 x 0.85 mm aluminium cut square. Joints clamp with M3 set screws (nut slots); load joints are pinned with M4 bolts.',
+  {id: 'frame', title: '1c. Tube frame and printed joints', sub: 'All tubes are 19.5 x 21.6 mm aluminium, 21.6 side vertical on horizontal tubes. Joints clamp with M3 set screws (nut slots); load joints are pinned with M4 bolts.',
     set: {g: 250, t: 600, h: 300}, p: [-150, -430, 780], t: [170, -90, 590], fov: 33, labels: [
       {p: [200, -112, 640], text: 'tee: leg -> top tie', dx: 130, dy: -110},
       {p: [200, -101, 560], text: 'girder_saddle: open-top U,\nthe trolley wheels pass over it', dx: 150, dy: 60},

@@ -92,13 +92,13 @@ Object.assign(MAT, {
   tube: M('#cdd3d8', {metalness: 0.75, roughness: 0.32, side: THREE.DoubleSide}), wire: M('#c22', {roughness: 0.6})
 });
 
-// ---------- square aluminium tube ----------
+// ---------- rectangular aluminium tube: TUBE_W across, TUBE_H along `up` ----------
 let tubeShape = null;
 function tube(start, ax, len, parent, up = Z, name = 'frame') {
   if (!tubeShape) {
-    const a = P.TUBE / 2, b = a - P.TUBE_WALL, s = new THREE.Shape();
-    s.moveTo(-a, -a); s.lineTo(a, -a); s.lineTo(a, a); s.lineTo(-a, a); s.lineTo(-a, -a);
-    const h = new THREE.Path(); h.moveTo(-b, -b); h.lineTo(-b, b); h.lineTo(b, b); h.lineTo(b, -b); h.lineTo(-b, -b); s.holes.push(h); tubeShape = s;
+    const a = P.TUBE_W / 2, c = P.TUBE_H / 2, w = P.TUBE_WALL, s = new THREE.Shape();
+    s.moveTo(-a, -c); s.lineTo(a, -c); s.lineTo(a, c); s.lineTo(-a, c); s.lineTo(-a, -c);
+    const h = new THREE.Path(); h.moveTo(-a + w, -c + w); h.lineTo(-a + w, c - w); h.lineTo(a - w, c - w); h.lineTo(a - w, -c + w); h.lineTo(-a + w, -c + w); s.holes.push(h); tubeShape = s;
   }
   const g = new THREE.ExtrudeGeometry(tubeShape, {depth: len, bevelEnabled: false});
   const m = mesh(g, MAT.tube, parent); const z = ax.clone().normalize();
@@ -173,7 +173,7 @@ function buildQuay() {
   reg('base', mesh(new THREE.BoxGeometry(270, 1020, 4), M('#3f7fa8', {roughness: 0.3, metalness: 0.1}), world)).position.set(665, 250, 20);
   reg('ship', mesh(new THREE.BoxGeometry(180, 480, 18), M('#7d2a22', {roughness: 0.7}), world)).position.set(650, 230, 31);
   for (const rx of P.RAIL_X) {
-    tube(V(rx, P.RAIL_Y[0], P.DECK_Z + P.TUBE / 2), Y, P.RAIL_Y[1] - P.RAIL_Y[0], world, Z, 'rails');
+    tube(V(rx, P.RAIL_Y[0], P.DECK_Z + P.TUBE_H / 2), Y, P.RAIL_Y[1] - P.RAIL_Y[0], world, Z, 'rails');
     const r0 = grp(world, rx, P.RAIL_Y[0], P.RAIL_TOP); part('rail_end', r0);
     const r1 = grp(world, rx, P.RAIL_Y[1], P.RAIL_TOP); r1.rotation.z = Math.PI; part('rail_end', r1);
   }
@@ -210,7 +210,7 @@ function buildCrane() {
       for (const wy of [-P.BG_WY, P.BG_WY]) {
         const w = grp(b, 0, wy, P.B_R); aim(w, X); spin(bearing608(w), 'z', -1 / P.B_R, 'g'); reg('rollers', w);
         bolt(b, [0, wy, P.B_R], X, 22);
-        if (land) for (const sx of [-1, 1]) { const gw = grp(b, sx * (P.T2 + P.B_R), wy, -P.T2); spin(bearing608(gw), 'z', sx / P.B_R, 'g'); reg('rollers', gw); bolt(b, [sx * (P.T2 + P.B_R), wy, 8], V(0, 0, -1), 36); }
+        if (land) for (const sx of [-1, 1]) { const gw = grp(b, sx * (P.W2 + P.B_R), wy, -P.H2); spin(bearing608(gw), 'z', sx / P.B_R, 'g'); reg('rollers', gw); bolt(b, [sx * (P.W2 + P.B_R), wy, 8], V(0, 0, -1), 36); }
       }
       if (land && y < 0) { const sg = grp(b, P.GSW[0] + 3.2, P.GSW[1] - 5, P.GSW[2] + 10); basis(sg, Z, X, Y); reg('gantry_switch', kw12(sg, 3)); }
     }
@@ -221,16 +221,16 @@ function buildCrane() {
     reg('gthread', coil(td.g, P.G_TH_Z - P.G_TT_Z, 4));
     for (const y of [-P.LEG_Y, P.LEG_Y]) {
       tube(V(rx, y, P.LEG_Z0), Z, P.LEG_Z1 - P.LEG_Z0, crane, X, 'legs');
-      const pt = grp(crane, rx, y, P.BEAM_Z); land ? basis(pt, Z, Y, V(-1, 0, 0)) : basis(pt, Z, V(0, -1, 0), X); part('tee', pt);
-      const tt = grp(crane, rx, y, P.TOP_Z); basis(tt, Y, V(-1, 0, 0), Z); part('tee', tt);
+      const pt = grp(crane, rx, y, P.BEAM_Z); land ? basis(pt, Z, Y, V(-1, 0, 0)) : basis(pt, Z, V(0, -1, 0), X); reg('tee', part('tee_portal', pt));
+      const tt = grp(crane, rx, y, P.TOP_Z); basis(tt, Y, V(-1, 0, 0), Z); reg('tee', part('tee_top', tt));
       const gs = grp(crane, rx, 0, 0); if (y < 0) gs.rotation.z = Math.PI; part('girder_saddle', gs);
     }
-    tube(V(rx, -P.LEG_Y - P.JB, P.TOP_Z), Y, 2 * (P.LEG_Y + P.JB), crane, Z, 'ties');
+    tube(V(rx, -P.LEG_Y - P.JBH, P.TOP_Z), Y, 2 * (P.LEG_Y + P.JBH), crane, Z, 'ties');
   }
-  for (const y of [-P.LEG_Y, P.LEG_Y]) tube(V(P.RAIL_X[0] + P.JB, y, P.BEAM_Z), X, P.RAIL_X[1] - P.RAIL_X[0] - 2 * P.JB, crane, Z, 'portal');
+  for (const y of [-P.LEG_Y, P.LEG_Y]) tube(V(P.RAIL_X[0] + P.JBH, y, P.BEAM_Z), X, P.RAIL_X[1] - P.RAIL_X[0] - 2 * P.JBH, crane, Z, 'portal');
   for (const y of [-P.GY, P.GY]) tube(V(P.G_X0, y, P.GIRDER_Z), X, P.G_X1 - P.G_X0, crane, Z, 'girders');
   for (const tx of P.TIE_X) {
-    tube(V(tx, -P.GY - P.JB, P.TIE_Z), Y, 2 * (P.GY + P.JB), crane, Z, 'ties');
+    tube(V(tx, -P.GY - P.JBH, P.TIE_Z), Y, 2 * (P.GY + P.JBH), crane, Z, 'ties');
     for (const y of [-P.GY, P.GY]) part('cross_clamp', grp(crane, tx, y, P.GIRDER_Z));
   }
   // --- hoist (machinery at the back end) ---
@@ -263,7 +263,7 @@ function buildCrane() {
     }
     if (s > 0) { const tsw = grp(tk, P.TSW[0] + 5, P.TSW[1] + 3.2, P.TSW_Z + 15); basis(tsw, Z, V(0, -1, 0), X); reg('trolley_switch', kw12(tsw, 3)); }
   }
-  for (const x of [-P.CT_X, P.CT_X]) tube(V(x, -100, P.CT_Z), Y, 200, trolley, Z, 'cross_tubes');
+  for (const x of [-P.CT_X, P.CT_X]) tube(V(x, -P.CT_LEN / 2, P.CT_Z), Y, P.CT_LEN, trolley, Z, 'cross_tubes');
   rot.tsheaves = [];
   for (const x of [-P.CT_X, P.CT_X]) {
     part('sheave_hanger', grp(trolley, x - P.CT_X, 0, 0));

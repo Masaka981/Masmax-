@@ -9,7 +9,7 @@ Bluetooth, or let it run **automatic pick-and-place** moves.
 **3D views and simulation:** [PDF](PORT-CRANE_3D_and_simulation.pdf) · [video (MP4, 84 s)](PORT-CRANE_simulation.mp4)
 **Mechanical design (print, buy, build):** [`mechanical/`](../../mechanical/README.md) · [illustrated build PDF](PORT-CRANE_mechanical_design.pdf) · [mechanism animation (MP4, 60 s)](PORT-CRANE_mechanisms.mp4)
 
-**Rev B** (TT DC motors + encoders, 19.05 mm aluminium tube frame, 608 bearings, thread capstan drives, MG996R twistlock spreader, Arduino Mega + 2 × TB6612FNG): [`mechanical/revB/`](../../mechanical/revB/README.md) · [Rev B build PDF](PORT-CRANE_RevB_mechanical_design.pdf) · [Rev B animation](PORT-CRANE_RevB_mechanisms.mp4). This document describes Rev A; Rev B keeps the same serial protocol, so the console works with both (`L1`/`L0` drive the twistlocks and need the spreader landed).
+**Rev B** (TT DC motors + encoders, 19.5 × 21.6 mm aluminium tube frame, 608 bearings, thread capstan drives, MG996R twistlock spreader, Arduino Mega + 2 × TB6612FNG): [`mechanical/revB/`](../../mechanical/revB/README.md) · [Rev B build PDF](PORT-CRANE_RevB_mechanical_design.pdf) · [Rev B animation](PORT-CRANE_RevB_mechanisms.mp4). This document describes Rev A; Rev B keeps the same serial protocol, so the console works with both (`L1`/`L0` drive the twistlocks and need the spreader landed).
 
 | Part | Where |
 |---|---|
