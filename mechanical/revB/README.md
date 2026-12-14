@@ -9,7 +9,7 @@ Rev B redesigns the [Rev A crane](../README.md) around parts that are cheap and 
 | GT2 belts and pulleys | **Braided thread capstan drives**: 0.6 mm PE thread fixed at both ends, 4 wraps round a printed capstan on the motor shaft (no belts, no idlers) |
 | Mini V-wheels, 623 sheaves, worm gear | **608 ZZ bearings** in every rolling part (bogie rollers, guide rollers, trolley wheels, sheaves, drum shaft) |
 | 12 V electromagnet | **Mechanical twistlock gripper**: an **MG996R** servo turns two twistlocks 90° under slots in the container roof |
-| Thick, solid printed parts | **3 mm walls by default** (thicker only at bearings, axles and set screws), windows and hollow bosses: ≈ 871 g of PETG per crane instead of ≈ 1075 g (−19 %) |
+| Thick, solid printed parts | **3 mm walls by default** (thicker only at bearings, axles and set screws), windows and hollow bosses: ≈ 847 g of PETG per crane instead of ≈ 1075 g (−21 %) |
 | Arduino Uno + CNC shield | **Arduino Mega 2560** (4 encoder interrupts, 4 PWM, servo) |
 
 | | |
@@ -17,7 +17,7 @@ Rev B redesigns the [Rev A crane](../README.md) around parts that are cheap and 
 | Illustrated build document | [`docs/crane/PORT-CRANE_RevB_mechanical_design.pdf`](../../docs/crane/PORT-CRANE_RevB_mechanical_design.pdf) |
 | Aluminium tube cut list + drilling drawings | [`docs/crane/PORT-CRANE_RevB_aluminium_tube.pdf`](../../docs/crane/PORT-CRANE_RevB_aluminium_tube.pdf) |
 | Mechanism animation | [`docs/crane/PORT-CRANE_RevB_mechanisms.mp4`](../../docs/crane/PORT-CRANE_RevB_mechanisms.mp4) |
-| Printable parts (STL, print orientation) | [`stl/`](stl/) (29 parts, ≈ 871 g PETG per crane) · all in one zip: [`docs/crane/PORT-CRANE_RevB_STL.zip`](../../docs/crane/PORT-CRANE_RevB_STL.zip) |
+| Printable parts (STL, print orientation) | [`stl/`](stl/) (29 parts, ≈ 847 g PETG per crane) · all in one zip: [`docs/crane/PORT-CRANE_RevB_STL.zip`](../../docs/crane/PORT-CRANE_RevB_STL.zip) |
 | Parametric source | [`cad/params.scad`](cad/params.scad) (dimensions) · [`cad/parts.scad`](cad/parts.scad) (parts) |
 | Firmware | [`firmware/PortCraneB`](../../firmware/PortCraneB) (same serial protocol as Rev A, so the [console](../../desktop/crane-console.html) works unchanged) |
 | Renders | [`docs/img/`](docs/img/) |
@@ -25,9 +25,10 @@ Rev B redesigns the [Rev A crane](../README.md) around parts that are cheap and 
 ![Rev B assembly](docs/img/overview.jpg)
 
 > **Check these against your parts before printing.**
-> * **Tube.** The frame tube is **rectangular, 19.5 × 21.6 mm** outside. The 21.6 side is **vertical on every
->   horizontal tube** (rails, sills, beams, ties, girders, cross tubes: stiffer in bending); on the legs the 21.6
->   side runs across the quay (X). Joint pockets are 19.95 × 22.05 mm (0.45 mm slip clearance). The wall is
+> * **Tube.** The frame tube is **rectangular, 19.5 × 21.6 mm** outside. The 21.6 side is **on top of every
+>   horizontal tube** (rails, sills, beams, ties, girders, cross tubes), so the side view shows 19.5; on the legs
+>   the 19.5 side runs across the quay (X) and the 21.6 side along the rails (Y). Joint pockets are 22.05 (wide)
+>   × 19.95 (high) mm (0.45 mm slip clearance). The wall is
 >   assumed 1.0 mm (it only changes the drawings). If your tube measures differently, change `TUBE_W`, `TUBE_H`
 >   and `TUBE_WALL` in `cad/params.scad` and re-export: all pockets, clamps, offsets and tube lengths follow.
 > * **TT motor.** TT motors vary between makers. The model uses a gearbox of 37.5 × 22.4 × 18.8 mm, the output
@@ -105,26 +106,26 @@ a vise; ream the 608 seats with a 22 mm reamer or sand lightly if they are too t
 
 | Part | Qty | Size X × Y × Z (mm) | ≈ g each | What it does |
 |---|---|---|---|---|
-| `bogie` | 4 | 56 × 64 × 74 | 44.8 | 2 × 608 load rollers; land ones + 4 × 608 guide rollers in hollow bosses; 3 mm plate and cheeks; sill passes through, leg plugs in on top |
-| `rail_end` | 4 | 88 × 22 × 92 | 17.2 | rail end cap, deck screws, gantry **thread cleats** (one each side), home striker post |
-| `gantry_drive` | 2 | 84 × 36 × 38 | 15.6 | clamps the sill; TT motor + encoder under a 3 mm cradle plate; capstan tangent to the thread, no idlers |
-| `tee_top` | 4 | 28 × 28 × 44 | 14.4 | leg top: top tie through, leg plugged in |
-| `tee_portal` | 4 | 28 × 26 × 44 | 14.2 | low portal joint: leg through, portal beam plugged in |
-| `cross_clamp` | 4 | 28 × 28 × 53 | 15.9 | end tie under each girder end |
-| `girder_saddle` | 4 | 28 × 28 × 48 | 12.4 | open-top U: hangs a girder beside a leg (M4 × 60 through) |
-| `trolley_truck` | 2 | 102 × 32 × 57 | 32.7 | 2 wheel axles (5 mm cheek), 2 cross-tube sockets; +Y one: 2 thread cleats + home switch |
-| `trolley_wheel` | 4 | 32 × 32 × 17 | 5.1 | flanged wheel on a 608 |
+| `bogie` | 4 | 58 × 64 × 71 | 44.0 | 2 × 608 load rollers; land ones + 4 × 608 guide rollers in hollow bosses; 3 mm plate and cheeks; sill passes through, leg plugs in on top |
+| `rail_end` | 4 | 88 × 22 × 90 | 16.6 | rail end cap, deck screws, gantry **thread cleats** (one each side), home striker post |
+| `gantry_drive` | 2 | 86 × 36 × 38 | 15.3 | clamps the sill; TT motor + encoder under a 3 mm cradle plate; capstan tangent to the thread, no idlers |
+| `tee_top` | 4 | 28 × 28 × 42 | 13.8 | leg top: top tie through, leg plugged in |
+| `tee_portal` | 4 | 26 × 28 × 42 | 13.6 | low portal joint: leg through, portal beam plugged in |
+| `cross_clamp` | 4 | 28 × 28 × 48 | 14.6 | end tie under each girder end |
+| `girder_saddle` | 4 | 26 × 26 × 50 | 10.2 | open-top U: hangs a girder beside a leg (M4 × 60 through) |
+| `trolley_truck` | 2 | 102 × 32 × 54 | 32.4 | 2 wheel axles (5 mm cheek), 2 cross-tube sockets; +Y one: 2 thread cleats + home switch |
+| `trolley_wheel` | 4 | 32 × 32 × 18 | 5.5 | flanged wheel on a 608 |
 | `sheave` | 7 | 31 × 31 × 9 | 3.5 | sheave on a 608 (4 trolley, 2 spreader, 1 flat at the boom tip for the trolley thread) |
-| `sheave_hanger` | 4 | 26 × 81 × 22 | 10.4 | A-frame (two 3 mm legs): sheave axle under a cross tube |
+| `sheave_hanger` | 4 | 28 × 78 × 22 | 10.3 | A-frame (two 3 mm legs): sheave axle under a cross tube |
 | `capstan` | 3 | 17 × 17 × 26 | 3.5 | thread capstan on the TT D-shaft, helical groove (2 gantry, 1 trolley) |
 | `enc_disc` | 4 | 25 × 25 × 7 | 0.9 | 20-slot encoder disc, **print in black** |
-| `trolley_drive` | 1 | 40 × 59 × 98 | 17.1 | trolley TT motor at the boom root, slides for thread tension |
-| `tip_bracket` | 1 | 67 × 105 × 35 | 24.9 | 3 rings on the end tie, fork for the flat tip sheave, 2 rope dead-end posts |
-| `hoist_block` | 2 | 29 × 45 × 34 | 13.1 | 608 for the drum rod, clamps a girder |
+| `trolley_drive` | 1 | 40 × 60 × 97 | 17.1 | trolley TT motor at the boom root, slides for thread tension |
+| `tip_bracket` | 1 | 64 × 105 × 37 | 25.3 | 3 rings on the end tie, fork for the flat tip sheave, 2 rope dead-end posts |
+| `hoist_block` | 2 | 29 × 44 × 36 | 13.2 | 608 for the drum rod, clamps a girder |
 | `hoist_drum` | 1 | 30 × 30 × 92 | 21.3 | hollow Ø20 drum, 2 compartments, M8 nuts in hex pockets |
-| `hoist_motor_mount` | 1 | 46 × 70 × 38 | 13.5 | hoist TT coaxial with the rod |
-| `shaft_coupler` | 1 | 16 × 16 × 19 | 3.1 | TT D-shaft → M8 rod |
-| `hoist_limit` | 1 | 28 × 49 × 59 | 11.1 | screw-limit body, KW12 seat |
+| `hoist_motor_mount` | 1 | 46 × 69 × 38 | 13.4 | hoist TT coaxial with the rod |
+| `shaft_coupler` | 1 | 16 × 16 × 18 | 2.9 | TT D-shaft → M8 rod |
+| `hoist_limit` | 1 | 28 × 49 × 58 | 11.0 | screw-limit body, KW12 seat |
 | `limit_slider` | 1 | 16 × 37 × 10 | 3.1 | M8 nut carrier, presses the switch |
 | `spreader` | 1 | 30 × 145 × 49 | 29.9 | 3 mm plate, MG996R ledges, 2 sheave cheeks (axles above the servo), 2 twistlock bores, landed switch |
 | `spreader_guide` | 4 | 12 × 11 × 11 | 0.7 | corner guide clips |
@@ -135,7 +136,7 @@ a vise; ream the 608 seats with a 22 mm reamer or sand lightly if they are too t
 | `container40` | 12+ | 28 × 139 × 30 | 26.1 | 40 ft box 1:87 with 2 roof slots for the twistlocks |
 | `electronics_tray` | 1 | 118 × 135 × 9 | 40.3 | Mega + 2 × TB6612 tray, with windows |
 
-Total ≈ **871 g** for the crane (≈ 1075 g with the belt version and its thicker parts, same print settings)
+Total ≈ **847 g** for the crane (≈ 1075 g with the belt version and its thicker parts, same print settings)
 + ≈ 310 g for 12 containers. Biggest items: 4 bogies 179 g, 8 tees 114 g, 2 trolley trucks 65 g.
 
 ## 4. Bought parts
@@ -146,11 +147,11 @@ Total ≈ **871 g** for the crane (≈ 1075 g with the belt version and its thic
 |---|---|---|
 | 2 | 880 | quay rails (lying on the deck, 300 mm apart) |
 | 2 | 264 | sills (bogie to bogie, along Y) |
-| 4 | 518.3 | legs (from the bogie socket to the top tee) |
-| 2 | 271.9 | low portal beams (along X, Z = 160) |
-| 2 | 252.1 | top ties (along Y over the legs, Z = 645) |
+| 4 | 523.6 | legs (from the bogie socket to the top tee) |
+| 2 | 274.1 | low portal beams (along X, Z = 160) |
+| 2 | 250.0 | top ties (along Y over the legs, Z = 645) |
 | 2 | 960 | girders (boom, along X, Z = 560) |
-| 2 | 208.1 | end ties (along Y under the girder ends) |
+| 2 | 206.0 | end ties (along Y under the girder ends) |
 | 2 | 190 | trolley cross tubes |
 
 ≈ 8.1 m in all: buy 3 × 3 m lengths (cutting plan and drilling drawings in `PORT-CRANE_RevB_aluminium_tube.pdf`). Check the leg length on the assembled bogie + tee before cutting all four.

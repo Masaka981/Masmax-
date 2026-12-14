@@ -39,7 +39,7 @@ module.exports = [
       {p: [219, -139, 100], text: 'gantry home switch (KW12)', dx: 160, dy: -40},
       {p: [240, -200, 49.5], text: 'rail: 19.5 x 21.6 tube on the deck', dx: 110, dy: 120}]},
 
-  {id: 'frame', title: '1c. Tube frame and printed joints', sub: 'All tubes are 19.5 x 21.6 mm aluminium, 21.6 side vertical on horizontal tubes. Joints clamp with M3 set screws (nut slots); load joints are pinned with M4 bolts.',
+  {id: 'frame', title: '1c. Tube frame and printed joints', sub: 'All tubes are 19.5 x 21.6 mm aluminium, 21.6 side on top of horizontal tubes. Joints clamp with M3 set screws (nut slots); load joints are pinned with M4 bolts.',
     set: {g: 250, t: 600, h: 300}, p: [-150, -430, 780], t: [170, -90, 590], fov: 33, labels: [
       {p: [200, -112, 640], text: 'tee: leg -> top tie', dx: 130, dy: -110},
       {p: [200, -101, 560], text: 'girder_saddle: open-top U,\nthe trolley wheels pass over it', dx: 150, dy: 60},

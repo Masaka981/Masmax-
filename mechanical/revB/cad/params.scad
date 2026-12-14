@@ -11,16 +11,17 @@ WALL = 3;                    // default printed wall / plate thickness
 
 // ---- frame tube: 19.5 x 21.6 mm rectangular aluminium tube ----
 // Orientation rule: on every horizontal member (rails, sills, beams, ties,
-// girders, cross tubes) the 21.6 side is VERTICAL (stiffer in bending); on the
-// legs the 21.6 side runs across the quay (X) and the 19.5 side along the rails (Y).
-TUBE_W = 19.5;   TUBE_H = 21.6;      // narrow / wide outside dimension
+// girders, cross tubes) the 21.6 side is on TOP (horizontal) and the 19.5 side
+// is the height seen in side view; on the legs the 19.5 side runs across the
+// quay (X) and the 21.6 side along the rails (Y).
+TUBE_W = 21.6;   TUBE_H = 19.5;      // width (top face) / height (side face)
 TUBE_WALL = 1.0;                     // assumed: measure yours (only used for the drawings)
 W2 = TUBE_W / 2;  H2 = TUBE_H / 2;
-TPW  = TUBE_W + 0.45;        // printed pocket (slip fit, tube slides through): 19.95
-TPH  = TUBE_H + 0.45;        //                                                22.05
+TPW  = TUBE_W + 0.45;        // printed pocket (slip fit, tube slides through): 22.05
+TPH  = TUBE_H + 0.45;        //                                                19.95
 JW   = WALL;                 // joint wall
-JBW  = TPW / 2 + JW;         // 12.975: half size of a joint block across the narrow side
-JBH  = TPH / 2 + JW;         // 14.025: half size across the wide side
+JBW  = TPW / 2 + JW;         // 14.025: half size of a joint block across the width
+JBH  = TPH / 2 + JW;         // 12.975: half size across the height
 SOCK = 16;                   // blind socket depth
 
 // ---- fasteners ----

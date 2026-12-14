@@ -1,14 +1,14 @@
 {
  "bogie": {
   "size": [
-   56.0,
+   58.0,
    64.0,
-   73.9
+   70.8
   ],
   "bed_mm2": 288,
-  "vol_cm3": 37.91,
-  "petg_g": 44.8,
-  "petg_g_40pct": 26.5,
+  "vol_cm3": 37.27,
+  "petg_g": 44.0,
+  "petg_g_40pct": 26.0,
   "open_edges": 0
  },
  "capstan": {
@@ -39,12 +39,12 @@
   "size": [
    28.0,
    28.0,
-   52.6
+   48.4
   ],
   "bed_mm2": 728,
-  "vol_cm3": 13.1,
-  "petg_g": 15.9,
-  "petg_g_40pct": 9.2,
+  "vol_cm3": 11.84,
+  "petg_g": 14.6,
+  "petg_g_40pct": 8.3,
   "open_edges": 0
  },
  "electronics_tray": {
@@ -73,37 +73,37 @@
  },
  "gantry_drive": {
   "size": [
-   84.5,
+   85.6,
    36.3,
    38.3
   ],
-  "bed_mm2": 623,
-  "vol_cm3": 12.7,
-  "petg_g": 15.6,
-  "petg_g_40pct": 8.9,
+  "bed_mm2": 673,
+  "vol_cm3": 12.45,
+  "petg_g": 15.3,
+  "petg_g_40pct": 8.7,
   "open_edges": 0
  },
  "girder_saddle": {
   "size": [
-   28.0,
-   28.0,
-   48.0
+   26.0,
+   26.0,
+   50.1
   ],
-  "bed_mm2": 379,
-  "vol_cm3": 9.83,
-  "petg_g": 12.4,
-  "petg_g_40pct": 6.9,
+  "bed_mm2": 322,
+  "vol_cm3": 8.0,
+  "petg_g": 10.2,
+  "petg_g_40pct": 5.6,
   "open_edges": 0
  },
  "hoist_block": {
   "size": [
    29.0,
-   45.0,
-   34.0
+   44.0,
+   36.1
   ],
   "bed_mm2": 361,
-  "vol_cm3": 11.39,
-  "petg_g": 13.1,
+  "vol_cm3": 11.46,
+  "petg_g": 13.2,
   "petg_g_40pct": 8.0,
   "open_edges": 0
  },
@@ -123,23 +123,23 @@
   "size": [
    28.0,
    49.0,
-   59.0
+   58.0
   ],
   "bed_mm2": 1225,
-  "vol_cm3": 9.49,
-  "petg_g": 11.1,
+  "vol_cm3": 9.42,
+  "petg_g": 11.0,
   "petg_g_40pct": 6.6,
   "open_edges": 0
  },
  "hoist_motor_mount": {
   "size": [
    46.2,
-   70.3,
+   69.3,
    38.1
   ],
-  "bed_mm2": 946,
-  "vol_cm3": 10.62,
-  "petg_g": 13.5,
+  "bed_mm2": 932,
+  "vol_cm3": 10.53,
+  "petg_g": 13.4,
   "petg_g_40pct": 7.4,
   "open_edges": 0
  },
@@ -195,24 +195,24 @@
   "size": [
    88.0,
    22.0,
-   91.6
+   89.5
   ],
-  "bed_mm2": 1572,
-  "vol_cm3": 15.03,
-  "petg_g": 17.2,
-  "petg_g_40pct": 10.5,
+  "bed_mm2": 1536,
+  "vol_cm3": 14.38,
+  "petg_g": 16.6,
+  "petg_g_40pct": 10.0,
   "open_edges": 0
  },
  "shaft_coupler": {
   "size": [
    16.0,
    16.0,
-   19.0
+   18.0
   ],
   "bed_mm2": 147,
-  "vol_cm3": 2.76,
-  "petg_g": 3.1,
-  "petg_g_40pct": 1.9,
+  "vol_cm3": 2.56,
+  "petg_g": 2.9,
+  "petg_g_40pct": 1.8,
   "open_edges": 0
  },
  "sheave": {
@@ -229,13 +229,13 @@
  },
  "sheave_hanger": {
   "size": [
-   26.0,
-   81.3,
+   28.0,
+   78.2,
    21.5
   ],
-  "bed_mm2": 733,
-  "vol_cm3": 8.79,
-  "petg_g": 10.4,
+  "bed_mm2": 729,
+  "vol_cm3": 8.75,
+  "petg_g": 10.3,
   "petg_g_40pct": 6.1,
   "open_edges": 0
  },
@@ -265,48 +265,48 @@
  },
  "tee_portal": {
   "size": [
-   28.0,
    26.0,
-   44.0
+   28.0,
+   42.0
   ],
   "bed_mm2": 288,
-  "vol_cm3": 11.87,
-  "petg_g": 14.2,
-  "petg_g_40pct": 8.3,
+  "vol_cm3": 11.24,
+  "petg_g": 13.6,
+  "petg_g_40pct": 7.9,
   "open_edges": 0
  },
  "tee_top": {
   "size": [
    28.0,
    28.0,
-   44.0
+   42.0
   ],
   "bed_mm2": 288,
-  "vol_cm3": 11.97,
-  "petg_g": 14.4,
-  "petg_g_40pct": 8.4,
+  "vol_cm3": 11.29,
+  "petg_g": 13.8,
+  "petg_g_40pct": 7.9,
   "open_edges": 0
  },
  "tip_bracket": {
   "size": [
-   67.1,
+   63.9,
    105.0,
-   35.0
+   37.0
   ],
-  "bed_mm2": 1057,
-  "vol_cm3": 20.16,
-  "petg_g": 24.9,
-  "petg_g_40pct": 14.1,
+  "bed_mm2": 994,
+  "vol_cm3": 20.44,
+  "petg_g": 25.3,
+  "petg_g_40pct": 14.3,
   "open_edges": 0
  },
  "trolley_drive": {
   "size": [
    39.5,
-   59.2,
-   97.8
+   60.2,
+   96.8
   ],
-  "bed_mm2": 602,
-  "vol_cm3": 13.9,
+  "bed_mm2": 651,
+  "vol_cm3": 13.95,
   "petg_g": 17.1,
   "petg_g_40pct": 9.7,
   "open_edges": 0
@@ -315,24 +315,24 @@
   "size": [
    102.0,
    32.0,
-   56.9
+   54.5
   ],
-  "bed_mm2": 1092,
-  "vol_cm3": 29.16,
-  "petg_g": 32.7,
-  "petg_g_40pct": 20.4,
+  "bed_mm2": 1201,
+  "vol_cm3": 28.83,
+  "petg_g": 32.4,
+  "petg_g_40pct": 20.1,
   "open_edges": 0
  },
  "trolley_wheel": {
   "size": [
    32.0,
    32.0,
-   17.0
+   18.0
   ],
   "bed_mm2": 520,
-  "vol_cm3": 4.04,
-  "petg_g": 5.1,
-  "petg_g_40pct": 2.8,
+  "vol_cm3": 4.3,
+  "petg_g": 5.5,
+  "petg_g_40pct": 3.0,
   "open_edges": 0
  },
  "twistlock": {

@@ -24,7 +24,7 @@ const HOW = {
     'On the land rail, 608 guide rollers on vertical M8 bolts run against both sides of the rail: they steer the crane. The sea-side bogies have no guide rollers and float sideways, so slightly non-parallel rails cannot jam the crane.',
     'The sill tube passes through the bogie; the leg plugs into the socket on top. Both are pinned with M4 bolts drilled through the tube.',
     'The land −Y bogie carries the gantry home switch; it trips on the post of the rail_end.'],
-  frame: ['Every frame member is the same 19.5 × 21.6 mm rectangular aluminium tube, cut square. On horizontal members the 21.6 side is vertical (stiffer); on the legs it runs across the quay. The printed joints have 19.95 × 22.05 mm pockets and M3 set screws in captured nuts. Cut list and drilling drawings: PORT-CRANE_RevB_aluminium_tube.pdf.',
+  frame: ['Every frame member is the same 19.5 × 21.6 mm rectangular aluminium tube, cut square. On horizontal members the 21.6 side is on top and the 19.5 side is the height seen from the side; on the legs the 21.6 side runs along the rails. The printed joints have 22.05 × 19.95 mm pockets and M3 set screws in captured nuts. Cut list and drilling drawings: PORT-CRANE_RevB_aluminium_tube.pdf.',
     'The girders hang beside the legs in open-top saddles (M4 × 60 through girder and leg), so the trolley wheels on top of the girders pass the legs.',
     'Low portal beams (Z 160) and top ties (Z 645) make two rigid portals; end ties under the girder ends hold the boom gauge.'],
   trolley: ['Two trucks, one per girder. Each has 2 flanged printed wheels on 608s, cantilevered on M8 axles; the inner flanges run inside the girders and keep the trolley on.',
