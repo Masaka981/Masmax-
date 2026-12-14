@@ -3,7 +3,7 @@
 A documentary-style 3D animation (about 2 min 50 s, 1920×1080, 30 fps) of the KP Motors vehicle being
 built in a Tanzanian factory: CNC manufacturing, robotic welding and skilled African engineers and technicians.
 
-> **Current status: revision 3 (final master) has been rendered and verified.** The sections below Contents
+> **Current status: revision 4 (animation and character realism corrections).** The sections below Contents
 > are the original Phase 1–2 planning notes, kept for reference.
 
 ## Production status (rendered and verified)
@@ -23,6 +23,21 @@ built in a Tanzanian factory: CNC manufacturing, robotic welding and skilled Afr
     instead of driving out of the factory.
 
 - Revision 3 (final master): see the corrections report below.
+- Revision 4 (animation and character realism): see the corrections report below.
+
+### Revision 4 corrections report
+| Issue | Correction |
+|---|---|
+| Forklift forks passed through the cargo | There is a real slatted pallet with stringers and a strapped load. The forks drive in under the deck at floor height and stop with braking. The carriage lifts 23 cm. The truck reverses, then drives forward and turns with the pallet on the forks; the pallet is keyed to the carriage every frame. The forklift now has an operator compartment. The driver sits on the seat with boots on the footwell plate, both hands on the steering wheel, and looks back while reversing. |
+| Characters merging with the chassis and vehicles | Every hand contact on a vehicle, chassis, machine or panel is a palm-contact hold: an open hand with the palm skin on the surface, fingers laid along it, and a lift-off before the arm drops. Workers who stood inside equipment were moved clear (guard, laser operator, second painter, mechanics, cab and box fitters). The `scripts/check_collisions.py` QC tests every visible worker against every nearby mesh across the whole timeline. Remaining contacts are 3 cm or less: gloved fingers resting on panels. |
+| Tyre installer at about 2:17 slid into place | A procedural walk cycle: planted footsteps, heel strike and toe-off, knee and hip articulation, pelvis bob and sway, and arm swing. The installer stops, squats with feet planted, offers the wheel up on the studs and pushes it home with the left palm on the sidewall. Then he takes the wrench to the wheel nut. Foot slide while planted is under 3 mm. |
+| Square, bulging shoulders | The clavicle takes part of the arm raise. Shoulder skinning uses rotation-blended weights with smoothing, and shoulder width is set per gender (bideltoid about 0.48 m for men, 0.41 m for women). |
+| Reversed palms, twisted wrists | The forearm takes pronation and supination. The wrist bend is held within anatomical limits (twist 95°, swing 62°). The roll stays continuous from key to key, so fingers never flip through a part. |
+| Welding equipment incomplete | A complete MIG set: power source on a trolley, wire feeder, gas cylinder with regulator and chain, and an earth lead with a clamp on the jig. The MIG torch has a handle, trigger, swan neck, nozzle and contact tip. The torch cable runs from the torch to the euro socket and follows the torch (hooked curve). The nozzle is on the seam, where the sparks come from. Each robot has a wire feeder and a dressed cable package. |
+| Spray gun incomplete | A gravity-free pressure-feed gun: pistol grip, trigger, needle knob, air cap with horns, and fluid and air fittings. Fluid and air hoses run from the gun through the painter's other hand to a pressure pot, which is fed from a compressed-air drop with a regulator. The gun points at the cab and the spray mist leaves the air cap. The booth grate is raised under the painter. The hood, respirator and goggles were reshaped. |
+| Kept unchanged | Factory, vehicle, layout, camera sequence, scenes, captions, soundtrack, portraits and all revision 2 and 3 improvements. |
+
+Backup of the approved v3: git tag `backup-v3-approved` and `renders/backup_v3/` (MP4 and .blend; not committed).
 
 ### Revision 3 corrections report
 | Issue | Correction |
@@ -44,6 +59,7 @@ python3 make_humans.py               # fits the CC0 MakeHuman bodies to the film
 python build_film.py                 # Blender 5.3 Python or the bpy module: builds blender/kp_motors_film.blend
 python render.py --frames 1-5280     # resumable; existing frames are skipped
 python3 post.py                      # captions, soundtrack, final 1080p MP4
+python check_collisions.py --every 10   # QC: body penetration and grounding over the whole timeline
 ```
 Portrait sources are `blender/textures/source/portrait_*_src.webp`. `make_textures.py` frames them.
 To swap a portrait, replace the source, run `make_textures.py`, rebuild, re-render frames 1020-1420 and run `post.py`.
