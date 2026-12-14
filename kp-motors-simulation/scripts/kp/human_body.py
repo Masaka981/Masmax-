@@ -19,9 +19,13 @@ MAIN_BONES = ["pelvis", "chest", "neck", "head", "shL", "elL", "handL", "shR", "
 _TPL = {}
 
 
-def joint_layout():
+def shoulder_y(gender="male"):
+    return RIG["sh_y_female"] if gender == "female" and "sh_y_female" in RIG else RIG["sh_y"]
+
+
+def joint_layout(gender="male"):
     """Joint positions in the person's root frame (h = 1), for people.person()."""
-    R = RIG
+    R = dict(RIG); R["sh_y"] = shoulder_y(gender)
     pz = R["pelvis_z"]
     heads = {"pelvis": (0, 0, pz), "chest": (0, 0, pz), "neck": (0, 0, pz + R["neck_dz"]),
              "head": (0, 0, pz + R["neck_dz"] + R["head_dz"])}
@@ -70,7 +74,7 @@ def template(gender):
         q = np.round(W[idx, gi], 3)
         for w in np.unique(q):
             vg.add(idx[q == w].tolist(), float(w), "REPLACE")
-    heads = joint_layout()
+    heads = joint_layout(gender)
     fingers = json.loads(str(d["fingers"]))
     ad = bpy.data.armatures.new(f"HUMAN_{gender}_rig")
     tmp = bpy.data.objects.new("_tmp_rig", ad)
@@ -155,7 +159,7 @@ def attach_body(name, J, root, gender, slots):
     ob = bpy.data.objects.new(name + "_body", T["mesh"])
     ob.parent = arm
     C.link(ob)
-    md = ob.modifiers.new("skin", "ARMATURE"); md.object = arm
+    md = ob.modifiers.new("skin", "ARMATURE"); md.object = arm; md.use_deform_preserve_volume = True
     for i, m in enumerate(slots):
         ob.material_slots[i].link = "OBJECT"
         ob.material_slots[i].material = m

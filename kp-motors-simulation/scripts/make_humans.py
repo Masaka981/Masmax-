@@ -17,6 +17,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, "blender", "assets", "makehuman")
 OUT = os.path.join(ROOT, "blender", "assets")
+CLAV = float(os.environ.get("KP_CLAV", 0.15))     # share of the arm drop taken by the clavicle
+SMOOTH = int(os.environ.get("KP_SMOOTH", 10))      # shoulder relaxation iterations
+GROW = int(os.environ.get("KP_GROW", 2))
+BEND_DIFFUSE = int(os.environ.get("KP_BEND", 12))
+NARROW_M = float(os.environ.get("KP_NM", 0.91))
+NARROW_F = float(os.environ.get("KP_NF", 0.88))
+BEND_MIX = float(os.environ.get("KP_MIX", 0.8))       # 1 = rotation-blended bend, 0 = plain linear blend
 STATURE = 1.76          # metres for the reference (h = 1.0) worker
 
 # material slots (people.py relies on this order)
@@ -60,6 +67,18 @@ def rot_between(a, b):
         return np.eye(3)
     vx = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
     return np.eye(3) + vx + vx @ vx * (1 / (1 + c))
+
+
+def partial_rot(Rm, t):
+    """Rotation by the fraction t of Rm's angle about the same axis."""
+    c = max(-1.0, min(1.0, (np.trace(Rm) - 1) / 2))
+    ang = np.arccos(c)
+    if ang < 1e-6:
+        return np.eye(3)
+    ax = np.array([Rm[2, 1] - Rm[1, 2], Rm[0, 2] - Rm[2, 0], Rm[1, 0] - Rm[0, 1]]) / (2 * np.sin(ang))
+    a = ang * t
+    K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+    return np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K
 
 
 def frame_from(y, z_hint):
@@ -125,14 +144,19 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
         pelvis_z = ankle_z + L_sh + L_th - hip_dz
         rig = dict(pelvis_z=pelvis_z, hip_y=hip_y, hip_dz=hip_dz, L_thigh=L_th, L_shin=L_sh,
                    neck_dz=mh["neck"][2] - mh["pelvis"][2], head_dz=mh["head"][2] - mh["neck"][2],
-                   sh_y=sh_y, sh_dz=(mh["shL"][2] + mh["shR"][2]) / 2 - mh["pelvis"][2],
+                   sh_dz=(mh["shL"][2] + mh["shR"][2]) / 2 - mh["pelvis"][2],
                    L_up=L_up, L_fore=L_fa, ankle_z=ankle_z, stature=STATURE)
     R = rig
+    # narrower shoulder joints than MakeHuman's (its arms-out A-pose joint sits outside the real
+    # glenohumeral centre once the arm hangs): target bideltoid breadth ~0.48 m (men) / ~0.43 m (women)
+    sh_key = "sh_y" if gender == "male" else "sh_y_female"
+    if sh_key not in R:
+        R[sh_key] = (mh["shL"][1] - mh["shR"][1]) / 2 * (NARROW_M if gender == "male" else NARROW_F)
     pz = R["pelvis_z"]
     tgt = {"pelvis": np.array([0, 0, pz]), "chest": np.array([0, 0, pz]),
            "neck": np.array([0, 0, pz + R["neck_dz"]]), "head": np.array([0, 0, pz + R["neck_dz"] + R["head_dz"]])}
     for side, s in (("L", 1), ("R", -1)):
-        sh = np.array([0, s * R["sh_y"], pz + R["sh_dz"]])
+        sh = np.array([0, s * R[sh_key], pz + R["sh_dz"]])
         tgt["sh" + side] = sh
         tgt["el" + side] = sh - [0, 0, R["L_up"]]
         tgt["hand" + side] = sh - [0, 0, R["L_up"] + R["L_fore"]]
@@ -160,6 +184,10 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
         Rf = align_two(mh["hand" + side] - mh["el" + side], -knuck, down, np.array([1.0, 0, 0]))
         Rh = align_two(fing, -knuck, down, np.array([1.0, 0, 0]))
         put("sh" + side, Ru, mh["sh" + side], tgt["sh" + side])
+        # the clavicle / acromion takes ~30 % of the arm's drop from the A-pose (real shoulder girdle), so
+        # the deltoid is not rotated out into a pad; fit-only group, merged into the chest afterwards
+        clav = J(f"{side.lower()}-clavicle")
+        put("clav" + side, partial_rot(Ru, CLAV), clav, clav + (tgt["chest"] - mh["pelvis"]))
         put("el" + side, Rf, mh["el" + side], tgt["el" + side])
         put("hand" + side, Rh, mh["hand" + side], tgt["hand" + side])
         put("hip" + side, rot_between(mh["knee" + side] - mh["hip" + side], down), mh["hip" + side], tgt["hip" + side])
@@ -171,7 +199,7 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
 
     # ---------------------------------------------------------------- weights
     bone_map = {"Root": "pelvis", "pelvis": "pelvis", "spine_01": "chest", "spine_02": "chest", "spine_03": "chest",
-                "clavicle_l": "chest", "clavicle_r": "chest", "neck_01": "neck", "head": "head"}
+                "clavicle_l": "clavL", "clavicle_r": "clavR", "neck_01": "neck", "head": "head"}
     for s, side in (("l", "L"), ("r", "R")):
         bone_map.update({f"upperarm_{s}": "sh" + side, f"lowerarm_{s}": "el" + side, f"hand_{s}": "hand" + side,
                          f"thigh_{s}": "hip" + side, f"calf_{s}": "knee" + side, f"foot_{s}": "ankle" + side,
@@ -197,6 +225,67 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
             continue
         out += w * ((P - pm) @ Rm.T + pr)
     P2 = out
+
+    # ---------------------------------------------------------------- shoulder: rotation-blended bend
+    # Linear blending of the 45 deg A-pose -> arms-down rotation collapses the top of the shoulder and
+    # leaves a squared deltoid. Around the shoulder joint the arm rotation is instead interpolated as a
+    # rotation (angle fraction s, a smooth field diffused from the skin weights) about the joint centre,
+    # like dual-quaternion skinning: the deltoid rolls over the acromion and keeps its round volume.
+    adj_i0, adj_j0 = [], []
+    for f in [faces[k] for k in groups["body"]]:
+        for a, b in zip(f, f[1:] + f[:1]):
+            adj_i0 += [a, b]; adj_j0 += [b, a]
+    adj_i0, adj_j0 = np.array(adj_i0), np.array(adj_j0)
+    deg0 = np.bincount(adj_i0, minlength=n).astype(float)
+    for side in ("L", "R"):
+        Ru_, pm_, pr_ = T["sh" + side]
+        lower = W[:, gi["el" + side]] + W[:, gi["hand" + side]] + sum(W[:, gi[f"{fn}{m}{side}"]] for fn in FINGERS for m in range(1, 4))
+        sfield = W[:, gi["sh" + side]] + lower
+        for _ in range(BEND_DIFFUSE):
+            nb = np.zeros(n); np.add.at(nb, adj_i0, sfield[adj_j0])
+            sfield = np.where(deg0 > 0, 0.5 * sfield + 0.5 * nb / np.maximum(deg0, 1), sfield)
+        sfield = np.clip(sfield, 0, 1)
+        dist = np.linalg.norm(P - pm_, axis=1)
+        region = (dist < 0.26) & (lower < 0.02) & (W[:, gi["neck"]] + W[:, gi["head"]] < 0.05)
+        region &= np.sign(P[:, 1] - 0.0) == (1 if side == "L" else -1)
+        fade = np.clip((0.26 - dist) / 0.08, 0, 1) * BEND_MIX
+        cpiv = mh["pelvis"]; ctr = tgt["chest"] - mh["pelvis"]
+        for i in np.where(region)[0]:
+            sv = sfield[i] * sfield[i] * (3 - 2 * sfield[i])
+            Rp = partial_rot(Ru_, sv)
+            q = (P[i] - pm_) @ Rp.T + pm_ + (1 - sv) * ctr + sv * (pr_ - pm_)
+            P2[i] = fade[i] * q + (1 - fade[i]) * P2[i]
+
+    # ---------------------------------------------------------------- shoulder band relaxation
+    # Laplacian smoothing where the arm blends into the torso removes the pinch / bulge left by the
+    # large A-pose -> arms-down rotation (deltoid, armpit, trapezius slope).
+    adj_i, adj_j = [], []
+    for f in [faces[k] for k in groups["body"]]:
+        for a, b in zip(f, f[1:] + f[:1]):
+            adj_i += [a, b]; adj_j += [b, a]
+    adj_i, adj_j = np.array(adj_i), np.array(adj_j)
+    deg = np.bincount(adj_i, minlength=n).astype(float)
+    band = np.zeros(n)
+    for side in ("L", "R"):
+        wa = W[:, gi["sh" + side]]
+        wt = W[:, gi["chest"]] + W[:, gi["clav" + side]]
+        band = np.maximum(band, np.clip(4 * wa * wt / np.maximum(wa + wt, 1e-6) ** 2, 0, 1) * ((wa + wt) > 0.6))
+    # grow the band a little so the smoothing fades out
+    for _ in range(GROW):
+        nb = np.zeros(n); np.add.at(nb, adj_i, band[adj_j])
+        band = np.maximum(band, 0.6 * nb / np.maximum(deg, 1))
+    band[deg == 0] = 0
+    for _ in range(SMOOTH):
+        avg = np.zeros_like(P2); np.add.at(avg, adj_i, P2[adj_j])
+        avg /= np.maximum(deg, 1)[:, None]
+        P2 = P2 + (0.5 * band)[:, None] * (avg - P2)
+    # fit-only clavicle groups -> chest (the film rig has no clavicle bone)
+    for side in ("L", "R"):
+        W[:, gi["chest"]] += W[:, gi["clav" + side]]
+    keep = [g for g in gnames if not g.startswith("clav")]
+    W = W[:, [gi[g] for g in keep]]
+    gnames = keep
+    gi = {g: i for i, g in enumerate(gnames)}
 
     # ---------------------------------------------------------------- subset, regions
     remap = -np.ones(n, int); remap[used] = np.arange(len(used))
@@ -334,7 +423,9 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
     np.savez_compressed(os.path.join(OUT, f"human_{gender}.npz"), verts=Vs.astype(np.float32), loops=flat.astype(np.int32),
                         counts=counts.astype(np.int32), mat=mat.astype(np.int8), weights=Ws.astype(np.float32),
                         groups=np.array(gnames), fingers=json.dumps(fb), dims=json.dumps(dims))
-    print(gender, "verts", len(Vs), "faces", len(flist), "height", Vs[:, 2].max(), dims)
+    sel = (Vs[:, 2] > sh_z - 0.14) & (Vs[:, 2] < sh_z + 0.03)
+    print(gender, "verts", len(Vs), "faces", len(flist), "height", round(float(Vs[:, 2].max()), 3),
+          "bideltoid", round(float(2 * np.abs(Vs[sel, 1]).max()), 3))
     return rig
 
 

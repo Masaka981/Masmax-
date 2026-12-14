@@ -4,7 +4,7 @@ Each person is a hierarchy of joint empties with simple organic meshes (designed
 medium and wide distances). Poses are joint rotations; animations are keyframed loops.
 """
 import bpy, math, random
-from mathutils import Vector
+from mathutils import Vector, Quaternion, Euler
 from . import common as C
 from . import human_body as HB
 
@@ -33,10 +33,11 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
     top_m, leg_m, arm_m = (M[k] if k else None for k in OUTFITS[outfit])
     sk = C.skin_mat(skin)
     J = {}
-    lay = HB.joint_layout()
+    lay = HB.joint_layout(gender)
     root = C.empty(name, loc, rot=(0, 0, rot_z), size=0.3)
     root.scale = (h, h, h)
     J["root"] = root
+    J["sh_y"] = HB.shoulder_y(gender)
 
     def rel(a, b):
         return tuple(x - y for x, y in zip(lay[a], lay[b]))
@@ -139,9 +140,18 @@ POSES = {
 PELVIS_Z = {"crouch": 0.50, "reach_low": 0.91}
 
 
-def apply_pose(J, name):
+FEET = {"crouch": ((0.10, None), (0.02, None)), "reach_low": ((0.03, None), (0.03, None))}
+
+
+def apply_pose(J, name, frame=None):
     pose(J, **POSES[name])
-    J["pelvis"].location.z = PELVIS_Z.get(name, HB.RIG["pelvis_z"])
+    if frame is not None:
+        for k in POSES[name]:
+            J[k].keyframe_insert("rotation_euler", frame=frame)
+    if name in FEET:
+        plant_legs(J, frame, PELVIS_Z[name], FEET[name])
+    else:
+        plant_legs(J, frame, PELVIS_Z.get(name, HB.RIG["pelvis_z"]))
 
 
 def add_prop_tablet(J, M, side="L"):
@@ -186,35 +196,247 @@ def work_loop(J, f0, f1, kind="bench", period=48, phase=0, amp=1.0):
         k += 1
 
 
-def walk(J, waypoints, speed=1.25, f_start=1, fps=30, hold_pose="stand"):
-    """Walk along [(x,y),...] starting at f_start. Returns end frame."""
-    root = J["root"]
-    pts = [Vector((x, y, root.location.z)) for x, y in waypoints]
-    f = f_start
-    for i, p in enumerate(pts):
-        if i > 0:
-            f += max(1, int((p - pts[i - 1]).length / speed * fps))
-        root.location = p
-        root.keyframe_insert("location", frame=f)
-        if i < len(pts) - 1:
-            d = pts[i + 1] - p
-            root.rotation_euler = (0, 0, math.atan2(d.y, d.x))
-            root.keyframe_insert("rotation_euler", frame=f)
-            root.keyframe_insert("rotation_euler", frame=f + max(1, int((pts[i + 1] - p).length / speed * fps)) - 4)
-    f_end = f
-    C.set_interp(root, "LINEAR")
-    # gait cycle, ~1.05 s per stride at 1.25 m/s
-    stride = int(fps * 1.05)
-    g = f_start
-    while g < f_end:
-        for t, sgn in ((0, 1), (stride // 2, -1)):
-            key_pose(J, g + t, hipL=(0, -24 * sgn, 0), hipR=(0, 24 * sgn, 0),
-                     kneeL=(0, 8 if sgn > 0 else 38, 0), kneeR=(0, 38 if sgn > 0 else 8, 0),
-                     shL=(6, 20 * sgn, 0), shR=(-6, -20 * sgn, 0), elL=(0, -15, 0), elR=(0, -15, 0),
-                     chest=(0, 3, 4 * sgn))
-        g += stride
-    key_pose(J, f_end + 6, hipL=(0, 0, 0), hipR=(0, 0, 0), kneeL=(0, 0, 0), kneeR=(0, 0, 0), chest=(0, 0, 0),
-             **{k: v for k, v in POSES[hold_pose].items() if k not in ("hipL", "hipR", "kneeL", "kneeR", "chest")})
+# ------------------------------------------------------------------ legs: feet planted on the floor
+_R = HB.RIG
+L_TH, L_SH = _R["L_thigh"], _R["L_shin"]
+ANKLE_Z = _R["ankle_z"]
+HEEL = (-0.075, -ANKLE_Z)          # boot heel / ball contact points relative to the ankle joint (rig units)
+BALL = (0.165, -ANKLE_Z)
+
+
+def _leg_angles(H, A, foot_pitch=0.0, foot_yaw=0.0, side="L", prev=None):
+    """Two-bone leg in the root frame: hip joint H -> ankle joint A (rig units). Returns euler tuples
+    (hip, knee, ankle) with the knee bending forward and the sole at 'foot_pitch' (toes-down +)."""
+    v = Quaternion((0, 0, 1), -foot_yaw) @ (Vector(A) - Vector(H))
+    roll = math.atan2(v.y, -v.z)
+    vz = -math.sqrt(v.y * v.y + v.z * v.z)
+    d = min(L_TH + L_SH - 1e-4, max(0.05, math.hypot(v.x, vz)))
+    a_v = math.atan2(-v.x, -vz)
+    beta = math.acos(max(-1.0, min(1.0, (L_TH ** 2 + d * d - L_SH ** 2) / (2 * L_TH * d))))
+    knee = math.pi - math.acos(max(-1.0, min(1.0, (L_TH ** 2 + L_SH ** 2 - d * d) / (2 * L_TH * L_SH))))
+    a_h = a_v - beta
+    hm = Quaternion((0, 0, 1), foot_yaw) @ Quaternion((1, 0, 0), roll) @ Quaternion((0, 1, 0), a_h)
+    he = hm.to_euler("XYZ", prev) if prev is not None else hm.to_euler("XYZ")
+    return tuple(he), (0.0, knee, 0.0), (-roll, foot_pitch - a_h - knee, 0.0), a_v
+
+
+def plant_legs(J, frame=None, pelvis_z=None, feet=((0.0, None), (0.0, None)), pitch=0.0, pelvis_x=0.0):
+    """Pose (and key at 'frame') pelvis height and both legs so the boots stand flat on the floor at the
+    given root-frame foot positions [(x, y|None) for L, R]; y None = under the hip."""
+    pz = HB.RIG["pelvis_z"] if pelvis_z is None else pelvis_z
+    J["pelvis"].location = (pelvis_x, 0.0, pz)
+    if frame is not None:
+        J["pelvis"].keyframe_insert("location", frame=frame)
+    for (fx, fy), side in zip(feet, ("L", "R")):
+        sg = 1 if side == "L" else -1
+        H = Vector((pelvis_x, sg * _R["hip_y"], pz + _R["hip_dz"]))
+        A = Vector((fx, sg * _R["hip_y"] if fy is None else fy, ANKLE_Z))
+        hp, kn, an, _ = _leg_angles(H, A, pitch, 0.0, side)
+        for j, v in (("hip", hp), ("knee", kn), ("ankle", an)):
+            J[j + side].rotation_euler = v
+            if frame is not None:
+                J[j + side].keyframe_insert("rotation_euler", frame=frame)
+
+
+class _Path:
+    def __init__(self, pts):
+        self.p = [Vector((x, y)) for x, y in pts]
+        self.c = [0.0]
+        for a, b in zip(self.p, self.p[1:]):
+            self.c.append(self.c[-1] + (b - a).length)
+        self.L = self.c[-1]
+
+    def at(self, s):
+        s = max(0.0, min(self.L, s))
+        for i in range(len(self.p) - 1):
+            if s <= self.c[i + 1] or i == len(self.p) - 2:
+                seg = max(1e-9, self.c[i + 1] - self.c[i])
+                return self.p[i].lerp(self.p[i + 1], (s - self.c[i]) / seg)
+        return self.p[-1].copy()
+
+    def heading(self, s, w=0.35):
+        a, b = self.at(s - w), self.at(s + w)
+        if (b - a).length < 1e-6:
+            a, b = self.p[0], self.p[1]
+        return math.atan2(b.y - a.y, b.x - a.x)
+
+
+def walk(J, waypoints, speed=1.25, f_start=1, fps=30, hold_pose="stand", arms="swing", end_heading=None):
+    """Walk along [(x,y),...] from f_start; returns the arrival frame.
+    Real locomotion, not a sliding root: footsteps are planted on the floor along the path and each leg
+    is solved every frame (two-bone IK) so a stance foot never slides; heel strike and toe-off roll the
+    boot over heel and ball, the swing foot clears the floor, the pelvis drops at double support and
+    sways over the stance foot, arms swing against the legs and the chest counter-rotates.
+    arms='none' leaves the arms free for hold() (carrying something)."""
+    root, h = J["root"], J["h"]
+    z0 = root.location.z
+    path = _Path(waypoints)
+    S = path.L
+    # speed profile: smooth start and stop
+    acc_t = 0.55
+    a = speed / acc_t
+    tr = min(acc_t, math.sqrt(S / a))
+    vpk = a * tr
+    T = 2 * tr + max(0.0, S - a * tr * tr) / vpk
+    nF = max(2, int(math.ceil(T * fps)))
+
+    def s_of(t):
+        if t <= tr:
+            return 0.5 * a * t * t
+        if t >= T - tr:
+            u = T - t
+            return S - 0.5 * a * u * u
+        return 0.5 * a * tr * tr + vpk * (t - tr)
+
+    # footsteps
+    l_nom = 0.68 * h * min(1.15, max(0.75, speed / 1.25))
+    n = max(2, int(round(S / l_nom)))
+    l = S / n
+    hip_w = _R["hip_y"] * h
+
+    def foot_pt(sv, side):
+        c = path.at(sv); hd = path.heading(sv)
+        sg = 1 if side == "L" else -1
+        return Vector((c.x - sg * hip_w * math.sin(hd), c.y + sg * hip_w * math.cos(hd))), hd
+    plants = {"L": [], "R": []}       # (s_plant, root_s_land, root_s_lift)
+    plants["L"].append((0.0, -1e9, 0.12 * l))
+    plants["R"].append((0.0, -1e9, 0.55 * l))
+    for k in range(1, n + 1):
+        side = "L" if k % 2 == 1 else "R"
+        plants[side].append((k * l, k * l - 0.45 * l, k * l + 0.55 * l if k < n else 1e9))
+    other = "R" if n % 2 == 1 else "L"
+    lst = plants[other]
+    lst[-1] = (lst[-1][0], lst[-1][1], min(lst[-1][2], S - 0.45 * l))
+    lst.append((S, S, 1e9))
+
+    def ankle_world(plant, q, is_final):
+        sp, _, _ = plant
+        xy, hd = foot_pt(sp, side_now)
+        fwd = Vector((math.cos(hd), math.sin(hd)))
+        if q < 0.12:
+            pch = math.radians(-9) * (1 - q / 0.12)
+            pv, rel = HEEL, (-HEEL[0], -HEEL[1])
+        elif q > 0.68 and not is_final:
+            pch = math.radians(19) * ((q - 0.68) / 0.32) ** 1.4
+            pv, rel = BALL, (-BALL[0], -BALL[1])
+        else:
+            pch, pv, rel = 0.0, (0.0, -ANKLE_Z), (0.0, ANKLE_Z)
+        rx = rel[0] * math.cos(pch) + rel[1] * math.sin(pch)
+        rz = -rel[0] * math.sin(pch) + rel[1] * math.cos(pch)
+        base = xy + fwd * (pv[0] * h)
+        w = base + fwd * (rx * h)
+        return Vector((w.x, w.y, z0 + (ANKLE_Z + pv[1] + rz) * h)), pch, hd
+
+    def foot_state(side, sr):
+        lst = plants[side]
+        for j, pl in enumerate(lst):
+            sp, land, lift = pl
+            if land <= sr <= lift:
+                if land <= -1e8:            # standing start: heel peels off as the body moves over
+                    q = 0.5 + 0.5 * min(1.0, max(0.0, sr / max(1e-6, lift)))
+                elif lift >= 1e8:           # last steps: foot settles flat
+                    q = min(0.5, (sr - land) / l)
+                else:
+                    q = (sr - land) / (lift - land)
+                return ankle_world(pl, q, lift > 1e8), True
+            if j + 1 < len(lst) and lift < sr < lst[j + 1][1]:
+                nxt = lst[j + 1]
+                u = (sr - lift) / max(1e-6, nxt[1] - lift)
+                us = u * u * (3 - 2 * u)
+                a0, p0, h0 = ankle_world(pl, 1.0, False)
+                a1, p1, h1 = ankle_world(nxt, 0.0, nxt[2] > 1e8)
+                pos = a0.lerp(a1, us)
+                pos.z += 0.085 * h * math.sin(math.pi * u) ** 0.7
+                u2 = min(1.0, u * 1.8); u2 = u2 * u2 * (3 - 2 * u2)
+                pch = p0 + (p1 - p0) * u2
+                dh = (h1 - h0 + math.pi) % (2 * math.pi) - math.pi
+                return (pos, pch, h0 + dh * us), False
+        sp = lst[-1]
+        return ankle_world(sp, 0.5, True), True
+
+    frames = list(range(f_start, f_start + nF + 1))
+    rec = []
+    yaw_prev = None
+    for f in frames:
+        t = min(T, (f - f_start) / fps)
+        sr = s_of(t)
+        c = path.at(sr)
+        yaw = path.heading(sr)
+        if yaw_prev is not None:
+            yaw = yaw_prev + ((yaw - yaw_prev + math.pi) % (2 * math.pi) - math.pi)
+        yaw_prev = yaw
+        st = {}
+        for side_now in ("L", "R"):
+            (A, pch, fh), stance = foot_state(side_now, sr)
+            st[side_now] = (A, pch, fh, stance)
+        rec.append((f, c, yaw, st))
+
+    # pelvis height: as high as the legs allow (drops at double support), smoothed
+    pz_nom = HB.RIG["pelvis_z"]
+    Lmax = (L_TH + L_SH) * 0.997
+    reach, loc_ank, sway = [], [], []
+    for f, c, yaw, st in rec:
+        Rz = Quaternion((0, 0, 1), -yaw)
+        r = pz_nom
+        la = {}
+        for side in ("L", "R"):
+            A, pch, fh, stance = st[side]
+            al = Rz @ (A - Vector((c.x, c.y, z0))) / h
+            la[side] = al
+            sg = 1 if side == "L" else -1
+            dx, dy = al.x, al.y - sg * _R["hip_y"]
+            r = min(r, al.z + math.sqrt(max(0.0, Lmax ** 2 - dx * dx - dy * dy)) - _R["hip_dz"])
+        reach.append(r); loc_ank.append(la)
+        sL, sR = st["L"][3], st["R"][3]
+        sway.append(0.0 if sL == sR else (0.022 if sL else -0.022))
+    N = len(rec)
+    pz = []
+    for i in range(N):
+        w = [reach[j] for j in range(max(0, i - 3), min(N, i + 4))]
+        pz.append(min(reach[i], sum(w) / len(w) - 0.004))
+    sw = [sum(sway[max(0, i - 5):i + 6]) / len(sway[max(0, i - 5):i + 6]) for i in range(N)]
+    if N:
+        sw[0] = sw[-1] = 0.0
+
+    prev = {}
+    for i, (f, c, yaw, st) in enumerate(rec):
+        root.location = (c.x, c.y, z0); root.keyframe_insert("location", frame=f)
+        root.rotation_euler = (0, 0, yaw); root.keyframe_insert("rotation_euler", frame=f)
+        J["pelvis"].location = (0.0, sw[i], pz[i]); J["pelvis"].keyframe_insert("location", frame=f)
+        a_v = {}
+        for side in ("L", "R"):
+            A, pch, fh, stance = st[side]
+            sg = 1 if side == "L" else -1
+            H = Vector((0.0, sg * _R["hip_y"] + sw[i], pz[i] + _R["hip_dz"]))
+            fy = (fh - yaw + math.pi) % (2 * math.pi) - math.pi
+            hp, kn, an, av = _leg_angles(H, loc_ank[i][side], pch, fy, side, prev.get(side))
+            prev[side] = Euler(hp)
+            a_v[side] = av
+            for j, v in (("hip", hp), ("knee", kn), ("ankle", an)):
+                J[j + side].rotation_euler = v
+                J[j + side].keyframe_insert("rotation_euler", frame=f)
+        if arms == "swing":
+            for side, opp in (("L", "R"), ("R", "L")):
+                sg = 1 if side == "L" else -1
+                swing = -0.85 * a_v[side]
+                J["sh" + side].rotation_euler = (math.radians(6) * sg, swing, 0.0)
+                J["el" + side].rotation_euler = (0.0, math.radians(-12) - max(0.0, -swing) * 0.9, 0.0)
+                J["hand" + side].rotation_euler = (0.0, 0.0, 0.0)
+                for j in ("sh", "el", "hand"):
+                    J[j + side].keyframe_insert("rotation_euler", frame=f)
+            J["chest"].rotation_euler = (0.0, math.radians(3), -0.30 * (a_v["L"] - a_v["R"]) / 2)
+            J["chest"].keyframe_insert("rotation_euler", frame=f)
+    f_end = frames[-1]
+    for fc in C.fcurves(root):
+        for kp in fc.keyframe_points:
+            if f_start <= kp.co.x <= f_end:
+                kp.interpolation = "LINEAR"
+    if end_heading is not None:
+        root.rotation_euler = (0, 0, yaw_prev + ((math.radians(end_heading) - yaw_prev + math.pi) % (2 * math.pi) - math.pi))
+        root.keyframe_insert("rotation_euler", frame=f_end + 12)
+    if arms == "swing":
+        key_pose(J, f_end + 8, chest=(0, 0, 0), **{k: v for k, v in POSES[hold_pose].items()
+                                                    if k not in ("hipL", "hipR", "kneeL", "kneeR", "ankleL", "ankleR", "chest", "pelvis")})
     return f_end
 
 
@@ -278,40 +500,106 @@ def _two_bone(p, s, pole, L2):
     return r1, e
 
 
-def arm_solve(J, side, target, f=None, root_track=None, pole=None, aim=None, tool_axis=(1, 0, 0)):
-    """Return (shoulder rotation, elbow angle, hand rotation|None) putting the palm at world 'target'.
-    Without aim the hand stays straight (palm on the forearm line); with aim the hand turns so
-    tool_axis points along aim, and the wrist is solved so the rotated palm still lands on target."""
+def _chest_at(J, f):
+    """Chest matrix used by the arm solver: build-time pose, or (J['_live']) the evaluated pose at f."""
+    if J.get("_live") and f is not None:
+        sc = bpy.context.scene
+        if sc.frame_current != int(round(f)):
+            sc.frame_set(int(round(f)))
+        return J["chest"].matrix_world.copy(), True
+    return _chest0(J), False
+
+
+TWIST_MAX = math.radians(95)       # forearm pronation / supination range from neutral
+SWING_MAX = math.radians(62)       # wrist flexion-extension / deviation (combined)
+
+
+def _split_twist(q):
+    """q = T(z) @ S : twist about the forearm axis (local Z), then a swing (wrist bend)."""
+    tw = Quaternion((q.w, 0.0, 0.0, q.z))
+    if tw.magnitude < 1e-9:
+        tw = Quaternion()
+    tw.normalize()
+    return tw, tw.inverted() @ q
+
+
+def _clamp_quat(q, lim):
+    ax, ang = q.to_axis_angle()
+    if ang > math.pi:
+        ang -= 2 * math.pi
+    if abs(ang) > lim:
+        return Quaternion(ax, math.copysign(lim, ang))
+    return q
+
+
+def _wrist(he_min, dc_local, up_local=None, tool_up=None, free_roll=True):
+    """Choose the roll of the tool about its own axis that the hand can reach most naturally, then move
+    the forearm twist out of the wrist (it is done by the radius/ulna, i.e. the forearm bone) and keep
+    the remaining wrist bend within anatomical limits. Returns (twist angle, hand quaternion)."""
+    best = None
+    for k in range(24 if free_roll else 1):
+        q = Quaternion(dc_local, k * math.pi / 12) @ he_min
+        tw, sw = _split_twist(q)
+        t_ang = 2 * math.atan2(tw.z, tw.w)
+        t_ang = (t_ang + math.pi) % (2 * math.pi) - math.pi
+        s_ang = sw.angle if sw.angle <= math.pi else 2 * math.pi - sw.angle
+        cost = s_ang + 0.35 * abs(t_ang) + 4.0 * max(0.0, abs(t_ang) - TWIST_MAX) + 4.0 * max(0.0, s_ang - SWING_MAX)
+        if up_local is not None:
+            cost += 1.5 * (q @ Vector(tool_up)).angle(up_local, 0.0)
+        if best is None or cost < best[0]:
+            best = (cost, t_ang, sw)
+    _, t_ang, sw = best
+    t_ang = max(-TWIST_MAX, min(TWIST_MAX, t_ang))
+    return t_ang, _clamp_quat(sw, SWING_MAX)
+
+
+def arm_solve(J, side, target, f=None, root_track=None, pole=None, aim=None, tool_axis=(1, 0, 0), tip=None,
+              up=None, tool_up=(1, 0, 0), free_roll=True):
+    """Return (shoulder rotation, elbow angle, hand rotation|None, forearm twist) putting the palm at
+    world 'target'. Without aim the hand stays straight (palm on the forearm line); with aim the tool
+    axis is turned along aim: the forearm takes the pronation/supination twist and the wrist only bends
+    within its range, so hands never look reversed or twisted at the wrist.
+    tip: hand-local point (e.g. a bent torch's nozzle) that must land on 'target' instead of the palm.
+    up: world direction the tool's tool_up axis should face (pistol grips stay upright)."""
     s = 1 if side == "L" else -1
-    Mc = _chest0(J)
+    Mc, live = _chest_at(J, f)
     tw = Vector(target)
-    if root_track is not None:
+    if root_track is not None and not live:
         tw = tw - (_track_at(root_track, f) - J["_root0"])
-    p = Mc.inverted() @ tw - Vector((0, s * SH_Y, SH_Z))
+    p = Mc.inverted() @ tw - Vector((0, s * J.get("sh_y", SH_Y), SH_Z))
     pole = Vector(pole) if pole is not None else Vector((-0.35, s * 0.55, -1.0))
     if aim is None:
         r1, e = _two_bone(p, s, pole, L_FORE)
-        return r1, e, None
-    dc = (Mc.to_3x3().inverted() @ Vector(aim)).normalized()
-    palm = Vector(PALM)
+        return r1, e, None, 0.0
+    Mi = Mc.to_3x3().inverted()
+    dc = (Mi @ Vector(aim)).normalized()
+    upc = (Mi @ Vector(up)).normalized() if up is not None else None
+    palm = Vector(tip) if tip is not None else Vector(PALM)
     pw = p.copy()
+    t_ang, hq = 0.0, Quaternion()
     for _ in range(4):
         r1, e = _two_bone(pw, s, pole, L_FA)
         Q = r1 @ Quaternion((0, 1, 0), e)
-        he = Vector(tool_axis).rotation_difference(Q.inverted() @ dc)
-        pw = p - (Q @ he) @ palm
-    return r1, e, he
+        dl = Q.inverted() @ dc
+        he = Vector(tool_axis).rotation_difference(dl)
+        t_ang, hq = _wrist(he, dl, (Q.inverted() @ upc) if upc is not None else None, tool_up, free_roll)
+        full = Quaternion((0, 0, 1), t_ang) @ hq
+        pw = p - (Q @ full) @ palm
+    return r1, e, hq, t_ang
 
 
 def reach(J, side, frame, target, **kw):
     """Key shoulder/elbow (and hand if aim is given) so the palm is at 'target' at 'frame'."""
-    r1, e, he = arm_solve(J, side, target, f=frame, **kw)
+    r1, e, he, t_ang = arm_solve(J, side, target, f=frame, **kw)
     sh, el, hd = J["sh" + side], J["el" + side], J["hand" + side]
     prev = J.get("_prev_sh" + side)
     sh.rotation_euler = r1.to_euler("XYZ", prev) if prev is not None else r1.to_euler("XYZ")
     J["_prev_sh" + side] = sh.rotation_euler.copy()
     sh.keyframe_insert("rotation_euler", frame=frame)
-    el.rotation_euler = (0, e, 0)
+    qe = Quaternion((0, 1, 0), e) @ Quaternion((0, 0, 1), t_ang)      # bend at the elbow, forearm twist
+    pe = J.get("_prev_el" + side)
+    el.rotation_euler = qe.to_euler("XYZ", pe) if pe is not None else qe.to_euler("XYZ")
+    J["_prev_el" + side] = el.rotation_euler.copy()
     el.keyframe_insert("rotation_euler", frame=frame)
     if he is not None:
         ph = J.get("_prev_hd" + side)
@@ -328,6 +616,7 @@ def rest_arm(J, side, frame, pose_name="stand"):
         J[j].rotation_euler = tuple(math.radians(x) for x in v)
         J[j].keyframe_insert("rotation_euler", frame=frame)
     J["_prev_sh" + side] = J["sh" + side].rotation_euler.copy()
+    J["_prev_el" + side] = J["el" + side].rotation_euler.copy()
     J["hand" + side].rotation_euler = (0, 0, 0)
     J["hand" + side].keyframe_insert("rotation_euler", frame=frame)
     J["_prev_hd" + side] = J["hand" + side].rotation_euler.copy()
