@@ -770,8 +770,8 @@ def build():
         E.key_hook(GH2, fr_, 1.83 + cz + 0.30)
     C.tube_between("HOIST_f1_strap", (0, 0, 0.0), (0, 0, -0.30), 0.012, M["orange_stripe"]).parent = GH2["hook"]
     def cab_guide(f, xl, yl):
-        p = world_at(cab, f, (xl, yl, 0.62))
-        return p if p.z > 1.12 else None                              # hands come off before the cab seats
+        p = world_at(cab, f, (xl, yl, 0.50))                         # lower door edge, about chest height
+        return p if p.z > 1.00 else None                              # hands come off before the cab seats
     a1 = worker((55.65, 5.76), 90, "coverall", "white", vest=True, pose_name="stand")
     a2 = worker((55.30, 7.66), -90, "coverall", "white", pose_name="stand")
     for J_, yl in ((a1, 0.634), (a2, -0.634)):
@@ -901,8 +901,8 @@ def build():
         st.parent = hook
     a6 = worker((32.75, 5.68), 90, "coverall", "yellow", vest=True, pose_name="stand")
     def box_guide(f, xl):
-        p = world_at(bx, f, (xl, 0.668, 0.95))
-        return p if p.z > 1.14 else None
+        p = world_at(bx, f, (xl, 0.668, 0.82))                       # near the lower edge of the body
+        return p if p.z > 1.01 else None
     for side, xl in (("L", -0.50), ("R", -0.95)):
         P.hold(a6, side, 1, LAST, lambda f, xl=xl: box_guide(f, xl), step=4, palm=Vector((0, 1, 0)))
     P.idle_head(a6, 1, LAST, seed=56, amp=8)

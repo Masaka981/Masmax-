@@ -91,7 +91,7 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
     elif helmet == "hood":
         # paint-suit hood framing the face, half-mask respirator with twin organic-vapour cartridges and
         # sealed goggles: the painter's face stays readable while fully protected
-        C.sphere(name + "_hood", 0.121, (-0.045, 0, ez + 0.018), M["cloth_white"], scale=(1.0, 0.90, 1.16), parent=head)
+        C.sphere(name + "_hood", 0.121, (-0.045, 0, ez + 0.018), M["cloth_white"], scale=(1.0, 0.90, 1.08), parent=head)
         C.cyl(name + "_hoodneck", 0.072, 0.11, (-0.03, 0, ez - 0.15), M["cloth_white"], parent=head, verts=24, r2=0.085)
         hf, ex_ = dm["head_front"], dm["eye_x"]
         rub = C.mat("respirator_rubber", (0.10, 0.10, 0.11), rough=0.6)
@@ -103,7 +103,9 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
         C.box(name + "_gogframe", (0.03, 0.17, 0.058), (ex_ + 0.030, 0, ez + 0.006), rub, parent=head, bevel=0.012)
         C.box(name + "_goglens", (0.006, 0.15, 0.044), (ex_ + 0.047, 0, ez + 0.006),
               C.mat("goggle_lens", (0.75, 0.82, 0.88), rough=0.03, alpha=0.30), parent=head, bevel=0.004)
-        C.box(name + "_gogstrap", (0.20, 0.215, 0.018), (-0.04, 0, ez + 0.006), rub, parent=head, bevel=0.009)
+        # goggle strap: a continuous band round the hood (not two dark slits)
+        st = C.cyl(name + "_gogstrap", 0.1238, 0.022, (-0.045, 0, ez + 0.006), rub, parent=head, verts=40)
+        st.scale = (1.0, 0.905, 1.0)
     elif helmet == "cap":
         cz = ez + 0.04
         HB.dome(name + "_cap", (0.118, 0.098, top - cz + 0.012), (-0.008, 0, cz), M["cloth_black"], head, thickness=0.004)
@@ -653,7 +655,7 @@ def hold(J, side, f0, f1, fn, step=4, rest_pose="stand", **kw):
     """Keep a palm on a moving/handled point: fn(frame) -> target or (target, aim) or None (let go)."""
     if "rig" in J and not J.get("_grip_set" + side):
         # flat contact: a relaxed open hand (fingers lie on the surface); otherwise a closed hold
-        HB.set_grip(J, side, 7 if "palm" in kw else 50)
+        HB.set_grip(J, side, 11 if "palm" in kw else 50)
     f = f0
     was_free = None
     last = None
