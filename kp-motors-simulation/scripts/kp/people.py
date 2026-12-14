@@ -89,9 +89,21 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
               C.mat("weld_lens", (0.1, 0.25, 0.1), rough=0.05), parent=head)
         HB.dome(name + "_weldcap", (0.122, 0.10, top - ez + 0.01), (-0.01, 0, ez + 0.01), M["black_plastic"], head)
     elif helmet == "hood":
-        C.sphere(name + "_hood", 0.14, (0.0, 0, ez + 0.0), M["cloth_white"], scale=(1.02, 0.9, 1.25), parent=head)
-        C.box(name + "_visor", (0.02, 0.17, 0.12), (dm["head_front"] + 0.03, 0, ez - 0.005),
-              C.mat("visor", (0.3, 0.35, 0.4), rough=0.05, metal=0.5), parent=head)
+        # paint-suit hood framing the face, half-mask respirator with twin organic-vapour cartridges and
+        # sealed goggles: the painter's face stays readable while fully protected
+        C.sphere(name + "_hood", 0.121, (-0.045, 0, ez + 0.018), M["cloth_white"], scale=(1.0, 0.90, 1.16), parent=head)
+        C.cyl(name + "_hoodneck", 0.072, 0.11, (-0.03, 0, ez - 0.15), M["cloth_white"], parent=head, verts=24, r2=0.085)
+        hf, ex_ = dm["head_front"], dm["eye_x"]
+        rub = C.mat("respirator_rubber", (0.10, 0.10, 0.11), rough=0.6)
+        C.sphere(name + "_resp", 0.05, (hf - 0.022, 0, ez - 0.072), rub, scale=(0.85, 1.05, 0.95), parent=head, segs=20, rings=10)
+        cart = C.mat("cartridge_magenta", (0.55, 0.08, 0.30), rough=0.5)
+        for k in (-1, 1):
+            c_ = C.cyl(name + f"_cart{k}", 0.028, 0.026, (hf - 0.032, k * 0.052, ez - 0.088), cart, parent=head, verts=18)
+            c_.rotation_euler = Vector((0.55, k * 0.83, -0.1)).to_track_quat("Z", "Y").to_euler()
+        C.box(name + "_gogframe", (0.03, 0.17, 0.058), (ex_ + 0.030, 0, ez + 0.006), rub, parent=head, bevel=0.012)
+        C.box(name + "_goglens", (0.006, 0.15, 0.044), (ex_ + 0.047, 0, ez + 0.006),
+              C.mat("goggle_lens", (0.75, 0.82, 0.88), rough=0.03, alpha=0.30), parent=head, bevel=0.004)
+        C.box(name + "_gogstrap", (0.20, 0.215, 0.018), (-0.04, 0, ez + 0.006), rub, parent=head, bevel=0.009)
     elif helmet == "cap":
         cz = ez + 0.04
         HB.dome(name + "_cap", (0.118, 0.098, top - cz + 0.012), (-0.008, 0, cz), M["cloth_black"], head, thickness=0.004)
@@ -155,7 +167,7 @@ def apply_pose(J, name, frame=None):
 
 
 def add_prop_tablet(J, M, side="L"):
-    HB.set_grip(J, side, 48); J["_grip_set" + side] = True
+    HB.set_grip(J, side, 48); J["_grip_set" + side] = True; J["_tablet" + side] = True
     t = C.box(J["root"].name + "_tablet", (0.02, 0.22, 0.16), (0.03, 0, -0.10), M["black_plastic"], parent=J["hand" + side], bevel=0.006)
     sm = C.mat_image("tablet_screen_mat", "tablet_progress.png", rough=0.15, emit=0.8)
     for k, sgn in (("a", 1), ("b", -1)):
@@ -532,7 +544,7 @@ def _clamp_quat(q, lim):
     return q
 
 
-def _wrist(he_min, dc_local, up_local=None, tool_up=None, free_roll=True):
+def _wrist(he_min, dc_local, up_local=None, tool_up=None, free_roll=True, prev=None):
     """Choose the roll of the tool about its own axis that the hand can reach most naturally, then move
     the forearm twist out of the wrist (it is done by the radius/ulna, i.e. the forearm bone) and keep
     the remaining wrist bend within anatomical limits. Returns (twist angle, hand quaternion)."""
@@ -546,6 +558,8 @@ def _wrist(he_min, dc_local, up_local=None, tool_up=None, free_roll=True):
         cost = s_ang + 0.35 * abs(t_ang) + 4.0 * max(0.0, abs(t_ang) - TWIST_MAX) + 4.0 * max(0.0, s_ang - SWING_MAX)
         if up_local is not None:
             cost += 1.5 * (q @ Vector(tool_up)).angle(up_local, 0.0)
+        if prev is not None:               # keep the hand's roll continuous from key to key (no finger flips)
+            cost += 0.9 * q.rotation_difference(prev).angle
         if best is None or cost < best[0]:
             best = (cost, t_ang, sw)
     _, t_ang, sw = best
@@ -554,7 +568,7 @@ def _wrist(he_min, dc_local, up_local=None, tool_up=None, free_roll=True):
 
 
 def arm_solve(J, side, target, f=None, root_track=None, pole=None, aim=None, tool_axis=(1, 0, 0), tip=None,
-              up=None, tool_up=(1, 0, 0), free_roll=True):
+              up=None, tool_up=(1, 0, 0), free_roll=True, prev_hq=None):
     """Return (shoulder rotation, elbow angle, hand rotation|None, forearm twist) putting the palm at
     world 'target'. Without aim the hand stays straight (palm on the forearm line); with aim the tool
     axis is turned along aim: the forearm takes the pronation/supination twist and the wrist only bends
@@ -562,6 +576,8 @@ def arm_solve(J, side, target, f=None, root_track=None, pole=None, aim=None, too
     tip: hand-local point (e.g. a bent torch's nozzle) that must land on 'target' instead of the palm.
     up: world direction the tool's tool_up axis should face (pistol grips stay upright)."""
     s = 1 if side == "L" else -1
+    if J.get("_tablet" + side):
+        free_roll = False                  # a tablet keeps its screen upright in the hand
     Mc, live = _chest_at(J, f)
     tw = Vector(target)
     if root_track is not None and not live:
@@ -582,15 +598,25 @@ def arm_solve(J, side, target, f=None, root_track=None, pole=None, aim=None, too
         Q = r1 @ Quaternion((0, 1, 0), e)
         dl = Q.inverted() @ dc
         he = Vector(tool_axis).rotation_difference(dl)
-        t_ang, hq = _wrist(he, dl, (Q.inverted() @ upc) if upc is not None else None, tool_up, free_roll)
+        t_ang, hq = _wrist(he, dl, (Q.inverted() @ upc) if upc is not None else None, tool_up, free_roll, prev_hq)
         full = Quaternion((0, 0, 1), t_ang) @ hq
         pw = p - (Q @ full) @ palm
     return r1, e, hq, t_ang
 
 
-def reach(J, side, frame, target, **kw):
-    """Key shoulder/elbow (and hand if aim is given) so the palm is at 'target' at 'frame'."""
-    r1, e, he, t_ang = arm_solve(J, side, target, f=frame, **kw)
+PALM_SKIN = 0.017                  # palm centre -> palm skin (glove) surface
+
+
+def reach(J, side, frame, target, palm=None, **kw):
+    """Key shoulder/elbow (and hand if aim is given) so the palm is at 'target' at 'frame'.
+    palm=<world direction into the surface>: physical contact - the palm skin (not the palm centre) is
+    placed on 'target' with the palm facing the surface, fingers laid along it (no fingers in parts)."""
+    if palm is not None:
+        s = 1 if side == "L" else -1
+        kw = dict(kw)
+        kw.update(aim=palm, tool_axis=(0, -s, 0), tip=(0.0, -s * PALM_SKIN, PALM[2] - 0.005))
+    r1, e, he, t_ang = arm_solve(J, side, target, f=frame, prev_hq=J.get("_prev_hq" + side), **kw)
+    J["_prev_hq" + side] = (Quaternion((0, 0, 1), t_ang) @ he) if he is not None else None
     sh, el, hd = J["sh" + side], J["el" + side], J["hand" + side]
     prev = J.get("_prev_sh" + side)
     sh.rotation_euler = r1.to_euler("XYZ", prev) if prev is not None else r1.to_euler("XYZ")
@@ -620,23 +646,37 @@ def rest_arm(J, side, frame, pose_name="stand"):
     J["hand" + side].rotation_euler = (0, 0, 0)
     J["hand" + side].keyframe_insert("rotation_euler", frame=frame)
     J["_prev_hd" + side] = J["hand" + side].rotation_euler.copy()
+    J["_prev_hq" + side] = None
 
 
 def hold(J, side, f0, f1, fn, step=4, rest_pose="stand", **kw):
     """Keep a palm on a moving/handled point: fn(frame) -> target or (target, aim) or None (let go)."""
     if "rig" in J and not J.get("_grip_set" + side):
-        HB.set_grip(J, side, 50)
+        # flat contact: a relaxed open hand (fingers lie on the surface); otherwise a closed hold
+        HB.set_grip(J, side, 7 if "palm" in kw else 50)
     f = f0
     was_free = None
+    last = None
     while True:
         r = fn(f)
         if r is None:
             if was_free is not True:
-                rest_arm(J, side, f, rest_pose)
+                if last is not None:                   # lift the palm 12 cm off the part, then let the arm hang
+                    hd = J["hand" + side]; keep = hd.rotation_euler.copy()
+                    reach(J, side, f, last[0] - last[1] * 0.12, palm=last[1], **{k: v for k, v in kw.items() if k != "palm"})
+                    hd.rotation_euler = keep; hd.keyframe_insert("rotation_euler", frame=f)   # same hand set while lifting
+                    rest_arm(J, side, f + 8, rest_pose)
+                else:
+                    rest_arm(J, side, f, rest_pose)
             was_free = True
         else:
             tgt, aim = (r if isinstance(r, tuple) and len(r) == 2 and hasattr(r[0], "__len__") else (r, None))
-            reach(J, side, f, tgt, aim=aim, **kw)
+            if "palm" in kw:
+                pd = kw["palm"](f) if callable(kw["palm"]) else kw["palm"]
+                reach(J, side, f, tgt, palm=pd, **{k: v for k, v in kw.items() if k != "palm"})
+                last = (Vector(tgt), Vector(pd).normalized())
+            else:
+                reach(J, side, f, tgt, aim=aim, **kw)
             was_free = False
         if f >= f1:
             break
@@ -699,3 +739,61 @@ def idle_head(J, f0, f1, seed=0, amp=18):
         J["head"].rotation_euler.z = math.radians(rnd.uniform(-amp, amp))
         J["head"].keyframe_insert("rotation_euler", frame=f, index=2)
         f += rnd.randint(50, 110)
+
+
+# ------------------------------------------------------------------ complete hand tools (hand-local geometry)
+# Hand frame: fingers along -Z, thumb / index side +X, palm centre PALM. A fist closes around a bar along X.
+
+def mig_torch(J, side, name, M):
+    """MIG welding gun in the fist: handle through the grip, trigger under the index finger, 50 deg
+    swan neck, nozzle and contact tip; the cable leaves the rear of the handle. Returns tip empty,
+    tip point / nozzle axis in hand space (for the IK) and the cable anchor empty."""
+    hd = J["hand" + side]
+    HB.set_grip(J, side, 70); J["_grip_set" + side] = True
+    s = 1 if side == "L" else -1
+    yp, pz = -s * 0.010, -0.075
+    ang = math.radians(50)
+    d = Vector((math.cos(ang), 0, -math.sin(ang)))
+    C.cyl(name + "_handle", 0.019, 0.17, (0.005, yp, pz), M["black_plastic"], rot=(0, math.pi / 2, 0), parent=hd, verts=14)
+    C.box(name + "_trigger", (0.034, 0.012, 0.012), (0.035, yp, pz - 0.022), M["machine_dark"], parent=hd, bevel=0.004)
+    C.cyl(name + "_collar", 0.017, 0.022, (0.098, yp, pz), M["copper"], rot=(0, math.pi / 2, 0), parent=hd, verts=12)
+    a = Vector((0.108, yp, pz)); b = Vector((0.15, yp, pz))
+    C.tube_between(name + "_neck1", a, b, 0.0105, M["machine_dark"], parent=hd)
+    c = b + d * 0.065
+    C.tube_between(name + "_neck2", b - d * 0.004, c, 0.0105, M["machine_dark"], parent=hd)
+    C.sphere(name + "_bend", 0.0108, tuple(b), M["machine_dark"], parent=hd, segs=10, rings=6)
+    e = c + d * 0.055
+    noz = C.tube_between(name + "_nozzle", c, e, 0.016, M["copper"], parent=hd)
+    tipp = e + d * 0.007
+    C.tube_between(name + "_ctip", e - d * 0.004, tipp, 0.004, M["copper"], parent=hd)
+    C.cyl(name + "_boot", 0.017, 0.05, (-0.105, yp, pz), M["rubber"], rot=(0, math.pi / 2, 0), parent=hd, verts=12, r2=0.021)
+    tip = C.empty(name + "_tip", tuple(tipp), parent=hd, size=0.02)
+    tip.rotation_mode = "QUATERNION"; tip.rotation_quaternion = Vector((0, 0, -1)).rotation_difference(d)
+    rear = C.empty(name + "_rear", (-0.13, yp, pz), parent=hd, size=0.02)
+    return dict(tip=tip, tip_local=tipp, axis=d, rear=rear)
+
+
+def spray_gun(J, side, name, M):
+    """Pressure-feed spray gun held like a pistol: grip through the fist, gun body above the index finger
+    pointing along the hand, trigger pulled by the fingers, air cap / fluid nozzle in front; air hose on
+    the grip butt, fluid hose on the body underside. Returns tip, tip point / axis / up (hand space) and
+    the two hose anchors."""
+    hd = J["hand" + side]
+    HB.set_grip(J, side, 66); J["_grip_set" + side] = True
+    s = 1 if side == "L" else -1
+    yp = -s * 0.010
+    alu = C.mat("gun_alu", (0.70, 0.71, 0.73), metal=1.0, rough=0.25)
+    C.box(name + "_grip", (0.125, 0.030, 0.034), (-0.022, yp, -0.075), M["black_plastic"], parent=hd, bevel=0.008)
+    C.box(name + "_body", (0.046, 0.030, 0.165), (0.060, yp, -0.110), alu, parent=hd, bevel=0.010)
+    C.cyl(name + "_needle", 0.011, 0.03, (0.060, yp, -0.015), M["machine_dark"], parent=hd, verts=12)
+    C.box(name + "_trig", (0.062, 0.010, 0.012), (0.012, yp, -0.140), alu, parent=hd, bevel=0.004)
+    C.cyl(name + "_aircap", 0.019, 0.022, (0.060, yp, -0.203), M["chrome"], parent=hd, verts=16)
+    for k in (-1, 1):
+        C.box(name + f"_horn{k}", (0.010, 0.008, 0.026), (0.060 + k * 0.021, yp, -0.212), M["chrome"], parent=hd)
+    C.cyl(name + "_fluidfit", 0.008, 0.03, (0.026, yp, -0.170), M["copper"], rot=(0, math.pi / 2, 0), parent=hd, verts=10)
+    C.cyl(name + "_airfit", 0.009, 0.025, (-0.096, yp, -0.075), M["chrome"], rot=(0, math.pi / 2, 0), parent=hd, verts=10)
+    tipp = Vector((0.060, yp, -0.216))
+    tip = C.empty(name + "_tip", tuple(tipp), parent=hd, size=0.02)
+    return dict(tip=tip, tip_local=tipp, axis=Vector((0, 0, -1)), up=Vector((1, 0, 0)),
+                air=C.empty(name + "_air", (-0.112, yp, -0.075), parent=hd, size=0.02),
+                fluid=C.empty(name + "_fluid", (0.008, yp, -0.170), parent=hd, size=0.02))

@@ -45,25 +45,38 @@ def rhs_rack(name, loc, M, rz=0.0):
 
 
 def forklift(name, loc, M, rz=0.0):
+    """Counterbalance forklift: rear counterweight hood with the seat on top, open operator compartment
+    (footwell floor plate, side frames), dash and steering column, overhead guard, mast and carriage."""
     r = _root(name, loc, rz)
-    objs = [C.box(f"{name}_body", (1.9, 1.05, 0.9), (-0.2, 0, 0.75), M["safety_yellow"], bevel=0.05),
-            C.box(f"{name}_cw", (0.4, 1.05, 0.7), (-1.05, 0, 0.75), M["machine_dark"], bevel=0.05),
-            C.box(f"{name}_seat", (0.45, 0.45, 0.4), (-0.4, 0, 1.35), M["black_plastic"], bevel=0.04)]
+    y_, d_ = M["safety_yellow"], M["machine_dark"]
+    # engine hood ends behind the seat front so the operator's shins drop into an open footwell
+    objs = [C.box(f"{name}_hood", (0.93, 1.05, 0.85), (-0.685, 0, 0.725), y_, bevel=0.05),
+            C.box(f"{name}_cw", (0.30, 1.05, 0.75), (-1.20, 0, 0.70), d_, bevel=0.05),
+            C.box(f"{name}_floor", (0.78, 0.95, 0.22), (0.16, 0, 0.67), d_, bevel=0.02),
+            C.box(f"{name}_dash", (0.22, 1.05, 0.62), (0.64, 0, 0.61), y_, bevel=0.04)]
+    for y in (-0.50, 0.50):
+        objs.append(C.box(f"{name}_side{y}", (0.78, 0.05, 0.12), (0.16, y, 0.82), y_, bevel=0.015))
+    objs += [C.box(f"{name}_seat", (0.42, 0.46, 0.09), (-0.45, 0, 1.195), M["black_plastic"], bevel=0.03),
+             C.box(f"{name}_seatback", (0.09, 0.46, 0.42), (-0.69, 0, 1.45), M["black_plastic"], bevel=0.03)]
     for x in (-0.9, 0.5):
         for y in (-0.42, 0.42):
             objs.append(C.cyl(f"{name}_w{x}{y}", 0.28 if x > 0 else 0.22, 0.2, (x, y, 0.28 if x > 0 else 0.22), M["rubber"], rot=(math.pi / 2, 0, 0)))
     for y in (-0.48, 0.48):  # overhead guard
-        for x in (-0.75, 0.25):
-            objs.append(C.box(f"{name}_post{x}{y}", (0.05, 0.05, 1.3), (x, y, 1.75), M["machine_dark"]))
-    objs.append(C.box(f"{name}_roof", (1.1, 1.0, 0.05), (-0.25, 0, 2.4), M["machine_dark"]))
+        objs.append(C.box(f"{name}_postr{y}", (0.05, 0.05, 1.25), (-0.95, y, 1.775), d_))
+        objs.append(C.tube_between(f"{name}_postf{y}", (0.70, y, 0.90), (0.32, y, 2.40), 0.03, d_))
+    objs.append(C.box(f"{name}_roof", (1.30, 1.0, 0.05), (-0.32, 0, 2.4), d_))
+    for k in range(5):
+        objs.append(C.box(f"{name}_roofbar{k}", (0.03, 0.96, 0.03), (-0.85 + k * 0.26, 0, 2.43), d_))
     for y in (-0.3, 0.3):  # mast
-        objs.append(C.box(f"{name}_mast{y}", (0.08, 0.1, 2.3), (0.82, y, 1.25), M["machine_dark"]))
+        objs.append(C.box(f"{name}_mast{y}", (0.08, 0.1, 2.3), (0.82, y, 1.25), d_))
+    objs.append(C.tube_between(f"{name}_column", (0.58, 0, 0.90), (0.14, 0, 1.40), 0.025, d_))
     j = C.join(objs, name + "_mesh"); _p(j, r)
+    C.cyl(f"{name}_steer", 0.16, 0.03, (0.12, 0, 1.42), M["black_plastic"], rot=(0, math.radians(-42), 0), parent=r, verts=24)
     car = C.empty(f"{name}_carriage", (0.92, 0, 0.1), parent=r)
     f = C.join([C.box(f"{name}_fork{y}", (1.1, 0.1, 0.05), (0.55, y, 0.0), M["machine_dark"]) for y in (-0.3, 0.3)] +
                [C.box(f"{name}_back", (0.06, 0.9, 0.9), (0.0, 0, 0.45), M["machine_dark"])], name + "_forks")
     _p(f, car)
-    return {"root": r, "carriage": car}
+    return {"root": r, "carriage": car, "steer_pt": (0.12, 0, 1.42), "seat_z": 1.24, "floor_z": 0.78}
 
 
 # ---------------------------------------------------------------- CNC
@@ -82,7 +95,7 @@ def laser_table(name, loc, M, rz=0.0):
     sheet = C.box(f"{name}_sheet", (3.0, 1.5, 0.003), (0, 0, 0.812), M["galv"])
     objs.append(sheet)
     j = C.join(objs, name + "_mesh"); _p(j, r)
-    hmi = C.box(f"{name}_hmi", (0.05, 0.45, 0.32), (2.0, -1.07, 1.45), M["screen"], rot=(0, 0, 0)); _p(hmi, r)
+    hmi = C.box(f"{name}_hmi", (0.45, 0.05, 0.32), (2.4, -1.02, 1.45), M["screen"], rot=(0, 0, 0)); _p(hmi, r)
     gan = C.empty(f"{name}_gantry", (0, 0, 0), parent=r)
     g = C.join([C.box(f"{name}_beam", (0.25, 2.3, 0.3), (0, 0, 1.25), M["machine_blue"], bevel=0.02),
                 C.box(f"{name}_leg1", (0.3, 0.18, 0.5), (0, -1.05, 1.0), M["machine_blue"]),
@@ -144,7 +157,8 @@ def folding_brake(name, loc, M, rz=0.0):
             C.box(f"{name}_clamp", (2.4, 0.1, 0.12), (0, -0.05, 1.18), M["safety_yellow"]),
             C.tube_between(f"{name}_lever1", (-1.3, 0, 1.0), (-1.3, -0.3, 1.6), 0.02, M["machine_dark"]),
             C.tube_between(f"{name}_lever2", (1.3, 0, 1.0), (1.3, -0.3, 1.6), 0.02, M["machine_dark"])]
-    objs.append(C.box(f"{name}_panel", (1.6, 0.6, 0.004), (0, 0.15, 1.13), M["galv"]))
+    # sheet clamped under the beam; the flange to be folded sticks out towards the operator
+    objs.append(C.box(f"{name}_panel", (1.6, 0.6, 0.004), (0, -0.30, 1.116), M["galv"]))
     j = C.join(objs, name + "_mesh"); _p(j, r)
     return {"root": r}
 
@@ -190,9 +204,20 @@ def robot(name, loc, M, rz=0.0, color="machine_grey"):
     _p(torch, j6)
     C.tube_between(f"{name}_nozzle", (0.30, 0, -0.10), (0.36, 0, -0.14), 0.014, M["chrome"]).parent = j6
     tip = C.empty(f"{name}_tip", (0.37, 0, -0.15), parent=j6)
-    # torch hose
+    # wire feeder on the upper arm and the torch cable package dressed along the forearm to the torch
+    C.box(f"{name}_feeder", (0.24, 0.16, 0.16), (-0.06, 0, 0.21), C.mat("rob_feeder", (0.05, 0.22, 0.55), rough=0.45), parent=j3, bevel=0.02)
+    C.box(f"{name}_spool", (0.03, 0.16, 0.16), (-0.19, 0, 0.21), M["machine_dark"], parent=j3, bevel=0.01)
     C.tube_between(f"{name}_hose", (0.0, -0.12, 0.3), (0.1, -0.1, 0.62), 0.02, M["black_plastic"]).parent = j2
     return {"root": r, "j1": j1, "j2": j2, "j3": j3, "j4": j4, "j5": j5, "j6": j6, "tip": tip}
+
+
+def robot_dress(R, M):
+    """Torch cable package from the wire feeder on the upper arm, along the forearm, into the torch
+    neck: a flexible hose hooked to the moving links (follows every robot motion)."""
+    name = R["root"].name
+    return C.hooked_cable(f"{name}_dress", [(R["j6"], (0.05, 0, 0.0)), (R["j6"], (-0.03, 0, 0.06)), (R["j4"], (0.50, 0, 0.11)),
+                                            (R["j4"], (0.22, 0, 0.12)), (R["j3"], (0.10, 0, 0.21)), (R["j3"], (0.06, 0, 0.21))],
+                          0.017, M["black_plastic"])
 
 
 def turntable(name, loc, M, rz=0.0):
@@ -481,3 +506,94 @@ def flicker_light(name, parent, f0, f1, color=(0.6, 0.8, 1.0), energy=400, seed=
     L.energy = 0
     L.keyframe_insert("energy", frame=f1 + 1)
     return ob
+
+
+# ---------------------------------------------------------------- welding and painting supply equipment
+
+def mig_welder(name, loc, M, rz=0.0):
+    """MIG/MAG welding set on its trolley: inverter power source, wire feeder on top (euro torch socket
+    at the front), shielding-gas cylinder chained at the back with regulator, earth (work-return) lead.
+    Returns the root and the torch-socket empty (where the torch cable plugs in)."""
+    r = _root(name, loc, rz)
+    m_body = C.mat("mig_body", (0.05, 0.22, 0.55), rough=0.45, metal=0.2)
+    objs = [C.box(f"{name}_trolley", (0.78, 0.42, 0.05), (0, 0, 0.16), M["machine_dark"], bevel=0.01),
+            C.box(f"{name}_psu", (0.62, 0.34, 0.44), (0.04, 0, 0.41), m_body, bevel=0.025),
+            C.box(f"{name}_front", (0.012, 0.30, 0.34), (0.356, 0, 0.42), M["black_plastic"]),
+            C.box(f"{name}_feeder", (0.52, 0.30, 0.30), (0.06, 0, 0.79), m_body, bevel=0.02),
+            C.box(f"{name}_fdoor", (0.40, 0.006, 0.22), (0.06, 0.153, 0.79), M["machine_grey"]),
+            C.box(f"{name}_handle", (0.40, 0.03, 0.03), (0.06, 0, 0.97), M["black_plastic"], bevel=0.01),
+            C.box(f"{name}_mast", (0.04, 0.04, 0.85), (-0.36, 0, 0.6), M["machine_dark"]),
+            C.cyl(f"{name}_cyl", 0.11, 1.05, (-0.47, 0, 0.72), C.mat("gas_cyl", (0.12, 0.35, 0.18), rough=0.35, metal=0.4), verts=24),
+            C.sphere(f"{name}_cyltop", 0.11, (-0.47, 0, 1.245), C.mat("gas_cyl", (0.12, 0.35, 0.18)), scale=(1, 1, 0.55)),
+            C.cyl(f"{name}_valve", 0.025, 0.08, (-0.47, 0, 1.33), M["chrome"], verts=12),
+            C.cyl(f"{name}_reg", 0.035, 0.03, (-0.43, 0, 1.33), M["chrome"], rot=(0, math.pi / 2, 0), verts=16),
+            C.cyl(f"{name}_chain", 0.118, 0.015, (-0.47, 0, 0.95), M["steel_dark"], verts=24)]
+    for x, rr in ((0.30, 0.09), (-0.30, 0.09)):
+        for y in (-0.2, 0.2):
+            objs.append(C.cyl(f"{name}_wh{x}{y}", rr, 0.05, (x, y, rr), M["rubber"], rot=(math.pi / 2, 0, 0)))
+    for i, y in enumerate((-0.09, -0.03)):
+        objs.append(C.cyl(f"{name}_knob{i}", 0.022, 0.025, (0.37, y, 0.52), M["black_plastic"], rot=(0, math.pi / 2, 0), verts=16))
+    objs.append(C.box(f"{name}_display", (0.006, 0.09, 0.05), (0.364, 0.07, 0.53), M["screen_green"] if "screen_green" in M else M["screen"]))
+    for i, y in enumerate((-0.08, 0.08)):    # +/- output sockets
+        objs.append(C.cyl(f"{name}_dinse{i}", 0.02, 0.03, (0.37, y, 0.30), M["copper"], rot=(0, math.pi / 2, 0), verts=12))
+    objs.append(C.cyl(f"{name}_euro", 0.028, 0.05, (0.345, -0.08, 0.74), M["copper"], rot=(0, math.pi / 2, 0), verts=16))
+    j = C.join(objs, name + "_mesh"); _p(j, r)
+    sock = C.empty(f"{name}_socket", (0.37, -0.08, 0.74), parent=r, size=0.03)
+    earth = C.empty(f"{name}_earth", (0.385, 0.08, 0.30), parent=r, size=0.03)
+    gas = C.empty(f"{name}_gasout", (-0.40, 0, 1.33), parent=r, size=0.03)
+    gas_in = C.empty(f"{name}_gasin", (-0.20, 0, 0.82), parent=r, size=0.03)
+    bpy.context.view_layer.update()
+    g0, g1 = gas.matrix_world.translation, gas_in.matrix_world.translation
+    C.hooked_cable(f"{name}_gashose", [(None, g0), (None, g0 + Vector((0.05, 0.0, -0.18))), (None, g1 + Vector((-0.08, 0, 0.0))), (None, g1)],
+                   0.006, C.mat("gas_hose", (0.05, 0.12, 0.45), rough=0.6))
+    return {"root": r, "socket": sock, "earth": earth}
+
+
+def earth_clamp(name, pt, M, rz=0.0):
+    """Work-return clamp gripping a steel edge at world point pt."""
+    r = _root(name, pt, rz)
+    objs = [C.box(f"{name}_jaw1", (0.09, 0.025, 0.02), (-0.03, 0, 0.018), M["copper"]),
+            C.box(f"{name}_jaw2", (0.09, 0.025, 0.02), (-0.03, 0, -0.018), M["copper"]),
+            C.box(f"{name}_h1", (0.10, 0.03, 0.025), (-0.12, 0, 0.03), C.mat("clamp_red", (0.6, 0.05, 0.03), rough=0.5), bevel=0.008),
+            C.box(f"{name}_h2", (0.10, 0.03, 0.025), (-0.12, 0, -0.03), C.mat("clamp_red", (0.6, 0.05, 0.03), rough=0.5), bevel=0.008)]
+    j = C.join(objs, name + "_mesh"); _p(j, r)
+    return C.empty(f"{name}_lead", (-0.17, 0, 0), parent=r, size=0.02)
+
+
+def pressure_pot(name, loc, M, rz=0.0):
+    """Pressure-feed paint tank (10 l) with air regulators and gauges; returns fluid / air outlets and
+    the air inlet (fed from the booth's compressed-air drop)."""
+    r = _root(name, loc, rz)
+    tank_m = C.mat("pot_steel", (0.62, 0.63, 0.65), metal=0.9, rough=0.3)
+    objs = [C.cyl(f"{name}_tank", 0.15, 0.40, (0, 0, 0.30), tank_m, verts=32),
+            C.cyl(f"{name}_ring", 0.17, 0.02, (0, 0, 0.12), M["machine_dark"], verts=32),
+            C.cyl(f"{name}_lid", 0.165, 0.03, (0, 0, 0.515), tank_m, verts=32),
+            C.cyl(f"{name}_manif", 0.025, 0.14, (0.0, 0, 0.60), M["chrome"], verts=12),
+            C.box(f"{name}_regblk", (0.14, 0.05, 0.05), (0.0, 0, 0.69), M["chrome"], bevel=0.008)]
+    for i, (x, col) in enumerate(((-0.07, "black_plastic"), (0.07, "black_plastic"))):
+        objs.append(C.cyl(f"{name}_gauge{i}", 0.032, 0.018, (x, -0.03, 0.73), M[col], rot=(math.pi / 2, 0, 0), verts=20))
+        objs.append(C.cyl(f"{name}_gface{i}", 0.027, 0.004, (x, -0.04, 0.73), C.mat("gauge_face", (0.92, 0.92, 0.88), rough=0.3),
+                          rot=(math.pi / 2, 0, 0), verts=20))
+    for k in range(3):
+        a = k * 2 * math.pi / 3
+        objs.append(C.box(f"{name}_leg{k}", (0.03, 0.03, 0.12), (0.15 * math.cos(a), 0.15 * math.sin(a), 0.06), M["machine_dark"]))
+        objs.append(C.cyl(f"{name}_cast{k}", 0.025, 0.02, (0.15 * math.cos(a), 0.15 * math.sin(a), 0.025), M["rubber"], rot=(math.pi / 2, 0, a)))
+    j = C.join(objs, name + "_mesh"); _p(j, r)
+    return {"root": r,
+            "fluid": C.empty(f"{name}_fluid", (0.02, 0.05, 0.66), parent=r, size=0.02),
+            "air": C.empty(f"{name}_air", (-0.02, 0.05, 0.70), parent=r, size=0.02),
+            "air_in": C.empty(f"{name}_airin", (-0.07, 0.0, 0.69), parent=r, size=0.02)}
+
+
+def air_drop(name, loc, M, rz=0.0):
+    """Compressed-air drop: pipe from the roof line with filter-regulator-lubricator and quick coupler."""
+    r = _root(name, loc, rz)
+    objs = [C.cyl(f"{name}_pipe", 0.02, 2.6, (0, 0, 1.3 + 0.4), C.mat("air_pipe", (0.05, 0.25, 0.6), rough=0.4, metal=0.5), verts=12),
+            C.box(f"{name}_bracket", (0.06, 0.16, 0.06), (0, 0, 1.30), M["machine_dark"]),
+            C.cyl(f"{name}_filter", 0.035, 0.16, (0.0, -0.05, 1.18), C.mat("frl_bowl", (0.7, 0.72, 0.75), rough=0.1), verts=16),
+            C.cyl(f"{name}_reg", 0.035, 0.16, (0.0, 0.05, 1.18), M["black_plastic"], verts=16),
+            C.cyl(f"{name}_gauge", 0.03, 0.015, (0.03, 0.05, 1.30), C.mat("gauge_face", (0.92, 0.92, 0.88), rough=0.3),
+                  rot=(0, math.pi / 2, 0), verts=16),
+            C.box(f"{name}_foot", (0.25, 0.25, 0.02), (0, 0, 0.01), M["machine_dark"])]
+    j = C.join(objs, name + "_mesh"); _p(j, r)
+    return {"root": r, "out": C.empty(f"{name}_out", (0.0, 0.05, 1.08), parent=r, size=0.02)}

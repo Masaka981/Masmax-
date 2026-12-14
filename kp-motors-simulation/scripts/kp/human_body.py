@@ -169,8 +169,9 @@ def attach_body(name, J, root, gender, slots):
     return ob
 
 
-def set_grip(J, side, curl=55.0):
-    """Close the fingers (degrees per joint): a hand holding a handle, a part or a tablet."""
+def set_grip(J, side, curl=55.0, frame=None):
+    """Close the fingers (degrees per joint): a hand holding a handle, a part or a tablet.
+    With 'frame' the grip is keyed, so a hand can open on a tyre and close on a wrench."""
     pb = J["rig"].pose.bones
     for fn in FINGERS:
         for m in range(1, 4):
@@ -178,6 +179,8 @@ def set_grip(J, side, curl=55.0):
             b.rotation_mode = "XYZ"
             k = 0.5 if fn == "thumb" else 1.0
             b.rotation_euler = (math.radians(curl * k * (0.75 if m == 1 else 1.0)), 0, 0)
+            if frame is not None:
+                b.keyframe_insert("rotation_euler", frame=frame)
 
 
 TOP_COLORS = {"cloth_navy": (0.03, 0.05, 0.12), "cloth_lightblue": (0.45, 0.58, 0.70), "cloth_white": (0.80, 0.80, 0.80),

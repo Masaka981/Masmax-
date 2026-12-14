@@ -229,6 +229,7 @@ def M():
         galv=mat_noise("galvanised", (0.55, 0.57, 0.58), (0.70, 0.72, 0.73), scale=8, rough=(0.25, 0.45), bump=0.0, metal=1.0),
         roof_sheet=mat("roof_sheet_grey", (0.45, 0.47, 0.48), metal=0.8, rough=0.45),
         chrome=mat("chrome", (0.9, 0.9, 0.9), metal=1.0, rough=0.05),
+        copper=mat("copper", (0.80, 0.42, 0.24), metal=1.0, rough=0.3),
         alloy=mat("alloy_wheel", (0.62, 0.63, 0.65), metal=1.0, rough=0.22),
         rubber=mat("rubber", (0.025, 0.025, 0.025), rough=0.85),
         black_plastic=mat("black_plastic", (0.02, 0.02, 0.022), rough=0.45),
@@ -545,3 +546,40 @@ def noise_mod(ob, path, index, strength, scale):
         if fc.data_path == path and fc.array_index == index:
             mo = fc.modifiers.new("NOISE"); mo.strength = strength; mo.scale = scale
             return mo
+
+
+def hooked_cable(name, anchors, radius, m=None, order=3, res=6, bevel_res=3):
+    """Flexible cable / hose: a NURBS curve through 'anchors' [(parent object or None, point)], where a
+    point with a parent is given in that object's local space and follows it (hook modifier), and a
+    point without one is fixed in world space. Used for torch cables, paint and air hoses."""
+    bpy.context.view_layer.update()
+    pts = []
+    for par, p in anchors:
+        pts.append((par.matrix_world @ Vector(p)) if par is not None else Vector(p))
+    cu = bpy.data.curves.new(name, "CURVE")
+    cu.dimensions = "3D"
+    cu.bevel_depth = radius
+    cu.bevel_resolution = bevel_res
+    cu.resolution_u = res
+    cu.use_fill_caps = True
+    sp = cu.splines.new("NURBS")
+    sp.points.add(len(pts) - 1)
+    for i, q in enumerate(pts):
+        sp.points[i].co = (q.x, q.y, q.z, 1.0)
+    sp.order_u = min(order, len(pts))
+    sp.use_endpoint_u = True
+    ob = bpy.data.objects.new(name, cu)
+    link(ob)
+    if m is not None:
+        cu.materials.append(m)
+    for i, ((par, p), q) in enumerate(zip(anchors, pts)):
+        if par is None:
+            continue
+        e = empty(f"{name}_hook{i}", tuple(p), parent=par, size=0.02)
+        bpy.context.view_layer.update()
+        hm = ob.modifiers.new(f"hook{i}", "HOOK")
+        hm.object = e
+        hm.vertex_indices_set([i])
+        hm.matrix_inverse = e.matrix_world.inverted()
+        hm.strength = 1.0
+    return ob

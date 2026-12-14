@@ -12,3 +12,5 @@ __pycache__/
 kp-motors-simulation/renders/preview_stills/
 kp-motors-simulation/renders/KP_MOTORS_documentary_1080p.mp4
 **/renders/backup_v2/
+**/renders/backup_v3/
+kp-motors-simulation/renders/checks*/
