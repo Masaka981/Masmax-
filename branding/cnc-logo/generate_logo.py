@@ -142,7 +142,7 @@ def fit(geom, x0, x1, y_top, y_bottom=None):
 
 def build():
     title = fit(text_shape("mas -max"), 142, 578, 400)
-    tagline = fit(text_shape("Boolean robotic through Mas Max", tracking=8), 70, 650, 1245)
+    tagline = fit(text_shape("Boolean robotics through Mas Max", tracking=8), 70, 650, 1245)
     return {"ORANGE_EMBLEM": emblem(), "BLUE_TITLE": title, "BLACK_TAGLINE": tagline}
 
 
@@ -184,8 +184,6 @@ def write_svg(groups, path, filled):
     ]
     if filled:
         lines.append(f'<rect width="{PANEL_W}" height="{PANEL_H}" fill="#E9E9EB"/>')
-    lines.append(f'<rect id="PANEL_BORDER" x="0" y="0" width="{PANEL_W}" height="{PANEL_H}" '
-                 f'fill="none" stroke="#999" stroke-width="0.3" stroke-dasharray="4 3"/>')
     for k, g in groups.items():
         if filled:
             lines.append(f'<path id="{k}" fill="{colours[k]}" fill-rule="evenodd" d="{svg_path(g)}"/>')
@@ -200,7 +198,7 @@ def write_dxf(groups, path):
     doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
     doc.header["$MEASUREMENT"] = 1
-    aci = {"ORANGE_EMBLEM": 30, "BLUE_TITLE": 4, "BLACK_TAGLINE": 7, "PANEL_BORDER": 8}
+    aci = {"ORANGE_EMBLEM": 30, "BLUE_TITLE": 4, "BLACK_TAGLINE": 7}
     for name, c in aci.items():
         doc.layers.add(name, color=c)
     msp = doc.modelspace()
@@ -209,8 +207,6 @@ def write_dxf(groups, path):
         for p in polys(g):
             for ring in [p.exterior, *p.interiors]:
                 msp.add_lwpolyline(flip(list(ring.coords)[:-1]), close=True, dxfattribs={"layer": k})
-    msp.add_lwpolyline([(0, 0), (PANEL_W, 0), (PANEL_W, PANEL_H), (0, PANEL_H)], close=True,
-                       dxfattribs={"layer": "PANEL_BORDER"})
     doc.saveas(path)
 
 
@@ -229,7 +225,7 @@ def main():
     write_dxf(groups, OUT / "masmax_logo_cnc.dxf")
     write_svg(groups, OUT / "masmax_logo_cnc.svg", filled=False)
     write_svg(groups, OUT / "masmax_logo_preview.svg", filled=True)
-    print(f"design size: {w:.1f} x {h:.1f} mm on {PANEL_W:.0f} x {PANEL_H:.0f} mm panel (scale {scale:.4f} mm/px)")
+    print(f"design size: {w:.1f} x {h:.1f} mm (limit {PANEL_W:.0f} x {PANEL_H:.0f} mm) (scale {scale:.4f} mm/px)")
     for k, g in groups.items():
         b = g.bounds
         print(f"  {k:14s} pieces={len(polys(g)):3d}  area={g.area/100:8.1f} cm2  "

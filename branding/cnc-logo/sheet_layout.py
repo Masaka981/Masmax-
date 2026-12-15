@@ -7,21 +7,19 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import PathPatch, Rectangle
 from matplotlib.path import Path as MPath
 from shapely import affinity
-from shapely.geometry import box
 
-from generate_logo import BLACK, BLUE, ORANGE, OUT, PANEL_H, PANEL_W, build, polys, to_mm
+from generate_logo import BLACK, BLUE, ORANGE, OUT, build, polys, to_mm
 
 SHEET_W, SHEET_H = 1220.0, 2440.0   # 4 x 8 ft
 EDGE = 10.0                          # clamp / trim margin at sheet edge
 GAP = 10.0                           # space between parts (3 mm bit + safety)
-PANEL_FILL = "#C9CED6"
 COLOURS = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK}
 
 
 def parts():
     """Each part moved to start at (0, 0), y-down mm."""
     groups, _, _ = to_mm(build())
-    out = {"PANEL": box(0, 0, PANEL_W, PANEL_H)}
+    out = {}
     for k, g in groups.items():
         minx, miny, _, _ = g.bounds
         out[k] = affinity.translate(g, -minx, -miny)
@@ -35,8 +33,7 @@ def size(g):
 
 def one_set(p, x, y):
     """Place one complete logo set in a column starting at (x, y); return placed parts and next y."""
-    placed = [("PANEL", affinity.translate(p["PANEL"], x, y))]
-    y += PANEL_H + GAP
+    placed = []
     placed.append(("ORANGE_EMBLEM", affinity.translate(p["ORANGE_EMBLEM"], x, y)))
     ew, eh = size(p["ORANGE_EMBLEM"])
     # the two text strips sit beside / below the emblem
@@ -63,13 +60,7 @@ def draw_sheet(ax, placed, title):
     ax.add_patch(Rectangle((EDGE, EDGE), SHEET_W - 2 * EDGE, SHEET_H - 2 * EDGE, fill=False,
                            edgecolor="#999", lw=0.5, ls="--"))
     for name, g in placed:
-        if name == "PANEL":
-            a, b, c, d = g.bounds
-            ax.add_patch(Rectangle((a, SHEET_H - d), c - a, d - b, facecolor=PANEL_FILL, edgecolor="#333", lw=0.6))
-            ax.text((a + c) / 2, SHEET_H - (b + d) / 2, "BACKING PANEL\n500 × 600 mm",
-                    ha="center", va="center", fontsize=6.5, color="#333")
-        else:
-            draw_geom(ax, g, COLOURS[name])
+        draw_geom(ax, g, COLOURS[name])
     ax.set_xlim(-160, SHEET_W + 60)
     ax.set_ylim(-140, SHEET_H + 60)
     ax.set_aspect("equal")
@@ -105,16 +96,16 @@ def main():
     # page 1 - one set, top-left corner
     one, y_end = one_set(p, EDGE, EDGE)
     one_bbox_h = y_end - GAP - EDGE
-    used_bbox = PANEL_W * one_bbox_h
-    left_w, left_h = SHEET_W - 2 * EDGE - PANEL_W - GAP, SHEET_H - 2 * EDGE - one_bbox_h - GAP
+    used_w = max(ew, tw, gw)
+    used_bbox = used_w * one_bbox_h
+    left_w, left_h = SHEET_W - 2 * EDGE - used_w - GAP, SHEET_H - 2 * EDGE - one_bbox_h - GAP
 
     m2 = lambda a: f"{a / 1e6:.3f} m²"
     common = [
-        "PARTS PER LOGO SET",
-        f"  Backing panel        {PANEL_W:.0f} × {PANEL_H:.0f} mm",
-        f"  Orange eagle emblem  {ew:.0f} × {eh:.0f} mm (14 pcs)",
-        f"  Blue \"mas -max\"      {tw:.0f} × {th:.0f} mm (7 pcs)",
-        f"  Black tagline        {gw:.0f} × {gh:.0f} mm (28 pcs)",
+        "PARTS (NO BACKING PANEL)",
+        f"  Orange eagle emblem  {ew:.0f} × {eh:.0f} mm ({len(polys(p['ORANGE_EMBLEM']))} pcs)",
+        f"  Blue \"mas -max\"      {tw:.0f} × {th:.0f} mm ({len(polys(p['BLUE_TITLE']))} pcs)",
+        f"  Black tagline        {gw:.0f} × {gh:.0f} mm ({len(polys(p['BLACK_TAGLINE']))} pcs)",
         "",
         "SHEET",
         "  Alucobond 4 × 8 ft = 1220 × 2440 mm",
@@ -126,15 +117,15 @@ def main():
     out = OUT / "masmax_sheet_layout_4x8.pdf"
     with PdfPages(out) as pdf:
         page(pdf, one, "One mas-max logo on a 4 × 8 ft sheet", common + [
-            "SPACE USED (1 SET)",
-            f"  Area taken by the set  500 × {one_bbox_h:.0f} mm",
+            "SPACE USED (1 LOGO)",
+            f"  Area taken by the logo  {used_w:.0f} × {one_bbox_h:.0f} mm",
             f"     = {m2(used_bbox)}  ({100 * used_bbox / sheet:.0f}% of sheet)",
             f"  Actual metal in parts  {m2(usage(one))}",
             f"     ({100 * usage(one) / sheet:.0f}% of sheet)",
             "",
             "OFFCUTS LEFT FOR OTHER JOBS",
             f"  Right strip  {left_w:.0f} × {SHEET_H - 2 * EDGE:.0f} mm",
-            f"  Bottom       {PANEL_W:.0f} × {left_h:.0f} mm",
+            f"  Bottom       {used_w:.0f} × {left_h:.0f} mm",
             "",
             "NOTE ON COLOURS",
             "  If all parts come from one sheet,",
@@ -142,10 +133,9 @@ def main():
             "  or wrapped in vinyl afterwards.",
             "  With coloured sheets: cut the emblem",
             "  from orange ACM, the title from blue,",
-            "  the tagline from black (or use vinyl),",
-            "  and the panel from white/silver ACM.",
+            "  and the tagline from black (or vinyl).",
         ])
-    print(f"wrote {out}  (one-set height {one_bbox_h:.0f} mm)")
+    print(f"wrote {out}  (logo height {one_bbox_h:.0f} mm)")
 
 
 if __name__ == "__main__":
