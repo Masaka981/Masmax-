@@ -4,7 +4,7 @@ Only the logo parts are cut; there is no backing panel. A decorative frame with 
 
 Both texts use **Orbitron SemiBold**, a robotic-style font: "mas -max" in small letters and "BOOLEAN ROBOTICS" in capitals. Heavier Orbitron weights would make gaps too narrow for a 3 mm bit. It is a free font under the SIL Open Font License, and a copy is in `fonts/`.
 
-The frame can be blue (the default) or orange: set `FRAME_COLOUR` in `generate_logo.py`. `out/masmax_frame_colour_options.png` shows both side by side.
+The frame is blue, cut from the same blue sheet as the title. To make it orange instead, set `FRAME_COLOUR` in `generate_logo.py`. `out/masmax_frame_colour_options.png` shows both side by side.
 
 | File | Use |
 |---|---|
@@ -21,7 +21,7 @@ The frame can be blue (the default) or orange: set `FRAME_COLOUR` in `generate_l
 | `ORANGE_EMBLEM` | The eagle emblem plus the ring, dash and tick symbol (14 pieces) | 342 × 426 mm | Orange (e.g. RAL 2004) |
 | `BLUE_TITLE` | The text "mas -max" | 269 × 27 mm | Sky blue / cyan |
 | `BLACK_TAGLINE` | The text "BOOLEAN ROBOTICS" | 377 × 22 mm | Black |
-| `FRAME` | The rounded frame plus 4 curved corner bars (5 pieces) | 500 × 600 mm | Blue (default) or orange |
+| `BLUE_FRAME` | The rounded frame plus 4 curved corner bars (5 pieces) | 500 × 600 mm | Blue (same as the title) |
 
 ## Cutting notes
 - **Material:** Alucobond, 3 mm or 4 mm. Cut with the finished (coloured) face up.

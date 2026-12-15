@@ -242,7 +242,9 @@ def write_dxf(groups, path):
     doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
     doc.header["$MEASUREMENT"] = 1
-    aci = {"ORANGE_EMBLEM": 30, "BLUE_TITLE": 4, "BLACK_TAGLINE": 7, "FRAME": 4 if FRAME_COLOUR == "blue" else 30}
+    frame_layer = f"{FRAME_COLOUR.upper()}_FRAME"
+    layer = lambda k: frame_layer if k == "FRAME" else k
+    aci = {"ORANGE_EMBLEM": 30, "BLUE_TITLE": 4, "BLACK_TAGLINE": 7, frame_layer: 4 if FRAME_COLOUR == "blue" else 30}
     for name, c in aci.items():
         doc.layers.add(name, color=c)
     msp = doc.modelspace()
@@ -250,7 +252,7 @@ def write_dxf(groups, path):
     for k, g in groups.items():
         for p in polys(g):
             for ring in [p.exterior, *p.interiors]:
-                msp.add_lwpolyline(flip(list(ring.coords)[:-1]), close=True, dxfattribs={"layer": k})
+                msp.add_lwpolyline(flip(list(ring.coords)[:-1]), close=True, dxfattribs={"layer": layer(k)})
     doc.saveas(path)
 
 
