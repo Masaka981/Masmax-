@@ -28,6 +28,8 @@ MIN_GAP_MM = 4.0                  # warn if gaps narrower than this (router bit)
 CX = 360.0                        # px, mirror axis
 OUT = Path(__file__).resolve().parent / "out"
 
+TAGLINE_LINES = ["Boolean robotics", "through Mas Max"]
+
 ORANGE = "#E8501E"
 BLUE = "#1EB4DC"
 BLACK = "#1A1A1A"
@@ -105,8 +107,9 @@ def emblem():
 
 
 # ---------------------------------------------------------------- text
-def text_shape(text, bold=True, family="DejaVu Sans", tracking=0.0):
-    """Outline text; tracking adds extra space between letters (font units, size 100)."""
+def text_shape(text, bold=True, family="DejaVu Sans", tracking=0.0, embolden=0.0):
+    """Outline text; tracking adds extra space between letters, embolden thickens strokes
+    (both in font units, size 100)."""
     prop = FontProperties(family=family, weight="bold" if bold else "normal")
     width = lambda t: TextPath((0, 0), t, size=100, prop=prop).get_extents().width
     rings, x = [], 0.0
@@ -127,6 +130,8 @@ def text_shape(text, bold=True, family="DejaVu Sans", tracking=0.0):
             result = result.difference(r)
         else:
             result = result.union(r)
+    if embolden:
+        result = result.buffer(embolden, join_style="round")
     # TextPath is y-up; flip to y-down to match the px grid
     return affinity.scale(result, 1, -1, origin=(0, 0))
 
@@ -142,7 +147,14 @@ def fit(geom, x0, x1, y_top, y_bottom=None):
 
 def build():
     title = fit(text_shape("mas -max"), 142, 578, 400)
-    tagline = fit(text_shape("Boolean robotics through Mas Max", tracking=8), 70, 650, 1245)
+    # Tagline on two lines, regular weight thickened a little: big enough that a
+    # 3 mm router bit fits in every gap (bold type has too narrow an opening in "e").
+    lines = []
+    for i, line in enumerate(TAGLINE_LINES):
+        g = text_shape(line, bold=False, tracking=6, embolden=1.6)
+        minx, _, maxx, _ = g.bounds
+        lines.append(affinity.translate(g, -(minx + maxx) / 2, i * 125))
+    tagline = fit(unary_union(lines), 60, 660, 1215)
     return {"ORANGE_EMBLEM": emblem(), "BLUE_TITLE": title, "BLACK_TAGLINE": tagline}
 
 
