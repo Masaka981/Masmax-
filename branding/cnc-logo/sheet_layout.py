@@ -8,12 +8,12 @@ from matplotlib.patches import PathPatch, Rectangle
 from matplotlib.path import Path as MPath
 from shapely import affinity
 
-from generate_logo import BLACK, BLUE, ORANGE, OUT, PANEL_H, PANEL_W, build, polys, to_mm
+from generate_logo import BLACK, BLUE, FRAME_COLOUR, ORANGE, OUT, PANEL_H, PANEL_W, build, frame_fill, polys, to_mm
 
 SHEET_W, SHEET_H = 1220.0, 2440.0   # 4 x 8 ft
 EDGE = 10.0                          # clamp / trim margin at sheet edge
 GAP = 10.0                           # space between parts (3 mm bit + safety)
-COLOURS = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK, "BLACK_FRAME": BLACK}
+COLOURS = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK, "FRAME": frame_fill()}
 
 
 def parts():
@@ -100,7 +100,7 @@ def main():
         f"  Orange eagle emblem  {ew:.0f} × {eh:.0f} mm ({len(polys(p['ORANGE_EMBLEM']))} pcs)",
         f"  Blue \"mas -max\"      {tw:.0f} × {th:.0f} mm ({len(polys(p['BLUE_TITLE']))} pcs)",
         f"  Black tagline        {gw:.0f} × {gh:.0f} mm ({len(polys(p['BLACK_TAGLINE']))} pcs)",
-        f"  Black frame          {PANEL_W:.0f} × {PANEL_H:.0f} mm ({len(polys(p['BLACK_FRAME']))} pcs)",
+        f"  {FRAME_COLOUR.capitalize()} frame          {PANEL_W:.0f} × {PANEL_H:.0f} mm ({len(polys(p['FRAME']))} pcs)",
         "  (emblem and letters are nested",
         "   inside the frame on the sheet)",
         "",
@@ -130,7 +130,7 @@ def main():
             "  or wrapped in vinyl afterwards.",
             "  With coloured sheets: cut the emblem",
             "  from orange ACM, the title from blue,",
-            "  and the frame and tagline from black.",
+            f"  the frame from {FRAME_COLOUR}, the tagline from black.",
         ])
     print(f"wrote {out}  (logo height {one_bbox_h:.0f} mm)")
 

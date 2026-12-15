@@ -10,6 +10,7 @@ Outputs (in ./out):
 Geometry is drawn on a 720 px reference grid traced from the original artwork,
 then scaled to millimetres so the whole design fits inside 500 x 600 mm.
 """
+import math
 from pathlib import Path
 
 import ezdxf
@@ -28,15 +29,16 @@ MIN_GAP_MM = 4.0                  # warn if gaps narrower than this (router bit)
 CX = 360.0                        # px, mirror axis
 OUT = Path(__file__).resolve().parent / "out"
 FONTS = Path(__file__).resolve().parent / "fonts"
-TITLE_FONT = "Montserrat-Bold.ttf"     # SIL OFL, see fonts/
-TAGLINE_FONT = "Exo2-Bold.ttf"          # SIL OFL, see fonts/
+TITLE_FONT = "Orbitron-SemiBold.ttf"    # SIL OFL, see fonts/
+TAGLINE_FONT = "Orbitron-SemiBold.ttf"  # SIL OFL, see fonts/
 
-# decorative frame (mm): chamfered outline on the 500 x 600 limit, with inner corner accents
+# decorative frame (mm): rounded outline on the 500 x 600 limit, with an arc inside each corner
 FRAME_BAR = 10.0       # frame bar width
-FRAME_CHAMFER = 55.0   # corner cut size
-ACCENT_GAP = 7.0       # gap between frame and corner accent
-ACCENT_BAR = 8.0       # accent bar width
-ACCENT_LEN = 0.75      # accent length as a fraction of the chamfer edge
+FRAME_RADIUS = 60.0    # outer corner radius
+ACCENT_GAP = 7.0       # gap between frame and corner arc
+ACCENT_BAR = 8.0       # corner arc width
+ACCENT_SPAN = 64.0     # corner arc angle, degrees
+FRAME_COLOUR = "blue"  # "blue" or "orange": the sheet the frame is cut from
 CONTENT = (42.0, 34.0, 458.0, 566.0)  # box the logo is fitted into (x0, y0, x1, y1)
 
 TAGLINE_LINES = ["Boolean robotics"]
@@ -154,34 +156,31 @@ def fit(geom, x0, x1, y_top, y_bottom=None):
 
 
 def build():
-    title = fit(text_shape("mas -max", font=TITLE_FONT, tracking=4), 140, 580, 390)
+    title = fit(text_shape("mas -max", font=TITLE_FONT, tracking=4), 140, 580, 392)
     lines = []
     for i, line in enumerate(TAGLINE_LINES):
-        g = text_shape(line.upper(), font=TAGLINE_FONT, tracking=14)
+        g = text_shape(line.upper(), font=TAGLINE_FONT, tracking=4)
         minx, _, maxx, _ = g.bounds
         lines.append(affinity.translate(g, -(minx + maxx) / 2, i * 125))
-    tagline = fit(unary_union(lines), 100, 620, 1222)
+    tagline = fit(unary_union(lines), 52, 668, 1226)
     return {"ORANGE_EMBLEM": emblem(), "BLUE_TITLE": title, "BLACK_TAGLINE": tagline}
 
 
-def octagon(x0, y0, x1, y1, c):
-    return Polygon([(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c),
-                    (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)])
-
-
 def frame():
-    """Chamfered border echoing the angular eagle, plus a short parallel bar inside each corner."""
-    outer = octagon(0, 0, PANEL_W, PANEL_H, FRAME_CHAMFER)
-    ring = outer.difference(outer.buffer(-FRAME_BAR, join_style="mitre"))
+    """Rounded border, plus a curved bar following the frame inside each corner."""
+    r = FRAME_RADIUS
+    outer = box(r, r, PANEL_W - r, PANEL_H - r).buffer(r, 128)
+    ring = outer.difference(outer.buffer(-FRAME_BAR, 128))
+    r_out = r - FRAME_BAR - ACCENT_GAP                  # accent arc radii around each corner centre
+    r_in = r_out - ACCENT_BAR
     accents = []
-    d = FRAME_BAR + ACCENT_GAP + ACCENT_BAR / 2         # offset of accent centre line
-    k = FRAME_CHAMFER + d * (2 ** 0.5 - 1)              # chamfer size of that offset line
-    half = k * ACCENT_LEN / 2
-    for cx, cy, sx, sy in [(d, d, 1, 1), (PANEL_W - d, d, -1, 1),
-                           (PANEL_W - d, PANEL_H - d, -1, -1), (d, PANEL_H - d, 1, -1)]:
-        mx, my = cx + sx * k / 2, cy + sy * k / 2            # midpoint of the offset chamfer
-        ux, uy = sx * 2 ** -0.5, -sy * 2 ** -0.5             # direction along the chamfer
-        accents.append(bar([(mx - ux * half, my - uy * half), (mx + ux * half, my + uy * half)], ACCENT_BAR))
+    for cx, cy, mid in [(r, r, 225), (PANEL_W - r, r, 315),
+                        (PANEL_W - r, PANEL_H - r, 45), (r, PANEL_H - r, 135)]:
+        band = Point(cx, cy).buffer(r_out, 128).difference(Point(cx, cy).buffer(r_in, 128))
+        a0, a1 = math.radians(mid - ACCENT_SPAN / 2), math.radians(mid + ACCENT_SPAN / 2)
+        wedge = Polygon([(cx, cy)] + [(cx + 2 * r * math.cos(a0 + (a1 - a0) * i / 16),
+                                       cy + 2 * r * math.sin(a0 + (a1 - a0) * i / 16)) for i in range(17)])
+        accents.append(band.intersection(wedge))
     return unary_union([ring, *accents])
 
 
@@ -199,7 +198,7 @@ def to_mm(groups):
         g = affinity.scale(g, s, s, origin=(0, 0))
         g = affinity.translate(g, ox, oy)  # y-down mm (SVG space)
         out[k] = g.simplify(0.02)
-    out["BLACK_FRAME"] = frame()
+    out["FRAME"] = frame()
     return out, s, (PANEL_W, PANEL_H)
 
 
@@ -216,8 +215,12 @@ def svg_path(g):
     return " ".join(d)
 
 
+def frame_fill():
+    return BLUE if FRAME_COLOUR == "blue" else ORANGE
+
+
 def write_svg(groups, path, filled):
-    colours = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK, "BLACK_FRAME": BLACK}
+    colours = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK, "FRAME": frame_fill()}
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{PANEL_W}mm" height="{PANEL_H}mm" '
@@ -239,7 +242,7 @@ def write_dxf(groups, path):
     doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
     doc.header["$MEASUREMENT"] = 1
-    aci = {"ORANGE_EMBLEM": 30, "BLUE_TITLE": 4, "BLACK_TAGLINE": 7, "BLACK_FRAME": 250}
+    aci = {"ORANGE_EMBLEM": 30, "BLUE_TITLE": 4, "BLACK_TAGLINE": 7, "FRAME": 4 if FRAME_COLOUR == "blue" else 30}
     for name, c in aci.items():
         doc.layers.add(name, color=c)
     msp = doc.modelspace()
@@ -266,6 +269,13 @@ def main():
     write_dxf(groups, OUT / "masmax_logo_cnc.dxf")
     write_svg(groups, OUT / "masmax_logo_cnc.svg", filled=False)
     write_svg(groups, OUT / "masmax_logo_preview.svg", filled=True)
+    # side-by-side colour options for the frame
+    global FRAME_COLOUR
+    chosen = FRAME_COLOUR
+    for c in ("blue", "orange"):
+        FRAME_COLOUR = c
+        write_svg(groups, OUT / f"masmax_logo_preview_frame_{c}.svg", filled=True)
+    FRAME_COLOUR = chosen
     print(f"design size: {w:.1f} x {h:.1f} mm (limit {PANEL_W:.0f} x {PANEL_H:.0f} mm) (scale {scale:.4f} mm/px)")
     for k, g in groups.items():
         b = g.bounds
