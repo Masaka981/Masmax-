@@ -38,6 +38,20 @@ def bar(points, width=BAR):
     return LineString(points).buffer(width / 2, cap_style="flat", join_style="mitre", mitre_limit=6)
 
 
+def stroke(points, widths, smooth=3):
+    """Variable-width brush stroke (tapers where width -> 0), Chaikin-smoothed."""
+    pts = [(*p, w) for p, w in zip(points, widths)]
+    for _ in range(smooth):
+        out = [pts[0]]
+        for a, b in zip(pts, pts[1:]):
+            out += [tuple(0.75 * u + 0.25 * v for u, v in zip(a, b)),
+                    tuple(0.25 * u + 0.75 * v for u, v in zip(a, b))]
+        pts = out + [pts[-1]]
+    segs = [unary_union([Point(x0, y0).buffer(w0 / 2, 16), Point(x1, y1).buffer(w1 / 2, 16)]).convex_hull
+            for (x0, y0, w0), (x1, y1, w1) in zip(pts, pts[1:])]
+    return unary_union(segs)
+
+
 def mirror(geom):
     return affinity.scale(geom, xfact=-1, yfact=1, origin=(CX, 0))
 
@@ -60,11 +74,19 @@ def emblem():
     ]
     parts = left + [mirror(g) for g in left]
 
-    # eagle head (left-facing) - neck, curved crown and beak
-    head = bar([(330, 648), (294, 600), (288, 566), (300, 544), (322, 532), (408, 530)], 18)
-    beak = Polygon([(304, 548), (262, 556), (252, 574), (272, 566), (296, 572)])
-    neck_r = bar([(392, 560), (448, 664)], 18)
-    parts += [head, beak, neck_r]
+    # eagle head (left-facing), traced from the original artwork:
+    # brow sweeping right to a point, hooked back of the head ("C"),
+    # middle stroke pointing right, crescent eye/beak curl, and the neck lines
+    brow_and_hook = stroke(
+        [(412, 530), (360, 530), (328, 530), (314, 535), (304, 546),
+         (290, 539), (275, 549), (266, 568), (268, 592), (281, 613)],
+        [1, 14, 18, 18, 16, 15, 16, 16, 14, 3])
+    middle = stroke([(272, 580), (300, 582), (330, 589), (360, 598)], [16, 18, 14, 4])
+    neck_l = bar([(334, 594), (288, 694)], 20)
+    crescent = Point(347, 554).buffer(18, 64).difference(Point(347, 541).buffer(18, 64))
+    neck_r = unary_union([bar([(408, 566), (442, 664)], 20),
+                          Polygon([(388, 543), (419, 543), (420, 580), (399, 580)])])  # flared top
+    parts += [brow_and_hook, middle, neck_l, crescent, neck_r]
 
     # chamfer the inner feather tops into points
     tips = []
