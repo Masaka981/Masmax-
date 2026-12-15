@@ -28,7 +28,7 @@ MIN_GAP_MM = 4.0                  # warn if gaps narrower than this (router bit)
 CX = 360.0                        # px, mirror axis
 OUT = Path(__file__).resolve().parent / "out"
 
-TAGLINE_LINES = ["Boolean robotics", "through Mas Max"]
+TAGLINE_LINES = ["Boolean robotics"]
 
 ORANGE = "#E8501E"
 BLUE = "#1EB4DC"
@@ -154,7 +154,7 @@ def build():
         g = text_shape(line, bold=False, tracking=6, embolden=1.6)
         minx, _, maxx, _ = g.bounds
         lines.append(affinity.translate(g, -(minx + maxx) / 2, i * 125))
-    tagline = fit(unary_union(lines), 60, 660, 1215)
+    tagline = fit(unary_union(lines), 90, 630, 1222)
     return {"ORANGE_EMBLEM": emblem(), "BLUE_TITLE": title, "BLACK_TAGLINE": tagline}
 
 
