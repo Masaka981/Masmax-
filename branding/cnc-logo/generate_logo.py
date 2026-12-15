@@ -27,6 +27,17 @@ BAR = 22.0                        # px, stroke width of emblem bars
 MIN_GAP_MM = 4.0                  # warn if gaps narrower than this (router bit)
 CX = 360.0                        # px, mirror axis
 OUT = Path(__file__).resolve().parent / "out"
+FONTS = Path(__file__).resolve().parent / "fonts"
+TITLE_FONT = "Montserrat-Bold.ttf"     # SIL OFL, see fonts/
+TAGLINE_FONT = "Exo2-Bold.ttf"          # SIL OFL, see fonts/
+
+# decorative frame (mm): chamfered outline on the 500 x 600 limit, with inner corner accents
+FRAME_BAR = 10.0       # frame bar width
+FRAME_CHAMFER = 55.0   # corner cut size
+ACCENT_GAP = 7.0       # gap between frame and corner accent
+ACCENT_BAR = 8.0       # accent bar width
+ACCENT_LEN = 0.75      # accent length as a fraction of the chamfer edge
+CONTENT = (42.0, 34.0, 458.0, 566.0)  # box the logo is fitted into (x0, y0, x1, y1)
 
 TAGLINE_LINES = ["Boolean robotics"]
 
@@ -107,10 +118,11 @@ def emblem():
 
 
 # ---------------------------------------------------------------- text
-def text_shape(text, bold=True, family="DejaVu Sans", tracking=0.0, embolden=0.0):
+def text_shape(text, bold=True, family="DejaVu Sans", tracking=0.0, embolden=0.0, font=None):
     """Outline text; tracking adds extra space between letters, embolden thickens strokes
     (both in font units, size 100)."""
-    prop = FontProperties(family=family, weight="bold" if bold else "normal")
+    prop = (FontProperties(fname=str(FONTS / font)) if font
+            else FontProperties(family=family, weight="bold" if bold else "normal"))
     width = lambda t: TextPath((0, 0), t, size=100, prop=prop).get_extents().width
     rings, x = [], 0.0
     for ch in text:
@@ -118,18 +130,14 @@ def text_shape(text, bold=True, family="DejaVu Sans", tracking=0.0, embolden=0.0
             tp = TextPath((x, 0), ch, size=100, prop=prop)
             rings += [Polygon(p) for p in tp.to_polygons(closed_only=True) if len(p) >= 4]
         x += width("I" + ch + "I") - width("II") + tracking
-    rings = [r.buffer(0) for r in rings if r.area > 0.5]
-    rings.sort(key=lambda r: r.area, reverse=True)
-    # even-odd nesting: a ring inside an odd number of others is a hole
-    result = None
-    for r in rings:
-        depth = sum(1 for o in rings if o is not r and o.area > r.area and o.contains(r.representative_point()))
-        if result is None:
-            result = r
-        elif depth % 2:
-            result = result.difference(r)
-        else:
-            result = result.union(r)
+    # Fill by contour direction (non-zero rule): outlines run one way, holes the
+    # other. This also handles fonts whose outlines overlap (e.g. Exo 2).
+    signed = [(r.exterior.is_ccw, r.buffer(0)) for r in rings]
+    signed = [(ccw, r) for ccw, r in signed if r.area > 0.5]
+    outer_dir = max(signed, key=lambda t: t[1].area)[0]
+    fills = unary_union([r for ccw, r in signed if ccw == outer_dir])
+    holes = unary_union([r for ccw, r in signed if ccw != outer_dir])
+    result = fills.difference(holes)
     if embolden:
         result = result.buffer(embolden, join_style="round")
     # TextPath is y-up; flip to y-down to match the px grid
@@ -146,32 +154,53 @@ def fit(geom, x0, x1, y_top, y_bottom=None):
 
 
 def build():
-    title = fit(text_shape("mas -max"), 142, 578, 400)
-    # Tagline on two lines, regular weight thickened a little: big enough that a
-    # 3 mm router bit fits in every gap (bold type has too narrow an opening in "e").
+    title = fit(text_shape("mas -max", font=TITLE_FONT, tracking=4), 140, 580, 390)
     lines = []
     for i, line in enumerate(TAGLINE_LINES):
-        g = text_shape(line, bold=False, tracking=6, embolden=1.6)
+        g = text_shape(line.upper(), font=TAGLINE_FONT, tracking=14)
         minx, _, maxx, _ = g.bounds
         lines.append(affinity.translate(g, -(minx + maxx) / 2, i * 125))
-    tagline = fit(unary_union(lines), 90, 630, 1222)
+    tagline = fit(unary_union(lines), 100, 620, 1222)
     return {"ORANGE_EMBLEM": emblem(), "BLUE_TITLE": title, "BLACK_TAGLINE": tagline}
+
+
+def octagon(x0, y0, x1, y1, c):
+    return Polygon([(x0 + c, y0), (x1 - c, y0), (x1, y0 + c), (x1, y1 - c),
+                    (x1 - c, y1), (x0 + c, y1), (x0, y1 - c), (x0, y0 + c)])
+
+
+def frame():
+    """Chamfered border echoing the angular eagle, plus a short parallel bar inside each corner."""
+    outer = octagon(0, 0, PANEL_W, PANEL_H, FRAME_CHAMFER)
+    ring = outer.difference(outer.buffer(-FRAME_BAR, join_style="mitre"))
+    accents = []
+    d = FRAME_BAR + ACCENT_GAP + ACCENT_BAR / 2         # offset of accent centre line
+    k = FRAME_CHAMFER + d * (2 ** 0.5 - 1)              # chamfer size of that offset line
+    half = k * ACCENT_LEN / 2
+    for cx, cy, sx, sy in [(d, d, 1, 1), (PANEL_W - d, d, -1, 1),
+                           (PANEL_W - d, PANEL_H - d, -1, -1), (d, PANEL_H - d, 1, -1)]:
+        mx, my = cx + sx * k / 2, cy + sy * k / 2            # midpoint of the offset chamfer
+        ux, uy = sx * 2 ** -0.5, -sy * 2 ** -0.5             # direction along the chamfer
+        accents.append(bar([(mx - ux * half, my - uy * half), (mx + ux * half, my + uy * half)], ACCENT_BAR))
+    return unary_union([ring, *accents])
 
 
 # ---------------------------------------------------------------- output
 def to_mm(groups):
     allg = unary_union(list(groups.values()))
     minx, miny, maxx, maxy = allg.bounds
-    s = min((PANEL_W - 2 * MARGIN) / (maxx - minx), (PANEL_H - 2 * MARGIN) / (maxy - miny))
+    cx0, cy0, cx1, cy1 = CONTENT
+    s = min((cx1 - cx0) / (maxx - minx), (cy1 - cy0) / (maxy - miny))
     w, h = (maxx - minx) * s, (maxy - miny) * s
-    ox, oy = (PANEL_W - w) / 2, (PANEL_H - h) / 2
+    ox, oy = (cx0 + cx1 - w) / 2, (cy0 + cy1 - h) / 2
     out = {}
     for k, g in groups.items():
         g = affinity.translate(g, -minx, -miny)
         g = affinity.scale(g, s, s, origin=(0, 0))
         g = affinity.translate(g, ox, oy)  # y-down mm (SVG space)
         out[k] = g.simplify(0.02)
-    return out, s, (w, h)
+    out["BLACK_FRAME"] = frame()
+    return out, s, (PANEL_W, PANEL_H)
 
 
 def polys(g):
@@ -188,7 +217,7 @@ def svg_path(g):
 
 
 def write_svg(groups, path, filled):
-    colours = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK}
+    colours = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK, "BLACK_FRAME": BLACK}
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{PANEL_W}mm" height="{PANEL_H}mm" '
@@ -210,7 +239,7 @@ def write_dxf(groups, path):
     doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
     doc.header["$MEASUREMENT"] = 1
-    aci = {"ORANGE_EMBLEM": 30, "BLUE_TITLE": 4, "BLACK_TAGLINE": 7}
+    aci = {"ORANGE_EMBLEM": 30, "BLUE_TITLE": 4, "BLACK_TAGLINE": 7, "BLACK_FRAME": 250}
     for name, c in aci.items():
         doc.layers.add(name, color=c)
     msp = doc.modelspace()

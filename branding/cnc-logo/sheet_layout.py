@@ -8,12 +8,12 @@ from matplotlib.patches import PathPatch, Rectangle
 from matplotlib.path import Path as MPath
 from shapely import affinity
 
-from generate_logo import BLACK, BLUE, ORANGE, OUT, build, polys, to_mm
+from generate_logo import BLACK, BLUE, ORANGE, OUT, PANEL_H, PANEL_W, build, polys, to_mm
 
 SHEET_W, SHEET_H = 1220.0, 2440.0   # 4 x 8 ft
 EDGE = 10.0                          # clamp / trim margin at sheet edge
 GAP = 10.0                           # space between parts (3 mm bit + safety)
-COLOURS = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK}
+COLOURS = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK, "BLACK_FRAME": BLACK}
 
 
 def parts():
@@ -31,18 +31,12 @@ def size(g):
     return c - a, d - b
 
 
-def one_set(p, x, y):
-    """Place one complete logo set in a column starting at (x, y); return placed parts and next y."""
-    placed = []
-    placed.append(("ORANGE_EMBLEM", affinity.translate(p["ORANGE_EMBLEM"], x, y)))
-    ew, eh = size(p["ORANGE_EMBLEM"])
-    # the two text strips sit beside / below the emblem
-    tw, th = size(p["BLUE_TITLE"])
-    gw, gh = size(p["BLACK_TAGLINE"])
-    y_after = y + eh + GAP
-    placed.append(("BLUE_TITLE", affinity.translate(p["BLUE_TITLE"], x, y_after)))
-    placed.append(("BLACK_TAGLINE", affinity.translate(p["BLACK_TAGLINE"], x, y_after + th + GAP)))
-    return placed, y_after + th + GAP + gh + GAP
+def one_set(x, y):
+    """Place one logo as assembled: the letters and emblem sit inside the frame,
+    so the frame's inside is used instead of wasted. Returns parts and next y."""
+    groups, _, _ = to_mm(build())
+    placed = [(k, affinity.translate(g, x, y)) for k, g in groups.items()]
+    return placed, y + PANEL_H + GAP
 
 
 def draw_geom(ax, g, colour):
@@ -94,9 +88,9 @@ def main():
     gw, gh = size(p["BLACK_TAGLINE"])
 
     # page 1 - one set, top-left corner
-    one, y_end = one_set(p, EDGE, EDGE)
+    one, y_end = one_set(EDGE, EDGE)
     one_bbox_h = y_end - GAP - EDGE
-    used_w = max(ew, tw, gw)
+    used_w = PANEL_W
     used_bbox = used_w * one_bbox_h
     left_w, left_h = SHEET_W - 2 * EDGE - used_w - GAP, SHEET_H - 2 * EDGE - one_bbox_h - GAP
 
@@ -106,6 +100,9 @@ def main():
         f"  Orange eagle emblem  {ew:.0f} × {eh:.0f} mm ({len(polys(p['ORANGE_EMBLEM']))} pcs)",
         f"  Blue \"mas -max\"      {tw:.0f} × {th:.0f} mm ({len(polys(p['BLUE_TITLE']))} pcs)",
         f"  Black tagline        {gw:.0f} × {gh:.0f} mm ({len(polys(p['BLACK_TAGLINE']))} pcs)",
+        f"  Black frame          {PANEL_W:.0f} × {PANEL_H:.0f} mm ({len(polys(p['BLACK_FRAME']))} pcs)",
+        "  (emblem and letters are nested",
+        "   inside the frame on the sheet)",
         "",
         "SHEET",
         "  Alucobond 4 × 8 ft = 1220 × 2440 mm",
@@ -133,7 +130,7 @@ def main():
             "  or wrapped in vinyl afterwards.",
             "  With coloured sheets: cut the emblem",
             "  from orange ACM, the title from blue,",
-            "  and the tagline from black (or vinyl).",
+            "  and the frame and tagline from black.",
         ])
     print(f"wrote {out}  (logo height {one_bbox_h:.0f} mm)")
 
