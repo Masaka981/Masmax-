@@ -108,21 +108,6 @@ def main():
     used_bbox = PANEL_W * one_bbox_h
     left_w, left_h = SHEET_W - 2 * EDGE - PANEL_W - GAP, SHEET_H - 2 * EDGE - one_bbox_h - GAP
 
-    # page 2 - as many full sets as fit (2 columns x N rows)
-    many, cols = [], 0
-    x = EDGE
-    while x + PANEL_W <= SHEET_W - EDGE:
-        y = EDGE
-        while True:
-            trial, y2 = one_set(p, x, y)
-            if y2 - GAP > SHEET_H - EDGE:
-                break
-            many += trial
-            y = y2
-        cols += 1
-        x += PANEL_W + GAP
-    sets = sum(1 for n, _ in many if n == "PANEL")
-
     m2 = lambda a: f"{a / 1e6:.3f} m²"
     common = [
         "PARTS PER LOGO SET",
@@ -140,7 +125,7 @@ def main():
     ]
     out = OUT / "masmax_sheet_layout_4x8.pdf"
     with PdfPages(out) as pdf:
-        page(pdf, one, "Sheet 1 – one logo set on a 4 × 8 ft sheet", common + [
+        page(pdf, one, "One mas-max logo on a 4 × 8 ft sheet", common + [
             "SPACE USED (1 SET)",
             f"  Area taken by the set  500 × {one_bbox_h:.0f} mm",
             f"     = {m2(used_bbox)}  ({100 * used_bbox / sheet:.0f}% of sheet)",
@@ -160,22 +145,7 @@ def main():
             "  the tagline from black (or use vinyl),",
             "  and the panel from white/silver ACM.",
         ])
-        page(pdf, many, f"Sheet 2 – maximum: {sets} logo sets per 4 × 8 ft sheet", common + [
-            f"FULL NESTING ({cols} columns)",
-            f"  Complete sets per sheet:  {sets}",
-            f"  Metal in parts  {m2(usage(many))}",
-            f"     ({100 * usage(many) / sheet:.0f}% of sheet)",
-            f"  Backing panels  {100 * usage(many, {'PANEL'}) / sheet:.0f}% of sheet",
-            "",
-            "  Free strip on the right side:",
-            f"  {SHEET_W - EDGE - (EDGE + cols * PANEL_W + (cols - 1) * GAP) - GAP:.0f}"
-            f" × {SHEET_H - 2 * EDGE:.0f} mm",
-            "",
-            "Layout is for planning only;",
-            "final nesting is done in the CNC",
-            "software with the DXF file.",
-        ])
-    print(f"wrote {out}  (sets per sheet: {sets}, one-set height {one_bbox_h:.0f} mm)")
+    print(f"wrote {out}  (one-set height {one_bbox_h:.0f} mm)")
 
 
 if __name__ == "__main__":
