@@ -5,7 +5,17 @@
 
 ![hero](out/renders/hero_head_left_tail_curled.png)
 
-- **Stage 9 (current):**
+- **Kinematics, gaits and programming (current):**
+  - **Programming manual** `out/DragonDog_Kinematics_Gaits_Manual.pdf` (`manual_pdf.py`): FK / IK / Jacobian
+    derivations with worked examples, creep gait, servo mapping and calibration, firmware, MATLAB one-leg and whole-dog
+    simulations with screenshots and code.
+  - `gait.py` (creep gait, real foot-load share, torque check), `matlab/sim_one_leg.m`, `matlab/sim_whole_dog.m`,
+    Arduino firmware in `firmware/DragonDog/` (checked against Python to 5e-8 mm).
+  - **New WALK stance (PROV)** feet (±132, ±53, -135): creep peaks at 48-57 % of MG996R stall at 6 V. The STAND pose
+    needs 75-85 % with the real load share (the stage 9 W/3 estimate was low): do not walk in STAND.
+  - Video re-rendered with the stage 9 parts and the creep gait.
+  - Details: **`docs/dragondog/11_KINEMATICS_GAITS_PROGRAMMING.md`**.
+- **Stage 9:**
   - **Raised MASMAX lettering**: each side view reads "MAS MAX" (front station MAS left / MAX right, rear station MAX left / MAS right)
     (6.5 mm letters, 1 mm proud, PROV; one row at z 50 … 56.5 above the shoulder pods, clear of them over the whole
     abduction range and visible from the side). The PDF renders draw the letters dark. Renders: `out/renders/lettering_*.png`.
@@ -13,7 +23,7 @@
     8.2 -> 10.2, tray harness ports now rectangular 10 × 6, shelf cable pass 8 -> 10, yaw cable hole 7 -> 10 × 8,
     eye-LED hole ⌀4 -> 10 × 4 slot.
   - **Mass and servo check** (`mass_budget.py` -> `out/mass_budget.md`, sheet DD-900-03): robot **2.98 kg**. MG996R
-    legs can stand and creep-walk at 6 V in the STAND / new LOW-LOAD pose; a trot is beyond them (abduction joint).
+    legs can stand and creep-walk at 6 V in the WALK stance (corrected with the real load share, see above); a trot is beyond them.
   - Design and flags: **`docs/dragondog/10_STAGE9_LETTERING_MASS_WIRING_HOLES.md`**.
 - **Stage 8:**
   - **Shoulder (abduction) joint reviewed** (`shoulder_review.py` -> `out/shoulder_review.md`): coaxial by construction,

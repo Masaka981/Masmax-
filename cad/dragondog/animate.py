@@ -12,7 +12,9 @@ How it works
   kinematics.LIMITS (the clamping is reported). Tail bends come from kinematics.tail_joint_angles() within
   kinematics.TAIL_LIMITS; the drums turn by cable / drum radius and the 4 cables are redrawn every frame.
 - Locomotion is kinematic (no dynamics, no slipping model): stance feet stay fixed on the ground, swing feet follow
-  a lifted arc to a foothold under the hip at mid-stance. Gait: trot (diagonal pairs), duty 0.6.
+  the cycloid of gait.py to a foothold under the hip at mid-stance. Gait (stage 9): the statically stable CREEP of
+  gait.py (one leg at a time, RL-FL-RR-FR, duty 5/6, 3 s cycle, lateral body sway 24 mm) in the WALK stance. The
+  trot of the stage 6 video is not used: at 2.98 kg it needs >= 102 % of MG996R stall (out/mass_budget.md).
 """
 import math
 import os
@@ -23,6 +25,7 @@ import time
 
 import numpy as np
 
+import gait as G
 import kinematics as K
 import params as P
 
@@ -103,8 +106,16 @@ def build_cache():
             ids[id(s)] = len(meshes) - 1
         return PX(ids[id(s)])
 
+    import legs
+    body = {k: px(v) for k, v in m["body"].items()}
+    for k_, rear in (("F_station", False), ("R_station", True)):     # stage 9: MAS MAX lettering, drawn dark
+        t_ = legs.station_text(rear).val()
+        if rear:
+            t_ = t_.mirror("YZ")
+        sols = [so.translate(cq.Vector(0, 0.06 if so.Center().y > 0 else -0.06, 0)) for so in t_.Solids()]
+        body[k_ + "_lettering"] = px(cq.Compound.makeCompound(sols))
     data = {
-        "body": {k: px(v) for k, v in m["body"].items()},
+        "body": body,
         "G0": {sx: {g: {k: px(v) for k, v in d.items()} for g, d in G.items()} for sx, G in m["G0"].items()},
         "HG": {g: {k: px(v) for k, v in d.items()} for g, d in m["HG"].items()},
         "TL": {k: px(v) for k, v in m["TL"].items()},
@@ -175,8 +186,8 @@ def tail_cmd(frac, psi):
 
 
 # =========================================================================== script (timeline)
-TG, BETA, STEP_H = 0.8, 0.6, 28.0          # trot period (s), duty factor, step height (mm)
-PHASE = {"FL": 0.0, "RR": 0.0, "FR": 0.5, "RL": 0.5}
+TG, BETA, STEP_H = G.CREEP["T"], 1.0 - G.CREEP["s"], G.CREEP["h"]      # creep: 3 s cycle, duty 5/6, 20 mm step
+PHASE = {lg: (BETA - G.CREEP["lift"][lg]) % 1.0 for lg in G.LEGS}          # leg lifts at gait phase lift[lg]
 
 # assembly stages: (caption, predicate on actor key)
 LEG_GROUP = {}
@@ -187,11 +198,14 @@ def _is_leg(k, groups):
 
 
 STAGES = [
-    ("Belly tray DD-120-01 + PCB clamps DD-125-01", lambda k: k in ("tray", "pcb_clamp_R", "pcb_clamp_F")),
-    ("Abduction stations DD-110-01 / -02 (608 seats in the end walls)", lambda k: k in ("F_station", "R_station")),
+    ("Belly tray DD-120 (3 pieces, M3) + PCB clamps DD-125-01",
+     lambda k: k.startswith("tray") or k in ("pcb_clamp_R", "pcb_clamp_F")),
+    ("Abduction stations DD-110 (end plate + 2 halves, M3; 608 seats; raised MAS MAX lettering)",
+     lambda k: k.startswith(("F_station", "R_station"))),
     ("Abduction MG996R on 2 ear bars DD-113-01 (4 x M3 + nuts), 608 pair",
      lambda k: _is_leg(k, ("BODY",))),
-    ("Electronics shelf DD-124-01 (2 x XL4015, HC-05)", lambda k: k == "shelf"),
+    ("Electronics shelf DD-124-01 (2 x XL4015), HC-05, battery 2S 18650, 8 mm charging jack",
+     lambda k: k in ("shelf", "battery", "hc05", "dc_jack")),
     ("Front station cap DD-111-01 clamps the ear bars", lambda k: k == "F_cap"),
     ("Shoulder pods DD-210 + hip-pitch MG996R (4 ear screws, nuts in slots), couplers, M6 bolts",
      lambda k: _is_leg(k, ("BRACKET",))),
@@ -206,8 +220,9 @@ STAGES = [
      lambda k: k.startswith("TDRV_")),
     ("Tail mount DD-410-01 + 10 segments DD-420-01..10", lambda k: k.startswith("TAIL_")),
     (None, None),   # cable threading (special stage)
-    ("Rear cap DD-111-02, top cover DD-121-01, dorsal ridge DD-122-01, rump fairing DD-123-01",
-     lambda k: k in ("R_cap", "cover", "ridge", "rump")),
+    ("Servo leads with service loops to the PCB (stage 7)", lambda k: k.startswith("harness")),
+    ("Rear cap DD-111-02, top cover DD-121 (2 halves, M3), dorsal ridge DD-122-01, rump fairing DD-123-01",
+     lambda k: k.startswith("cover") or k in ("R_cap", "ridge", "rump")),
 ]
 ST_T0, ST_DT, ST_DUR = 3.0, 2.0, 2.2
 THREAD_DUR = 5.0
@@ -230,16 +245,22 @@ GAITS = []                                    # (t_start, t_end)
 
 
 def _gait(t0, ncyc):
-    GAITS.append((t0, t0 + (ncyc + 0.05) * TG))
-    return t0 + (ncyc + 0.05) * TG
+    GAITS.append((t0, t0 + ncyc * TG))           # ends at phase 0: all four feet down
+    return t0 + ncyc * TG
 
 
-T_WALK0 = T_LOCO + 2.0
-T_WALK1 = _gait(T_WALK0, 14)                   # walk forward
-T_TURN0 = T_WALK1 + 0.8
-T_TURN1 = _gait(T_TURN0, 10)                   # turn in place
-T_SIDE0 = T_TURN1 + 0.8
-T_SIDE1 = _gait(T_SIDE0, 12)                   # side steps
+T_RISEA0, T_RISEA1 = T_LOCO + 1.0, T_LOCO + 2.5  # first rise: foot z -98.7 -> -117 (both tracks reachable there)
+Z_MID = -117.0
+SWAY_RST = 20.0                               # sway of the step-in cycle (wide + narrow feet both inside the limits)
+T_RST0 = T_RISEA1 + 1.4                       # one creep cycle in place: feet step in to WALK x, y
+T_RST1 = _gait(T_RST0, 1)
+T_RISE0, T_RISE1 = T_RST1 + 1.3, T_RST1 + 3.3  # then HOME -> WALK height (+36 mm), feet planted (IK)
+T_WALK0 = T_RISE1 + 1.4
+T_WALK1 = _gait(T_WALK0, 6)                    # creep forward
+T_TURN0 = T_WALK1 + 1.4
+T_TURN1 = _gait(T_TURN0, 4)                    # turn in place
+T_SIDE0 = T_TURN1 + 1.4
+T_SIDE1 = _gait(T_SIDE0, 4)                    # side steps
 T_BODY0 = T_SIDE1 + 0.8
 T_BODY1 = T_BODY0 + 12.0                      # pitch, roll, height, yaw with feet planted
 T_HEAD0 = T_BODY1 + 0.5
@@ -249,19 +270,20 @@ T_TAIL1 = T_TAIL0 + 11.0
 T_CUT0 = T_TAIL1 + 0.5
 T_CUT1 = T_CUT0 + 13.0
 T_FIN0 = T_CUT1 + 0.5
-T_FIN1 = _gait(T_FIN0 + 0.5, 9)
+T_FIN1 = _gait(T_FIN0 + 1.4, 4)
 T_END = T_FIN1 + 1.5
 
 
 def body_cmd(t):
     """Body twist (vx, vy mm/s, wz deg/s in the body frame) and planted-feet pose offsets (dz mm, roll, pitch, yaw deg)."""
-    vx = 120.0 * (ramp(t, T_WALK0 + 0.6, T_WALK0 + 2.0) - ramp(t, T_WALK1 - 3.2, T_WALK1 - 1.6))
-    vx += 90.0 * (ramp(t, T_FIN0 + 1.0, T_FIN0 + 2.4) - ramp(t, T_FIN1 - 3.0, T_FIN1 - 1.6))
-    wz = 28.0 * (ramp(t, T_TURN0 + 0.6, T_TURN0 + 2.0) - ramp(t, T_TURN1 - 3.0, T_TURN1 - 1.6))
-    wz += 6.0 * (ramp(t, T_FIN0 + 2.0, T_FIN0 + 3.5) - ramp(t, T_FIN1 - 3.0, T_FIN1 - 1.6))
+    # creep speeds checked in gait.py (reach, joint limits, stability margin): 30 mm/s, 5 deg/s, 10 mm/s, 20 + 4
+    vx = 30.0 * (ramp(t, T_WALK0 + 0.3, T_WALK0 + 2.5) - ramp(t, T_WALK1 - 3.5, T_WALK1 - 0.8))
+    vx += 20.0 * (ramp(t, T_FIN0 + 1.7, T_FIN0 + 3.9) - ramp(t, T_FIN1 - 3.5, T_FIN1 - 0.8))
+    wz = 5.0 * (ramp(t, T_TURN0 + 0.3, T_TURN0 + 2.5) - ramp(t, T_TURN1 - 3.5, T_TURN1 - 0.8))
+    wz += 4.0 * (ramp(t, T_FIN0 + 1.7, T_FIN0 + 3.9) - ramp(t, T_FIN1 - 3.5, T_FIN1 - 0.8))
     m = (T_SIDE0 + T_SIDE1) / 2
-    vy = 60.0 * (ramp(t, T_SIDE0 + 0.6, T_SIDE0 + 1.8) - ramp(t, m - 2.0, m - 0.8))
-    vy -= 60.0 * (ramp(t, m - 0.4, m + 0.8) - ramp(t, T_SIDE1 - 3.0, T_SIDE1 - 1.6))
+    vy = 10.0 * (ramp(t, T_SIDE0 + 0.3, T_SIDE0 + 2.0) - ramp(t, m - 1.7, m - 0.2))
+    vy -= 10.0 * (ramp(t, m + 0.2, m + 1.7) - ramp(t, T_SIDE1 - 2.5, T_SIDE1 - 0.8))
     # planted feet: pitch 0-3 s, roll 3-6, height 6-9, yaw 9-12
     tb = t - T_BODY0
     w = lambda a, b: window(tb, a, b, 0.5)
@@ -284,7 +306,7 @@ def head_cmd(t):
         yaw += 38.0 * math.cos(a) * e
         pitch += 20.0 * math.sin(a) * e
     # gentle look into the turn / while walking
-    yaw += 20.0 * window(t, T_TURN0 + 0.5, T_TURN1 - 1.0, 1.0)
+    yaw += 20.0 * window(t, T_TURN0 + 0.5, T_TURN1 - 1.0, 1.0)  # look into the turn
     yaw += 25.0 * math.sin(2 * math.pi * (t - T_FIN0) / 4.0) * window(t, T_FIN0 + 1.0, T_FIN1, 1.0)
     return max(-45, min(45, yaw)), max(-30, min(25, pitch))
 
@@ -308,7 +330,7 @@ def tail_state(t):
                     return window(tt, s0, s1, 0.9), psi
             return 0.0, 0.0
     # tail sway while walking
-    sw = window(t, T_WALK0 + 0.5, T_WALK1, 1.0) + window(t, T_FIN0 + 0.5, T_FIN1, 1.0)
+    sw = window(t, T_WALK0 + 0.5, T_WALK1, 1.0) + window(t, T_FIN0 + 1.4, T_FIN1, 1.0)
     s = math.sin(2 * math.pi * (t - T_WALK0) / (2 * TG))
     up = 0.3 * window(t, T_TURN0, T_SIDE1, 1.0)
     if sw > 1e-4:
@@ -318,7 +340,7 @@ def tail_state(t):
 
 def captions(t):
     if t < ST_T0:
-        return "DragonDog - assembly", "Exploded parts (stage 6, rev G): 12 x MG996R, 2 x SG90, 2 x MG90S, 16 x 608"
+        return "DragonDog - assembly", "Exploded parts (stage 9, rev K): 12 x MG996R, 2 x SG90, 2 x MG90S, 16 x 608, 2.98 kg"
     for si, ((cap, _), (a, d)) in enumerate(zip(STAGES, ST_TIMES)):
         nxt = ST_TIMES[si + 1][0] if si + 1 < len(ST_TIMES) else T_ASM_END
         if a <= t < nxt:
@@ -328,14 +350,22 @@ def captions(t):
             return "DragonDog - assembly", cap
     if t < T_ORBIT_END:
         return "DragonDog - assembled", "HOME pose (0, 40, -80) deg; body 280 x 105 mm; all joints M3 screws + nuts"
+    if t < T_RISEA0:
+        return "Locomotion", "Standing at HOME (0, 40, -80): CAD reference pose, not a walking pose at 2.98 kg"
+    if t < T_RST0 - 1.2:
+        return "Locomotion - stand up", "Body rises 18 mm, feet planted (IK)"
+    if t < T_RISE0:
+        return "Locomotion - stance", "One creep cycle in place: each foot steps in 66 mm to the WALK track (106 mm)"
     if t < T_WALK0:
-        return "Locomotion", "Standing at HOME"
+        return "Locomotion - stand up", ("Body rises another 18 mm, feet planted: WALK stance (-26, 34, -66), "
+                                         "creep peaks 48-57 % of MG996R stall at 6 V")
     if t < T_WALK1:
-        return "Locomotion - walking", "Trot (diagonal pairs FL+RR / FR+RL), 0.8 s cycle, 120 mm/s, 28 mm step height"
+        return "Locomotion - creep walk", ("Statically stable creep RL-FL-RR-FR, one leg up, 3 s cycle, 30 mm/s; "
+                                           "body sways 24 mm (stability margin >= 25 mm)")
     if t < T_TURN1:
-        return "Locomotion - turning", "Turn in place, up to 28 deg/s"
+        return "Locomotion - turning", "Creep turn in place, 5 deg/s (stability margin >= 16 mm)"
     if t < T_SIDE1:
-        return "Locomotion - side steps", "Lateral trot left, then right (60 mm/s): abduction joints theta1"
+        return "Locomotion - side steps", "Creep sideways left, then right, 10 mm/s: abduction joints theta1"
     if t < T_BODY1:
         tb = t - T_BODY0
         sub = ["Body pitch +/-8 deg", "Body roll +/-7 deg", "Body height -16 mm (crouch)", "Body yaw +/-10 deg"]
@@ -346,7 +376,7 @@ def captions(t):
         return "Tail (2 cables pairs, 2 x MG90S)", "Curl up, down, left, right, then sweep round (limited per direction)"
     if t < T_CUT1:
         return "Tail drive - cutaway", "Cover removed, tail translucent: each drum takes in one cable, pays out its partner"
-    return "DragonDog", "Walking with head and tail - stage 6 (rev G) CAD"
+    return "DragonDog", "Creep walk 20 mm/s + 4 deg/s with head and tail - stage 9 (rev K) CAD"
 
 
 # =========================================================================== exploded offsets
@@ -357,6 +387,13 @@ def explode_offset(key):
                 "F_cap": (110, 0, 120), "R_cap": (-110, 0, 120), "rump": (-150, 0, 170)}
     if key in BODY_OFF:
         return np.array(BODY_OFF[key], float)
+    for base in ("F_station", "R_station", "tray", "cover"):                 # lettering, split-joint screws
+        if key.startswith(base + "_"):
+            return np.array(BODY_OFF[base], float)
+    if key in ("battery", "hc05", "dc_jack"):
+        return np.array((0, 0, 70), float)
+    if key.startswith("harness"):
+        return np.array((0, 0, 120), float)
     if key[:3] in ("FL_", "FR_", "RL_", "RR_"):
         sx, sy = K.LEGS[key[:2]]
         k = key[3:]
@@ -392,7 +429,9 @@ class Sim:
         self.n = int(round(T_END * FPS)) + 1
         self.times = np.arange(self.n) / FPS
         # nominal feet (body frame) and ground height
-        self.N = {lg: np.array(K.fk(lg, *P.HOME)) for lg in K.LEGS}
+        self.N_home = {lg: np.array(K.fk(lg, *P.HOME)) for lg in K.LEGS}
+        self.N_stand = {lg: np.array(v) for lg, v in G.nominal().items()}          # WALK stance (gait.py)
+        self.N = self.N_home
         self.keys0 = list(self.parts(P.HOME, {lg: P.HOME for lg in K.LEGS}, (0, 0), (0.0, 0.0), 0, 0).keys())
         # body origin height: lowest foot mesh point at HOME
         zmin = 1e9
@@ -403,6 +442,8 @@ class Sim:
                 z = (px.M[:3, :3] @ v.T.astype(float) + px.M[:3, 3:4])[2]
                 zmin = min(zmin, z.min())
         self.h0 = -zmin
+        self.foot_z = self.h0 + self.N_home["FL"][2]                   # foot-centre height above the ground
+        self.h_stand = self.foot_z - self.N_stand["FL"][2]
         self._body_poses()
         self.clamped = 0
         self.max_err = 0.0
@@ -446,20 +487,42 @@ class Sim:
             x += (c * vx - s * vy) * dt
             y += (s * vx + c * vy) * dt
             yaw += wz * dt
-            self.pose[i] = (x, y, self.h0 + dz, roll, pitch, yaw + yt)
+            h_mid = self.foot_z - Z_MID
+            h = self.h0 + (h_mid - self.h0) * ramp(t, T_RISEA0, T_RISEA1) + (self.h_stand - h_mid) * ramp(t, T_RISE0, T_RISE1)
+            self.pose[i] = (x, y, h + dz, roll, pitch, yaw + yt)
 
-    def W(self, i):
-        x, y, z, roll, pitch, yaw = self.pose[min(max(i, 0), self.n - 1)][:6]
+    def sway(self, t):
+        """Lateral body shift of the creep (gait.sway), faded in before / out after each gait."""
+        for g0, g1 in GAITS:
+            if g0 - 1.3 <= t <= g1 + 1.3:
+                ph = min(max((t - g0) / TG, 0.0), (g1 - g0) / TG) % 1.0 if t < g1 else 0.999999
+                env = ramp(t, g0 - 1.2, g0 - 0.05) * (1 - ramp(t, g1 + 0.05, g1 + 1.2))
+                return env * G.sway(ph) * (SWAY_RST / G.CREEP["sway"] if g0 == T_RST0 else 1.0)
+        return 0.0
+
+    def W(self, i, with_sway=True):
+        i = min(max(i, 0), self.n - 1)
+        x, y, z, roll, pitch, yaw = self.pose[i][:6]
         m = np.eye(4)
         m[:3, :3] = rz(math.radians(yaw)) @ ry(math.radians(-pitch)) @ rx(math.radians(roll))
         m[:3, 3] = (x, y, z)
+        if with_sway:
+            m[:3, 3] += m[:3, :3] @ np.array([0.0, self.sway(self.times[i]), 0.0])
         return m
+
+    def nominal(self, t):
+        if t < T_RST0:
+            return self.N_home
+        if t < T_RISE0:          # WALK x, y at the intermediate height (the body rises afterwards)
+            return {lg: np.array([v[0], v[1], Z_MID]) for lg, v in self.N_stand.items()}
+        return self.N_stand
 
     def neutral_world(self, lg, t):
         i = int(round(t * FPS))
-        w = self.W(i)
-        p = w[:3, :3] @ self.N[lg] + w[:3, 3]
-        p[2] = self.N[lg][2] + self.h0
+        w = self.W(i, with_sway=False)
+        N = self.nominal(t)
+        p = w[:3, :3] @ N[lg] + w[:3, 3]
+        p[2] = self.foot_z
         return p
 
     # ---- per-frame states (sequential: feet remember where they are)
@@ -479,8 +542,8 @@ class Sim:
                             swing[lg] = (t_lo, t_td, feet[lg].copy(), self.neutral_world(lg, t_td + BETA * TG / 2))
                         t_lo, t_td, S, E = swing[lg]
                         s = min(1.0, (t - t_lo) / (t_td - t_lo))
-                        p = S + (E - S) * sstep(s)
-                        p[2] = S[2] + STEP_H * math.sin(math.pi * s)
+                        p = S + (E - S) * G.cyc(s)                      # gait.py swing: cycloid + cosine lift
+                        p[2] = S[2] + (E[2] - S[2]) * G.cyc(s) + STEP_H * (1 - math.cos(2 * math.pi * s)) / 2
                         cur = p
                     else:
                         if swing[lg] is not None:
@@ -726,7 +789,7 @@ class Renderer:
         gp.SetBold(1)
         gp.SetJustificationToRight()
         self.tag.SetDisplayPosition(int(RW * 0.975), int(RH * 0.945))
-        self.tag.SetInput("DRAGONDOG  stage 6 / rev G")
+        self.tag.SetInput("DRAGONDOG  stage 9 / rev K")
         self.info = vtk.vtkTextActor()
         ip = self.info.GetTextProperty()
         ip.SetFontSize(int(RH * 0.022))

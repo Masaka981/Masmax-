@@ -207,12 +207,25 @@ def main():
     st = [max(res[("stand, 4 feet", i)]) for i in range(3)]
     t15 = max(res[("trot, 2 feet x 1.5", 2)])
     t2 = max(res[("trot, 2 feet x 2", 2)])
+    # creep with the real support-load share (gait.py, stage 9 gait study)
+    import gait
+    gw = {}
+    for nm_, N_ in (("WALK", gait.nominal()), ("STAND", gait.nominal(gait.STAND_T))):
+        for cname, v_ in gait.CASES:
+            r_ = gait.analyse(v_, N=N_)
+            gw[(nm_, cname)] = r_
+    wk = [max(gw[("WALK", c)]["tau"]) for c, _ in gait.CASES]
+    sd = [max(gw[("STAND", c)]["tau"]) for c, _ in gait.CASES]
+    wst = max(max(t_) for t_ in gait.standing_torques()[0].values())
     lines += ["",
-              f"**Verdict.** At {m:.2f} kg the MG996R legs can **stand** (STAND / LOW-LOAD: {pct(st[1], 6.0):.0f} / "
-              f"{pct(st[2], 6.0):.0f} % of stall at 6 V) and **walk in a slow creep gait** (3 feet on the ground: "
-              f"{pct(cw[1], 6.0):.0f} / {pct(cw[2], 6.0):.0f} % at 6 V; at 4.8 V {pct(cw[1]):.0f} / {pct(cw[2]):.0f} %, "
-              "just over the 50 % guideline) **if the servos run at 6 V and the robot stands in the STAND or LOW-LOAD "
-              f"pose**. HOME (theta1 = 0, 86 mm abduction lever) is not a standing pose at this mass "
+              f"**Verdict.** At {m:.2f} kg the MG996R legs can **stand** (STAND / LOW-LOAD / WALK stance: "
+              f"{pct(st[1], 6.0):.0f} / {pct(st[2], 6.0):.0f} / {pct(wst, 6.0):.0f} % of stall at 6 V) and **walk in "
+              f"the creep gait of gait.py in the WALK stance, servos at 6 V**: with the real support-load share "
+              f"(table 3b) the creep peaks at {pct(min(wk), 6.0):.0f}-{pct(max(wk), 6.0):.0f} % of stall at 6 V "
+              f"({pct(min(wk)):.0f}-{pct(max(wk)):.0f} % at 4.8 V), at the 50 % continuous guideline: walk in short "
+              "bouts and let the servos cool. The W/3-per-foot estimate in the tables above under-estimates the creep: "
+              f"in the STAND pose the creep peaks at {pct(min(sd), 6.0):.0f}-{pct(max(sd), 6.0):.0f} % at 6 V, so do "
+              f"not walk in STAND. HOME (theta1 = 0, 86 mm abduction lever) is not a standing pose at this mass "
               f"({pct(st[0], 6.0):.0f} % standing, {pct(cw[0], 6.0):.0f} % walking). **Trotting is beyond the MG996R**: "
               f"even a slow trot in the LOW-LOAD pose peaks at {pct(t15, 6.0):.0f} % of stall at 6 V "
               f"({pct(t2, 6.0):.0f} % for a brisk trot). The abduction joint is the limit, then the knee. "
@@ -220,6 +233,22 @@ def main():
               "changing the design: lighter printing (3 perimeters, 20 % infill saves ~150-200 g), 6 V servo "
               "supply. A stronger leg servo in the MG996R envelope (20 kg cm class) would allow a trot; not done, "
               "the brief fixes the MG996R.", ""]
+    lines += ["### 3b. Creep gait with the real support-load share (gait.py)", "",
+              "**Creep load share.** While one leg swings, the centre of mass lies near the diagonal of two of the "
+              "three stance feet, so those two carry about W/2 each (not W/3). gait.py walks one full cycle of the "
+              "creep (RL-FL-RR-FR, duty 5/6, 3 s, body sway 24 mm), solves the static foot forces of the support "
+              "polygon each instant and maps them to joint torques with the analytic Jacobian (tau = J^T F). WALK "
+              "stance: feet 20 mm outboard of the abduction axis, 155 mm below the hip axis (joints about "
+              f"{tuple(round(a_, 1) for a_ in gait.WALK_T)} deg).", "",
+              "| Motion (creep) | WALK: margin mm | WALK: peak torque, % stall 6 V | WALK: peak joint speed deg/s | "
+              "STAND: margin mm | STAND: peak torque, % stall 6 V |", "|---|---|---|---|---|---|"]
+    for cname, _ in gait.CASES:
+        a_, b_ = gw[("WALK", cname)], gw[("STAND", cname)]
+        lines.append(f"| {cname} | {a_['min_margin']:.1f} | {pct(max(a_['tau']), 6.0):.0f} | {max(a_['wmax']):.0f} | "
+                     f"{b_['min_margin']:.1f} | {pct(max(b_['tau']), 6.0):.0f} |")
+    lines += ["", "Peak foot force in the creep: "
+              f"{max(gw[('WALK', c)]['fmax'] for c, _ in gait.CASES):.1f} N (W/3 = {m * G / 3:.1f} N, W/2 = "
+              f"{m * G / 2:.1f} N). Joint speeds stay below the MG996R no-load speed (353 deg/s at 4.8 V).", ""]
 
     # -------------------------------------------------------------- 4. head / tail servos
     lines += ["## 4. Head and tail servos", ""]

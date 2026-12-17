@@ -1,0 +1,6 @@
+one leg (FL), creep 30 mm/s, T = 3.0 s:
+  max FK(IK(p)) error 8.16e-14 mm, all samples inside joint limits: 1
+  joint range  theta1 -35.3..-16.6  theta2 9.9..51.2  theta3 -86.8..-49.0 deg
+  peak joint speed 57 / 201 / 234 deg/s (MG996R no-load 353 at 4.8 V)
+  peak |torque| 0.35 / 0.29 / 0.51 N m = 33 / 26 / 47 % of 6 V stall
+  servo commands: 54.7..73.4 / 59.9..101.2 / 88.2..126.0 deg

@@ -78,7 +78,23 @@ Walking box of build.py (foot 90..135 mm below the hip, stride +-40, lateral +-1
 - **trot, 2 feet x 1.5** (peaks, must stay < 100 %): HOME abduction 1.90 N m = 202 % (4.8 V) / 176 % (6 V); STAND abduction 1.16 N m = 123 % (4.8 V) / 107 % (6 V); LOW-LOAD abduction 1.10 N m = 117 % (4.8 V) / 102 % (6 V) -> at 6 V: HOME NOT OK, STAND NOT OK, LOW-LOAD NOT OK.
 - **trot, 2 feet x 2** (peaks, must stay < 100 %): HOME abduction 2.53 N m = 269 % (4.8 V) / 234 % (6 V); STAND abduction 1.54 N m = 164 % (4.8 V) / 143 % (6 V); LOW-LOAD abduction 1.46 N m = 156 % (4.8 V) / 135 % (6 V) -> at 6 V: HOME NOT OK, STAND NOT OK, LOW-LOAD NOT OK.
 
-**Verdict.** At 2.98 kg the MG996R legs can **stand** (STAND / LOW-LOAD: 36 / 34 % of stall at 6 V) and **walk in a slow creep gait** (3 feet on the ground: 48 / 45 % at 6 V; at 4.8 V 55 / 52 %, just over the 50 % guideline) **if the servos run at 6 V and the robot stands in the STAND or LOW-LOAD pose**. HOME (theta1 = 0, 86 mm abduction lever) is not a standing pose at this mass (59 % standing, 78 % walking). **Trotting is beyond the MG996R**: even a slow trot in the LOW-LOAD pose peaks at 102 % of stall at 6 V (135 % for a brisk trot). The abduction joint is the limit, then the knee. Side forces load the abduction servo through the hip height: walk on flat ground. Margin without changing the design: lighter printing (3 perimeters, 20 % infill saves ~150-200 g), 6 V servo supply. A stronger leg servo in the MG996R envelope (20 kg cm class) would allow a trot; not done, the brief fixes the MG996R.
+**Verdict.** At 2.98 kg the MG996R legs can **stand** (STAND / LOW-LOAD / WALK stance: 36 / 34 / 26 % of stall at 6 V) and **walk in the creep gait of gait.py in the WALK stance, servos at 6 V**: with the real support-load share (table 3b) the creep peaks at 48-57 % of stall at 6 V (55-65 % at 4.8 V), at the 50 % continuous guideline: walk in short bouts and let the servos cool. The W/3-per-foot estimate in the tables above under-estimates the creep: in the STAND pose the creep peaks at 75-85 % at 6 V, so do not walk in STAND. HOME (theta1 = 0, 86 mm abduction lever) is not a standing pose at this mass (59 % standing, 78 % walking). **Trotting is beyond the MG996R**: even a slow trot in the LOW-LOAD pose peaks at 102 % of stall at 6 V (135 % for a brisk trot). The abduction joint is the limit, then the knee. Side forces load the abduction servo through the hip height: walk on flat ground. Margin without changing the design: lighter printing (3 perimeters, 20 % infill saves ~150-200 g), 6 V servo supply. A stronger leg servo in the MG996R envelope (20 kg cm class) would allow a trot; not done, the brief fixes the MG996R.
+
+### 3b. Creep gait with the real support-load share (gait.py)
+
+**Creep load share.** While one leg swings, the centre of mass lies near the diagonal of two of the three stance feet, so those two carry about W/2 each (not W/3). gait.py walks one full cycle of the creep (RL-FL-RR-FR, duty 5/6, 3 s, body sway 24 mm), solves the static foot forces of the support polygon each instant and maps them to joint torques with the analytic Jacobian (tau = J^T F). WALK stance: feet 20 mm outboard of the abduction axis, 155 mm below the hip axis (joints about (-26.2, 34.1, -65.7) deg).
+
+| Motion (creep) | WALK: margin mm | WALK: peak torque, % stall 6 V | WALK: peak joint speed deg/s | STAND: margin mm | STAND: peak torque, % stall 6 V |
+|---|---|---|---|---|---|
+| forward 30 mm/s | 25.0 | 53 | 235 | 21.9 | 75 |
+| backward 30 mm/s | 14.9 | 57 | 235 | 7.9 | 84 |
+| sideways left 10 mm/s | 15.5 | 48 | 216 | 12.4 | 82 |
+| sideways right 10 mm/s | 15.5 | 48 | 216 | 12.4 | 82 |
+| turn left 5 deg/s | 16.3 | 50 | 224 | 11.8 | 85 |
+| walk + turn 20 mm/s, 4 deg/s | 19.1 | 53 | 247 | 15.4 | 83 |
+| step in place | 22.3 | 48 | 184 | 18.4 | 75 |
+
+Peak foot force in the creep: 16.1 N (W/3 = 9.8 N, W/2 = 14.6 N). Joint speeds stay below the MG996R no-load speed (353 deg/s at 4.8 V).
 
 ## 4. Head and tail servos
 

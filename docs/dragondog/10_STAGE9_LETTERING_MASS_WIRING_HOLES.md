@@ -138,6 +138,8 @@ Torque in N·m / % of stall at 4.8 V. Foot force per supporting foot: stand W/4,
 | trot, 2 feet x 2 | STAND (-15, 40, -80) | 1.54 / 164 % | 0.09 / 10 % | 1.45 / 155 % |
 | trot, 2 feet x 2 | LOW-LOAD (-14.7, 32.5, -62.7) | 1.46 / 156 % | 0.00 / 0 % | 1.14 / 121 % |
 
+> **Correction (programming manual, doc 11).** The creep rows above assume W/3 per foot. With one leg up, the two diagonal feet really carry close to W/2 each (`gait.py`). With that load share, creeping in the STAND pose peaks at 75-85 % of stall at 6 V. The new **WALK stance** (feet ±132, ±53, -135) peaks at 48-57 % (55-65 % at 4.8 V). Walk in WALK, not in STAND. See `docs/dragondog/11_KINEMATICS_GAITS_PROGRAMMING.md` and `out/mass_budget.md` section 3b.
+
 **Verdict.** At 2.98 kg the MG996R legs can **stand** (STAND / LOW-LOAD: 36 / 34 % of stall at 6 V) and **walk in a slow creep gait** (3 feet on the ground: 48 / 45 % at 6 V; at 4.8 V 55 / 52 %, just over the 50 % guideline) **if the servos run at 6 V and the robot stands in the STAND or LOW-LOAD pose**. HOME (theta1 = 0, 86 mm abduction lever) is not a standing pose at this mass (59 % standing, 78 % walking). **Trotting is beyond the MG996R**: even a slow trot in the LOW-LOAD pose peaks at 102 % of stall at 6 V (135 % for a brisk trot). The abduction joint is the limit, then the knee. Side forces load the abduction servo through the hip height: walk on flat ground. Margin without changing the design: lighter printing (3 perimeters, 20 % infill saves ~150-200 g), 6 V servo supply. A stronger leg servo in the MG996R envelope (20 kg cm class) would allow a trot; not done, the brief fixes the MG996R.
 
 **New recommended standing pose.** `mass_budget.py` searches for the stance with the least servo load:

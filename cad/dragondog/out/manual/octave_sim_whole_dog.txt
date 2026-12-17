@@ -1,0 +1,16 @@
+whole dog, creep 30 mm/s, T = 3.0 s, sway 24 mm, WALK stance:
+  max stance-foot slip in the world frame 5.86e-14 mm (0 = consistent gait equations)
+  min stability margin 25.0 mm; peak foot force 14.9 N (W/3 = 9.8, W/2 = 14.6)
+  FL peak torque 0.35 / 0.28 / 0.51 N m = 33 / 26 / 47 % of 6 V stall
+  FR peak torque 0.35 / 0.28 / 0.51 N m = 33 / 26 / 47 % of 6 V stall
+  RL peak torque 0.35 / 0.29 / 0.57 N m = 33 / 27 / 53 % of 6 V stall
+  RR peak torque 0.35 / 0.29 / 0.57 N m = 33 / 27 / 53 % of 6 V stall
+
+case                           | WALK: margin, peak torque % 6 V, speed   | STAND: margin, peak torque %
+forward 30 mm/s                |  25.0 mm   53 %  234 deg/s lim 1     |  21.9 mm   75 % lim 1
+backward 30 mm/s               |  14.9 mm   57 %  234 deg/s lim 1     |   7.9 mm   83 % lim 1
+sideways left 10 mm/s          |  15.5 mm   48 %  216 deg/s lim 1     |  12.5 mm   82 % lim 1
+sideways right 10 mm/s         |  15.5 mm   48 %  216 deg/s lim 1     |  12.5 mm   82 % lim 1
+turn left 5 deg/s              |  16.3 mm   50 %  223 deg/s lim 1     |  11.8 mm   85 % lim 1
+walk + turn 20 mm/s, 4 deg/s   |  19.1 mm   53 %  247 deg/s lim 1     |  15.4 mm   83 % lim 1
+step in place                  |  22.3 mm   48 %  184 deg/s lim 1     |  18.4 mm   75 % lim 1

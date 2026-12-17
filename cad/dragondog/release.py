@@ -57,6 +57,8 @@ PCB_GREEN = (0.05, 0.45, 0.20)
 
 def colour_of(key):
     n = key.lower()
+    if "lettering" in n:                 # stage 9: raised MAS MAX letters, drawn dark (printed in station colour)
+        return DARK
     if "harness" in n:
         return LEAD
     if "battery" in n:

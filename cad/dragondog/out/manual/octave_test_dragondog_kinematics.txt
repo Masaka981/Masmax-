@@ -1,0 +1,12 @@
+FK->IK round trip, 18864 samples: max error 7.43e-13 deg
+FL foot at HOME: [135.2 119.4 -98.7] mm (CAD: 135.2 119.4 -98.7)
+Head nose tip at yaw = pitch = 0: [259.0 0.0 133.5] mm (Python: 259.0 0.0 133.5)
+Head nose tip at yaw 20, pitch -10: [250.66 36.64 117.04] mm (Python: 250.66 36.64 117.04)
+Tail straight: joint 0 [-156.0 0.0 46.0], tip [-325.68 0.00 46.00] mm (Python: -156 0 46 / -325.68 0 46)
+Tail up 55% + right 35%: tip [-262.60 -48.66 122.46] mm (Python: -262.60 -48.66 122.46), full curl 18.48 mm cable (18.48)
+Analytic vs numerical Jacobian (FR): max difference 1.87e-08 mm/rad
+Gait vs Python (gait.py, 427 samples, 7 cases): feet 5.0e-08 mm, joints 5.0e-09 deg, margin 5.0e-09 mm
+Foot forces at t = 0.25 s (RL up): [8.01 7.13 0.00 14.13] N, sum 29.26 N = W
+HOME -> servo [90.0 90.0 95.0] deg -> [1500 1500 1556] us -> PCA9685 [307 307 319]
+WALK stance joints (FL): [-26.21 34.05 -65.72] deg (Python -26.21 34.05 -65.72)
+all tests passed
