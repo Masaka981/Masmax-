@@ -39,9 +39,12 @@ def rhs_rack(name, loc, M, rz=0.0):
             objs.append(C.box(f"{name}_a{x}{k}", (0.08, 1.0, 0.08), (x, 0.0, 0.4 + k * 0.7), M["machine_blue"]))
     for k in range(3):
         for i in range(7):
-            objs.append(C.box(f"{name}_t{k}{i}", (6.0, 0.05, 0.1), (0, -0.3 + i * 0.09, 0.49 + k * 0.7), M["yellow_primer"] if k == 0 else M["steel_dark"]))
+            objs.append(C.box(f"{name}_t{k}{i}", (6.0, 0.05, 0.1), (0, -0.3 + i * 0.09, 0.49 + k * 0.7), M["raw_steel"] if k == 0 else M["steel_dark"]))
     j = C.join(objs, name + "_mesh"); _p(j, r)
     return {"root": r}
+
+
+FORKLIFT_RIM = 0.15
 
 
 def forklift(name, loc, M, rz=0.0):
@@ -71,12 +74,25 @@ def forklift(name, loc, M, rz=0.0):
         objs.append(C.box(f"{name}_mast{y}", (0.08, 0.1, 2.3), (0.82, y, 1.25), d_))
     objs.append(C.tube_between(f"{name}_column", (0.58, 0, 0.90), (0.14, 0, 1.40), 0.025, d_))
     j = C.join(objs, name + "_mesh"); _p(j, r)
-    C.cyl(f"{name}_steer", 0.16, 0.03, (0.12, 0, 1.42), M["black_plastic"], rot=(0, math.radians(-42), 0), parent=r, verts=24)
+    # steering wheel: a real rim (torus) on three spokes, so the driver's fists can close round it
+    sw = C.empty(f"{name}_steer", (0.12, 0, 1.42), rot=(0, math.radians(-42), 0), parent=r, size=0.1)
+    bpy.ops.mesh.primitive_torus_add(major_radius=FORKLIFT_RIM, minor_radius=0.015, major_segments=48, minor_segments=10)
+    rim = bpy.context.active_object; rim.name = f"{name}_steerrim"
+    for c_ in list(rim.users_collection):
+        c_.objects.unlink(rim)
+    C.link(rim); rim.data.materials.append(M["black_plastic"]); rim.parent = sw
+    for pz in rim.data.polygons:
+        pz.use_smooth = True
+    C.cyl(f"{name}_steerhub", 0.045, 0.04, (0, 0, 0.0), M["black_plastic"], parent=sw, verts=20)
+    for k, a in enumerate((0, 120, 240)):
+        a = math.radians(a)
+        C.box(f"{name}_steerspoke{k}", (FORKLIFT_RIM, 0.03, 0.012), (FORKLIFT_RIM / 2 * math.cos(a), FORKLIFT_RIM / 2 * math.sin(a), 0.0),
+              M["black_plastic"], rot=(0, 0, a), parent=sw)
     car = C.empty(f"{name}_carriage", (0.92, 0, 0.1), parent=r)
     f = C.join([C.box(f"{name}_fork{y}", (1.1, 0.1, 0.05), (0.55, y, 0.0), M["machine_dark"]) for y in (-0.3, 0.3)] +
                [C.box(f"{name}_back", (0.06, 0.9, 0.9), (0.0, 0, 0.45), M["machine_dark"])], name + "_forks")
     _p(f, car)
-    return {"root": r, "carriage": car, "steer_pt": (0.12, 0, 1.42), "seat_z": 1.24, "floor_z": 0.78}
+    return {"root": r, "carriage": car, "steer_pt": (0.12, 0, 1.42), "steer": sw, "seat_z": 1.24, "floor_z": 0.78}
 
 
 # ---------------------------------------------------------------- CNC

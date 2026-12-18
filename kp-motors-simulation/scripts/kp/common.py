@@ -237,6 +237,8 @@ def M():
         primer=mat("primer_grey", (0.42, 0.42, 0.40), rough=0.7),
         green_paint=mat("kp_green_paint", (0.12, 0.45, 0.08), rough=0.25, coat=0.6),
         yellow_primer=mat_noise("yellow_primer", (0.62, 0.50, 0.18), (0.55, 0.42, 0.15), scale=6, rough=(0.5, 0.75), bump=0.05),
+        # unpainted structural steel (frames, cab cages, tube stock): neutral silver-grey mill finish, no primer tint
+        raw_steel=mat_noise("raw_steel", (0.47, 0.48, 0.50), (0.34, 0.35, 0.37), scale=11, rough=(0.30, 0.52), bump=0.025, metal=0.92),
         chassis_black=mat("chassis_black", (0.03, 0.03, 0.03), rough=0.4, coat=0.3),
         orange_hv=mat("orange_hv_cable", (0.9, 0.3, 0.02), rough=0.4),
         orange_stripe=mat("orange_stripe", (0.95, 0.42, 0.04), rough=0.4),

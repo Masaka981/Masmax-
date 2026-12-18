@@ -54,13 +54,32 @@ def wheel(name, M, parent, loc, side):
     return root
 
 
+BRACKETS_X = (0.70, 0.30, -0.30, -0.70)          # symmetric, so both turntable orientations match
+BRACKET_L, BRACKET_OUT, BRACKET_Z0, BRACKET_Z1 = 0.10, 0.06, 0.37, 0.42
+RAIL_OUT = 0.33 + 0.025                           # rail outer face (frame space, |y|)
+
+
+def bracket_seam(x, side, off=0.006):
+    """Weld joint of one outrigger bracket: the corner line between the bracket top and the rail outer
+    face, (start, end) in frame space; 'off' sets the torch contact point into the open side of the corner."""
+    y = side * (RAIL_OUT + off)
+    z = BRACKET_Z1 + off
+    return (x - BRACKET_L / 2 + 0.008, y, z), (x + BRACKET_L / 2 - 0.008, y, z)
+
+
 def chassis_frame(name, M, parent, painted=True):
-    m = M["chassis_black"] if painted else M["yellow_primer"]
+    m = M["chassis_black"] if painted else M["raw_steel"]
     objs = []
     for y in (-0.33, 0.33):
         objs.append(C.box(f"{name}_rail{y}", (2.55, 0.05, 0.10), (-0.12, y, 0.40), m))
     for x in (1.10, 0.62, 0.05, -0.55, -0.92, -1.36):
         objs.append(C.box(f"{name}_cross{x}", (0.06, 0.66, 0.08), (x, 0, 0.40), m))
+    # outrigger brackets on the rail outer faces (body mounts): their top edge meets the rail web in the
+    # fillet joint the robot cell welds (BRACKET_SEAM gives that joint line in frame space)
+    for y in (-0.33, 0.33):
+        for x in BRACKETS_X:
+            objs.append(C.box(f"{name}_brk{x}{y}", (BRACKET_L, BRACKET_OUT, BRACKET_Z1 - BRACKET_Z0),
+                              (x, y + math.copysign(0.025 + BRACKET_OUT / 2, y), (BRACKET_Z0 + BRACKET_Z1) / 2), m))
     # suspension towers / mounts
     for y in (-0.33, 0.33):
         objs.append(C.box(f"{name}_tower{y}", (0.12, 0.10, 0.30), (AXLE_F, y * 1.05, 0.55), m))
@@ -410,7 +429,7 @@ def cab_spaceframe(name, M):
     """Tubular cab cage as built in the jig (F4 background)."""
     objs = []
     r = 0.016
-    m = M["yellow_primer"]
+    m = M["raw_steel"]
     pts = {}
     for s in (-1, 1):
         y_lo, y_hi = s * BODY_W / 2 * 0.97, s * ROOF_W / 2 * 0.97

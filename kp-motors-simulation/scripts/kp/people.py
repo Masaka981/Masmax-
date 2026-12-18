@@ -56,7 +56,8 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
     sleeve = arm_m or sk
     hand_m = M["glove"] if outfit in ("coverall", "welder", "painter") else sk
     vm = HB.vest_mat(top_m, gender) if vest else top_m
-    slots = [sk, top_m, sleeve, leg_m, hand_m, M["boot"], M["_hair"], M["_sclera"], M["_iris"],
+    sk_n, top_n = HB.neck_split(sk, top_m, gender)
+    slots = [sk_n, top_n, sleeve, leg_m, hand_m, M["boot"], M["_hair"], M["_sclera"], M["_iris"],
              vm, vm, HB.lip_mat(skin)]
     HB.attach_body(name, J, root, gender, slots)
     for side in ("L", "R"):
@@ -68,13 +69,12 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
         belt = C.cyl(name + "_belt", 1.0, 0.04, (0.5 * (wr[0] + wr[1]) - 0.004, 0, dm["waist_z"] - lay["pelvis"][2]),
                      M["cloth_black"], verts=40, parent=pelvis)
         belt.scale = (0.5 * (wr[1] - wr[0]) - 0.004, wr[2] + 0.004, 1)
-    # shirt / coverall collar over the neckline
-    col = C.cyl(name + "_collar", 1.0, 0.046, (0.012, 0, dm["neck_z"] - 0.024 - lay["chest"][2]), top_m, verts=32, r2=0.86,
-                parent=chest, rot=(0, math.radians(-16), 0))
-    col.scale = (0.072, 0.080, 1)
+    # (no separate collar ring: it cut through the trapezius; the neckline is shaded by HB.neck_split)
     if outfit in ("shopcoat", "whitecoat"):  # coat skirt below the waist
-        sk_o = C.cyl(name + "_coatskirt", 0.215, 0.36, (0.01, 0, dm["waist_z"] - lay["pelvis"][2] - 0.17), top_m, verts=32,
-                     r2=0.185, parent=pelvis)
+        # sized to clear the hips with the legs posed (women's hips are wider: the trousers showed through)
+        r_b, r_t = (0.240, 0.218) if gender == "female" else (0.225, 0.198)
+        sk_o = C.cyl(name + "_coatskirt", r_b, 0.36, (0.01, 0, dm["waist_z"] - lay["pelvis"][2] - 0.17), top_m, verts=32,
+                     r2=r_t, parent=pelvis)
         sk_o.scale = (0.80, 1.0, 1.0)
     if helmet in ("white", "yellow", "blue"):
         hm = M["helmet_" + helmet]
@@ -587,8 +587,14 @@ def arm_solve(J, side, target, f=None, root_track=None, pole=None, aim=None, too
     p = Mc.inverted() @ tw - Vector((0, s * J.get("sh_y", SH_Y), SH_Z))
     pole = Vector(pole) if pole is not None else Vector((-0.35, s * 0.55, -1.0))
     if aim is None:
-        r1, e = _two_bone(p, s, pole, L_FORE)
-        return r1, e, None, 0.0
+        if tip is None:
+            r1, e = _two_bone(p, s, pole, L_FORE)
+            return r1, e, None, 0.0
+        pw = p.copy()                      # straight wrist, but the given hand point (fist cavity) on target
+        for _ in range(5):
+            r1, e = _two_bone(pw, s, pole, L_FA)
+            pw = p - (r1 @ Quaternion((0, 1, 0), e)) @ Vector(tip)
+        return r1, e, Quaternion(), 0.0
     Mi = Mc.to_3x3().inverted()
     dc = (Mi @ Vector(aim)).normalized()
     upc = (Mi @ Vector(up)).normalized() if up is not None else None
@@ -607,6 +613,13 @@ def arm_solve(J, side, target, f=None, root_track=None, pole=None, aim=None, too
 
 
 PALM_SKIN = 0.017                  # palm centre -> palm skin (glove) surface
+
+
+def grip_bar(side):
+    """Hand-space centre of a bar (rim, rail, handle ~32 mm thick) enclosed by a fist closed to ~64:
+    in front of the palm and under the curled fingers; the bar runs along hand X (the knuckle line)."""
+    s = 1 if side == "L" else -1
+    return (0.0, -s * 0.034, -0.100)
 
 
 def reach(J, side, frame, target, palm=None, **kw):
@@ -678,7 +691,8 @@ def hold(J, side, f0, f1, fn, step=4, rest_pose="stand", **kw):
                 reach(J, side, f, tgt, palm=pd, **{k: v for k, v in kw.items() if k != "palm"})
                 last = (Vector(tgt), Vector(pd).normalized())
             else:
-                reach(J, side, f, tgt, aim=aim, **kw)
+                kw2 = kw if "tip" in kw else dict(kw, tip=grip_bar(side))   # held point in the fist, not in the palm
+                reach(J, side, f, tgt, aim=aim, **kw2)
             was_free = False
         if f >= f1:
             break
@@ -694,8 +708,9 @@ def local_pt(J, p):
 def tool_on_hand(J, side, name, M, length, kind="wrench"):
     """Hand tool lying along hand-local +X from the palm; returns tip empty (for aim=tool direction)."""
     hd = J["hand" + side]
-    HB.set_grip(J, side, 72); J["_grip_set" + side] = True
-    px, py, pz = PALM
+    HB.set_grip(J, side, 66); J["_grip_set" + side] = True
+    px, py, pz = grip_bar(side)        # handle in the fist cavity, along the knuckle line
+    J["_tool" + side] = True
     if kind == "wrench":
         C.cyl(name + "_grip", 0.016, 0.12, (px + 0.02, py, pz), M["black_plastic"], rot=(0, math.pi / 2, 0), parent=hd, verts=10)
         C.cyl(name + "_shaft", 0.011, length, (px + length / 2, py, pz), M["chrome"], rot=(0, math.pi / 2, 0), parent=hd, verts=10)
@@ -753,7 +768,7 @@ def mig_torch(J, side, name, M):
     hd = J["hand" + side]
     HB.set_grip(J, side, 70); J["_grip_set" + side] = True
     s = 1 if side == "L" else -1
-    yp, pz = -s * 0.010, -0.075
+    _, yp, pz = grip_bar(side)          # handle runs through the closed fist (not through the palm)
     ang = math.radians(50)
     d = Vector((math.cos(ang), 0, -math.sin(ang)))
     C.cyl(name + "_handle", 0.019, 0.17, (0.005, yp, pz), M["black_plastic"], rot=(0, math.pi / 2, 0), parent=hd, verts=14)
@@ -780,9 +795,12 @@ def spray_gun(J, side, name, M):
     pointing along the hand, trigger pulled by the fingers, air cap / fluid nozzle in front; air hose on
     the grip butt, fluid hose on the body underside. Returns tip, tip point / axis / up (hand space) and
     the two hose anchors."""
-    hd = J["hand" + side]
+    hd0 = J["hand" + side]
     HB.set_grip(J, side, 66); J["_grip_set" + side] = True
     s = 1 if side == "L" else -1
+    gb = Vector(grip_bar(side))
+    MOUNT = Vector((0.0, gb.y + s * 0.010, gb.z + 0.075))   # gun designed round (0, -s*0.01, -0.075): shift into the fist
+    hd = C.empty(name + "_mount", tuple(MOUNT), parent=hd0, size=0.02)
     yp = -s * 0.010
     alu = C.mat("gun_alu", (0.70, 0.71, 0.73), metal=1.0, rough=0.25)
     C.box(name + "_grip", (0.125, 0.030, 0.034), (-0.022, yp, -0.075), M["black_plastic"], parent=hd, bevel=0.008)
@@ -796,6 +814,7 @@ def spray_gun(J, side, name, M):
     C.cyl(name + "_airfit", 0.009, 0.025, (-0.096, yp, -0.075), M["chrome"], rot=(0, math.pi / 2, 0), parent=hd, verts=10)
     tipp = Vector((0.060, yp, -0.216))
     tip = C.empty(name + "_tip", tuple(tipp), parent=hd, size=0.02)
+    tipp = tipp + MOUNT                                    # hand space
     return dict(tip=tip, tip_local=tipp, axis=Vector((0, 0, -1)), up=Vector((1, 0, 0)),
                 air=C.empty(name + "_air", (-0.112, yp, -0.075), parent=hd, size=0.02),
                 fluid=C.empty(name + "_fluid", (0.008, yp, -0.170), parent=hd, size=0.02))

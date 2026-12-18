@@ -23,6 +23,7 @@ GROW = int(os.environ.get("KP_GROW", 2))
 BEND_DIFFUSE = int(os.environ.get("KP_BEND", 12))
 NARROW_M = float(os.environ.get("KP_NM", 0.91))
 NARROW_F = float(os.environ.get("KP_NF", 0.88))
+LIP_DZ = float(os.environ.get("KP_LIPDZ", 0.036))
 BEND_MIX = float(os.environ.get("KP_MIX", 0.8))       # 1 = rotation-blended bend, 0 = plain linear blend
 STATURE = 1.76          # metres for the reference (h = 1.0) worker
 
@@ -177,7 +178,7 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
     put("neck", np.eye(3), mh["neck"], tgt["neck"])
     put("head", np.eye(3), mh["head"], tgt["head"])
     for side in ("L", "R"):
-        knuck = mh[f"f{side}21"] - mh[f"f{side}51"]          # index -> pinky knuckle line
+        knuck = mh[f"f{side}51"] - mh[f"f{side}21"]          # index -> pinky knuckle line (finger-2 = index, finger-5 = little)
         fing = mh[f"f{side}31"] - mh["hand" + side]
         # arm chain: point down, knuckle line (index->pinky) to -X  => palm faces the thigh, thumb forward
         Ru = align_two(mh["el" + side] - mh["sh" + side], -knuck, down, np.array([1.0, 0, 0]))
@@ -370,7 +371,8 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
             continue
         c = Vs[remap[f]].mean(0)
         d = c - mouth
-        if abs(d[1]) < 0.026 and abs(d[2]) < 0.011 and d[0] > -0.012:
+        d[2] += LIP_DZ                 # MakeHuman's 'mouth' joint sits at the nose base: lips are lower
+        if abs(d[1]) < 0.025 and abs(d[2]) < 0.0085 and d[0] > -0.012:
             mat[i] = LIPS
 
     # ---------------------------------------------------------------- clothing thickness (offset along normals)
@@ -401,7 +403,7 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
             for m in range(1, 4):
                 h0 = fitp(mh[f"f{side}{k}{m}"], "hand" + side)
                 h1 = fitp(mh[f"f{side}{k}{m + 1}"], "hand" + side)
-                z = palm if fn != "thumb" else (palm + np.array([0.6, 0, 0]))
+                z = palm if fn != "thumb" else (palm + np.array([-0.6, 0, 0]))   # thumb flexes across the palm, toward the little finger
                 fb[f"{fn}{m}{side}"] = dict(head=h0.tolist(), tail=h1.tolist(), z=z.tolist(),
                                           parent=("hand" + side) if m == 1 else f"{fn}{m - 1}{side}")
 

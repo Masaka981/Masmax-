@@ -229,3 +229,72 @@ def vest_mat(top_m, gender):
     m2 = n.new("ShaderNodeMixShader"); L.new(st.outputs[0], m2.inputs[0]); L.new(m1.outputs[0], m2.inputs[1]); L.new(tape, m2.inputs[2])
     L.new(m2.outputs[0], out.inputs["Surface"])
     return m
+
+
+def neck_split(skin_m, top_m, gender):
+    """Smooth neckline: the body mesh's skin/cloth faces meet in a jagged polygon line at the neck. Both
+    materials here decide skin vs cloth per shading point by a smooth crew-neck contour in rest-pose
+    (generated) coordinates, so the line is clean whichever face a point is on. Returns (skin, top)."""
+    key = f"neck_{skin_m.name}_{top_m.name}_{gender}"
+    if key + "_skin" in bpy.data.materials:
+        return bpy.data.materials[key + "_skin"], bpy.data.materials[key + "_top"]
+    dm = template(gender)["dims"]
+    ymax = dm["ymax"]
+    out_mats = []
+    for part in ("skin", "top"):
+        m = (skin_m if part == "skin" else top_m).copy()
+        m.name = f"{key}_{part}"
+        nt = m.node_tree; n = nt.nodes; L = nt.links
+        mo = next(x for x in n if x.type == "OUTPUT_MATERIAL")
+        orig = mo.inputs["Surface"].links[0].from_socket
+        tc = n.new("ShaderNodeTexCoord")
+        sep = n.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sep.inputs[0])
+
+        def remap(sock, lo, hi):
+            r = n.new("ShaderNodeMapRange"); r.clamp = False
+            r.inputs["From Min"].default_value = 0; r.inputs["From Max"].default_value = 1
+            r.inputs["To Min"].default_value = lo; r.inputs["To Max"].default_value = hi
+            L.new(sock, r.inputs["Value"]); return r.outputs["Result"]
+
+        def math_(op, a, b=None):
+            q = n.new("ShaderNodeMath"); q.operation = op
+            for i, v in enumerate((a, b)):
+                if v is None:
+                    continue
+                if isinstance(v, (int, float)):
+                    q.inputs[i].default_value = v
+                else:
+                    L.new(v, q.inputs[i])
+            return q.outputs[0]
+
+        def smooth(sock, lo, hi):
+            r = n.new("ShaderNodeMapRange"); r.interpolation_type = "SMOOTHSTEP"
+            r.inputs["From Min"].default_value = lo; r.inputs["From Max"].default_value = hi
+            L.new(sock, r.inputs["Value"]); return r.outputs["Result"]
+        x = remap(sep.outputs["X"], dm["xmin"], dm["xmax"])
+        y = remap(sep.outputs["Y"], -ymax, ymax)
+        z = remap(sep.outputs["Z"], dm["zmin"], dm["zmax"])
+        cx, rx = dm["neck_ring"][0], dm["neck_ring"][1]
+        front = smooth(x, cx, cx + rx)                          # 0 at the back half, 1 at the throat
+        centre = math_("SUBTRACT", 1.0, smooth(math_("ABSOLUTE", y), 0.0, 0.075))
+        dip = math_("MULTIPLY", math_("MULTIPLY", front, centre), 0.028)
+        zline = math_("SUBTRACT", dm["neck_z"] - 0.011, dip)  # crew neck just below the existing line
+        d = math_("SUBTRACT", z, zline)                         # > 0 above the neckline (skin)
+        skin_w = smooth(d, -0.005, 0.005)
+        if part == "skin":                                      # only the neck area; the face, ears stay skin
+            cloth_w = math_("MULTIPLY", math_("SUBTRACT", 1.0, skin_w), smooth(z, dm["neck_z"] - 0.14, dm["neck_z"] - 0.12))
+            other = n.new("ShaderNodeBsdfPrincipled")
+            other.inputs["Base Color"].default_value = (*TOP_COLORS.get(top_m.name, (0.3, 0.3, 0.3)), 1)
+            other.inputs["Roughness"].default_value = 0.9
+            mix = n.new("ShaderNodeMixShader"); L.new(cloth_w, mix.inputs[0])
+            L.new(orig, mix.inputs[1]); L.new(other.outputs[0], mix.inputs[2])
+        else:
+            sp = next(x for x in skin_m.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
+            other = n.new("ShaderNodeBsdfPrincipled")
+            for k in ("Base Color", "Roughness", "Subsurface Weight", "Subsurface Radius", "Subsurface Scale", "Coat Weight", "Coat Roughness"):
+                other.inputs[k].default_value = sp.inputs[k].default_value
+            mix = n.new("ShaderNodeMixShader"); L.new(skin_w, mix.inputs[0])
+            L.new(orig, mix.inputs[1]); L.new(other.outputs[0], mix.inputs[2])
+        L.new(mix.outputs[0], mo.inputs["Surface"])
+        out_mats.append(m)
+    return out_mats[0], out_mats[1]

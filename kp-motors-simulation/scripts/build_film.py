@@ -214,7 +214,7 @@ def truck(name, M, loc=(0, 0, 0)):
     for k in range(3):
         objs.append(C.box(name + f"_bundle{k}", (2.6, 1.3, 0.18), (-2.6 + k * 1.0 if k < 2 else 0.4, 0, 1.38 + 0.0), M["galv"]))
     for k in range(6):
-        objs.append(C.box(name + f"_rhs{k}", (5.0, 0.08, 0.12), (-1.3, -1.0 + k * 0.08, 1.33), M["yellow_primer"]))
+        objs.append(C.box(name + f"_rhs{k}", (5.0, 0.08, 0.12), (-1.3, -1.0 + k * 0.08, 1.33), M["raw_steel"]))
     j = C.join(objs, name + "_mesh"); j.parent = r
     wheels = []
     for x in (2.6, -1.6, -2.8):
@@ -408,10 +408,18 @@ def build():
     bpy.context.view_layer.update()
     drv["_chestM"] = drv["chest"].matrix_world.copy(); drv["_root0"] = drv["root"].matrix_world.translation.copy()
     sp = fr.matrix_world @ Vector(FL["steer_pt"])
-    for side, yy in (("L", 0.13), ("R", -0.13)):
-        tgt = fr.matrix_world @ Vector((FL["steer_pt"][0] - 0.03, yy, FL["steer_pt"][2] + 0.02))
-        P.reach(drv, side, 1, tgt)
-        HB.set_grip(drv, side, 62); drv["_grip_set" + side] = True
+    # fists closed round the rim at a quarter to three: rim through the grip, thumbs toward the top of the
+    # wheel, palms toward the dash (as the QC driver in the cab)
+    swm = FL["steer"].matrix_world
+    for side in ("L", "R"):
+        sg = 1 if side == "L" else -1
+        tgt = swm @ Vector((0, sg * E.FORKLIFT_RIM, 0))
+        tang = (swm.to_3x3() @ Vector((1, 0, 0))).normalized()
+        if tang.z < 0:
+            tang = -tang
+        palm_dir = -(swm.to_3x3() @ Vector((0, 0, 1))).normalized()      # wheel normal, away from the driver
+        HB.set_grip(drv, side, 64); drv["_grip_set" + side] = True
+        P.reach(drv, side, 1, tgt, aim=tang, tip=P.grip_bar(side), tool_axis=(1, 0, 0), up=tuple(palm_dir), tool_up=(0, -sg, 0))
     # the driver looks back over the shoulder while reversing
     for f_, deg in ((1, 0), (1792, 0), (1800, 75), (1832, 75), (1842, -10), (LAST, -10)):
         drv["head"].rotation_euler = (0, 0, math.radians(deg)); drv["head"].keyframe_insert("rotation_euler", frame=f_)
@@ -511,25 +519,29 @@ def build():
     torch_tip = TORCH["tip"]
     rail_y, rail_z = 18.8 - 0.33 - 0.028, 0.36 + 0.45 + 0.004
     aim = Vector((0.0, 0.55, -0.83)).normalized()
-    seams = [((27.32, 27.58), 2420, 2540), ((27.92, 28.18), 2575, 2695)]
+    # the two outrigger brackets nearest the welder: the bead runs in the real bracket / rail fillet joint
+    FR_O = Vector((28.0, 18.8, 0.36))
+    sj = [tuple(FR_O + Vector(q)) for q in V.bracket_seam(-0.70, -1) + V.bracket_seam(-0.30, -1)]
+    seam_y, seam_z = sj[0][1], sj[0][2]
+    seams = [((sj[0][0], sj[1][0]), 2420, 2540), ((sj[2][0], sj[3][0]), 2575, 2695)]
     m_bead = C.mat("weld_bead", (0.18, 0.16, 0.15), rough=0.45, metal=0.8)
     m_bhot = C.mat("weld_hot", (1.0, 0.5, 0.15), emit=(1.0, 0.45, 0.1), emit_str=18)
-    wkeys = [(1, 27.32 - 0.04, 0.05), (2405, 27.32 - 0.04, 0.05)]
+    wkeys = [(1, sj[0][0] - 0.04, 0.05), (2405, sj[0][0] - 0.04, 0.05)]
     for k, ((xa, xb), fa, fb) in enumerate(seams):
-        pts = densify([(xa, rail_y, rail_z), (xb, rail_y, rail_z)], 0.01)
+        pts = densify([(xa, seam_y, seam_z), (xb, seam_y, seam_z)], 0.005)
         frs = [fa + (fb - fa) * i / (len(pts) - 1) for i in range(len(pts))]
         growing_line(f"WELD_bead{k}", [tuple(q) for q in pts], frs, None, 0.0045, m_bead, m_bhot, hot_len=0.03)
         wkeys += [(fa - 12, xa, 0.04), (fa, xa, 0.0), (fb, xb, 0.0), (fb + 10, xb, 0.05)]
         E.sparks(f"fab_sp{k}", torch_tip, M, fa, fb, rate=700, speed=1.4, life=8)
         E.flicker_light(f"fab_arc{k}", torch_tip, fa, fb, color=(0.6, 0.75, 1.0), energy=250, seed=5 + k)
-    wkeys += [(LAST, 28.18, 0.05)]
+    wkeys += [(LAST, sj[3][0], 0.05)]
     def torch_target(f):
         for (fa, xa, za), (fb, xb, zb) in zip(wkeys, wkeys[1:]):
             if fa <= f <= fb:
                 t = (f - fa) / max(1, fb - fa)
                 x, z = xa + (xb - xa) * t, za + (zb - za) * t
                 break
-        tip = Vector((x, rail_y, rail_z + 0.010 + z))     # contact tip ~10 mm stick-out above the joint
+        tip = Vector((x, seam_y, seam_z + z)) - aim * 0.010   # nozzle 10 mm back along the torch: wire stick-out on the joint
         return (tip, aim)
     P.hold(w1, "R", 1, LAST, torch_target, step=3, tip=TORCH["tip_local"], tool_axis=TORCH["axis"])
     # left hand steadies the work on the rail beside the arc (gloved), clear of the torch
@@ -578,36 +590,67 @@ def build():
         rot.keyframe_insert("rotation_euler", frame=f0, index=2)
         rot.rotation_euler.z += math.pi
         rot.keyframe_insert("rotation_euler", frame=f0 + 70, index=2)
-    RB = [E.robot("ROBOT1", (38.6, 22.9), M, rz=-math.pi / 2), E.robot("ROBOT2", (41.4, 22.9), M, rz=-math.pi / 2)]
+    RB = [E.robot("ROBOT1", (38.9, 22.6), M, rz=-math.pi / 2), E.robot("ROBOT2", (41.1, 22.6), M, rz=-math.pi / 2)]
     for R_ in RB:
         E.robot_dress(R_, M)
-    # weld seams on the north rail of station B (world y ~ 21.53) + cross-members
-    rail_y, z_w = 19.6 + 1.6 + 0.33, 0.415 + 0.30 + 0.115 + 0.08
-    seams = [[(38.4, rail_y, z_w), (39.4, rail_y, z_w), (39.2, 21.0, z_w + 0.02)],
-             [(40.6, rail_y, z_w), (41.6, rail_y, z_w), (40.8, 21.0, z_w + 0.02)]]
-    weld_windows = []
+    # Each robot welds the outrigger brackets of the chassis rail facing it: the torch contact tip is keyed
+    # onto the real bracket/rail fillet joint of whichever frame the turntable has brought to the robot
+    # station (computed from the frame's evaluated transform), traces it at constant speed, and only then
+    # do the arc, sparks and the growing weld bead start - at the contact point, on the metal.
+    INDEX = [(f0 - 12, f0 + 82) for f0 in (1200, 3050)]          # turntable moving: robots parked
+    def station_frame(f):
+        return max((fA, fB), key=lambda fv: world_at(fv["root"], f).y)
+    def near_rail(fv, f):
+        return max((-1, 1), key=lambda sy: world_at(fv["root"], f, (0, sy * 0.33, 0)).y)
+    m_rbead = C.mat("robot_weld_bead", (0.20, 0.19, 0.18), rough=0.4, metal=0.85)
+    m_rhot = C.mat("robot_weld_hot", (1.0, 0.5, 0.15), emit=(1.0, 0.45, 0.1), emit_str=18)
+    welded = set()
+    weld_windows = {0: [], 1: []}
     for ri, R in enumerate(RB):
+        home = Vector(R["root"].location) + Vector((0, -0.7, 1.3))
+        guess = [None]
+        def kr(f, tgt):
+            e = ik.key_robot(R, f, Vector(tgt))
+            if e > 0.004:
+                print("ROBOT IK residual", R["root"].name, f, round(e, 4))
         f = 1
-        cyc = 0
-        while f < LAST:
-            s0, s1, s2 = seams[ri][cyc % 1], seams[ri][1], seams[ri][2]
-            home = Vector(R["root"].location) + Vector((0, -0.7, 1.3))
-            ik.key_robot(R, f, home)
-            ik.key_robot(R, f + 25, Vector(seams[ri][0]) + Vector((0, 0, 0.12)))
-            ik.key_robot(R, f + 35, seams[ri][0])
-            ik.key_robot(R, f + 85, seams[ri][1])
-            ik.key_robot(R, f + 95, Vector(seams[ri][1]) + Vector((0, 0, 0.15)))
-            ik.key_robot(R, f + 110, seams[ri][2])
-            ik.key_robot(R, f + 125, Vector(seams[ri][2]) + Vector((0, 0, 0.2)))
-            if ri == 0:
-                weld_windows.append((f + 35, f + 85))
-            f += 150
-            cyc += 1
+        ik.key_robot(R, 1, home)
+        while f + 200 < LAST:
+            if any(a_ - 200 < f < b_ for a_, b_ in INDEX):
+                ik.key_robot(R, f, home); f += 40
+                continue
+            fv = station_frame(f + 100); sy = near_rail(fv, f + 100)
+            # this robot's two brackets: the ones on its side of the cell (world x)
+            mine = sorted(V.BRACKETS_X, key=lambda xb: world_at(fv["root"], f + 100, (xb, 0, 0)).x)
+            mine = mine[:2] if ri == 0 else mine[2:]
+            kr(f, home)
+            t = f + 22
+            for xb in mine:
+                pa, pb = V.bracket_seam(xb, sy)
+                wa = world_at(fv["root"], t, pa); wb = world_at(fv["root"], t, pb)
+                kr(t, wa + Vector((0, 0, 0.12)))              # approach above the joint
+                kr(t + 10, wa)                                  # contact tip on the joint
+                n = 10
+                for k in range(1, n + 1):                       # weld travel along the joint line
+                    kr(t + 10 + 5 * k, wa.lerp(wb, k / n))
+                f0w, f1w = t + 10, t + 10 + 5 * n
+                weld_windows[ri].append((f0w, f1w)); print("WELDWIN", ri, f0w, f1w, round(wa.x, 3), round(wa.y, 3), round(wa.z, 3))
+                key = (fv["root"].name, xb, sy)
+                if key not in welded:                           # the bead stays on that frame (turns with it)
+                    welded.add(key)
+                    pts = densify([pa, pb], 0.008)
+                    frs = [f0w + (f1w - f0w) * i / (len(pts) - 1) for i in range(len(pts))]
+                    growing_line(f"RWELD_{fv['root'].name}_{xb}_{sy}", [tuple(q) for q in pts], frs, fv["root"], 0.0042,
+                                 m_rbead, m_rhot, hot_len=0.025)
+                kr(f1w + 8, wb + Vector((0, 0, 0.12)))          # lift off
+                t = f1w + 18
+            kr(t + 22, home)
+            f = t + 40
     for ri, R in enumerate(RB):
-        for (a, b) in weld_windows:
-            if (1480 <= a <= 1680) or (2700 <= a <= 3060):
-                E.sparks(f"rob{ri}_sp{a}", R["tip"], M, a, b, rate=800, speed=1.8, life=10)
-                E.flicker_light(f"rob{ri}_arc{a}", R["tip"], a, b, color=(0.55, 0.7, 1.0), energy=500, seed=a + ri)
+        for (a_, b_) in weld_windows[ri]:
+            if (1480 <= a_ <= 1680) or (2690 <= a_ <= 3060):
+                E.sparks(f"rob{ri}_sp{a_}", R["tip"], M, a_ + 1, b_, rate=800, speed=1.8, life=10)
+                E.flicker_light(f"rob{ri}_arc{a_}", R["tip"], a_ + 1, b_, color=(0.55, 0.7, 1.0), energy=500, seed=a_ + ri)
     rop = worker((40.0, 16.90), 90, "coverall", "white", vest=True, pose_name="reach_low")
     def load_pt(f, xx):
         if any(f0 - 8 <= f <= f0 + 78 for f0 in (1200, 3050)):
@@ -731,14 +774,14 @@ def build():
         t = ((f - 1) % 36) / 36.0
         t = t * t * (3 - 2 * t)
         d = 1 if k % 2 == 0 else -1
-        x = 45.2 + d * (-0.42 + 0.84 * t)
+        x = 45.2 + d * (-0.34 + 0.68 * t)  # stroke kept in front of the body (no extreme shoulder abduction)
         z = 1.45 - 0.11 * (k % 7)
         aim = Vector((0.0, 1.0, -0.06)).normalized()
         return (Vector((x, face_y, z)) - aim * GUN_DIST, aim)
     P.hold(pt, "R", 1, LAST, spray, step=3, tip=GUN["tip_local"], tool_axis=GUN["axis"], up=(0, 0, 1), tool_up=GUN["up"])
     # the left hand carries the hose bundle away from the fresh paint
-    hose_hold = lambda f: P.local_pt(pt, (0.22, 0.24, 1.00 + 0.015 * math.sin(f / 23.0)))
-    P.hold(pt, "L", 1, LAST, hose_hold, step=6)
+    hose_hold = lambda f: P.local_pt(pt, (0.26, 0.19, 1.00 + 0.015 * math.sin(f / 23.0)))
+    P.hold(pt, "L", 1, LAST, hose_hold, step=6, pole=(-0.55, 0.12, -1.0))   # elbow hangs by the side
     HB.set_grip(pt, "L", 62)
     P.idle_head(pt, 1, LAST, seed=40, amp=5)
     # paint supply: pressure pot fed from the booth's compressed-air drop; fluid + air hoses to the gun
@@ -940,28 +983,39 @@ def build():
     P.tool_on_hand(q2, "R", "GAUGE", M, 0.08, kind="gauge")
     seam_x, side_y = 17.0, 6.8 - 0.62
     def inspect(f):
-        if f < 4640:
-            z = 1.05 + 0.22 * (0.5 - 0.5 * math.cos(f / 40.0))
-            return (Vector((seam_x, side_y - 0.06 - 0.08, z)), Vector((0, 1, 0)))
-        if f <= 4705:
-            t = min(1.0, (f - 4640) / 40.0)
-            a = Vector((seam_x, side_y - 0.14, 1.20)); b = Vector((16.84, 5.97, 1.10))
-            return (a.lerp(b, t), Vector((0.3, 1, -0.2)))
-        return None
-    P.hold(q2, "R", 1, LAST, inspect, step=4)
+        z = 1.05 + 0.22 * (0.5 - 0.5 * math.cos(f / 40.0))
+        return (Vector((seam_x, side_y - 0.06 - 0.08, z)), Vector((0, 1, 0)))
+    P.hold(q2, "R", 1, 4636, inspect, step=4)
+    # gauge back in the pocket, then the open palm presses the PASS sticker onto the door, below the window
+    gauge = [o for o in bpy.data.objects if o.name.startswith("GAUGE_") and o.type == "MESH"]
+    for o in gauge:
+        o.scale = (1, 1, 1); o.keyframe_insert("scale", frame=4640)
+        o.scale = (0, 0, 0); o.keyframe_insert("scale", frame=4641)
+        C.set_interp(o, "CONSTANT")
+    HB.set_grip(q2, "R", 66, frame=1); HB.set_grip(q2, "R", 66, frame=4640); HB.set_grip(q2, "R", 12, frame=4652)
+    HB.set_grip(q2, "R", 12, frame=LAST)
+    TAG = Vector((17.20, side_y, 1.02))                      # sticker centre on the door skin
+    def press(f):
+        if f > 4700:
+            return None
+        t = min(1.0, max(0.0, (f - 4642) / 28.0)); t = t * t * (3 - 2 * t)
+        start = Vector((seam_x, side_y - 0.14, 1.10))
+        return start.lerp(TAG - Vector((0, 0.003, 0)), t)
+    P.hold(q2, "R", 4642, 4704, press, step=2, palm=Vector((0, 1, 0)))
     P.add_prop_tablet(q2, M, side="L")
     P.hold(q2, "L", 1, LAST, lambda f: (P.local_pt(q2, (0.26, 0.14, 1.02)), Vector(q2["root"].matrix_world.to_3x3() @ Vector((-0.5, 0, 0.85)))), step=600)
     P.idle_head(q2, 1, LAST, seed=62, amp=6)
     q3 = worker((13.8, 8.7), -40, "coverall", "white", vest=True, pose_name="hand_chin"); P.idle(q3, 1, LAST, seed=63)
-    tag = C.box("PASS_tag", (0.01, 0.07, 0.12), (17.5 - 0.66, 6.8 - 0.80, 1.12), M["screen_green"])
-    tag.scale = (0, 0, 0); tag.keyframe_insert("scale", frame=4680)
-    tag.scale = (1, 1, 1); tag.keyframe_insert("scale", frame=4690)
+    tag = C.box("PASS_tag", (0.09, 0.003, 0.07), (TAG.x, TAG.y - 0.0015, TAG.z), M["screen_green"])
+    tag.scale = (0, 0, 0); tag.keyframe_insert("scale", frame=4671)      # appears under the pressing palm
+    tag.scale = (1, 1, 1); tag.keyframe_insert("scale", frame=4672)
+    C.set_interp(tag, "CONSTANT")
     # alignment heads come off before driving away
     for h in heads:
         h.scale = (1, 1, 1); h.keyframe_insert("scale", frame=4740)
         h.scale = (0, 0, 0); h.keyframe_insert("scale", frame=4741)
         C.set_interp(h, "CONSTANT")
-    tag2 = C.plane("PASS_tag_text", (0.06, 0.03), (17.5 - 0.66 - 0.006, 6.8 - 0.80, 1.14), M["led"], rot=(math.pi / 2, 0, -math.pi / 2))
+    tag2 = C.plane("PASS_tag_text", (0.06, 0.03), (0, -0.0018, 0), M["led"], rot=(math.pi / 2, 0, 0))
     tag2.parent = tag
     tag2.location = (-0.006, 0, 0.02)
     # S14 reveal: roller door opens to daylight; the finished van turns on a lit display turntable
@@ -1062,7 +1116,7 @@ def build():
     cam_path("CAM_S07c", [(2241, (19.6, 17.0, 1.8), (22.0, 19.8, 1.3)), (2400, (20.2, 16.7, 1.75), (22.1, 19.8, 1.3))], lens=30, dof=5.6)
     cam_path("CAM_S08", [(2401, (25.2, 15.0, 2.3), (28.2, 19.0, 0.8)), (2700, (26.2, 14.7, 2.1), (28.3, 19.1, 0.8))], lens=26, dof=5.6)
     cam_path("CAM_S09a", [(2701, (46.2, 21.0, 3.3), (40.0, 21.6, 0.9)), (2880, (45.9, 19.6, 2.9), (40.0, 21.4, 0.9))], lens=24)
-    c = cam_path("CAM_S09b", [(2881, (40.5, 22.7, 1.95), (38.9, 21.5, 0.82)), (3000, (40.6, 22.3, 1.85), (39.3, 21.5, 0.82))], lens=32, dof=5.6)
+    c = cam_path("CAM_S09b", [(2881, (40.05, 22.45, 1.55), (39.32, 21.56, 0.84)), (3000, (40.0, 22.38, 1.50), (39.70, 21.56, 0.84))], lens=35, dof=5.6)
     c.constraints[0].target = RB[0]["tip"]; c.data.dof.focus_object = RB[0]["tip"]
     cam_path("CAM_S09c", [(3001, (41.5, 13.1, 1.75), (43.7, 15.3, 1.3)), (3120, (41.8, 13.2, 1.75), (43.2, 16.6, 1.3))], lens=30, dof=5.6)
     cam_path("CAM_S10", [(3121, (46.0, 16.4, 0.75), (48.5, 19.6, 0.6)), (3540, (56.4, 16.6, 0.95), (58.5, 19.8, 0.8))], lens=28, interp="LINEAR")
@@ -1301,9 +1355,25 @@ def build_inserts(M, worker, people, eq, hero):
     steer = ((W0, 0), (3192, 0), (3212, 75), (3226, 75), (3250, -75), (3264, -75), (3282, 0), (W1, 0))
     for f, deg in steer:
         spin.rotation_euler = (0, 0, math.radians(deg)); spin.keyframe_insert("rotation_euler", frame=f, index=2)
+    # Hands at ten-to-two: the rim tube runs through each closed fist (P.GRIP_BAR), along the knuckle line,
+    # thumb toward the top of the wheel, palm toward the dash, back of the hand toward the driver. The fist
+    # turns with the rim, so it never slides into or through it.
+    bpy.context.view_layer.update()
+    wc = world_at(spin, W0)
+    wn = world_at(spin, W0, (0, 0, 1)) - wc
+    if wn.dot(wc - qi["chest"].matrix_world.translation) < 0:
+        wn = -wn
+    RIM = 0.175
     for side, a0 in (("L", 60), ("R", -60)):
-        HB.set_grip(qi, side, 62); qi["_grip_set" + side] = True
-        P.hold(qi, side, W0, 3300, lambda f, a0=a0: world_at(spin, f, (0.175 * math.cos(math.radians(a0)), 0.175 * math.sin(math.radians(a0)), 0.0)), step=3)
+        ca, sa = math.cos(math.radians(a0)), math.sin(math.radians(a0))
+        tang = Vector((-sa, ca, 0.0))
+        if (world_at(spin, W0, tuple(Vector((RIM * ca, RIM * sa, 0)) + tang * 0.05)) - world_at(spin, W0, (RIM * ca, RIM * sa, 0))).z < 0:
+            tang = -tang                                     # knuckle line (thumb side) toward 12 o'clock
+        def rim(f, ca=ca, sa=sa, tang=tang):
+            p = world_at(spin, f, (RIM * ca, RIM * sa, 0))
+            return (p, world_at(spin, f, tuple(Vector((RIM * ca, RIM * sa, 0)) + tang)) - p)
+        HB.set_grip(qi, side, 64); qi["_grip_set" + side] = True
+        P.hold(qi, side, W0, 3300, rim, step=2, tip=P.grip_bar(side), tool_axis=(1, 0, 0), up=tuple(wn), tool_up=(0, -(1 if side == "L" else -1), 0))
     # head: road ahead -> cluster -> touchscreen -> wheel -> screen (PASS)
     for f, yaw, pitch in ((W0, 0, -8), (3150, 0, -18), (3172, 32, -16), (3200, 32, -16), (3210, 0, -10), (3262, 0, -10), (3270, 34, -16), (3300, 34, -14)):
         qi["head"].rotation_euler = (0, math.radians(-pitch), math.radians(yaw)); qi["head"].keyframe_insert("rotation_euler", frame=f)
