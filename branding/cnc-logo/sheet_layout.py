@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Make out/masmax_layout_4x4.pdf: the assembled logo inside a 4 x 4 ft (1220 x 1220 mm) area,
-then how the parts are cut from 4 x 4 ft ACM sheets, one sheet per colour."""
+then how every part is cut from one 4 x 4 ft ACM board in a single colour."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -9,12 +9,12 @@ from matplotlib.patches import PathPatch, Rectangle
 from matplotlib.path import Path as MPath
 from shapely import affinity
 
-from generate_logo import AREA_H, AREA_W, BLACK, BLUE, ORANGE, OUT, SIDE_MARGIN, build, polys, to_mm
+from generate_logo import AREA_H, AREA_W, LOGO_COLOUR, OUT, SIDE_MARGIN, build, polys, to_mm
 
 SHEET_W, SHEET_H = 1220.0, 1220.0   # 4 x 4 ft
 EDGE = 10.0                          # clamp / trim margin at sheet edge
 GAP = 10.0                           # space between parts (3 mm bit + safety)
-COLOURS = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK}
+COLOURS = {"EMBLEM": LOGO_COLOUR, "TITLE": LOGO_COLOUR, "TAGLINE": LOGO_COLOUR}
 
 
 def draw_geom(ax, g, colour):
@@ -72,13 +72,6 @@ def size(g):
     return c - a, d - b
 
 
-SHEETS = [  # layer, colour name, what it is
-    ("BLUE_TITLE", "blue", "\"mas -max\""),
-    ("ORANGE_EMBLEM", "orange", "eagle emblem"),
-    ("BLACK_TAGLINE", "black", "\"BOOLEAN ROBOTICS\""),
-]
-
-
 def main():
     groups, _, (W, H) = to_mm(build())
     sheet = SHEET_W * SHEET_H
@@ -86,10 +79,11 @@ def main():
     common = [
         "LOGO SIZE (NO FRAME)",
         f"  {W:.0f} × {H:.0f} mm assembled",
-        f"  \"mas -max\" letters {size(groups['BLUE_TITLE'])[1]:.0f} mm tall",
+        f"  \"mas -max\" letters {size(groups['TITLE'])[1]:.0f} mm tall",
         "",
-        "SHEETS",
-        "  Alucobond 4 × 4 ft = 1220 × 1220 mm",
+        "BOARD",
+        "  One Alucobond board, 4 × 4 ft =",
+        "  1220 × 1220 mm, single colour",
         f"  {EDGE:.0f} mm edge margin (dashed line)",
         "",
     ]
@@ -113,7 +107,7 @@ def main():
             "",
             "LOGO (NO FRAME)",
             f"  {W:.0f} × {H:.0f} mm",
-            f"  \"mas -max\" letters {size(groups['BLUE_TITLE'])[1]:.0f} mm tall",
+            f"  \"mas -max\" letters {size(groups['TITLE'])[1]:.0f} mm tall",
             "",
             "CLEAR SPACE",
             f"  Left and right  {ox:.0f} mm each",
@@ -124,28 +118,33 @@ def main():
             "  the size: a wider logo would be",
             "  taller than 1220 mm.",
         ], edge=False, extra=margins)
-        for i, (layer, colour, what) in enumerate(SHEETS, 1):
-            g = at(groups[layer], EDGE, EDGE)
-            w, h = size(g)
-            assert w <= SHEET_W - 2 * EDGE and h <= SHEET_H - 2 * EDGE, f"{layer} does not fit the sheet"
-            right, below = SHEET_W - 2 * EDGE - w - GAP, SHEET_H - 2 * EDGE - h - GAP
-            notes = common + [
-                "ON THIS SHEET",
-                f"  {what}",
-                f"  {w:.0f} × {h:.0f} mm, {len(polys(g))} pieces",
-                f"  Metal in parts {m2(g.area)} ({100 * g.area / sheet:.0f}% of sheet)",
-                "",
-                "OFFCUTS LEFT",
-            ]
-            if right > 50:
-                notes.append(f"  Right strip {right:.0f} × {SHEET_H - 2 * EDGE:.0f} mm")
-            notes.append(f"  Bottom      {SHEET_W - 2 * EDGE:.0f} × {below:.0f} mm")
-            if h < 200:
-                notes += ["", "  Only a strip of about",
-                          f"  {w + 2 * EDGE:.0f} × {h + 2 * EDGE:.0f} mm is needed: use a part",
-                          "  sheet or offcut if you can."]
-            page(pdf, [(layer, g)], f"Sheet {i} of {len(SHEETS)} (4 × 4 ft) – {colour} ACM: {what}", notes)
-    print(f"wrote {out}  (logo {W:.0f} x {H:.0f} mm on {len(SHEETS)} sheets)")
+        # ---- page 2: every part nested on one board
+        emblem = at(groups["EMBLEM"], EDGE, EDGE)
+        ew, eh = size(emblem)
+        y = EDGE + eh + GAP
+        title = at(groups["TITLE"], EDGE, y)
+        tagline = at(groups["TAGLINE"], EDGE, y + size(title)[1] + GAP)
+        placed = [("EMBLEM", emblem), ("TITLE", title), ("TAGLINE", tagline)]
+        bottom = max(g.bounds[3] for _, g in placed)
+        right = max(g.bounds[2] for _, g in placed)
+        assert bottom <= SHEET_H - EDGE and right <= SHEET_W - EDGE, "parts do not fit the board"
+        used = usage(placed)
+        page(pdf, placed, "Cutting: all parts on one 4 × 4 ft board", common + [
+            "ON THIS BOARD",
+            f"  Eagle emblem   {ew:.0f} × {eh:.0f} mm ({len(polys(emblem))} pcs)",
+            f"  \"mas -max\"     {size(title)[0]:.0f} × {size(title)[1]:.0f} mm ({len(polys(title))} pcs)",
+            f"  Tagline        {size(tagline)[0]:.0f} × {size(tagline)[1]:.0f} mm ({len(polys(tagline))} pcs)",
+            f"  {GAP:.0f} mm min. gap between parts",
+            "",
+            f"  Metal in parts {m2(used)} ({100 * used / sheet:.0f}% of board)",
+            "",
+            "OFFCUTS LEFT",
+            f"  Right strip {SHEET_W - EDGE - (EDGE + ew) - GAP:.0f} × {eh:.0f} mm",
+            f"  Bottom      {SHEET_W - 2 * EDGE:.0f} × {SHEET_H - EDGE - bottom - GAP:.0f} mm",
+            "  (the CNC software can nest the",
+            "  parts tighter still)",
+        ])
+    print(f"wrote {out}  (logo {W:.0f} x {H:.0f} mm, all parts on one board)")
 
 
 if __name__ == "__main__":

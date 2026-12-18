@@ -2,7 +2,7 @@
 """Generate CNC-ready vector files of the mas-max logo for Alucobond (ACM) routing.
 
 Outputs (in ./out):
-  masmax_logo_cnc.dxf      - closed polylines in mm, one layer per colour/part
+  masmax_logo_cnc.dxf      - closed polylines in mm, one layer per part
   masmax_logo_cnc.svg      - same geometry, cut lines only (stroke, no fill), mm units
   masmax_logo_preview.svg  - filled colour preview, mm units
   masmax_logo_preview.png  - raster preview
@@ -37,6 +37,7 @@ TAGLINE_LINES = ["Boolean robotics"]
 ORANGE = "#E8501E"
 BLUE = "#1EB4DC"
 BLACK = "#1A1A1A"
+LOGO_COLOUR = ORANGE   # every part is cut from one board of this colour
 
 
 def bar(points, width=BAR):
@@ -154,7 +155,7 @@ def build():
         minx, _, maxx, _ = g.bounds
         lines.append(affinity.translate(g, -(minx + maxx) / 2, i * 125))
     tagline = fit(unary_union(lines), 52, 668, 1226)
-    return {"ORANGE_EMBLEM": emblem(), "BLUE_TITLE": title, "BLACK_TAGLINE": tagline}
+    return {"EMBLEM": emblem(), "TITLE": title, "TAGLINE": tagline}
 
 
 # ---------------------------------------------------------------- output
@@ -185,7 +186,7 @@ def svg_path(g):
 
 def write_svg(groups, path, filled, size):
     W, H = size
-    colours = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK}
+    colours = {k: LOGO_COLOUR for k in groups}
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}mm" height="{H:.1f}mm" '
@@ -208,7 +209,7 @@ def write_dxf(groups, path, size):
     doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
     doc.header["$MEASUREMENT"] = 1
-    aci = {"ORANGE_EMBLEM": 30, "BLUE_TITLE": 4, "BLACK_TAGLINE": 7}
+    aci = {"EMBLEM": 1, "TITLE": 2, "TAGLINE": 3}  # distinct screen colours only, so parts are easy to tell apart
     for name, c in aci.items():
         doc.layers.add(name, color=c)
     msp = doc.modelspace()
@@ -235,7 +236,7 @@ def main():
     write_dxf(groups, OUT / "masmax_logo_cnc.dxf", (w, h))
     write_svg(groups, OUT / "masmax_logo_cnc.svg", filled=False, size=(w, h))
     write_svg(groups, OUT / "masmax_logo_preview.svg", filled=True, size=(w, h))
-    tb = groups["BLUE_TITLE"].bounds
+    tb = groups["TITLE"].bounds
     print(f"design size: {w:.1f} x {h:.1f} mm, title letters {tb[3] - tb[1]:.1f} mm tall (scale {scale:.4f} mm/px)")
     for k, g in groups.items():
         b = g.bounds

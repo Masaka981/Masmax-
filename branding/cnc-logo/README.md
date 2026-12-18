@@ -8,22 +8,22 @@ Both texts use **Orbitron SemiBold**, a robotic-style font that is free under th
 |---|---|
 | `out/masmax_logo_cnc.dxf` | **Send this one to the CNC.** It is in mm (R2010), every shape is a closed polyline, and the parts are drawn in their assembled positions. |
 | `out/masmax_logo_cnc.svg` | The same cut lines as an SVG in mm, for VCarve, LightBurn, Inkscape and similar programs |
-| `out/masmax_logo_preview.svg` / `.png` | A colour preview of the finished logo |
-| `out/masmax_layout_4x4.pdf` | The assembled logo in the 4 × 4 ft area, then how the parts fit on 4 × 4 ft sheets, one page per colour |
+| `out/masmax_logo_preview.svg` / `.png` | A preview of the finished logo |
+| `out/masmax_layout_4x4.pdf` | Page 1: the assembled logo in the 4 × 4 ft area. Page 2: all parts nested on one 4 × 4 ft board |
 | `generate_logo.py`, `sheet_layout.py` | Make all of the files above again (`pip install shapely ezdxf matplotlib`) |
 
 ## DXF layers
 
-| Layer | What it holds | Size | Cut from |
-|---|---|---|---|
-| `BLUE_TITLE` | The text "mas -max" (7 pieces) | 617 × 62 mm | Blue ACM |
-| `ORANGE_EMBLEM` | The eagle emblem plus the ring, dash and tick symbol (14 pieces) | 784 × 978 mm | Orange ACM |
-| `BLACK_TAGLINE` | The text "BOOLEAN ROBOTICS" (15 pieces) | 864 × 50 mm | Black ACM |
+All parts are cut from **one 4 × 4 ft board in a single colour** (orange by default; set `LOGO_COLOUR` in `generate_logo.py`). The layers only separate the parts.
 
-## Sheets needed (4 × 4 ft = 1220 × 1220 mm)
-1. **Blue:** the title needs only a strip of about 637 × 82 mm.
-2. **Orange:** the eagle emblem, 784 × 978 mm, fits on one 4 × 4 ft sheet.
-3. **Black:** the tagline needs only a strip of about 884 × 70 mm.
+| Layer | What it holds | Size |
+|---|---|---|
+| `EMBLEM` | The eagle emblem plus the ring, dash and tick symbol (14 pieces) | 784 × 978 mm |
+| `TITLE` | The text "mas -max" (7 pieces) | 617 × 62 mm |
+| `TAGLINE` | The text "BOOLEAN ROBOTICS" (15 pieces) | 864 × 50 mm |
+
+## Board needed
+One Alucobond board, **4 × 4 ft (1220 × 1220 mm)**. The eagle sits in the top corner and both texts fit in the strip below it, with 10 mm between parts and 10 mm from the board edge. Page 2 of `out/masmax_layout_4x4.pdf` shows the layout. About 12% of the board is used, leaving a 406 × 978 mm offcut on the right.
 
 ## Cutting notes
 - **Material:** Alucobond, 3 mm or 4 mm. Cut with the finished (coloured) face up.
