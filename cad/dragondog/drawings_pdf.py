@@ -1886,13 +1886,19 @@ if os.path.exists(MB):
     txt_ = open(MB).read()
     mass_rows = tabs[0][1]
     heading(DRAW_X0, DRAW_Y1 - 4 * mm, "1. Robot mass (mass_budget.py: slicer weights + catalogue masses, PROV)")
-    table(mass_rows, DRAW_X0, DRAW_Y1 - 8 * mm, [118 * mm, 22 * mm])
+    yl_ = table(mass_rows, DRAW_X0, DRAW_Y1 - 8 * mm, [118 * mm, 22 * mm])
+    if len(tabs) > 3:                     # stage 9 gait study: creep with the real support-load share (gait.py)
+        heading(DRAW_X0, yl_ - 5 * mm, "3b. Creep gait, real load share (gait.py): WALK vs STAND stance")
+        r3 = [[c_.replace("WALK: ", "W ").replace("STAND: ", "S ").replace("peak torque, % stall 6 V", "% stall 6V")
+               .replace("peak joint speed deg/s", "deg/s").replace("margin mm", "margin") for c_ in r_]
+              for r_ in tabs[3][1]]
+        yl_ = table(r3, DRAW_X0, yl_ - 9 * mm, [44 * mm, 15 * mm, 19 * mm, 15 * mm, 15 * mm, 19 * mm])
     xR_ = DRAW_X0 + 150 * mm
     heading(xR_, DRAW_Y1 - 4 * mm, "2. Leg servo torque per joint (MG996R stall 0.94 N m at 4.8 V, 1.08 at 6 V)")
     y_ = table(tabs[1][1], xR_, DRAW_Y1 - 8 * mm, [34 * mm, 58 * mm, 48 * mm, 30 * mm, 30 * mm])
     heading(xR_, y_ - 5 * mm, "Walking box of build.py, worst joint torque")
     y_ = table(tabs[2][1], xR_, y_ - 9 * mm, [34 * mm, 58 * mm, 48 * mm, 60 * mm])
-    for key_ in ("Low-load stance", "**Verdict.**"):
+    for key_ in ("Low-load stance", "**Verdict.**", "**Creep load share.**"):
         i_ = txt_.find(key_)
         if i_ >= 0:
             t_ = txt_[i_:txt_.find("\n", i_)]
