@@ -21,7 +21,8 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 # ---------------------------------------------------------------- settings
-LOGO_WIDTH_MM = 1200.0            # final overall width: 4 ft sheet (1220 mm) minus 10 mm edge each side
+AREA_W, AREA_H = 1220.0, 1220.0   # mm, the logo must fit inside 4 ft x 4 ft
+SIDE_MARGIN = 80.0                # mm, minimum clear space left and right
 BAR = 22.0                        # px, stroke width of emblem bars
 MIN_GAP_MM = 4.0                  # warn if gaps narrower than this (router bit)
 CX = 360.0                        # px, mirror axis
@@ -158,9 +159,10 @@ def build():
 
 # ---------------------------------------------------------------- output
 def to_mm(groups):
-    """Scale the px design to millimetres so the logo is LOGO_WIDTH_MM wide, top-left at (0, 0)."""
+    """Scale the px design to millimetres as large as fits the area (with the side margins),
+    top-left at (0, 0)."""
     minx, miny, maxx, maxy = unary_union(list(groups.values())).bounds
-    s = LOGO_WIDTH_MM / (maxx - minx)
+    s = min((AREA_W - 2 * SIDE_MARGIN) / (maxx - minx), AREA_H / (maxy - miny))
     out = {}
     for k, g in groups.items():
         g = affinity.translate(g, -minx, -miny)
