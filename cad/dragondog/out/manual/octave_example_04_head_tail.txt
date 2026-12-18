@@ -1,0 +1,4 @@
+head: look at [400 120 60] -> yaw 25.6 deg, pitch -16.1 deg, SG90 [115.6 73.9], nose at [244.3 45.3 107.3]
+tail: servos [130 65] -> cables [8.38 -5.24] mm -> bend direction 328 deg
+      joint bends (deg): 2.9 3.8 4.8 6.2 8.0 10.2 13.2 16.0 16.0 16.0 
+      tip at [-283.5 -40.8 111.2] mm (straight: [-325.7 0 46.0])

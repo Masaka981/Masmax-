@@ -6,8 +6,9 @@
 ![hero](out/renders/hero_head_left_tail_curled.png)
 
 - **Kinematics, gaits and programming (current):**
-  - **Programming manual** `out/DragonDog_Kinematics_Gaits_Manual.pdf` (`manual_pdf.py`): FK / IK / Jacobian
-    derivations with worked examples, creep gait, servo mapping and calibration, firmware, MATLAB one-leg and whole-dog
+  - **Programming manual, book edition** `out/DragonDog_Kinematics_Gaits_Manual.pdf` (`manual_pdf.py` +
+    `manual_book.py`; needs latex, dvipng, preview-latex-style, pygments): colour-coded LaTeX derivations of FK / IK /
+    Jacobian / statics / body pose / head / tail with Result boxes, a formula sheet and worked examples, creep gait, servo mapping and calibration, firmware, MATLAB one-leg and whole-dog
     simulations with screenshots and code.
   - `gait.py` (creep gait, real foot-load share, torque check), `matlab/sim_one_leg.m`, `matlab/sim_whole_dog.m`,
     Arduino firmware in `firmware/DragonDog/` (checked against Python to 5e-8 mm).

@@ -1,6 +1,23 @@
 # 11. Kinematics, walking gaits, MATLAB simulation and firmware (programming manual)
 
-Deliverable: **`cad/dragondog/out/DragonDog_Kinematics_Gaits_Manual.pdf`** (45 pages, built by `manual_pdf.py`).
+Deliverable: **`cad/dragondog/out/DragonDog_Kinematics_Gaits_Manual.pdf`** (75 pages, book edition, built by
+`manual_pdf.py` with the typesetting engine `manual_book.py`).
+
+**Book edition:** four parts (Kinematics, Walking gaits, From equations to servos, Simulation in MATLAB) and
+appendices A-E (formula sheet, symbols, MATLAB library, firmware, gait.py). Equations are typeset with LaTeX and
+colour-coded (blue = joint angles, orange = robot lengths, green = positions, red = forces/torques, purple = gait
+timing). Every programmed equation is in a Result box and repeated on the formula sheet; worked examples use
+numbers computed from the code; code is syntax-coloured MATLAB / C++ / Python with line numbers, and console output
+is shown in terminal boxes. New chapters: head kinematics (FK, look-at IK) and tail kinematics (cable -> joint bends
+-> segment positions). New MATLAB examples `matlab/example_01_leg_ik.m` .. `example_04_head_tail.m` (output in
+`out/manual/octave_example_*.txt`).
+
+Build requirements: `latex` + `dvipng` (apt: texlive-latex-base, texlive-latex-recommended, dvipng,
+preview-latex-style), Python `pygments`, `reportlab`, `matplotlib`. Rendered equations are cached in
+`out/manual/tex/` (not in git).
+
+The chapter table below describes the first edition (45 pages); the book edition keeps that content and
+renumbers the chapters.
 
 ## What is in the manual
 
@@ -30,7 +47,7 @@ Deliverable: **`cad/dragondog/out/DragonDog_Kinematics_Gaits_Manual.pdf`** (45 p
 - `firmware/DragonDog/DragonDog/DragonDog.ino` + `DragonDogKinematics.h`: Arduino Nano + PCA9685 example firmware
   (creep gait, HC-05 commands w s q e a d x h ?). `firmware/DragonDog/test/host_test.cpp` checks the C++ port on a PC
   against `ref_gait.csv`; `test/avr_timing/` measures the compute time per tick in simavr.
-- `cad/dragondog/manual_figs.py`, `manual_pdf.py`: manual figures and PDF.
+- `cad/dragondog/manual_figs.py`, `manual_book.py`, `manual_pdf.py`: manual figures, book typesetting engine and PDF.
 
 ## Findings and changes (flagged)
 

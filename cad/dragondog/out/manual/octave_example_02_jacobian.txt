@@ -1,0 +1,3 @@
+foot velocity [-30 0 0] mm/s  ->  joint speeds [0.0 13.2 0.0] deg/s
+det J = 712248 mm^3, formula 712248 mm^3
+foot load 14.6 N  ->  joint torques [-0.293 0.000 0.551] N m = [27 0 51] % of 6 V stall

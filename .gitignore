@@ -11,3 +11,4 @@ __pycache__/
 cad/dragondog/out/video/mesh_cache.pkl
 cad/dragondog/out/video/preview_*.png
 cad/dragondog/out/video/_part*
+cad/dragondog/out/manual/tex/
