@@ -23,8 +23,8 @@ from shapely.ops import unary_union
 
 # ---------------------------------------------------------------- settings
 PANEL_W, PANEL_H = 500.0, 600.0   # mm, base design size; the output is scaled up from this
-TITLE_HEIGHT_MM = 80.0            # final height of the "mas -max" letters; sets the overall scale
-FRAME_PIECES = 4                  # frame is cut in quarters (joins at the middle of each side)
+LOGO_WIDTH_MM = 1200.0            # final overall width: 4 ft sheet (1220 mm) minus 10 mm edge each side
+FRAME_PIECES = 1                  # 1 = frame in one piece; 4 = cut in quarters (joins mid-side)
 MARGIN = 15.0                     # mm clear border inside the panel
 BAR = 22.0                        # px, stroke width of emblem bars
 MIN_GAP_MM = 4.0                  # warn if gaps narrower than this (router bit)
@@ -201,9 +201,8 @@ def to_mm(groups):
         g = affinity.translate(g, ox, oy)  # y-down mm (SVG space)
         out[k] = g.simplify(0.02)
     out["FRAME"] = frame()
-    # scale the whole design so the title letters are TITLE_HEIGHT_MM tall
-    b = out["BLUE_TITLE"].bounds
-    k = TITLE_HEIGHT_MM / (b[3] - b[1])
+    # scale the whole design to the final width
+    k = LOGO_WIDTH_MM / PANEL_W
     out = {name: affinity.scale(g, k, k, origin=(0, 0)) for name, g in out.items()}
     W, H = PANEL_W * k, PANEL_H * k
     if FRAME_PIECES == 4:
@@ -290,7 +289,8 @@ def main():
         FRAME_COLOUR = c
         write_svg(groups, OUT / f"masmax_logo_preview_frame_{c}.svg", filled=True, size=(w, h))
     FRAME_COLOUR = chosen
-    print(f"design size: {w:.1f} x {h:.1f} mm, title letters {TITLE_HEIGHT_MM:.0f} mm tall (scale {scale:.4f} mm/px)")
+    tb = groups["BLUE_TITLE"].bounds
+    print(f"design size: {w:.1f} x {h:.1f} mm, title letters {tb[3] - tb[1]:.1f} mm tall (scale {scale:.4f} mm/px)")
     for k, g in groups.items():
         b = g.bounds
         print(f"  {k:14s} pieces={len(polys(g)):3d}  area={g.area/100:8.1f} cm2  "

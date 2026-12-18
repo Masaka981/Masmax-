@@ -1,6 +1,6 @@
 # mas-max logo – CNC cutting files (Alucobond / ACM)
 
-The logo is scaled so that the **"mas -max" letters are 80 mm (8 cm) tall**. The whole logo, with its rounded blue frame, measures **1471 × 1765 mm** when assembled. There is no backing panel: only the logo parts are cut.
+The logo is sized to fit the **4 ft (1220 mm) width of an ACM sheet**. The whole logo, with its rounded blue frame, measures **1200 × 1440 mm** when assembled, and the "mas -max" letters are 65 mm tall. There is no backing panel: only the logo parts are cut.
 
 Both texts use **Orbitron SemiBold**, a robotic-style font that is free under the SIL Open Font License. A copy is in `fonts/`.
 
@@ -16,20 +16,20 @@ Both texts use **Orbitron SemiBold**, a robotic-style font that is free under th
 
 | Layer | What it holds | Size | Cut from |
 |---|---|---|---|
-| `BLUE_FRAME` | The rounded frame in 4 quarters, plus 4 curved corner bars (8 pieces) | 1471 × 1765 mm assembled, 29 mm bar | Blue ACM |
-| `BLUE_TITLE` | The text "mas -max" (7 pieces) | 792 × 80 mm | Blue ACM |
-| `ORANGE_EMBLEM` | The eagle emblem plus the ring, dash and tick symbol (14 pieces) | 1005 × 1254 mm | Orange ACM |
-| `BLACK_TAGLINE` | The text "BOOLEAN ROBOTICS" (15 pieces) | 1108 × 64 mm | Black ACM or vinyl |
+| `BLUE_FRAME` | The rounded frame in one piece, plus 4 curved corner bars (5 pieces) | 1200 × 1440 mm, 24 mm bar | Blue ACM |
+| `BLUE_TITLE` | The text "mas -max" (7 pieces) | 646 × 65 mm | Blue ACM |
+| `ORANGE_EMBLEM` | The eagle emblem plus the ring, dash and tick symbol (14 pieces) | 820 × 1023 mm | Orange ACM |
+| `BLACK_TAGLINE` | The text "BOOLEAN ROBOTICS" (15 pieces) | 904 × 52 mm | Black ACM or vinyl |
 
 ## Sheets needed (4 × 8 ft = 1220 × 2440 mm)
-1. **Blue:** the 4 frame quarters fit together in 2 pairs, with the title turned on its side next to them.
+1. **Blue:** the frame in one piece, with the title cut from inside it. A 1200 × 970 mm offcut is left at the bottom.
 2. **Orange:** the eagle emblem. Large offcuts are left over.
-3. **Black:** the tagline needs only a strip of about 1130 × 85 mm. Use an offcut, or black vinyl.
+3. **Black:** the tagline needs only a strip of about 925 × 72 mm. Use an offcut, or black vinyl.
 
 ## Cutting notes
 - **Material:** Alucobond, 3 mm or 4 mm. Cut with the finished (coloured) face up.
 - **Tool:** a 3 mm or 6 mm single-flute upcut bit made for aluminium/ACM. Cut on the **outside** of each outline. Use tabs on the small pieces.
-- **Gaps:** at this size the narrowest gap is about 10 mm (inside the letters), so either bit works everywhere.
-- **Frame:** the frame is too big for one sheet, so it is cut in quarters that meet at the middle of each side. Back each joint with a strip of ACM or aluminium (VHB tape or rivets), or mount the ends tightly edge-to-edge on the wall.
+- **Gaps:** at this size the narrowest gap is about 8.5 mm (inside the letters), so either bit works everywhere.
+- **Frame:** one piece, 1200 mm wide, which fits across the sheet with 10 mm to spare each side. Handle it carefully: it is a long, thin ring. Leave tabs until the whole outline is cut.
 - **Assembly:** mount the parts on the wall or sign with VHB tape or MS-polymer adhesive. Mark the positions from the preview or the DXF.
-- **Size:** change `TITLE_HEIGHT_MM` in `generate_logo.py` and run both scripts again. Set `FRAME_PIECES = 1` to cut the frame in one piece when it fits the sheet.
+- **Size:** change `LOGO_WIDTH_MM` in `generate_logo.py` and run both scripts again. For a logo wider than 1200 mm, set `FRAME_PIECES = 4` to cut the frame in quarters.

@@ -10,7 +10,7 @@ from matplotlib.path import Path as MPath
 from shapely import affinity
 from shapely.geometry import MultiPolygon, box
 
-from generate_logo import (BLACK, BLUE, FRAME_BAR, FRAME_COLOUR, ORANGE, OUT, PANEL_W, TITLE_HEIGHT_MM,
+from generate_logo import (BLACK, BLUE, FRAME_BAR, FRAME_COLOUR, FRAME_PIECES, ORANGE, OUT, PANEL_W,
                            build, frame_fill, polys, to_mm)
 
 SHEET_W, SHEET_H = 1220.0, 2440.0   # 4 x 8 ft
@@ -100,7 +100,7 @@ def main():
     common = [
         "LOGO SIZE",
         f"  {W:.0f} × {H:.0f} mm assembled",
-        f"  \"mas -max\" letters {TITLE_HEIGHT_MM:.0f} mm tall",
+        f"  \"mas -max\" letters {size(groups['BLUE_TITLE'])[1]:.0f} mm tall",
         "",
         "SHEETS",
         "  Alucobond 4 × 8 ft = 1220 × 2440 mm",
@@ -109,35 +109,48 @@ def main():
         "",
     ]
     with PdfPages(out) as pdf:
-        # ---- sheet 1: blue frame quarters + title
-        pairs = frame_pairs(groups["FRAME"], W, H, k)
-        placed, y = [], EDGE
-        for name, g in pairs:
-            placed.append((name, at(g, EDGE, y)))
-            y += size(g)[1] + GAP
-        pair_w = max(size(g)[0] for _, g in pairs)
-        title = affinity.rotate(groups["BLUE_TITLE"], 90, origin="centroid")
-        tx = EDGE + pair_w + GAP + 40
-        placed.append(("BLUE_TITLE", at(title, tx, EDGE + 40)))
-        assert y - GAP <= SHEET_H - EDGE and tx + size(title)[0] <= SHEET_W - EDGE, "blue parts do not fit"
+        # ---- sheet 1: blue frame + title
+        if FRAME_PIECES == 1:
+            # the title sits inside the frame, in its assembled place
+            placed = [(n, affinity.translate(groups[n], EDGE, EDGE)) for n in ("FRAME", "BLUE_TITLE")]
+            assert W <= SHEET_W - 2 * EDGE and H <= SHEET_H - 2 * EDGE, "frame does not fit the sheet"
+            frame_notes = [
+                f"  Frame in one piece, {W:.0f} × {H:.0f} mm,",
+                "  plus 4 curved corner bars.",
+                "  \"mas -max\" (7 pieces) is cut from",
+                "  inside the frame.",
+            ]
+            left = SHEET_H - 2 * EDGE - H - GAP
+            frame_notes += ["", "OFFCUT LEFT", f"  {SHEET_W - 2 * EDGE:.0f} × {left:.0f} mm at the bottom,",
+                            "  plus the inside of the frame."]
+        else:
+            pairs = frame_pairs(groups["FRAME"], W, H, k)
+            placed, y = [], EDGE
+            for name, g in pairs:
+                placed.append((name, at(g, EDGE, y)))
+                y += size(g)[1] + GAP
+            pair_w = max(size(g)[0] for _, g in pairs)
+            title = affinity.rotate(groups["BLUE_TITLE"], 90, origin="centroid")
+            tx = EDGE + pair_w + GAP + 40
+            placed.append(("BLUE_TITLE", at(title, tx, EDGE + 40)))
+            assert y - GAP <= SHEET_H - EDGE and tx + size(title)[0] <= SHEET_W - EDGE, "blue parts do not fit"
+            frame_notes = [
+                "  Frame in 4 quarters, each with its",
+                "  curved corner bar (8 pieces). The",
+                "  quarters fit together in 2 pairs.",
+                "  \"mas -max\" title, turned on its side.",
+                "",
+                "JOINING THE FRAME",
+                "  The quarters meet at the middle of",
+                "  each side. Back each joint with a",
+                "  strip of ACM or aluminium.",
+            ]
         used = usage(placed)
         page(pdf, placed, f"Sheet 1 of 3 – {FRAME_COLOUR} ACM: frame + \"mas -max\"", common + [
             "ON THIS SHEET",
-            "  Frame in 4 quarters, each with its",
-            "  curved corner bar (8 pieces). The",
-            "  quarters fit together in 2 pairs.",
-            f"  \"mas -max\" title, turned on its side",
-            f"  ({size(groups['BLUE_TITLE'])[0]:.0f} × {size(groups['BLUE_TITLE'])[1]:.0f} mm, 7 pieces)",
+            *frame_notes,
             "",
             f"  Metal in parts {m2(used)} ({pct(used)})",
-            "",
-            "JOINING THE FRAME",
-            "  The quarters meet at the middle of",
-            "  each side. Butt the ends together",
-            "  and back each joint with a strip of",
-            "  ACM or aluminium (VHB tape or",
-            "  rivets), or simply mount them",
-            "  edge-to-edge on the wall.",
         ])
         # ---- sheet 2: orange emblem
         emblem = at(groups["ORANGE_EMBLEM"], EDGE, EDGE)
