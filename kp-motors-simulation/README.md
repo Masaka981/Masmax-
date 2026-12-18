@@ -3,12 +3,12 @@
 A documentary-style 3D animation (about 2 min 50 s, 1920×1080, 30 fps) of the KP Motors vehicle being
 built in a Tanzanian factory: CNC manufacturing, robotic welding and skilled African engineers and technicians.
 
-> **Current status: revision 4 (animation and character realism corrections).** The sections below Contents
+> **Current status: revision 5 (added processes: automatic tube cutting, QC interior and X-ray view).** The sections below Contents
 > are the original Phase 1–2 planning notes, kept for reference.
 
 ## Production status (rendered and verified)
 
-- **Final film:** `renders/KP_MOTORS_documentary_1080p.mp4`: 2:56 (5,280 frames), 1920×1080, 30 fps,
+- **Final film:** `renders/KP_MOTORS_documentary_1080p.mp4`: 3:22 (6,060 frames), 1920×1080, 30 fps,
   H.264 + AAC stereo. GitHub refuses files over 100 MB, so it is delivered separately, not committed.
 - **Preview:** `renders/KP_MOTORS_preview.mp4` (38 s).
 - Rendered with Cycles on the CPU (no GPU needed) at 1280×720, 8 samples, denoised, then upscaled with Lanczos.
@@ -24,6 +24,19 @@ built in a Tanzanian factory: CNC manufacturing, robotic welding and skilled Afr
 
 - Revision 3 (final master): see the corrections report below.
 - Revision 4 (animation and character realism): see the corrections report below.
+- Revision 5 (more processes): see below.
+
+### Revision 5: added processes
+| Addition | What is shown |
+|---|---|
+| Automatic tube cutting (Stage 2, after machining, 12 s) | A CNC bundle band saw next to the chassis jig. A shuttle vise feeds a bundle of six 60×60 mm square tubes; the vises clamp, the blade cuts all six in one pass (kerf, chips, milky coolant), and the cut cross-member blanks roll out and drop into the basket. The operator starts each cycle at the pendant. Wide shot, then a close-up of the open tube ends and the cut. |
+| QC interior check (Stage 8, 6 s) | Detailed right-hand-drive cab: dashboard, instrument cluster, touchscreen, console with drive selector, seats with headrests and belts, door trims. A QC inspector in the driver's seat turns the wheel lock-to-lock while the screen steps through the system check to "ALL SYSTEMS OK – PASS" (with chimes). |
+| Internal design, X-ray view (Stage 8, 8 s) | The body panels fade to glass with a cyan edge glow, revealing the ladder chassis, battery pack, motor, inverter, HV and LV wiring, brake lines, suspension and the cab interior, with labelled callouts. |
+
+The new shots are rendered separately with a camera override (`render.py --camera`) into `renders/ins_saw` and
+`renders/ins_qc`. Their content exists only inside frames 3121–3540, where the main timeline looks at the far end of
+the hall, so all 5,280 main frames stayed valid and were not re-rendered. `post.py` splices them into the edit
+(`EDIT` list) and maps captions and sound cues onto the new 6,060-frame timeline.
 
 ### Revision 4 corrections report
 | Issue | Correction |
@@ -58,7 +71,11 @@ cd scripts
 python3 make_humans.py               # fits the CC0 MakeHuman bodies to the film rig (needs numpy)
 python build_film.py                 # Blender 5.3 Python or the bpy module: builds blender/kp_motors_film.blend
 python render.py --frames 1-5280     # resumable; existing frames are skipped
-python3 post.py                      # captions, soundtrack, final 1080p MP4
+python render.py --frames 3121-3300 --camera CAM_SAW_wide  --out ../renders/ins_saw   # inserted shots
+python render.py --frames 3301-3480 --camera CAM_SAW_close --out ../renders/ins_saw   # (render each shot
+python render.py --frames 3121-3300 --camera CAM_QC_cab    --out ../renders/ins_qc    #  in one go, in order,
+python render.py --frames 3301-3540 --camera CAM_QC_xray   --out ../renders/ins_qc    #  so the chips simulate)
+python3 post.py                      # captions, soundtrack, splices the inserts, final 1080p MP4
 python check_collisions.py --every 10   # QC: body penetration and grounding over the whole timeline
 ```
 Portrait sources are `blender/textures/source/portrait_*_src.webp`. `make_textures.py` frames them.

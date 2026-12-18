@@ -140,7 +140,7 @@ def build_overlays():
 # X-ray callouts: anchor points projected through CAM_QC_xray at build time (blender/xray_callouts.json)
 CALLOUTS = [  # label, label offset from the anchor (px), first source frame
     ("Driver cab and controls", (-40, -260), 3396),
-    ("Ladder-frame chassis", (-320, 150), 3408),
+    ("Ladder-frame chassis", (40, 250), 3408),
     ("Battery pack", (-120, 230), 3420),
     ("Motor inverter", (-330, -120), 3432),
     ("Electric drive motor", (-300, 170), 3444),
