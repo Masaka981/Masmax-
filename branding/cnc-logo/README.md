@@ -31,6 +31,6 @@ The strip cannot be shorter. The left half of the eagle (head, neck, body and a 
 ## Cutting notes
 - **Material:** Alucobond, 3 mm or 4 mm. Cut with the finished (coloured) face up.
 - **Tool:** a 3 mm single-flute upcut bit made for aluminium/ACM: the nested parts are only 6 mm apart, so a 6 mm bit will not fit between them. Cut on the **outside** of each outline. Use tabs on the small pieces.
-- **Gaps:** the narrowest gap is about 8.5 mm (inside the letters), so either bit works everywhere.
+- **Gaps:** inside the parts the narrowest gap is about 8.5 mm (inside the letters); between parts it is 6 mm.
 - **Assembly:** mount the parts on the wall or sign with VHB tape or MS-polymer adhesive. Mark the positions from the preview or the DXF.
 - **Size:** change `AREA_W`, `AREA_H` or `SIDE_MARGIN` in `generate_logo.py` and run both scripts again.
