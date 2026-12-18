@@ -24,7 +24,6 @@ The DXF is 1:1 in mm ($INSUNITS = 4) and passes the ezdxf audit with 0 errors.
 |---|---|---|
 | `CUT_INNER` | yes, **first** (tool inside) | holes and inner cut-outs |
 | `CUT_OUTER` | yes, **last** (tool outside, tabs) | part outlines |
-| `LABEL` | no (engrave 0.2 mm if wanted) | part number and serial number |
 | `SHEET` | no | board outline, for reference |
 
 ## Multi-layer panels

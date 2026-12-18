@@ -77,6 +77,14 @@ def draw_part(ax, pn):
     ax.tick_params(labelsize=6); ax.grid(lw=0.2, alpha=0.4)
     return x1 - x0, y1 - y0
 
+
+def dxf_no_text(fn):
+    """The DXF as text with every TEXT / MTEXT entity removed: the shop gets cut lines only."""
+    import io
+    doc = ezdxf.readfile(fn); msp = doc.modelspace()
+    for e in [e for e in msp if e.dxftype() in ("TEXT", "MTEXT")]: msp.delete_entity(e)
+    s = io.StringIO(); doc.write(s); return s.getvalue()
+
 board_fn = os.path.join(HERE, BOARD[0]["file"])
 pl = list(csv.DictReader(open(board_fn.replace(".dxf", "_placements.csv"))))
 on_board = collections.Counter(p["part"] for p in pl)
@@ -97,10 +105,10 @@ with PdfPages(pdf_fn) as pdf:
              ["Cut file", f"{os.path.basename(BOARD[0]['file'])}  (DXF, mm, scale 1:1). Single-part DXFs are also included."],
              ["Cut", "Full depth through the panel (4 mm + 0.2), on a spoilboard. Cut the WHOLE panel: no V-groove, no folding."],
              ["Order of cuts", "1. CUT_INNER (blue) - holes and cut-outs, tool INSIDE the line.   2. CUT_OUTER (red) - outlines, tool OUTSIDE the line, with small tabs."],
-             ["Do not cut", "LABEL layer (part numbers - engrave 0.2 mm or write with marker)  and  SHEET layer (board outline)."],
+             ["Do not cut", "SHEET layer (board outline). The file has no text: only cut lines."],
              ["Tolerance", "Outline ±0.3 mm, hole Ø +0.2 / -0 mm, hole position ±0.2 mm. Holes MUST be cut at the DXF size (steel sleeves go in them later)."],
              ["Tool (suggestion)", "Ø6 single-flute up-cut carbide, 18 000 rpm, 2500-3500 mm/min, one pass. Small holes (Ø6.6-Ø8.5): Ø3 or Ø4 tool, or drill."],
-             ["Finish", "Keep the protective film on. Deburr the edges lightly. Mark every piece with its part number (e.g. SM-01) with a marker."],
+             ["Finish", "Keep the protective film on. Deburr the edges lightly. Keep pieces of the same shape together (see the part pages)."],
              ["Delivery", "All pieces + the off-cuts larger than 200 x 200 mm. Please keep pieces of the same part together."],
              ["Customer", "MASMAX                                    Phone: ____________________          Date needed: ______________"]]
     table(f.add_axes([0.03, 0.12, 0.94, 0.78]), order, ["Item", "Requirement"], [0.17, 0.83], fs=8.5, scale=1.9)
@@ -117,8 +125,7 @@ with PdfPages(pdf_fn) as pdf:
     lg = f.add_axes([0.42, 0.08, 0.55, 0.18]); lg.axis("off")
     lg.legend(handles=[ml.Line2D([], [], color=COL["CUT_INNER"], lw=2, label="CUT_INNER - holes / cut-outs: cut FIRST, tool inside"),
                        ml.Line2D([], [], color=COL["CUT_OUTER"], lw=2, label="CUT_OUTER - outlines: cut LAST, tool outside, tabs"),
-                       ml.Line2D([], [], color=COL["SHEET"], lw=2, ls="--", label="SHEET - board edge, do not cut"),
-                       ml.Line2D([], [], color=COL["LABEL"], lw=2, label="LABEL - part number, do not cut")], loc="upper left", fontsize=8, frameon=False)
+                       ml.Line2D([], [], color=COL["SHEET"], lw=2, ls="--", label="SHEET - board edge, do not cut")], loc="upper left", fontsize=8, frameon=False)
     lg.text(0, 0.15, textwrap.fill("Hole sizes on the board: " + ",  ".join(f"{s} x{k}" for s, k in sorted(sizes_all.items(), key=lambda q: float(q[0][1:]))), 95), fontsize=7.5, va="top")
     pdf.savefig(f); plt.close(f); page += 1
     # ---------------- 3.. one page per part
@@ -143,7 +150,7 @@ README = f"""MASMAX - Alucobond / ACP 4 mm CNC cutting order ({REV}, {TODAY})
 MASMAX_ACP_order.pdf      START HERE: order sheet (material, quantities, cutting rules), board layout, one page per part.
 board/{os.path.basename(BOARD[0]['file'])}  ALL {BOARD[0]['parts']} pieces nested on ONE 1220 x 2440 board. DXF in mm, scale 1:1.
                           Layers: CUT_INNER (cut first, tool inside), CUT_OUTER (cut last, tool outside, tabs),
-                          LABEL and SHEET (do not cut).
+                          SHEET (board edge, do not cut). No text in the file.
 board/*_placements.csv    position and rotation of each piece on the board.
 single_parts/             the same {len(on_board)} parts one per DXF (layer CUT), if you prefer to nest them yourself,
                           + *_holes.csv: X/Y and size of every hole (tags as in the PDF).
@@ -159,6 +166,6 @@ with zipfile.ZipFile(zip_fn, "w", zipfile.ZIP_DEFLATED) as z:
     z.write(board_fn, "MASMAX_ACP_order/board/" + os.path.basename(board_fn))
     z.write(board_fn.replace(".dxf", "_placements.csv"), "MASMAX_ACP_order/board/" + os.path.basename(board_fn).replace(".dxf", "_placements.csv"))
     for pn in sorted(on_board):
-        for ext in ("_flat.dxf", "_holes.csv"):
-            z.write(os.path.join(ROOT, "sheet_metal", pn + ext), f"MASMAX_ACP_order/single_parts/{pn}{ext}")
+        z.writestr(f"MASMAX_ACP_order/single_parts/{pn}_flat.dxf", dxf_no_text(os.path.join(ROOT, "sheet_metal", f"{pn}_flat.dxf")))
+        z.write(os.path.join(ROOT, "sheet_metal", f"{pn}_holes.csv"), f"MASMAX_ACP_order/single_parts/{pn}_holes.csv")
 print(pdf_fn, page - 1, "pages;", zip_fn, BOARD[0]["parts"], "pieces,", n_holes, "holes")

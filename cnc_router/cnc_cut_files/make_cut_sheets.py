@@ -7,7 +7,6 @@ DXF layers (all on each board):
   CUT_INNER   holes and inner cut-outs  - cut FIRST, tool on the inside (or centre-line for plasma/laser kerf comp.)
   CUT_OUTER   part outlines             - cut LAST, tool on the outside, use tabs on the router
   BEND        bend lines (steel)        - do NOT cut: mark / etch only, or ignore
-  LABEL       part number text          - do NOT cut (engrave 0.2 mm deep if you want the parts labelled)
   SHEET       board outline 1220 x 2440 - reference only, do NOT cut
 """
 import os, sys, glob, math, csv, datetime
@@ -100,7 +99,7 @@ def xform(p, x, y, rot, margin):
 def write_board(key, k, board, n_boards):
     label, gap, margin, note = MATS[key]
     doc = ezdxf.new("R2010", setup=True); doc.header["$INSUNITS"] = 4; doc.header["$MEASUREMENT"] = 1
-    for name, col in (("SHEET", 8), ("CUT_OUTER", 1), ("CUT_INNER", 5), ("BEND", 3), ("LABEL", 2)): doc.layers.add(name, color=col)
+    for name, col in (("SHEET", 8), ("CUT_OUTER", 1), ("CUT_INNER", 5), ("BEND", 3)): doc.layers.add(name, color=col)
     msp = doc.modelspace()
     msp.add_lwpolyline([(0, 0), (BOARD_W, 0), (BOARD_W, BOARD_L), (0, BOARD_L)], close=True, dxfattribs={"layer": "SHEET"})
     rows = []; area = 0.0
@@ -112,11 +111,9 @@ def write_board(key, k, board, n_boards):
             msp.add_entity(c)
         w, h = (p["w"], p["h"]) if rot == 0 else (p["h"], p["w"])
         cx, cy = margin + x + w / 2, margin + y + h / 2
-        msp.add_text(f"{p['pn']}-{i+1}", height=min(12.0, max(4.0, min(w, h) / 8)), dxfattribs={"layer": "LABEL"}).set_placement((cx, cy), align=ezdxf.enums.TextEntityAlignment.MIDDLE_CENTER)
+        # no part-number text in the cutting file (customer request): parts are identified from the PDF and the placements CSV
         rows.append((i + 1, p["pn"], p["name"], rot, round(margin + x, 1), round(margin + y, 1), round(w, 1), round(h, 1)))
         area += w * h
-    msp.add_text(f"{key} board {k}/{n_boards}: {label} - 1220 x 2440 mm - units mm - {datetime.date.today()}", height=10,
-                 dxfattribs={"layer": "LABEL"}).set_placement((15, BOARD_L + 10))
     fn = f"{key}_board{k}.dxf"
     doc.saveas(os.path.join(HERE, fn))
     with open(os.path.join(HERE, f"{key}_board{k}_placements.csv"), "w", newline="") as f:

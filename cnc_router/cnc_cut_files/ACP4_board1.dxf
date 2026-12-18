@@ -489,7 +489,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461386.480150463
+2461393.5056134257
   9
 $TDUCREATE
  40
@@ -497,7 +497,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461386.480150463
+2461393.5056134257
   9
 $TDUUPDATE
  40
@@ -549,7 +549,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-2DA
+2B2
   9
 $SURFTAB1
  70
@@ -929,11 +929,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{D7BB5318-60AF-4CDC-8B9C-8D4CEC49AB22}
+{E88FEA7C-36FC-49BF-B1E4-F3C36BF502D0}
   9
 $VERSIONGUID
   2
-{B28C5685-1FEF-443F-9C67-C4DE2C3397E3}
+{B1776DFC-E5C1-4F32-AE3C-A577D6BF0E15}
   9
 $EXTNAMES
 290
@@ -2233,7 +2233,7 @@ LAYER
 100
 AcDbSymbolTable
  70
-7
+6
   0
 LAYER
   5
@@ -2372,30 +2372,6 @@ BEND
 0
  62
 3
-  6
-Continuous
-370
--3
-390
-13
-347
-21
-  0
-LAYER
-  5
-8E
-330
-1
-100
-AcDbSymbolTableRecord
-100
-AcDbLayerTableRecord
-  2
-LABEL
- 70
-0
- 62
-2
   6
 Continuous
 370
@@ -3205,7 +3181,7 @@ ACAD
   0
 APPID
   5
-2D7
+2AF
 330
 3
 100
@@ -3219,7 +3195,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-2D8
+2B0
 330
 3
 100
@@ -5331,7 +5307,7 @@ ENTITIES
   0
 LWPOLYLINE
   5
-8F
+8E
 330
 17
 100
@@ -5363,7 +5339,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-90
+8F
 330
 17
 100
@@ -5403,7 +5379,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-91
+90
 330
 17
 100
@@ -5423,7 +5399,7 @@ AcDbCircle
   0
 CIRCLE
   5
-92
+91
 330
 17
 100
@@ -5443,7 +5419,7 @@ AcDbCircle
   0
 CIRCLE
   5
-93
+92
 330
 17
 100
@@ -5463,7 +5439,7 @@ AcDbCircle
   0
 CIRCLE
   5
-94
+93
 330
 17
 100
@@ -5483,7 +5459,7 @@ AcDbCircle
   0
 CIRCLE
   5
-95
+94
 330
 17
 100
@@ -5503,7 +5479,7 @@ AcDbCircle
   0
 CIRCLE
   5
-96
+95
 330
 17
 100
@@ -5523,7 +5499,7 @@ AcDbCircle
   0
 CIRCLE
   5
-97
+96
 330
 17
 100
@@ -5543,7 +5519,7 @@ AcDbCircle
   0
 CIRCLE
   5
-98
+97
 330
 17
 100
@@ -5563,7 +5539,7 @@ AcDbCircle
   0
 CIRCLE
   5
-99
+98
 330
 17
 100
@@ -5583,7 +5559,7 @@ AcDbCircle
   0
 CIRCLE
   5
-9A
+99
 330
 17
 100
@@ -5603,7 +5579,7 @@ AcDbCircle
   0
 CIRCLE
   5
-9B
+9A
 330
 17
 100
@@ -5623,7 +5599,7 @@ AcDbCircle
   0
 CIRCLE
   5
-9C
+9B
 330
 17
 100
@@ -5643,7 +5619,7 @@ AcDbCircle
   0
 CIRCLE
   5
-9D
+9C
 330
 17
 100
@@ -5654,6 +5630,26 @@ CUT_INNER
 AcDbCircle
  10
 152.0
+ 20
+144.99999999999997
+ 30
+0.0
+ 40
+6.249686255300579
+  0
+CIRCLE
+  5
+9D
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+128.00000000000023
  20
 144.99999999999997
  30
@@ -5673,26 +5669,6 @@ CUT_INNER
 100
 AcDbCircle
  10
-128.00000000000023
- 20
-144.99999999999997
- 30
-0.0
- 40
-6.249686255300579
-  0
-CIRCLE
-  5
-9F
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
 38.00000000000023
  20
 214.99999999999983
@@ -5703,7 +5679,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A0
+9F
 330
 17
 100
@@ -5723,7 +5699,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A1
+A0
 330
 17
 100
@@ -5743,7 +5719,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A2
+A1
 330
 17
 100
@@ -5763,7 +5739,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A3
+A2
 330
 17
 100
@@ -5783,7 +5759,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A4
+A3
 330
 17
 100
@@ -5803,7 +5779,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A5
+A4
 330
 17
 100
@@ -5823,7 +5799,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A6
+A5
 330
 17
 100
@@ -5843,7 +5819,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A7
+A6
 330
 17
 100
@@ -5863,7 +5839,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A8
+A7
 330
 17
 100
@@ -5883,7 +5859,7 @@ AcDbCircle
   0
 CIRCLE
   5
-A9
+A8
 330
 17
 100
@@ -5903,7 +5879,7 @@ AcDbCircle
   0
 CIRCLE
   5
-AA
+A9
 330
 17
 100
@@ -5923,7 +5899,7 @@ AcDbCircle
   0
 CIRCLE
   5
-AB
+AA
 330
 17
 100
@@ -5943,7 +5919,7 @@ AcDbCircle
   0
 CIRCLE
   5
-AC
+AB
 330
 17
 100
@@ -5963,7 +5939,7 @@ AcDbCircle
   0
 CIRCLE
   5
-AD
+AC
 330
 17
 100
@@ -5981,43 +5957,9 @@ AcDbCircle
  40
 4.249786653604398
   0
-TEXT
-  5
-AE
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-297.0
- 20
-225.0
- 30
-0.0
- 40
-12.0
-  1
-SM-01-1
- 72
-1
- 11
-297.0
- 21
-225.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-AF
+AD
 330
 17
 100
@@ -6057,7 +5999,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-B0
+AE
 330
 17
 100
@@ -6077,7 +6019,7 @@ AcDbCircle
   0
 CIRCLE
   5
-B1
+AF
 330
 17
 100
@@ -6097,7 +6039,7 @@ AcDbCircle
   0
 CIRCLE
   5
-B2
+B0
 330
 17
 100
@@ -6117,7 +6059,7 @@ AcDbCircle
   0
 CIRCLE
   5
-B3
+B1
 330
 17
 100
@@ -6137,7 +6079,7 @@ AcDbCircle
   0
 CIRCLE
   5
-B4
+B2
 330
 17
 100
@@ -6157,7 +6099,7 @@ AcDbCircle
   0
 CIRCLE
   5
-B5
+B3
 330
 17
 100
@@ -6177,7 +6119,7 @@ AcDbCircle
   0
 CIRCLE
   5
-B6
+B4
 330
 17
 100
@@ -6197,7 +6139,7 @@ AcDbCircle
   0
 CIRCLE
   5
-B7
+B5
 330
 17
 100
@@ -6217,7 +6159,7 @@ AcDbCircle
   0
 CIRCLE
   5
-B8
+B6
 330
 17
 100
@@ -6237,7 +6179,7 @@ AcDbCircle
   0
 CIRCLE
   5
-B9
+B7
 330
 17
 100
@@ -6257,7 +6199,7 @@ AcDbCircle
   0
 CIRCLE
   5
-BA
+B8
 330
 17
 100
@@ -6277,7 +6219,7 @@ AcDbCircle
   0
 CIRCLE
   5
-BB
+B9
 330
 17
 100
@@ -6297,7 +6239,7 @@ AcDbCircle
   0
 CIRCLE
   5
-BC
+BA
 330
 17
 100
@@ -6317,7 +6259,7 @@ AcDbCircle
   0
 CIRCLE
   5
-BD
+BB
 330
 17
 100
@@ -6337,7 +6279,7 @@ AcDbCircle
   0
 CIRCLE
   5
-BE
+BC
 330
 17
 100
@@ -6357,7 +6299,7 @@ AcDbCircle
   0
 CIRCLE
   5
-BF
+BD
 330
 17
 100
@@ -6377,7 +6319,7 @@ AcDbCircle
   0
 CIRCLE
   5
-C0
+BE
 330
 17
 100
@@ -6397,7 +6339,7 @@ AcDbCircle
   0
 CIRCLE
   5
-C1
+BF
 330
 17
 100
@@ -6417,7 +6359,7 @@ AcDbCircle
   0
 CIRCLE
   5
-C2
+C0
 330
 17
 100
@@ -6437,7 +6379,7 @@ AcDbCircle
   0
 CIRCLE
   5
-C3
+C1
 330
 17
 100
@@ -6457,7 +6399,7 @@ AcDbCircle
   0
 CIRCLE
   5
-C4
+C2
 330
 17
 100
@@ -6477,7 +6419,7 @@ AcDbCircle
   0
 CIRCLE
   5
-C5
+C3
 330
 17
 100
@@ -6497,7 +6439,7 @@ AcDbCircle
   0
 CIRCLE
   5
-C6
+C4
 330
 17
 100
@@ -6517,7 +6459,7 @@ AcDbCircle
   0
 CIRCLE
   5
-C7
+C5
 330
 17
 100
@@ -6537,7 +6479,7 @@ AcDbCircle
   0
 CIRCLE
   5
-C8
+C6
 330
 17
 100
@@ -6557,7 +6499,7 @@ AcDbCircle
   0
 CIRCLE
   5
-C9
+C7
 330
 17
 100
@@ -6577,7 +6519,7 @@ AcDbCircle
   0
 CIRCLE
   5
-CA
+C8
 330
 17
 100
@@ -6597,7 +6539,7 @@ AcDbCircle
   0
 CIRCLE
   5
-CB
+C9
 330
 17
 100
@@ -6617,7 +6559,7 @@ AcDbCircle
   0
 CIRCLE
   5
-CC
+CA
 330
 17
 100
@@ -6635,43 +6577,9 @@ AcDbCircle
  40
 4.249786653604398
   0
-TEXT
-  5
-CD
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-873.0
- 20
-225.0
- 30
-0.0
- 40
-12.0
-  1
-SM-01-2
- 72
-1
- 11
-873.0
- 21
-225.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-CE
+CB
 330
 17
 100
@@ -6711,7 +6619,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-CF
+CC
 330
 17
 100
@@ -6731,7 +6639,7 @@ AcDbCircle
   0
 CIRCLE
   5
-D0
+CD
 330
 17
 100
@@ -6751,7 +6659,7 @@ AcDbCircle
   0
 CIRCLE
   5
-D1
+CE
 330
 17
 100
@@ -6771,7 +6679,7 @@ AcDbCircle
   0
 CIRCLE
   5
-D2
+CF
 330
 17
 100
@@ -6791,7 +6699,7 @@ AcDbCircle
   0
 CIRCLE
   5
-D3
+D0
 330
 17
 100
@@ -6811,7 +6719,7 @@ AcDbCircle
   0
 CIRCLE
   5
-D4
+D1
 330
 17
 100
@@ -6831,7 +6739,7 @@ AcDbCircle
   0
 CIRCLE
   5
-D5
+D2
 330
 17
 100
@@ -6851,7 +6759,7 @@ AcDbCircle
   0
 CIRCLE
   5
-D6
+D3
 330
 17
 100
@@ -6871,7 +6779,7 @@ AcDbCircle
   0
 CIRCLE
   5
-D7
+D4
 330
 17
 100
@@ -6891,7 +6799,7 @@ AcDbCircle
   0
 CIRCLE
   5
-D8
+D5
 330
 17
 100
@@ -6911,7 +6819,7 @@ AcDbCircle
   0
 CIRCLE
   5
-D9
+D6
 330
 17
 100
@@ -6931,7 +6839,7 @@ AcDbCircle
   0
 CIRCLE
   5
-DA
+D7
 330
 17
 100
@@ -6951,7 +6859,7 @@ AcDbCircle
   0
 CIRCLE
   5
-DB
+D8
 330
 17
 100
@@ -6971,7 +6879,7 @@ AcDbCircle
   0
 CIRCLE
   5
-DC
+D9
 330
 17
 100
@@ -6991,7 +6899,7 @@ AcDbCircle
   0
 CIRCLE
   5
-DD
+DA
 330
 17
 100
@@ -7011,7 +6919,7 @@ AcDbCircle
   0
 CIRCLE
   5
-DE
+DB
 330
 17
 100
@@ -7031,7 +6939,7 @@ AcDbCircle
   0
 CIRCLE
   5
-DF
+DC
 330
 17
 100
@@ -7051,7 +6959,7 @@ AcDbCircle
   0
 CIRCLE
   5
-E0
+DD
 330
 17
 100
@@ -7071,7 +6979,7 @@ AcDbCircle
   0
 CIRCLE
   5
-E1
+DE
 330
 17
 100
@@ -7091,7 +6999,7 @@ AcDbCircle
   0
 CIRCLE
   5
-E2
+DF
 330
 17
 100
@@ -7111,7 +7019,7 @@ AcDbCircle
   0
 CIRCLE
   5
-E3
+E0
 330
 17
 100
@@ -7131,7 +7039,7 @@ AcDbCircle
   0
 CIRCLE
   5
-E4
+E1
 330
 17
 100
@@ -7151,7 +7059,7 @@ AcDbCircle
   0
 CIRCLE
   5
-E5
+E2
 330
 17
 100
@@ -7171,7 +7079,7 @@ AcDbCircle
   0
 CIRCLE
   5
-E6
+E3
 330
 17
 100
@@ -7191,7 +7099,7 @@ AcDbCircle
   0
 CIRCLE
   5
-E7
+E4
 330
 17
 100
@@ -7211,7 +7119,7 @@ AcDbCircle
   0
 CIRCLE
   5
-E8
+E5
 330
 17
 100
@@ -7231,7 +7139,7 @@ AcDbCircle
   0
 CIRCLE
   5
-E9
+E6
 330
 17
 100
@@ -7251,7 +7159,7 @@ AcDbCircle
   0
 CIRCLE
   5
-EA
+E7
 330
 17
 100
@@ -7271,7 +7179,7 @@ AcDbCircle
   0
 CIRCLE
   5
-EB
+E8
 330
 17
 100
@@ -7289,43 +7197,9 @@ AcDbCircle
  40
 4.249786653604398
   0
-TEXT
-  5
-EC
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-297.0
- 20
-657.0
- 30
-0.0
- 40
-12.0
-  1
-SM-01-3
- 72
-1
- 11
-297.0
- 21
-657.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-ED
+E9
 330
 17
 100
@@ -7365,7 +7239,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-EE
+EA
 330
 17
 100
@@ -7385,7 +7259,7 @@ AcDbCircle
   0
 CIRCLE
   5
-EF
+EB
 330
 17
 100
@@ -7405,7 +7279,7 @@ AcDbCircle
   0
 CIRCLE
   5
-F0
+EC
 330
 17
 100
@@ -7425,7 +7299,7 @@ AcDbCircle
   0
 CIRCLE
   5
-F1
+ED
 330
 17
 100
@@ -7445,7 +7319,7 @@ AcDbCircle
   0
 CIRCLE
   5
-F2
+EE
 330
 17
 100
@@ -7465,7 +7339,7 @@ AcDbCircle
   0
 CIRCLE
   5
-F3
+EF
 330
 17
 100
@@ -7485,7 +7359,7 @@ AcDbCircle
   0
 CIRCLE
   5
-F4
+F0
 330
 17
 100
@@ -7505,7 +7379,7 @@ AcDbCircle
   0
 CIRCLE
   5
-F5
+F1
 330
 17
 100
@@ -7525,7 +7399,7 @@ AcDbCircle
   0
 CIRCLE
   5
-F6
+F2
 330
 17
 100
@@ -7545,7 +7419,7 @@ AcDbCircle
   0
 CIRCLE
   5
-F7
+F3
 330
 17
 100
@@ -7565,7 +7439,7 @@ AcDbCircle
   0
 CIRCLE
   5
-F8
+F4
 330
 17
 100
@@ -7585,7 +7459,7 @@ AcDbCircle
   0
 CIRCLE
   5
-F9
+F5
 330
 17
 100
@@ -7605,7 +7479,7 @@ AcDbCircle
   0
 CIRCLE
   5
-FA
+F6
 330
 17
 100
@@ -7625,7 +7499,7 @@ AcDbCircle
   0
 CIRCLE
   5
-FB
+F7
 330
 17
 100
@@ -7645,7 +7519,7 @@ AcDbCircle
   0
 CIRCLE
   5
-FC
+F8
 330
 17
 100
@@ -7665,7 +7539,7 @@ AcDbCircle
   0
 CIRCLE
   5
-FD
+F9
 330
 17
 100
@@ -7685,7 +7559,7 @@ AcDbCircle
   0
 CIRCLE
   5
-FE
+FA
 330
 17
 100
@@ -7705,7 +7579,7 @@ AcDbCircle
   0
 CIRCLE
   5
-FF
+FB
 330
 17
 100
@@ -7725,7 +7599,7 @@ AcDbCircle
   0
 CIRCLE
   5
-100
+FC
 330
 17
 100
@@ -7745,7 +7619,7 @@ AcDbCircle
   0
 CIRCLE
   5
-101
+FD
 330
 17
 100
@@ -7765,7 +7639,7 @@ AcDbCircle
   0
 CIRCLE
   5
-102
+FE
 330
 17
 100
@@ -7785,7 +7659,7 @@ AcDbCircle
   0
 CIRCLE
   5
-103
+FF
 330
 17
 100
@@ -7805,7 +7679,7 @@ AcDbCircle
   0
 CIRCLE
   5
-104
+100
 330
 17
 100
@@ -7825,7 +7699,7 @@ AcDbCircle
   0
 CIRCLE
   5
-105
+101
 330
 17
 100
@@ -7845,7 +7719,7 @@ AcDbCircle
   0
 CIRCLE
   5
-106
+102
 330
 17
 100
@@ -7865,7 +7739,7 @@ AcDbCircle
   0
 CIRCLE
   5
-107
+103
 330
 17
 100
@@ -7885,7 +7759,7 @@ AcDbCircle
   0
 CIRCLE
   5
-108
+104
 330
 17
 100
@@ -7905,7 +7779,7 @@ AcDbCircle
   0
 CIRCLE
   5
-109
+105
 330
 17
 100
@@ -7925,7 +7799,7 @@ AcDbCircle
   0
 CIRCLE
   5
-10A
+106
 330
 17
 100
@@ -7943,43 +7817,9 @@ AcDbCircle
  40
 4.249786653604398
   0
-TEXT
-  5
-10B
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-873.0
- 20
-657.0
- 30
-0.0
- 40
-12.0
-  1
-SM-01-4
- 72
-1
- 11
-873.0
- 21
-657.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-10C
+107
 330
 17
 100
@@ -8011,7 +7851,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-10D
+108
 330
 17
 100
@@ -8031,7 +7871,7 @@ AcDbCircle
   0
 CIRCLE
   5
-10E
+109
 330
 17
 100
@@ -8051,7 +7891,7 @@ AcDbCircle
   0
 CIRCLE
   5
-10F
+10A
 330
 17
 100
@@ -8071,7 +7911,7 @@ AcDbCircle
   0
 CIRCLE
   5
-110
+10B
 330
 17
 100
@@ -8091,7 +7931,7 @@ AcDbCircle
   0
 CIRCLE
   5
-111
+10C
 330
 17
 100
@@ -8111,7 +7951,7 @@ AcDbCircle
   0
 CIRCLE
   5
-112
+10D
 330
 17
 100
@@ -8131,7 +7971,7 @@ AcDbCircle
   0
 CIRCLE
   5
-113
+10E
 330
 17
 100
@@ -8151,7 +7991,7 @@ AcDbCircle
   0
 CIRCLE
   5
-114
+10F
 330
 17
 100
@@ -8171,7 +8011,7 @@ AcDbCircle
   0
 CIRCLE
   5
-115
+110
 330
 17
 100
@@ -8191,7 +8031,7 @@ AcDbCircle
   0
 CIRCLE
   5
-116
+111
 330
 17
 100
@@ -8211,7 +8051,7 @@ AcDbCircle
   0
 CIRCLE
   5
-117
+112
 330
 17
 100
@@ -8231,7 +8071,7 @@ AcDbCircle
   0
 CIRCLE
   5
-118
+113
 330
 17
 100
@@ -8251,7 +8091,7 @@ AcDbCircle
   0
 CIRCLE
   5
-119
+114
 330
 17
 100
@@ -8271,7 +8111,7 @@ AcDbCircle
   0
 CIRCLE
   5
-11A
+115
 330
 17
 100
@@ -8291,7 +8131,7 @@ AcDbCircle
   0
 CIRCLE
   5
-11B
+116
 330
 17
 100
@@ -8311,7 +8151,7 @@ AcDbCircle
   0
 CIRCLE
   5
-11C
+117
 330
 17
 100
@@ -8331,7 +8171,7 @@ AcDbCircle
   0
 CIRCLE
   5
-11D
+118
 330
 17
 100
@@ -8351,7 +8191,7 @@ AcDbCircle
   0
 CIRCLE
   5
-11E
+119
 330
 17
 100
@@ -8371,7 +8211,7 @@ AcDbCircle
   0
 CIRCLE
   5
-11F
+11A
 330
 17
 100
@@ -8391,7 +8231,7 @@ AcDbCircle
   0
 CIRCLE
   5
-120
+11B
 330
 17
 100
@@ -8411,7 +8251,7 @@ AcDbCircle
   0
 CIRCLE
   5
-121
+11C
 330
 17
 100
@@ -8429,43 +8269,9 @@ AcDbCircle
  40
 6.24968625530058
   0
-TEXT
-  5
-122
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-263.0
- 20
-989.0
- 30
-0.0
- 40
-12.0
-  1
-SM-05-5
- 72
-1
- 11
-263.0
- 21
-989.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-123
+11D
 330
 17
 100
@@ -8497,7 +8303,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-124
+11E
 330
 17
 100
@@ -8517,7 +8323,7 @@ AcDbCircle
   0
 CIRCLE
   5
-125
+11F
 330
 17
 100
@@ -8537,7 +8343,7 @@ AcDbCircle
   0
 CIRCLE
   5
-126
+120
 330
 17
 100
@@ -8557,7 +8363,7 @@ AcDbCircle
   0
 CIRCLE
   5
-127
+121
 330
 17
 100
@@ -8577,7 +8383,7 @@ AcDbCircle
   0
 CIRCLE
   5
-128
+122
 330
 17
 100
@@ -8597,7 +8403,7 @@ AcDbCircle
   0
 CIRCLE
   5
-129
+123
 330
 17
 100
@@ -8617,7 +8423,7 @@ AcDbCircle
   0
 CIRCLE
   5
-12A
+124
 330
 17
 100
@@ -8637,7 +8443,7 @@ AcDbCircle
   0
 CIRCLE
   5
-12B
+125
 330
 17
 100
@@ -8657,7 +8463,7 @@ AcDbCircle
   0
 CIRCLE
   5
-12C
+126
 330
 17
 100
@@ -8677,7 +8483,7 @@ AcDbCircle
   0
 CIRCLE
   5
-12D
+127
 330
 17
 100
@@ -8697,7 +8503,7 @@ AcDbCircle
   0
 CIRCLE
   5
-12E
+128
 330
 17
 100
@@ -8717,7 +8523,7 @@ AcDbCircle
   0
 CIRCLE
   5
-12F
+129
 330
 17
 100
@@ -8737,7 +8543,7 @@ AcDbCircle
   0
 CIRCLE
   5
-130
+12A
 330
 17
 100
@@ -8757,7 +8563,7 @@ AcDbCircle
   0
 CIRCLE
   5
-131
+12B
 330
 17
 100
@@ -8777,7 +8583,7 @@ AcDbCircle
   0
 CIRCLE
   5
-132
+12C
 330
 17
 100
@@ -8797,7 +8603,7 @@ AcDbCircle
   0
 CIRCLE
   5
-133
+12D
 330
 17
 100
@@ -8817,7 +8623,7 @@ AcDbCircle
   0
 CIRCLE
   5
-134
+12E
 330
 17
 100
@@ -8837,7 +8643,7 @@ AcDbCircle
   0
 CIRCLE
   5
-135
+12F
 330
 17
 100
@@ -8857,7 +8663,7 @@ AcDbCircle
   0
 CIRCLE
   5
-136
+130
 330
 17
 100
@@ -8877,7 +8683,7 @@ AcDbCircle
   0
 CIRCLE
   5
-137
+131
 330
 17
 100
@@ -8897,7 +8703,7 @@ AcDbCircle
   0
 CIRCLE
   5
-138
+132
 330
 17
 100
@@ -8915,43 +8721,9 @@ AcDbCircle
  40
 6.24968625530058
   0
-TEXT
-  5
-139
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-771.0
- 20
-989.0
- 30
-0.0
- 40
-12.0
-  1
-SM-05-6
- 72
-1
- 11
-771.0
- 21
-989.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-13A
+133
 330
 17
 100
@@ -8983,7 +8755,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-13B
+134
 330
 17
 100
@@ -9003,7 +8775,7 @@ AcDbCircle
   0
 CIRCLE
   5
-13C
+135
 330
 17
 100
@@ -9023,7 +8795,7 @@ AcDbCircle
   0
 CIRCLE
   5
-13D
+136
 330
 17
 100
@@ -9043,7 +8815,7 @@ AcDbCircle
   0
 CIRCLE
   5
-13E
+137
 330
 17
 100
@@ -9063,7 +8835,7 @@ AcDbCircle
   0
 CIRCLE
   5
-13F
+138
 330
 17
 100
@@ -9083,7 +8855,7 @@ AcDbCircle
   0
 CIRCLE
   5
-140
+139
 330
 17
 100
@@ -9103,7 +8875,7 @@ AcDbCircle
   0
 CIRCLE
   5
-141
+13A
 330
 17
 100
@@ -9123,7 +8895,7 @@ AcDbCircle
   0
 CIRCLE
   5
-142
+13B
 330
 17
 100
@@ -9143,7 +8915,7 @@ AcDbCircle
   0
 CIRCLE
   5
-143
+13C
 330
 17
 100
@@ -9163,7 +8935,7 @@ AcDbCircle
   0
 CIRCLE
   5
-144
+13D
 330
 17
 100
@@ -9183,7 +8955,7 @@ AcDbCircle
   0
 CIRCLE
   5
-145
+13E
 330
 17
 100
@@ -9203,7 +8975,7 @@ AcDbCircle
   0
 CIRCLE
   5
-146
+13F
 330
 17
 100
@@ -9223,7 +8995,7 @@ AcDbCircle
   0
 CIRCLE
   5
-147
+140
 330
 17
 100
@@ -9243,7 +9015,7 @@ AcDbCircle
   0
 CIRCLE
   5
-148
+141
 330
 17
 100
@@ -9263,7 +9035,7 @@ AcDbCircle
   0
 CIRCLE
   5
-149
+142
 330
 17
 100
@@ -9283,7 +9055,7 @@ AcDbCircle
   0
 CIRCLE
   5
-14A
+143
 330
 17
 100
@@ -9301,43 +9073,9 @@ AcDbCircle
  40
 5.249736454452492
   0
-TEXT
-  5
-14B
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-225.0
- 20
-1202.0
- 30
-0.0
- 40
-12.0
-  1
-SM-04-7
- 72
-1
- 11
-225.0
- 21
-1202.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-14C
+144
 330
 17
 100
@@ -9369,7 +9107,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-14D
+145
 330
 17
 100
@@ -9389,7 +9127,7 @@ AcDbCircle
   0
 CIRCLE
   5
-14E
+146
 330
 17
 100
@@ -9409,7 +9147,7 @@ AcDbCircle
   0
 CIRCLE
   5
-14F
+147
 330
 17
 100
@@ -9429,7 +9167,7 @@ AcDbCircle
   0
 CIRCLE
   5
-150
+148
 330
 17
 100
@@ -9449,7 +9187,7 @@ AcDbCircle
   0
 CIRCLE
   5
-151
+149
 330
 17
 100
@@ -9469,7 +9207,7 @@ AcDbCircle
   0
 CIRCLE
   5
-152
+14A
 330
 17
 100
@@ -9489,7 +9227,7 @@ AcDbCircle
   0
 CIRCLE
   5
-153
+14B
 330
 17
 100
@@ -9509,7 +9247,7 @@ AcDbCircle
   0
 CIRCLE
   5
-154
+14C
 330
 17
 100
@@ -9529,7 +9267,7 @@ AcDbCircle
   0
 CIRCLE
   5
-155
+14D
 330
 17
 100
@@ -9549,7 +9287,7 @@ AcDbCircle
   0
 CIRCLE
   5
-156
+14E
 330
 17
 100
@@ -9569,7 +9307,7 @@ AcDbCircle
   0
 CIRCLE
   5
-157
+14F
 330
 17
 100
@@ -9589,7 +9327,7 @@ AcDbCircle
   0
 CIRCLE
   5
-158
+150
 330
 17
 100
@@ -9609,7 +9347,7 @@ AcDbCircle
   0
 CIRCLE
   5
-159
+151
 330
 17
 100
@@ -9629,7 +9367,7 @@ AcDbCircle
   0
 CIRCLE
   5
-15A
+152
 330
 17
 100
@@ -9649,7 +9387,7 @@ AcDbCircle
   0
 CIRCLE
   5
-15B
+153
 330
 17
 100
@@ -9669,7 +9407,7 @@ AcDbCircle
   0
 CIRCLE
   5
-15C
+154
 330
 17
 100
@@ -9687,43 +9425,9 @@ AcDbCircle
  40
 5.249736454452492
   0
-TEXT
-  5
-15D
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-657.0
- 20
-1202.0
- 30
-0.0
- 40
-12.0
-  1
-SM-04-8
- 72
-1
- 11
-657.0
- 21
-1202.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-15E
+155
 330
 17
 100
@@ -9755,7 +9459,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-15F
+156
 330
 17
 100
@@ -9775,7 +9479,7 @@ AcDbCircle
   0
 CIRCLE
   5
-160
+157
 330
 17
 100
@@ -9795,7 +9499,7 @@ AcDbCircle
   0
 CIRCLE
   5
-161
+158
 330
 17
 100
@@ -9815,7 +9519,7 @@ AcDbCircle
   0
 CIRCLE
   5
-162
+159
 330
 17
 100
@@ -9835,7 +9539,7 @@ AcDbCircle
   0
 CIRCLE
   5
-163
+15A
 330
 17
 100
@@ -9855,7 +9559,7 @@ AcDbCircle
   0
 CIRCLE
   5
-164
+15B
 330
 17
 100
@@ -9875,7 +9579,7 @@ AcDbCircle
   0
 CIRCLE
   5
-165
+15C
 330
 17
 100
@@ -9895,7 +9599,7 @@ AcDbCircle
   0
 CIRCLE
   5
-166
+15D
 330
 17
 100
@@ -9915,7 +9619,7 @@ AcDbCircle
   0
 CIRCLE
   5
-167
+15E
 330
 17
 100
@@ -9935,7 +9639,7 @@ AcDbCircle
   0
 CIRCLE
   5
-168
+15F
 330
 17
 100
@@ -9955,7 +9659,7 @@ AcDbCircle
   0
 CIRCLE
   5
-169
+160
 330
 17
 100
@@ -9975,7 +9679,7 @@ AcDbCircle
   0
 CIRCLE
   5
-16A
+161
 330
 17
 100
@@ -9995,7 +9699,7 @@ AcDbCircle
   0
 CIRCLE
   5
-16B
+162
 330
 17
 100
@@ -10015,7 +9719,7 @@ AcDbCircle
   0
 CIRCLE
   5
-16C
+163
 330
 17
 100
@@ -10035,7 +9739,7 @@ AcDbCircle
   0
 CIRCLE
   5
-16D
+164
 330
 17
 100
@@ -10055,7 +9759,7 @@ AcDbCircle
   0
 CIRCLE
   5
-16E
+165
 330
 17
 100
@@ -10073,43 +9777,9 @@ AcDbCircle
  40
 5.249736454452492
   0
-TEXT
-  5
-16F
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-970.0
- 20
-1321.0
- 30
-0.0
- 40
-12.0
-  1
-SM-04-9
- 72
-1
- 11
-970.0
- 21
-1321.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-170
+166
 330
 17
 100
@@ -10141,7 +9811,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-171
+167
 330
 17
 100
@@ -10161,7 +9831,7 @@ AcDbCircle
   0
 CIRCLE
   5
-172
+168
 330
 17
 100
@@ -10181,7 +9851,7 @@ AcDbCircle
   0
 CIRCLE
   5
-173
+169
 330
 17
 100
@@ -10201,7 +9871,7 @@ AcDbCircle
   0
 CIRCLE
   5
-174
+16A
 330
 17
 100
@@ -10221,7 +9891,7 @@ AcDbCircle
   0
 CIRCLE
   5
-175
+16B
 330
 17
 100
@@ -10241,7 +9911,7 @@ AcDbCircle
   0
 CIRCLE
   5
-176
+16C
 330
 17
 100
@@ -10261,7 +9931,7 @@ AcDbCircle
   0
 CIRCLE
   5
-177
+16D
 330
 17
 100
@@ -10281,7 +9951,7 @@ AcDbCircle
   0
 CIRCLE
   5
-178
+16E
 330
 17
 100
@@ -10301,7 +9971,7 @@ AcDbCircle
   0
 CIRCLE
   5
-179
+16F
 330
 17
 100
@@ -10321,7 +9991,7 @@ AcDbCircle
   0
 CIRCLE
   5
-17A
+170
 330
 17
 100
@@ -10341,7 +10011,7 @@ AcDbCircle
   0
 CIRCLE
   5
-17B
+171
 330
 17
 100
@@ -10361,7 +10031,7 @@ AcDbCircle
   0
 CIRCLE
   5
-17C
+172
 330
 17
 100
@@ -10381,7 +10051,7 @@ AcDbCircle
   0
 CIRCLE
   5
-17D
+173
 330
 17
 100
@@ -10401,7 +10071,7 @@ AcDbCircle
   0
 CIRCLE
   5
-17E
+174
 330
 17
 100
@@ -10421,7 +10091,7 @@ AcDbCircle
   0
 CIRCLE
   5
-17F
+175
 330
 17
 100
@@ -10441,7 +10111,7 @@ AcDbCircle
   0
 CIRCLE
   5
-180
+176
 330
 17
 100
@@ -10459,43 +10129,9 @@ AcDbCircle
  40
 5.249736454452492
   0
-TEXT
-  5
-181
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-225.0
- 20
-1396.0
- 30
-0.0
- 40
-12.0
-  1
-SM-04-10
- 72
-1
- 11
-225.0
- 21
-1396.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-182
+177
 330
 17
 100
@@ -10527,7 +10163,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-183
+178
 330
 17
 100
@@ -10547,7 +10183,7 @@ AcDbCircle
   0
 CIRCLE
   5
-184
+179
 330
 17
 100
@@ -10567,7 +10203,7 @@ AcDbCircle
   0
 CIRCLE
   5
-185
+17A
 330
 17
 100
@@ -10587,7 +10223,7 @@ AcDbCircle
   0
 CIRCLE
   5
-186
+17B
 330
 17
 100
@@ -10607,7 +10243,7 @@ AcDbCircle
   0
 CIRCLE
   5
-187
+17C
 330
 17
 100
@@ -10627,7 +10263,7 @@ AcDbCircle
   0
 CIRCLE
   5
-188
+17D
 330
 17
 100
@@ -10647,7 +10283,7 @@ AcDbCircle
   0
 CIRCLE
   5
-189
+17E
 330
 17
 100
@@ -10667,7 +10303,7 @@ AcDbCircle
   0
 CIRCLE
   5
-18A
+17F
 330
 17
 100
@@ -10687,7 +10323,7 @@ AcDbCircle
   0
 CIRCLE
   5
-18B
+180
 330
 17
 100
@@ -10707,7 +10343,7 @@ AcDbCircle
   0
 CIRCLE
   5
-18C
+181
 330
 17
 100
@@ -10727,7 +10363,7 @@ AcDbCircle
   0
 CIRCLE
   5
-18D
+182
 330
 17
 100
@@ -10747,7 +10383,7 @@ AcDbCircle
   0
 CIRCLE
   5
-18E
+183
 330
 17
 100
@@ -10767,7 +10403,7 @@ AcDbCircle
   0
 CIRCLE
   5
-18F
+184
 330
 17
 100
@@ -10787,7 +10423,7 @@ AcDbCircle
   0
 CIRCLE
   5
-190
+185
 330
 17
 100
@@ -10807,7 +10443,7 @@ AcDbCircle
   0
 CIRCLE
   5
-191
+186
 330
 17
 100
@@ -10827,7 +10463,7 @@ AcDbCircle
   0
 CIRCLE
   5
-192
+187
 330
 17
 100
@@ -10845,43 +10481,9 @@ AcDbCircle
  40
 5.249736454452492
   0
-TEXT
-  5
-193
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-618.0
- 20
-1415.0
- 30
-0.0
- 40
-12.0
-  1
-SM-19-11
- 72
-1
- 11
-618.0
- 21
-1415.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-194
+188
 330
 17
 100
@@ -10913,7 +10515,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-195
+189
 330
 17
 100
@@ -10933,7 +10535,7 @@ AcDbCircle
   0
 CIRCLE
   5
-196
+18A
 330
 17
 100
@@ -10953,7 +10555,7 @@ AcDbCircle
   0
 CIRCLE
   5
-197
+18B
 330
 17
 100
@@ -10973,7 +10575,7 @@ AcDbCircle
   0
 CIRCLE
   5
-198
+18C
 330
 17
 100
@@ -10993,7 +10595,7 @@ AcDbCircle
   0
 CIRCLE
   5
-199
+18D
 330
 17
 100
@@ -11013,7 +10615,7 @@ AcDbCircle
   0
 CIRCLE
   5
-19A
+18E
 330
 17
 100
@@ -11033,7 +10635,7 @@ AcDbCircle
   0
 CIRCLE
   5
-19B
+18F
 330
 17
 100
@@ -11053,7 +10655,7 @@ AcDbCircle
   0
 CIRCLE
   5
-19C
+190
 330
 17
 100
@@ -11073,7 +10675,7 @@ AcDbCircle
   0
 CIRCLE
   5
-19D
+191
 330
 17
 100
@@ -11093,7 +10695,7 @@ AcDbCircle
   0
 CIRCLE
   5
-19E
+192
 330
 17
 100
@@ -11113,7 +10715,7 @@ AcDbCircle
   0
 CIRCLE
   5
-19F
+193
 330
 17
 100
@@ -11133,7 +10735,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1A0
+194
 330
 17
 100
@@ -11153,7 +10755,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1A1
+195
 330
 17
 100
@@ -11173,7 +10775,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1A2
+196
 330
 17
 100
@@ -11193,7 +10795,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1A3
+197
 330
 17
 100
@@ -11213,7 +10815,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1A4
+198
 330
 17
 100
@@ -11231,43 +10833,9 @@ AcDbCircle
  40
 5.249736454452492
   0
-TEXT
-  5
-1A5
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-186.0
- 20
-1609.0
- 30
-0.0
- 40
-12.0
-  1
-SM-19-12
- 72
-1
- 11
-186.0
- 21
-1609.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-1A6
+199
 330
 17
 100
@@ -11299,7 +10867,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-1A7
+19A
 330
 17
 100
@@ -11319,7 +10887,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1A8
+19B
 330
 17
 100
@@ -11339,7 +10907,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1A9
+19C
 330
 17
 100
@@ -11359,7 +10927,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1AA
+19D
 330
 17
 100
@@ -11379,7 +10947,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1AB
+19E
 330
 17
 100
@@ -11397,43 +10965,9 @@ AcDbCircle
  40
 4.2497866536043984
   0
-TEXT
-  5
-1AC
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-1110.0
- 20
-1029.0
- 30
-0.0
- 40
-9.25
-  1
-SM-14-13
- 72
-1
- 11
-1110.0
- 21
-1029.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-1AD
+19F
 330
 17
 100
@@ -11465,7 +10999,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-1AE
+1A0
 330
 17
 100
@@ -11485,7 +11019,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1AF
+1A1
 330
 17
 100
@@ -11505,7 +11039,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1B0
+1A2
 330
 17
 100
@@ -11525,7 +11059,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1B1
+1A3
 330
 17
 100
@@ -11545,7 +11079,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1B2
+1A4
 330
 17
 100
@@ -11563,43 +11097,9 @@ AcDbCircle
  40
 4.2497866536043984
   0
-TEXT
-  5
-1B3
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-1110.0
- 20
-1341.0
- 30
-0.0
- 40
-9.25
-  1
-SM-14-14
- 72
-1
- 11
-1110.0
- 21
-1341.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-1B4
+1A5
 330
 17
 100
@@ -11631,7 +11131,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-1B5
+1A6
 330
 17
 100
@@ -11651,7 +11151,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1B6
+1A7
 330
 17
 100
@@ -11671,7 +11171,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1B7
+1A8
 330
 17
 100
@@ -11691,7 +11191,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1B8
+1A9
 330
 17
 100
@@ -11711,7 +11211,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1B9
+1AA
 330
 17
 100
@@ -11731,7 +11231,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1BA
+1AB
 330
 17
 100
@@ -11751,7 +11251,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1BB
+1AC
 330
 17
 100
@@ -11771,7 +11271,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1BC
+1AD
 330
 17
 100
@@ -11791,7 +11291,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1BD
+1AE
 330
 17
 100
@@ -11811,7 +11311,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1BE
+1AF
 330
 17
 100
@@ -11831,7 +11331,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1BF
+1B0
 330
 17
 100
@@ -11851,7 +11351,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1C0
+1B1
 330
 17
 100
@@ -11871,7 +11371,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1C1
+1B2
 330
 17
 100
@@ -11891,7 +11391,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1C2
+1B3
 330
 17
 100
@@ -11911,7 +11411,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1C3
+1B4
 330
 17
 100
@@ -11931,7 +11431,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1C4
+1B5
 330
 17
 100
@@ -11951,7 +11451,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1C5
+1B6
 330
 17
 100
@@ -11971,7 +11471,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1C6
+1B7
 330
 17
 100
@@ -11991,7 +11491,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1C7
+1B8
 330
 17
 100
@@ -12011,7 +11511,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1C8
+1B9
 330
 17
 100
@@ -12029,43 +11529,9 @@ AcDbCircle
  40
 5.24973645445249
   0
-TEXT
-  5
-1C9
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-509.0
- 20
-1633.0
- 30
-0.0
- 40
-12.0
-  1
-SM-09-15
- 72
-1
- 11
-509.0
- 21
-1633.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-1CA
+1BA
 330
 17
 100
@@ -12097,7 +11563,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-1CB
+1BB
 330
 17
 100
@@ -12117,7 +11583,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1CC
+1BC
 330
 17
 100
@@ -12137,7 +11603,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1CD
+1BD
 330
 17
 100
@@ -12157,7 +11623,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1CE
+1BE
 330
 17
 100
@@ -12177,7 +11643,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1CF
+1BF
 330
 17
 100
@@ -12197,7 +11663,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1D0
+1C0
 330
 17
 100
@@ -12217,7 +11683,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1D1
+1C1
 330
 17
 100
@@ -12237,7 +11703,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1D2
+1C2
 330
 17
 100
@@ -12257,7 +11723,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1D3
+1C3
 330
 17
 100
@@ -12277,7 +11743,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1D4
+1C4
 330
 17
 100
@@ -12297,7 +11763,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1D5
+1C5
 330
 17
 100
@@ -12317,7 +11783,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1D6
+1C6
 330
 17
 100
@@ -12337,7 +11803,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1D7
+1C7
 330
 17
 100
@@ -12357,7 +11823,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1D8
+1C8
 330
 17
 100
@@ -12377,7 +11843,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1D9
+1C9
 330
 17
 100
@@ -12397,7 +11863,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1DA
+1CA
 330
 17
 100
@@ -12417,7 +11883,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1DB
+1CB
 330
 17
 100
@@ -12437,7 +11903,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1DC
+1CC
 330
 17
 100
@@ -12457,7 +11923,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1DD
+1CD
 330
 17
 100
@@ -12477,7 +11943,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1DE
+1CE
 330
 17
 100
@@ -12495,43 +11961,9 @@ AcDbCircle
  40
 5.24973645445249
   0
-TEXT
-  5
-1DF
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-757.0
- 20
-1677.0
- 30
-0.0
- 40
-12.0
-  1
-SM-09-16
- 72
-1
- 11
-757.0
- 21
-1677.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-1E0
+1CF
 330
 17
 100
@@ -12560,6 +11992,358 @@ AcDbPolyline
 1145.0
  20
 1687.0
+  0
+CIRCLE
+  5
+1D0
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1115.0
+ 20
+1555.5
+ 30
+0.0
+ 40
+5.249736454452492
+  0
+CIRCLE
+  5
+1D1
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1115.0
+ 20
+1666.5
+ 30
+0.0
+ 40
+5.249736454452492
+  0
+CIRCLE
+  5
+1D2
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1112.0
+ 20
+1616.0
+ 30
+0.0
+ 40
+6.249686255300581
+  0
+CIRCLE
+  5
+1D3
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1058.0
+ 20
+1616.0
+ 30
+0.0
+ 40
+6.249686255300584
+  0
+CIRCLE
+  5
+1D4
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1005.0
+ 20
+1555.5
+ 30
+0.0
+ 40
+5.24973645445249
+  0
+CIRCLE
+  5
+1D5
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1004.9999999999998
+ 20
+1666.5
+ 30
+0.0
+ 40
+5.24973645445249
+  0
+CIRCLE
+  5
+1D6
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+952.0
+ 20
+1616.0
+ 30
+0.0
+ 40
+6.249686255300581
+  0
+CIRCLE
+  5
+1D7
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+898.0
+ 20
+1616.0
+ 30
+0.0
+ 40
+6.249686255300581
+  0
+CIRCLE
+  5
+1D8
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+894.9999999999999
+ 20
+1555.5
+ 30
+0.0
+ 40
+5.24973645445249
+  0
+CIRCLE
+  5
+1D9
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+895.0
+ 20
+1666.5
+ 30
+0.0
+ 40
+5.24973645445249
+  0
+LWPOLYLINE
+  5
+1DA
+330
+17
+100
+AcDbEntity
+  8
+CUT_OUTER
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+1145.0
+ 20
+1699.0
+ 10
+865.0
+ 20
+1699.0
+ 10
+865.0
+ 20
+1843.0
+ 10
+1145.0
+ 20
+1843.0
+  0
+CIRCLE
+  5
+1DB
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1115.0
+ 20
+1711.5
+ 30
+0.0
+ 40
+5.249736454452492
+  0
+CIRCLE
+  5
+1DC
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1115.0
+ 20
+1822.5
+ 30
+0.0
+ 40
+5.249736454452492
+  0
+CIRCLE
+  5
+1DD
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1112.0
+ 20
+1772.0
+ 30
+0.0
+ 40
+6.249686255300581
+  0
+CIRCLE
+  5
+1DE
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1058.0
+ 20
+1772.0
+ 30
+0.0
+ 40
+6.249686255300584
+  0
+CIRCLE
+  5
+1DF
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1005.0
+ 20
+1711.5
+ 30
+0.0
+ 40
+5.24973645445249
+  0
+CIRCLE
+  5
+1E0
+330
+17
+100
+AcDbEntity
+  8
+CUT_INNER
+100
+AcDbCircle
+ 10
+1004.9999999999998
+ 20
+1822.5
+ 30
+0.0
+ 40
+5.24973645445249
   0
 CIRCLE
   5
@@ -12573,13 +12357,13 @@ CUT_INNER
 100
 AcDbCircle
  10
-1115.0
+952.0
  20
-1555.5
+1772.0
  30
 0.0
  40
-5.249736454452492
+6.249686255300581
   0
 CIRCLE
   5
@@ -12593,13 +12377,13 @@ CUT_INNER
 100
 AcDbCircle
  10
-1115.0
+898.0
  20
-1666.5
+1772.0
  30
 0.0
  40
-5.249736454452492
+6.249686255300581
   0
 CIRCLE
   5
@@ -12613,13 +12397,13 @@ CUT_INNER
 100
 AcDbCircle
  10
-1112.0
+894.9999999999999
  20
-1616.0
+1711.5
  30
 0.0
  40
-6.249686255300581
+5.24973645445249
   0
 CIRCLE
   5
@@ -12633,15 +12417,15 @@ CUT_INNER
 100
 AcDbCircle
  10
-1058.0
+895.0
  20
-1616.0
+1822.5
  30
 0.0
  40
-6.249686255300584
+5.24973645445249
   0
-CIRCLE
+LWPOLYLINE
   5
 1E5
 330
@@ -12649,453 +12433,33 @@ CIRCLE
 100
 AcDbEntity
   8
-CUT_INNER
+CUT_OUTER
 100
-AcDbCircle
+AcDbPolyline
+ 90
+4
+ 70
+1
  10
-1005.0
+295.0
  20
-1555.5
- 30
-0.0
- 40
-5.24973645445249
+1731.0
+ 10
+15.0
+ 20
+1731.0
+ 10
+15.0
+ 20
+1875.0
+ 10
+295.0
+ 20
+1875.0
   0
 CIRCLE
   5
 1E6
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-1004.9999999999998
- 20
-1666.5
- 30
-0.0
- 40
-5.24973645445249
-  0
-CIRCLE
-  5
-1E7
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-952.0
- 20
-1616.0
- 30
-0.0
- 40
-6.249686255300581
-  0
-CIRCLE
-  5
-1E8
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-898.0
- 20
-1616.0
- 30
-0.0
- 40
-6.249686255300581
-  0
-CIRCLE
-  5
-1E9
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-894.9999999999999
- 20
-1555.5
- 30
-0.0
- 40
-5.24973645445249
-  0
-CIRCLE
-  5
-1EA
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-895.0
- 20
-1666.5
- 30
-0.0
- 40
-5.24973645445249
-  0
-TEXT
-  5
-1EB
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-1005.0
- 20
-1615.0
- 30
-0.0
- 40
-12.0
-  1
-SM-21-17
- 72
-1
- 11
-1005.0
- 21
-1615.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-LWPOLYLINE
-  5
-1EC
-330
-17
-100
-AcDbEntity
-  8
-CUT_OUTER
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-1145.0
- 20
-1699.0
- 10
-865.0
- 20
-1699.0
- 10
-865.0
- 20
-1843.0
- 10
-1145.0
- 20
-1843.0
-  0
-CIRCLE
-  5
-1ED
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-1115.0
- 20
-1711.5
- 30
-0.0
- 40
-5.249736454452492
-  0
-CIRCLE
-  5
-1EE
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-1115.0
- 20
-1822.5
- 30
-0.0
- 40
-5.249736454452492
-  0
-CIRCLE
-  5
-1EF
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-1112.0
- 20
-1772.0
- 30
-0.0
- 40
-6.249686255300581
-  0
-CIRCLE
-  5
-1F0
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-1058.0
- 20
-1772.0
- 30
-0.0
- 40
-6.249686255300584
-  0
-CIRCLE
-  5
-1F1
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-1005.0
- 20
-1711.5
- 30
-0.0
- 40
-5.24973645445249
-  0
-CIRCLE
-  5
-1F2
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-1004.9999999999998
- 20
-1822.5
- 30
-0.0
- 40
-5.24973645445249
-  0
-CIRCLE
-  5
-1F3
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-952.0
- 20
-1772.0
- 30
-0.0
- 40
-6.249686255300581
-  0
-CIRCLE
-  5
-1F4
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-898.0
- 20
-1772.0
- 30
-0.0
- 40
-6.249686255300581
-  0
-CIRCLE
-  5
-1F5
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-894.9999999999999
- 20
-1711.5
- 30
-0.0
- 40
-5.24973645445249
-  0
-CIRCLE
-  5
-1F6
-330
-17
-100
-AcDbEntity
-  8
-CUT_INNER
-100
-AcDbCircle
- 10
-895.0
- 20
-1822.5
- 30
-0.0
- 40
-5.24973645445249
-  0
-TEXT
-  5
-1F7
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-1005.0
- 20
-1771.0
- 30
-0.0
- 40
-12.0
-  1
-SM-21-18
- 72
-1
- 11
-1005.0
- 21
-1771.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-LWPOLYLINE
-  5
-1F8
-330
-17
-100
-AcDbEntity
-  8
-CUT_OUTER
-100
-AcDbPolyline
- 90
-4
- 70
-1
- 10
-295.0
- 20
-1731.0
- 10
-15.0
- 20
-1731.0
- 10
-15.0
- 20
-1875.0
- 10
-295.0
- 20
-1875.0
-  0
-CIRCLE
-  5
-1F9
 330
 17
 100
@@ -13115,7 +12479,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1FA
+1E7
 330
 17
 100
@@ -13135,7 +12499,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1FB
+1E8
 330
 17
 100
@@ -13155,7 +12519,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1FC
+1E9
 330
 17
 100
@@ -13175,7 +12539,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1FD
+1EA
 330
 17
 100
@@ -13195,7 +12559,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1FE
+1EB
 330
 17
 100
@@ -13215,7 +12579,7 @@ AcDbCircle
   0
 CIRCLE
   5
-1FF
+1EC
 330
 17
 100
@@ -13235,7 +12599,7 @@ AcDbCircle
   0
 CIRCLE
   5
-200
+1ED
 330
 17
 100
@@ -13255,7 +12619,7 @@ AcDbCircle
   0
 CIRCLE
   5
-201
+1EE
 330
 17
 100
@@ -13275,7 +12639,7 @@ AcDbCircle
   0
 CIRCLE
   5
-202
+1EF
 330
 17
 100
@@ -13293,43 +12657,9 @@ AcDbCircle
  40
 5.24973645445249
   0
-TEXT
-  5
-203
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-155.0
- 20
-1803.0
- 30
-0.0
- 40
-12.0
-  1
-SM-21-19
- 72
-1
- 11
-155.0
- 21
-1803.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-204
+1F0
 330
 17
 100
@@ -13361,7 +12691,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-205
+1F1
 330
 17
 100
@@ -13381,7 +12711,7 @@ AcDbCircle
   0
 CIRCLE
   5
-206
+1F2
 330
 17
 100
@@ -13401,7 +12731,7 @@ AcDbCircle
   0
 CIRCLE
   5
-207
+1F3
 330
 17
 100
@@ -13421,7 +12751,7 @@ AcDbCircle
   0
 CIRCLE
   5
-208
+1F4
 330
 17
 100
@@ -13441,7 +12771,7 @@ AcDbCircle
   0
 CIRCLE
   5
-209
+1F5
 330
 17
 100
@@ -13461,7 +12791,7 @@ AcDbCircle
   0
 CIRCLE
   5
-20A
+1F6
 330
 17
 100
@@ -13481,7 +12811,7 @@ AcDbCircle
   0
 CIRCLE
   5
-20B
+1F7
 330
 17
 100
@@ -13501,7 +12831,7 @@ AcDbCircle
   0
 CIRCLE
   5
-20C
+1F8
 330
 17
 100
@@ -13521,7 +12851,7 @@ AcDbCircle
   0
 CIRCLE
   5
-20D
+1F9
 330
 17
 100
@@ -13541,7 +12871,7 @@ AcDbCircle
   0
 CIRCLE
   5
-20E
+1FA
 330
 17
 100
@@ -13559,43 +12889,9 @@ AcDbCircle
  40
 5.24973645445249
   0
-TEXT
-  5
-20F
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-447.0
- 20
-1813.0
- 30
-0.0
- 40
-12.0
-  1
-SM-21-20
- 72
-1
- 11
-447.0
- 21
-1813.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-210
+1FB
 330
 17
 100
@@ -13627,7 +12923,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-211
+1FC
 330
 17
 100
@@ -13647,7 +12943,7 @@ AcDbCircle
   0
 CIRCLE
   5
-212
+1FD
 330
 17
 100
@@ -13667,7 +12963,7 @@ AcDbCircle
   0
 CIRCLE
   5
-213
+1FE
 330
 17
 100
@@ -13687,7 +12983,7 @@ AcDbCircle
   0
 CIRCLE
   5
-214
+1FF
 330
 17
 100
@@ -13707,7 +13003,7 @@ AcDbCircle
   0
 CIRCLE
   5
-215
+200
 330
 17
 100
@@ -13727,7 +13023,7 @@ AcDbCircle
   0
 CIRCLE
   5
-216
+201
 330
 17
 100
@@ -13747,7 +13043,7 @@ AcDbCircle
   0
 CIRCLE
   5
-217
+202
 330
 17
 100
@@ -13765,43 +13061,9 @@ AcDbCircle
  40
 5.249736454452489
   0
-TEXT
-  5
-218
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-155.0
- 20
-1923.0
- 30
-0.0
- 40
-9.0
-  1
-SM-24-21
- 72
-1
- 11
-155.0
- 21
-1923.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-219
+203
 330
 17
 100
@@ -13833,7 +13095,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-21A
+204
 330
 17
 100
@@ -13853,7 +13115,7 @@ AcDbCircle
   0
 CIRCLE
   5
-21B
+205
 330
 17
 100
@@ -13873,7 +13135,7 @@ AcDbCircle
   0
 CIRCLE
   5
-21C
+206
 330
 17
 100
@@ -13893,7 +13155,7 @@ AcDbCircle
   0
 CIRCLE
   5
-21D
+207
 330
 17
 100
@@ -13913,7 +13175,7 @@ AcDbCircle
   0
 CIRCLE
   5
-21E
+208
 330
 17
 100
@@ -13933,7 +13195,7 @@ AcDbCircle
   0
 CIRCLE
   5
-21F
+209
 330
 17
 100
@@ -13953,7 +13215,7 @@ AcDbCircle
   0
 CIRCLE
   5
-220
+20A
 330
 17
 100
@@ -13971,43 +13233,9 @@ AcDbCircle
  40
 5.249736454452489
   0
-TEXT
-  5
-221
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-51.0
- 20
-2111.0
- 30
-0.0
- 40
-9.0
-  1
-SM-24-22
- 72
-1
- 11
-51.0
- 21
-2111.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-222
+20B
 330
 17
 100
@@ -14039,7 +13267,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-223
+20C
 330
 17
 100
@@ -14059,7 +13287,7 @@ AcDbCircle
   0
 CIRCLE
   5
-224
+20D
 330
 17
 100
@@ -14079,7 +13307,7 @@ AcDbCircle
   0
 CIRCLE
   5
-225
+20E
 330
 17
 100
@@ -14099,7 +13327,7 @@ AcDbCircle
   0
 CIRCLE
   5
-226
+20F
 330
 17
 100
@@ -14119,7 +13347,7 @@ AcDbCircle
   0
 CIRCLE
   5
-227
+210
 330
 17
 100
@@ -14139,7 +13367,7 @@ AcDbCircle
   0
 CIRCLE
   5
-228
+211
 330
 17
 100
@@ -14159,7 +13387,7 @@ AcDbCircle
   0
 CIRCLE
   5
-229
+212
 330
 17
 100
@@ -14177,43 +13405,9 @@ AcDbCircle
  40
 5.249736454452489
   0
-TEXT
-  5
-22A
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-155.0
- 20
-2299.0
- 30
-0.0
- 40
-9.0
-  1
-SM-24-23
- 72
-1
- 11
-155.0
- 21
-2299.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-22B
+213
 330
 17
 100
@@ -14245,7 +13439,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-22C
+214
 330
 17
 100
@@ -14265,7 +13459,7 @@ AcDbCircle
   0
 CIRCLE
   5
-22D
+215
 330
 17
 100
@@ -14285,7 +13479,7 @@ AcDbCircle
   0
 CIRCLE
   5
-22E
+216
 330
 17
 100
@@ -14305,7 +13499,7 @@ AcDbCircle
   0
 CIRCLE
   5
-22F
+217
 330
 17
 100
@@ -14325,7 +13519,7 @@ AcDbCircle
   0
 CIRCLE
   5
-230
+218
 330
 17
 100
@@ -14345,7 +13539,7 @@ AcDbCircle
   0
 CIRCLE
   5
-231
+219
 330
 17
 100
@@ -14365,7 +13559,7 @@ AcDbCircle
   0
 CIRCLE
   5
-232
+21A
 330
 17
 100
@@ -14383,43 +13577,9 @@ AcDbCircle
  40
 5.249736454452489
   0
-TEXT
-  5
-233
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-135.0
- 20
-2111.0
- 30
-0.0
- 40
-9.0
-  1
-SM-24-24
- 72
-1
- 11
-135.0
- 21
-2111.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-234
+21B
 330
 17
 100
@@ -14451,7 +13611,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-235
+21C
 330
 17
 100
@@ -14471,7 +13631,7 @@ AcDbCircle
   0
 CIRCLE
   5
-236
+21D
 330
 17
 100
@@ -14491,7 +13651,7 @@ AcDbCircle
   0
 CIRCLE
   5
-237
+21E
 330
 17
 100
@@ -14511,7 +13671,7 @@ AcDbCircle
   0
 CIRCLE
   5
-238
+21F
 330
 17
 100
@@ -14531,7 +13691,7 @@ AcDbCircle
   0
 LWPOLYLINE
   5
-239
+220
 330
 17
 100
@@ -15571,7 +14731,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-23A
+221
 330
 17
 100
@@ -15591,7 +14751,7 @@ AcDbCircle
   0
 CIRCLE
   5
-23B
+222
 330
 17
 100
@@ -15611,7 +14771,7 @@ AcDbCircle
   0
 CIRCLE
   5
-23C
+223
 330
 17
 100
@@ -15631,7 +14791,7 @@ AcDbCircle
   0
 CIRCLE
   5
-23D
+224
 330
 17
 100
@@ -15649,43 +14809,9 @@ AcDbCircle
  40
 4.499774103816421
   0
-TEXT
-  5
-23E
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-724.0
- 20
-1889.0
- 30
-0.0
- 40
-12.0
-  1
-SM-07-25
- 72
-1
- 11
-724.0
- 21
-1889.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-23F
+225
 330
 17
 100
@@ -15717,7 +14843,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-240
+226
 330
 17
 100
@@ -15737,7 +14863,7 @@ AcDbCircle
   0
 CIRCLE
   5
-241
+227
 330
 17
 100
@@ -15757,7 +14883,7 @@ AcDbCircle
   0
 CIRCLE
   5
-242
+228
 330
 17
 100
@@ -15777,7 +14903,7 @@ AcDbCircle
   0
 CIRCLE
   5
-243
+229
 330
 17
 100
@@ -15797,7 +14923,7 @@ AcDbCircle
   0
 LWPOLYLINE
   5
-244
+22A
 330
 17
 100
@@ -16837,7 +15963,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-245
+22B
 330
 17
 100
@@ -16857,7 +15983,7 @@ AcDbCircle
   0
 CIRCLE
   5
-246
+22C
 330
 17
 100
@@ -16877,7 +16003,7 @@ AcDbCircle
   0
 CIRCLE
   5
-247
+22D
 330
 17
 100
@@ -16897,7 +16023,7 @@ AcDbCircle
   0
 CIRCLE
   5
-248
+22E
 330
 17
 100
@@ -16915,43 +16041,9 @@ AcDbCircle
  40
 4.499774103816421
   0
-TEXT
-  5
-249
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-432.0
- 20
-1957.0
- 30
-0.0
- 40
-12.0
-  1
-SM-07-26
- 72
-1
- 11
-432.0
- 21
-1957.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-24A
+22F
 330
 17
 100
@@ -16983,7 +16075,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-24B
+230
 330
 17
 100
@@ -17003,7 +16095,7 @@ AcDbCircle
   0
 CIRCLE
   5
-24C
+231
 330
 17
 100
@@ -17023,7 +16115,7 @@ AcDbCircle
   0
 CIRCLE
   5
-24D
+232
 330
 17
 100
@@ -17043,7 +16135,7 @@ AcDbCircle
   0
 CIRCLE
   5
-24E
+233
 330
 17
 100
@@ -17063,7 +16155,7 @@ AcDbCircle
   0
 LWPOLYLINE
   5
-24F
+234
 330
 17
 100
@@ -18103,7 +17195,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-250
+235
 330
 17
 100
@@ -18123,7 +17215,7 @@ AcDbCircle
   0
 CIRCLE
   5
-251
+236
 330
 17
 100
@@ -18143,7 +17235,7 @@ AcDbCircle
   0
 CIRCLE
   5
-252
+237
 330
 17
 100
@@ -18163,7 +17255,7 @@ AcDbCircle
   0
 CIRCLE
   5
-253
+238
 330
 17
 100
@@ -18181,43 +17273,9 @@ AcDbCircle
  40
 4.499774103816421
   0
-TEXT
-  5
-254
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-986.0
- 20
-1915.0
- 30
-0.0
- 40
-12.0
-  1
-SM-07-27
- 72
-1
- 11
-986.0
- 21
-1915.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-255
+239
 330
 17
 100
@@ -18249,7 +17307,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-256
+23A
 330
 17
 100
@@ -18269,7 +17327,7 @@ AcDbCircle
   0
 CIRCLE
   5
-257
+23B
 330
 17
 100
@@ -18289,7 +17347,7 @@ AcDbCircle
   0
 CIRCLE
   5
-258
+23C
 330
 17
 100
@@ -18309,7 +17367,7 @@ AcDbCircle
   0
 CIRCLE
   5
-259
+23D
 330
 17
 100
@@ -18329,7 +17387,7 @@ AcDbCircle
   0
 CIRCLE
   5
-25A
+23E
 330
 17
 100
@@ -18349,7 +17407,7 @@ AcDbCircle
   0
 CIRCLE
   5
-25B
+23F
 330
 17
 100
@@ -18369,7 +17427,7 @@ AcDbCircle
   0
 CIRCLE
   5
-25C
+240
 330
 17
 100
@@ -18389,7 +17447,7 @@ AcDbCircle
   0
 CIRCLE
   5
-25D
+241
 330
 17
 100
@@ -18409,7 +17467,7 @@ AcDbCircle
   0
 CIRCLE
   5
-25E
+242
 330
 17
 100
@@ -18429,7 +17487,7 @@ AcDbCircle
   0
 CIRCLE
   5
-25F
+243
 330
 17
 100
@@ -18449,7 +17507,7 @@ AcDbCircle
   0
 CIRCLE
   5
-260
+244
 330
 17
 100
@@ -18469,7 +17527,7 @@ AcDbCircle
   0
 CIRCLE
   5
-261
+245
 330
 17
 100
@@ -18489,7 +17547,7 @@ AcDbCircle
   0
 CIRCLE
   5
-262
+246
 330
 17
 100
@@ -18509,7 +17567,7 @@ AcDbCircle
   0
 CIRCLE
   5
-263
+247
 330
 17
 100
@@ -18529,7 +17587,7 @@ AcDbCircle
   0
 CIRCLE
   5
-264
+248
 330
 17
 100
@@ -18549,7 +17607,7 @@ AcDbCircle
   0
 CIRCLE
   5
-265
+249
 330
 17
 100
@@ -18569,7 +17627,7 @@ AcDbCircle
   0
 CIRCLE
   5
-266
+24A
 330
 17
 100
@@ -18589,7 +17647,7 @@ AcDbCircle
   0
 CIRCLE
   5
-267
+24B
 330
 17
 100
@@ -18607,43 +17665,9 @@ AcDbCircle
  40
 5.24973645445249
   0
-TEXT
-  5
-268
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-271.0
- 20
-2139.0
- 30
-0.0
- 40
-12.0
-  1
-SM-20-28
- 72
-1
- 11
-271.0
- 21
-2139.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-269
+24C
 330
 17
 100
@@ -18675,7 +17699,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-26A
+24D
 330
 17
 100
@@ -18695,7 +17719,7 @@ AcDbCircle
   0
 CIRCLE
   5
-26B
+24E
 330
 17
 100
@@ -18715,7 +17739,7 @@ AcDbCircle
   0
 CIRCLE
   5
-26C
+24F
 330
 17
 100
@@ -18735,7 +17759,7 @@ AcDbCircle
   0
 CIRCLE
   5
-26D
+250
 330
 17
 100
@@ -18755,7 +17779,7 @@ AcDbCircle
   0
 CIRCLE
   5
-26E
+251
 330
 17
 100
@@ -18775,7 +17799,7 @@ AcDbCircle
   0
 CIRCLE
   5
-26F
+252
 330
 17
 100
@@ -18795,7 +17819,7 @@ AcDbCircle
   0
 CIRCLE
   5
-270
+253
 330
 17
 100
@@ -18815,7 +17839,7 @@ AcDbCircle
   0
 CIRCLE
   5
-271
+254
 330
 17
 100
@@ -18835,7 +17859,7 @@ AcDbCircle
   0
 CIRCLE
   5
-272
+255
 330
 17
 100
@@ -18855,7 +17879,7 @@ AcDbCircle
   0
 CIRCLE
   5
-273
+256
 330
 17
 100
@@ -18875,7 +17899,7 @@ AcDbCircle
   0
 CIRCLE
   5
-274
+257
 330
 17
 100
@@ -18895,7 +17919,7 @@ AcDbCircle
   0
 CIRCLE
   5
-275
+258
 330
 17
 100
@@ -18915,7 +17939,7 @@ AcDbCircle
   0
 CIRCLE
   5
-276
+259
 330
 17
 100
@@ -18935,7 +17959,7 @@ AcDbCircle
   0
 CIRCLE
   5
-277
+25A
 330
 17
 100
@@ -18955,7 +17979,7 @@ AcDbCircle
   0
 CIRCLE
   5
-278
+25B
 330
 17
 100
@@ -18975,7 +17999,7 @@ AcDbCircle
   0
 CIRCLE
   5
-279
+25C
 330
 17
 100
@@ -18995,7 +18019,7 @@ AcDbCircle
   0
 CIRCLE
   5
-27A
+25D
 330
 17
 100
@@ -19015,7 +18039,7 @@ AcDbCircle
   0
 CIRCLE
   5
-27B
+25E
 330
 17
 100
@@ -19033,43 +18057,9 @@ AcDbCircle
  40
 5.24973645445249
   0
-TEXT
-  5
-27C
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-679.0
- 20
-2049.0
- 30
-0.0
- 40
-12.0
-  1
-SM-20-29
- 72
-1
- 11
-679.0
- 21
-2049.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-27D
+25F
 330
 17
 100
@@ -19101,7 +18091,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-27E
+260
 330
 17
 100
@@ -19121,7 +18111,7 @@ AcDbCircle
   0
 CIRCLE
   5
-27F
+261
 330
 17
 100
@@ -19141,7 +18131,7 @@ AcDbCircle
   0
 CIRCLE
   5
-280
+262
 330
 17
 100
@@ -19161,7 +18151,7 @@ AcDbCircle
   0
 CIRCLE
   5
-281
+263
 330
 17
 100
@@ -19181,7 +18171,7 @@ AcDbCircle
   0
 CIRCLE
   5
-282
+264
 330
 17
 100
@@ -19201,7 +18191,7 @@ AcDbCircle
   0
 CIRCLE
   5
-283
+265
 330
 17
 100
@@ -19221,7 +18211,7 @@ AcDbCircle
   0
 CIRCLE
   5
-284
+266
 330
 17
 100
@@ -19241,7 +18231,7 @@ AcDbCircle
   0
 CIRCLE
   5
-285
+267
 330
 17
 100
@@ -19261,7 +18251,7 @@ AcDbCircle
   0
 CIRCLE
   5
-286
+268
 330
 17
 100
@@ -19281,7 +18271,7 @@ AcDbCircle
   0
 CIRCLE
   5
-287
+269
 330
 17
 100
@@ -19301,7 +18291,7 @@ AcDbCircle
   0
 CIRCLE
   5
-288
+26A
 330
 17
 100
@@ -19321,7 +18311,7 @@ AcDbCircle
   0
 CIRCLE
   5
-289
+26B
 330
 17
 100
@@ -19341,7 +18331,7 @@ AcDbCircle
   0
 CIRCLE
   5
-28A
+26C
 330
 17
 100
@@ -19361,7 +18351,7 @@ AcDbCircle
   0
 CIRCLE
   5
-28B
+26D
 330
 17
 100
@@ -19381,7 +18371,7 @@ AcDbCircle
   0
 CIRCLE
   5
-28C
+26E
 330
 17
 100
@@ -19401,7 +18391,7 @@ AcDbCircle
   0
 CIRCLE
   5
-28D
+26F
 330
 17
 100
@@ -19421,7 +18411,7 @@ AcDbCircle
   0
 CIRCLE
   5
-28E
+270
 330
 17
 100
@@ -19441,7 +18431,7 @@ AcDbCircle
   0
 CIRCLE
   5
-28F
+271
 330
 17
 100
@@ -19459,43 +18449,9 @@ AcDbCircle
  40
 5.24973645445249
   0
-TEXT
-  5
-290
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-459.0
- 20
-2139.0
- 30
-0.0
- 40
-12.0
-  1
-SM-20-30
- 72
-1
- 11
-459.0
- 21
-2139.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-291
+272
 330
 17
 100
@@ -19527,7 +18483,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-292
+273
 330
 17
 100
@@ -19547,7 +18503,7 @@ AcDbCircle
   0
 CIRCLE
   5
-293
+274
 330
 17
 100
@@ -19567,7 +18523,7 @@ AcDbCircle
   0
 CIRCLE
   5
-294
+275
 330
 17
 100
@@ -19587,7 +18543,7 @@ AcDbCircle
   0
 CIRCLE
   5
-295
+276
 330
 17
 100
@@ -19607,7 +18563,7 @@ AcDbCircle
   0
 CIRCLE
   5
-296
+277
 330
 17
 100
@@ -19627,7 +18583,7 @@ AcDbCircle
   0
 CIRCLE
   5
-297
+278
 330
 17
 100
@@ -19647,7 +18603,7 @@ AcDbCircle
   0
 CIRCLE
   5
-298
+279
 330
 17
 100
@@ -19667,7 +18623,7 @@ AcDbCircle
   0
 CIRCLE
   5
-299
+27A
 330
 17
 100
@@ -19687,7 +18643,7 @@ AcDbCircle
   0
 CIRCLE
   5
-29A
+27B
 330
 17
 100
@@ -19707,7 +18663,7 @@ AcDbCircle
   0
 CIRCLE
   5
-29B
+27C
 330
 17
 100
@@ -19727,7 +18683,7 @@ AcDbCircle
   0
 CIRCLE
   5
-29C
+27D
 330
 17
 100
@@ -19747,7 +18703,7 @@ AcDbCircle
   0
 CIRCLE
   5
-29D
+27E
 330
 17
 100
@@ -19767,7 +18723,7 @@ AcDbCircle
   0
 CIRCLE
   5
-29E
+27F
 330
 17
 100
@@ -19787,7 +18743,7 @@ AcDbCircle
   0
 CIRCLE
   5
-29F
+280
 330
 17
 100
@@ -19807,7 +18763,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2A0
+281
 330
 17
 100
@@ -19827,7 +18783,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2A1
+282
 330
 17
 100
@@ -19847,7 +18803,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2A2
+283
 330
 17
 100
@@ -19867,7 +18823,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2A3
+284
 330
 17
 100
@@ -19885,43 +18841,9 @@ AcDbCircle
  40
 5.24973645445249
   0
-TEXT
-  5
-2A4
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-647.0
- 20
-2259.0
- 30
-0.0
- 40
-12.0
-  1
-SM-20-31
- 72
-1
- 11
-647.0
- 21
-2259.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-2A5
+285
 330
 17
 100
@@ -19953,7 +18875,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-2A6
+286
 330
 17
 100
@@ -19973,7 +18895,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2A7
+287
 330
 17
 100
@@ -19993,7 +18915,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2A8
+288
 330
 17
 100
@@ -20013,7 +18935,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2A9
+289
 330
 17
 100
@@ -20033,7 +18955,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2AA
+28A
 330
 17
 100
@@ -20053,7 +18975,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2AB
+28B
 330
 17
 100
@@ -20073,7 +18995,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2AC
+28C
 330
 17
 100
@@ -20093,7 +19015,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2AD
+28D
 330
 17
 100
@@ -20113,7 +19035,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2AE
+28E
 330
 17
 100
@@ -20131,43 +19053,9 @@ AcDbCircle
  40
 5.099743984325275
   0
-TEXT
-  5
-2AF
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-395.0
- 20
-2332.0
- 30
-0.0
- 40
-12.0
-  1
-SM-06-32
- 72
-1
- 11
-395.0
- 21
-2332.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-2B0
+28F
 330
 17
 100
@@ -20199,7 +19087,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-2B1
+290
 330
 17
 100
@@ -20219,7 +19107,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2B2
+291
 330
 17
 100
@@ -20239,7 +19127,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2B3
+292
 330
 17
 100
@@ -20259,7 +19147,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2B4
+293
 330
 17
 100
@@ -20279,7 +19167,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2B5
+294
 330
 17
 100
@@ -20299,7 +19187,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2B6
+295
 330
 17
 100
@@ -20319,7 +19207,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2B7
+296
 330
 17
 100
@@ -20339,7 +19227,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2B8
+297
 330
 17
 100
@@ -20359,7 +19247,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2B9
+298
 330
 17
 100
@@ -20377,43 +19265,9 @@ AcDbCircle
  40
 5.099743984325275
   0
-TEXT
-  5
-2BA
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-818.0
- 20
-2237.0
- 30
-0.0
- 40
-12.0
-  1
-SM-06-33
- 72
-1
- 11
-818.0
- 21
-2237.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-2BB
+299
 330
 17
 100
@@ -20445,7 +19299,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-2BC
+29A
 330
 17
 100
@@ -20465,7 +19319,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2BD
+29B
 330
 17
 100
@@ -20485,7 +19339,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2BE
+29C
 330
 17
 100
@@ -20505,7 +19359,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2BF
+29D
 330
 17
 100
@@ -20525,7 +19379,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2C0
+29E
 330
 17
 100
@@ -20545,7 +19399,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2C1
+29F
 330
 17
 100
@@ -20565,7 +19419,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2C2
+2A0
 330
 17
 100
@@ -20585,7 +19439,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2C3
+2A1
 330
 17
 100
@@ -20605,7 +19459,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2C4
+2A2
 330
 17
 100
@@ -20623,43 +19477,9 @@ AcDbCircle
  40
 5.099743984325275
   0
-TEXT
-  5
-2C5
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-889.0
- 20
-2058.0
- 30
-0.0
- 40
-12.0
-  1
-SM-06-34
- 72
-1
- 11
-889.0
- 21
-2058.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-2C6
+2A3
 330
 17
 100
@@ -20691,7 +19511,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-2C7
+2A4
 330
 17
 100
@@ -20711,7 +19531,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2C8
+2A5
 330
 17
 100
@@ -20729,43 +19549,9 @@ AcDbCircle
  40
 4.249786653604399
   0
-TEXT
-  5
-2C9
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-1183.0
- 20
-103.0
- 30
-0.0
- 40
-4.0
-  1
-SM-12-35
- 72
-1
- 11
-1183.0
- 21
-103.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-2CA
+2A6
 330
 17
 100
@@ -20797,7 +19583,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-2CB
+2A7
 330
 17
 100
@@ -20817,7 +19603,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2CC
+2A8
 330
 17
 100
@@ -20835,43 +19621,9 @@ AcDbCircle
  40
 4.249786653604399
   0
-TEXT
-  5
-2CD
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-1183.0
- 20
-291.0
- 30
-0.0
- 40
-4.0
-  1
-SM-12-36
- 72
-1
- 11
-1183.0
- 21
-291.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-2CE
+2A9
 330
 17
 100
@@ -20903,7 +19655,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-2CF
+2AA
 330
 17
 100
@@ -20923,7 +19675,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2D0
+2AB
 330
 17
 100
@@ -20941,43 +19693,9 @@ AcDbCircle
  40
 4.249786653604399
   0
-TEXT
-  5
-2D1
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-1183.0
- 20
-479.0
- 30
-0.0
- 40
-4.0
-  1
-SM-12-37
- 72
-1
- 11
-1183.0
- 21
-479.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
 LWPOLYLINE
   5
-2D2
+2AC
 330
 17
 100
@@ -21009,7 +19727,7 @@ AcDbPolyline
   0
 CIRCLE
   5
-2D3
+2AD
 330
 17
 100
@@ -21029,7 +19747,7 @@ AcDbCircle
   0
 CIRCLE
   5
-2D4
+2AE
 330
 17
 100
@@ -21046,70 +19764,6 @@ AcDbCircle
 0.0
  40
 4.249786653604399
-  0
-TEXT
-  5
-2D5
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-1183.0
- 20
-667.0
- 30
-0.0
- 40
-4.0
-  1
-SM-12-38
- 72
-1
- 11
-1183.0
- 21
-667.0
- 31
-0.0
-100
-AcDbText
- 73
-2
-  0
-TEXT
-  5
-2D6
-330
-17
-100
-AcDbEntity
-  8
-LABEL
-100
-AcDbText
- 10
-15.0
- 20
-2450.0
- 30
-0.0
- 40
-10.0
-  1
-ACP4 board 1/1: Alucobond / ACP 4 mm (0.5 mm Al skins, FR core) - 1220 x 2440 mm - units mm - 2026-12-11
- 11
-15.0
- 21
-2450.0
- 31
-0.0
-100
-AcDbText
   0
 ENDSEC
   0
@@ -22201,7 +20855,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-2D9
+2B1
   0
 DICTIONARYVAR
   5
@@ -22213,7 +20867,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T11:31:25.608238+00:00
+1.4.5 @ 2026-12-18T12:08:05.786780+00:00
   0
 VISUALSTYLE
   5
@@ -22917,7 +21571,7 @@ X-Ray
   0
 DICTIONARYVAR
   5
-2D9
+2B1
 330
 2D
 100
@@ -22925,7 +21579,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-11T11:31:25.624363+00:00
+1.4.5 @ 2026-12-18T12:08:05.803363+00:00
   0
 ENDSEC
   0

@@ -71,7 +71,7 @@ with PdfPages(os.path.join(HERE, "CNC_cut_sheets_4x8.pdf")) as pdf:
     notes = [
         "HOW TO CUT",
         "1. Import the DXF at 1:1 in mm. Check one known dimension (e.g. the board outline 1220 x 2440) before cutting.",
-        "2. Cut layer CUT_INNER first (holes, tool inside), then CUT_OUTER (outlines, tool outside). Layers BEND, LABEL and SHEET are NOT cut.",
+        "2. Cut layer CUT_INNER first (holes, tool inside), then CUT_OUTER (outlines, tool outside). Layers BEND and SHEET are NOT cut. The DXF has no text.",
         "3. ACP / Alucobond: " + MATS["ACP4"][3] + ".",
         "    Spoilboard + vacuum or screws in the waste; keep the protective film on; cut the face that will be visible UP.",
         "4. Rev C3: NO STEEL SHEET IS NEEDED. Only ACP 4 mm is cut on the CNC. Every steel part is cut from angle or flat bar with a saw and drill (last page).",
@@ -145,7 +145,7 @@ with PdfPages(os.path.join(HERE, "CNC_cut_sheets_4x8.pdf")) as pdf:
             ax = f.add_axes([0.03, 0.04, 0.33, 0.85]); draw(ax, fn, key)
             legend(ta := f.add_axes([0.40, 0.04, 0.57, 0.15]), "lower left"); ta.axis("off")
             f.text(0.40, 0.22, textwrap.fill("Layers 2 or 3: the panel is 2 or 3 identical 4 mm ACP layers bonded SAME face up (do not flip one), so 'Required' counts layers. "
-                   "Labels on the LABEL layer are not cut (engrave 0.2 mm only if you want them).", 110), fontsize=8, va="top")
+                   "The DXF has no part names or other text: only cut lines.", 110), fontsize=8, va="top")
             ta = f.add_axes([0.40, 0.30, 0.57, 0.59])
         else:
             ax0 = f.add_axes([0.03, 0.04, 0.12, 0.85]); draw(ax0, fn, key, labels=False)
