@@ -3,7 +3,7 @@
 A documentary-style 3D animation (about 2 min 50 s, 1920×1080, 30 fps) of the KP Motors vehicle being
 built in a Tanzanian factory: CNC manufacturing, robotic welding and skilled African engineers and technicians.
 
-> **Current status: revision 5 (added processes: automatic tube cutting, QC interior and X-ray view).** The sections below Contents
+> **Current status: revision 6 (hands and palms, hand–object contact, robotic welding on real joints, raw-steel chassis).** The sections below Contents
 > are the original Phase 1–2 planning notes, kept for reference.
 
 ## Production status (rendered and verified)
@@ -25,6 +25,21 @@ built in a Tanzanian factory: CNC manufacturing, robotic welding and skilled Afr
 - Revision 3 (final master): see the corrections report below.
 - Revision 4 (animation and character realism): see the corrections report below.
 - Revision 5 (more processes): see below.
+- Revision 6 (palms, contact, welding, chassis steel): see below. The whole film was re-rendered.
+
+### Revision 6 corrections report
+| Issue | Root cause and correction |
+|---|---|
+| Palms facing the wrong way, thumbs on the wrong side, fingers curling backwards | The body fit (`make_humans.py`) aligned each arm with the knuckle line reversed, so every arm mesh was spun 180° about its own axis: palms faced outwards, thumbs backwards, and "closing" the fingers bent them toward the back of the hand. The sign is fixed and the bodies were regenerated. Every character now has anatomical hands: palm to the thigh at rest, thumb forward, fingers and thumb flexing into the palm. The arm IK, wrist limits and all poses were already written for this convention, so every scene picks it up. Checked with close-up renders from palm, back and side. |
+| Hands sinking into the steering wheel and other objects | A closed hand now holds its object in the fist cavity, in front of the palm and under the curled fingers (`people.grip_bar`), not through the palm centre. Tools (MIG torch, spray gun, ratchet, feeler gauge, scanner) are mounted there, and closed holds aim that point at the object. On the QC cab and forklift steering wheels the rim runs through each fist along the knuckle line, thumb toward the top of the wheel, palm toward the dash. The fists turn with the rim. The forklift wheel is now a real rim on spokes, not a solid disc. Open-hand contacts keep the palm skin on the surface. |
+| QC inspector's fist hovering beside the door | The feeler gauge is pocketed, then the open palm presses the PASS sticker onto the door. The sticker appears under the hand. |
+| Robots welding empty space, sparks away from the chassis | The old seam targets were 4.5 cm above the rail top, some between the rails. The frames now carry outrigger brackets on the rail outer faces. Each robot traces the real bracket-to-rail fillet joint of whichever frame the turntable has brought to its station. That joint is computed from the frame's live transform, so it is right after every index. The contact tip touches the joint before the arc starts, and sparks, arc light and a growing bead come from the joint. The robots were moved 30 cm closer, so every joint is in reach (IK residual 0). The torch close-up camera follows the real joint. |
+| Manual welding off the joint | The welder at the chassis jig welds the same bracket-to-rail joints, with the bead in the corner and the nozzle 10 mm back along the torch. |
+| Yellow/orange chassis | Unpainted structural steel (chassis frames, cab cage, tube and stock racks) is a neutral silver-grey mill-finish metal: metallic 0.92, roughness 0.30–0.52, subtle noise and bump, no yellow or orange tint. Painted rolling chassis stay black. |
+| Also fixed | A smooth crew neckline (the jagged skin/shirt edge and the collar ring cutting through the shoulders, visible in the cab close-up). Lip colour moved off the nose. Coat skirts clear the hips (trousers showed through on the QC engineer). The painter's stroke is kept in front of the body. |
+| Kept unchanged | Scenes, cameras, timing, captions, soundtrack, revision 5 inserts and all earlier corrections. |
+
+Backups: v5 film, frames and .blend in `renders/backup_v5/` (not committed).
 
 ### Revision 5: added processes
 | Addition | What is shown |
@@ -70,7 +85,7 @@ None of this is committed.
 cd scripts
 python3 make_humans.py               # fits the CC0 MakeHuman bodies to the film rig (needs numpy)
 python build_film.py                 # Blender 5.3 Python or the bpy module: builds blender/kp_motors_film.blend
-python render.py --frames 1-5280     # resumable; existing frames are skipped
+python render.py --frames 1-5280 --budget 6900   # resumable chunks; existing frames are skipped
 python render.py --frames 3121-3300 --camera CAM_SAW_wide  --out ../renders/ins_saw   # inserted shots
 python render.py --frames 3301-3480 --camera CAM_SAW_close --out ../renders/ins_saw   # (render each shot
 python render.py --frames 3121-3300 --camera CAM_QC_cab    --out ../renders/ins_qc    #  in one go, in order,
