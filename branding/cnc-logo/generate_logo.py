@@ -18,11 +18,13 @@ from matplotlib.font_manager import FontProperties
 from matplotlib.path import Path as MplPath
 from matplotlib.textpath import TextPath
 from shapely import affinity
-from shapely.geometry import LineString, Point, Polygon, box
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 
 # ---------------------------------------------------------------- settings
-PANEL_W, PANEL_H = 500.0, 600.0   # mm, max size (50 x 60 cm)
+PANEL_W, PANEL_H = 500.0, 600.0   # mm, base design size; the output is scaled up from this
+TITLE_HEIGHT_MM = 80.0            # final height of the "mas -max" letters; sets the overall scale
+FRAME_PIECES = 4                  # frame is cut in quarters (joins at the middle of each side)
 MARGIN = 15.0                     # mm clear border inside the panel
 BAR = 22.0                        # px, stroke width of emblem bars
 MIN_GAP_MM = 4.0                  # warn if gaps narrower than this (router bit)
@@ -199,7 +201,15 @@ def to_mm(groups):
         g = affinity.translate(g, ox, oy)  # y-down mm (SVG space)
         out[k] = g.simplify(0.02)
     out["FRAME"] = frame()
-    return out, s, (PANEL_W, PANEL_H)
+    # scale the whole design so the title letters are TITLE_HEIGHT_MM tall
+    b = out["BLUE_TITLE"].bounds
+    k = TITLE_HEIGHT_MM / (b[3] - b[1])
+    out = {name: affinity.scale(g, k, k, origin=(0, 0)) for name, g in out.items()}
+    W, H = PANEL_W * k, PANEL_H * k
+    if FRAME_PIECES == 4:
+        quarters = [box(x0, y0, x1, y1) for x0, x1 in ((0, W / 2), (W / 2, W)) for y0, y1 in ((0, H / 2), (H / 2, H))]
+        out["FRAME"] = MultiPolygon([p for q in quarters for p in polys(out["FRAME"].intersection(q))])
+    return out, s * k, (W, H)
 
 
 def polys(g):
@@ -219,15 +229,16 @@ def frame_fill():
     return BLUE if FRAME_COLOUR == "blue" else ORANGE
 
 
-def write_svg(groups, path, filled):
+def write_svg(groups, path, filled, size):
+    W, H = size
     colours = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK, "FRAME": frame_fill()}
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{PANEL_W}mm" height="{PANEL_H}mm" '
-        f'viewBox="0 0 {PANEL_W} {PANEL_H}">',
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W:.1f}mm" height="{H:.1f}mm" '
+        f'viewBox="0 0 {W:.3f} {H:.3f}">',
     ]
     if filled:
-        lines.append(f'<rect width="{PANEL_W}" height="{PANEL_H}" fill="#E9E9EB"/>')
+        lines.append(f'<rect width="{W:.3f}" height="{H:.3f}" fill="#E9E9EB"/>')
     for k, g in groups.items():
         if filled:
             lines.append(f'<path id="{k}" fill="{colours[k]}" fill-rule="evenodd" d="{svg_path(g)}"/>')
@@ -238,7 +249,8 @@ def write_svg(groups, path, filled):
     path.write_text("\n".join(lines))
 
 
-def write_dxf(groups, path):
+def write_dxf(groups, path, size):
+    W, H = size
     doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
     doc.header["$MEASUREMENT"] = 1
@@ -248,7 +260,7 @@ def write_dxf(groups, path):
     for name, c in aci.items():
         doc.layers.add(name, color=c)
     msp = doc.modelspace()
-    flip = lambda pts: [(x, PANEL_H - y) for x, y in pts]  # DXF is y-up
+    flip = lambda pts: [(x, H - y) for x, y in pts]  # DXF is y-up
     for k, g in groups.items():
         for p in polys(g):
             for ring in [p.exterior, *p.interiors]:
@@ -258,8 +270,8 @@ def write_dxf(groups, path):
 
 def min_gap(g):
     """Narrowest slot in the part: smallest erosion of the negative space that disconnects it."""
-    neg = box(*g.buffer(5).bounds).difference(g)
-    for gap in [x / 2 for x in range(2, 30)]:
+    neg = box(*g.buffer(60).bounds).difference(g)
+    for gap in [x / 2 for x in range(2, 60)]:
         if len(polys(neg.buffer(-gap / 2))) != len(polys(neg)):
             return gap
     return None
@@ -268,17 +280,17 @@ def min_gap(g):
 def main():
     OUT.mkdir(exist_ok=True)
     groups, scale, (w, h) = to_mm(build())
-    write_dxf(groups, OUT / "masmax_logo_cnc.dxf")
-    write_svg(groups, OUT / "masmax_logo_cnc.svg", filled=False)
-    write_svg(groups, OUT / "masmax_logo_preview.svg", filled=True)
+    write_dxf(groups, OUT / "masmax_logo_cnc.dxf", (w, h))
+    write_svg(groups, OUT / "masmax_logo_cnc.svg", filled=False, size=(w, h))
+    write_svg(groups, OUT / "masmax_logo_preview.svg", filled=True, size=(w, h))
     # side-by-side colour options for the frame
     global FRAME_COLOUR
     chosen = FRAME_COLOUR
     for c in ("blue", "orange"):
         FRAME_COLOUR = c
-        write_svg(groups, OUT / f"masmax_logo_preview_frame_{c}.svg", filled=True)
+        write_svg(groups, OUT / f"masmax_logo_preview_frame_{c}.svg", filled=True, size=(w, h))
     FRAME_COLOUR = chosen
-    print(f"design size: {w:.1f} x {h:.1f} mm (limit {PANEL_W:.0f} x {PANEL_H:.0f} mm) (scale {scale:.4f} mm/px)")
+    print(f"design size: {w:.1f} x {h:.1f} mm, title letters {TITLE_HEIGHT_MM:.0f} mm tall (scale {scale:.4f} mm/px)")
     for k, g in groups.items():
         b = g.bounds
         print(f"  {k:14s} pieces={len(polys(g)):3d}  area={g.area/100:8.1f} cm2  "

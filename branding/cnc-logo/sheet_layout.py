@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Make out/masmax_sheet_layout_4x8.pdf: how the logo parts sit on a 4 x 8 ft (1220 x 2440 mm) ACM sheet."""
+"""Make out/masmax_sheet_layout_4x8.pdf: how the logo parts are nested on 4 x 8 ft (1220 x 2440 mm)
+ACM sheets, one sheet per colour."""
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -7,36 +8,15 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import PathPatch, Rectangle
 from matplotlib.path import Path as MPath
 from shapely import affinity
+from shapely.geometry import MultiPolygon, box
 
-from generate_logo import BLACK, BLUE, FRAME_COLOUR, ORANGE, OUT, PANEL_H, PANEL_W, build, frame_fill, polys, to_mm
+from generate_logo import (BLACK, BLUE, FRAME_BAR, FRAME_COLOUR, ORANGE, OUT, PANEL_W, TITLE_HEIGHT_MM,
+                           build, frame_fill, polys, to_mm)
 
 SHEET_W, SHEET_H = 1220.0, 2440.0   # 4 x 8 ft
 EDGE = 10.0                          # clamp / trim margin at sheet edge
 GAP = 10.0                           # space between parts (3 mm bit + safety)
 COLOURS = {"ORANGE_EMBLEM": ORANGE, "BLUE_TITLE": BLUE, "BLACK_TAGLINE": BLACK, "FRAME": frame_fill()}
-
-
-def parts():
-    """Each part moved to start at (0, 0), y-down mm."""
-    groups, _, _ = to_mm(build())
-    out = {}
-    for k, g in groups.items():
-        minx, miny, _, _ = g.bounds
-        out[k] = affinity.translate(g, -minx, -miny)
-    return out
-
-
-def size(g):
-    a, b, c, d = g.bounds
-    return c - a, d - b
-
-
-def one_set(x, y):
-    """Place one logo as assembled: the letters and emblem sit inside the frame,
-    so the frame's inside is used instead of wasted. Returns parts and next y."""
-    groups, _, _ = to_mm(build())
-    placed = [(k, affinity.translate(g, x, y)) for k, g in groups.items()]
-    return placed, y + PANEL_H + GAP
 
 
 def draw_geom(ax, g, colour):
@@ -80,59 +60,116 @@ def page(pdf, placed, title, notes):
     plt.close(fig)
 
 
+def at(g, x, y):
+    """Move g so its bounding box starts at (x, y)."""
+    a, b, _, _ = g.bounds
+    return affinity.translate(g, x - a, y - b)
+
+
+def size(g):
+    a, b, c, d = g.bounds
+    return c - a, d - b
+
+
+def frame_pairs(frame, W, H, k):
+    """Split the frame into its 4 quarters (each with its corner arc) and fit them together in
+    two interlocking pairs: an L-shaped quarter tucks into the corner of the opposite one."""
+    quads = {}
+    for name, (x0, y0) in {"TL": (0, 0), "TR": (W / 2, 0), "BL": (0, H / 2), "BR": (W / 2, H / 2)}.items():
+        q = box(x0, y0, x0 + W / 2, y0 + H / 2)
+        quads[name] = affinity.translate(
+            MultiPolygon([p for p in polys(frame) if q.contains(p.representative_point())]), -x0, -y0)
+    d = FRAME_BAR * k + GAP
+    while True:
+        a = quads["TL"].union(affinity.translate(quads["BR"], d, d))
+        b = quads["TR"].union(affinity.translate(quads["BL"], -d, d))
+        ok = (quads["TL"].distance(affinity.translate(quads["BR"], d, d)) >= GAP and
+              quads["TR"].distance(affinity.translate(quads["BL"], -d, d)) >= GAP)
+        if ok:
+            return [("FRAME", a), ("FRAME", b)]
+        d += 5
+
+
 def main():
-    p = parts()
+    groups, _, (W, H) = to_mm(build())
+    k = W / PANEL_W
     sheet = SHEET_W * SHEET_H
-    ew, eh = size(p["ORANGE_EMBLEM"])
-    tw, th = size(p["BLUE_TITLE"])
-    gw, gh = size(p["BLACK_TAGLINE"])
-
-    # page 1 - one set, top-left corner
-    one, y_end = one_set(EDGE, EDGE)
-    one_bbox_h = y_end - GAP - EDGE
-    used_w = PANEL_W
-    used_bbox = used_w * one_bbox_h
-    left_w, left_h = SHEET_W - 2 * EDGE - used_w - GAP, SHEET_H - 2 * EDGE - one_bbox_h - GAP
-
-    m2 = lambda a: f"{a / 1e6:.3f} m²"
+    m2 = lambda a: f"{a / 1e6:.2f} m²"
+    pct = lambda a: f"{100 * a / sheet:.0f}%"
+    out = OUT / "masmax_sheet_layout_4x8.pdf"
     common = [
-        "PARTS (NO BACKING PANEL)",
-        f"  Orange eagle emblem  {ew:.0f} × {eh:.0f} mm ({len(polys(p['ORANGE_EMBLEM']))} pcs)",
-        f"  Blue \"mas -max\"      {tw:.0f} × {th:.0f} mm ({len(polys(p['BLUE_TITLE']))} pcs)",
-        f"  Black tagline        {gw:.0f} × {gh:.0f} mm ({len(polys(p['BLACK_TAGLINE']))} pcs)",
-        f"  {FRAME_COLOUR.capitalize()} frame          {PANEL_W:.0f} × {PANEL_H:.0f} mm ({len(polys(p['FRAME']))} pcs)",
-        "  (emblem and letters are nested",
-        "   inside the frame on the sheet)",
+        "LOGO SIZE",
+        f"  {W:.0f} × {H:.0f} mm assembled",
+        f"  \"mas -max\" letters {TITLE_HEIGHT_MM:.0f} mm tall",
         "",
-        "SHEET",
+        "SHEETS",
         "  Alucobond 4 × 8 ft = 1220 × 2440 mm",
-        f"  Area {m2(sheet)}",
         f"  {EDGE:.0f} mm edge margin (dashed line),",
-        f"  {GAP:.0f} mm gap between parts",
+        f"  {GAP:.0f} mm min. gap between parts",
         "",
     ]
-    out = OUT / "masmax_sheet_layout_4x8.pdf"
     with PdfPages(out) as pdf:
-        page(pdf, one, "One mas-max logo on a 4 × 8 ft sheet", common + [
-            "SPACE USED (1 LOGO)",
-            f"  Area taken by the logo  {used_w:.0f} × {one_bbox_h:.0f} mm",
-            f"     = {m2(used_bbox)}  ({100 * used_bbox / sheet:.0f}% of sheet)",
-            f"  Actual metal in parts  {m2(usage(one))}",
-            f"     ({100 * usage(one) / sheet:.0f}% of sheet)",
+        # ---- sheet 1: blue frame quarters + title
+        pairs = frame_pairs(groups["FRAME"], W, H, k)
+        placed, y = [], EDGE
+        for name, g in pairs:
+            placed.append((name, at(g, EDGE, y)))
+            y += size(g)[1] + GAP
+        pair_w = max(size(g)[0] for _, g in pairs)
+        title = affinity.rotate(groups["BLUE_TITLE"], 90, origin="centroid")
+        tx = EDGE + pair_w + GAP + 40
+        placed.append(("BLUE_TITLE", at(title, tx, EDGE + 40)))
+        assert y - GAP <= SHEET_H - EDGE and tx + size(title)[0] <= SHEET_W - EDGE, "blue parts do not fit"
+        used = usage(placed)
+        page(pdf, placed, f"Sheet 1 of 3 – {FRAME_COLOUR} ACM: frame + \"mas -max\"", common + [
+            "ON THIS SHEET",
+            "  Frame in 4 quarters, each with its",
+            "  curved corner bar (8 pieces). The",
+            "  quarters fit together in 2 pairs.",
+            f"  \"mas -max\" title, turned on its side",
+            f"  ({size(groups['BLUE_TITLE'])[0]:.0f} × {size(groups['BLUE_TITLE'])[1]:.0f} mm, 7 pieces)",
             "",
-            "OFFCUTS LEFT FOR OTHER JOBS",
-            f"  Right strip  {left_w:.0f} × {SHEET_H - 2 * EDGE:.0f} mm",
-            f"  Bottom       {used_w:.0f} × {left_h:.0f} mm",
+            f"  Metal in parts {m2(used)} ({pct(used)})",
             "",
-            "NOTE ON COLOURS",
-            "  If all parts come from one sheet,",
-            "  the emblem and text must be painted",
-            "  or wrapped in vinyl afterwards.",
-            "  With coloured sheets: cut the emblem",
-            "  from orange ACM, the title from blue,",
-            f"  the frame from {FRAME_COLOUR}, the tagline from black.",
+            "JOINING THE FRAME",
+            "  The quarters meet at the middle of",
+            "  each side. Butt the ends together",
+            "  and back each joint with a strip of",
+            "  ACM or aluminium (VHB tape or",
+            "  rivets), or simply mount them",
+            "  edge-to-edge on the wall.",
         ])
-    print(f"wrote {out}  (logo height {one_bbox_h:.0f} mm)")
+        # ---- sheet 2: orange emblem
+        emblem = at(groups["ORANGE_EMBLEM"], EDGE, EDGE)
+        ew, eh = size(emblem)
+        used = emblem.area
+        page(pdf, [("ORANGE_EMBLEM", emblem)], "Sheet 2 of 3 – orange ACM: eagle emblem", common + [
+            "ON THIS SHEET",
+            f"  Eagle emblem {ew:.0f} × {eh:.0f} mm,",
+            f"  {len(polys(emblem))} pieces, laid out as assembled",
+            "  (the CNC software can nest them",
+            "  tighter).",
+            "",
+            f"  Metal in parts {m2(used)} ({pct(used)})",
+            "",
+            "OFFCUTS LEFT",
+            f"  Right strip {SHEET_W - 2 * EDGE - ew - GAP:.0f} × {SHEET_H - 2 * EDGE:.0f} mm",
+            f"  Bottom      {ew:.0f} × {SHEET_H - 2 * EDGE - eh - GAP:.0f} mm",
+        ])
+        # ---- sheet 3: black tagline
+        tag = at(groups["BLACK_TAGLINE"], EDGE, EDGE)
+        gw, gh = size(tag)
+        page(pdf, [("BLACK_TAGLINE", tag)], "Sheet 3 of 3 – black ACM: tagline", common + [
+            "ON THIS SHEET",
+            f"  \"BOOLEAN ROBOTICS\" {gw:.0f} × {gh:.0f} mm,",
+            f"  {len(polys(tag))} pieces",
+            "",
+            "  Only a strip of about",
+            f"  {gw + 2 * EDGE:.0f} × {gh + 2 * EDGE:.0f} mm is needed: use an",
+            "  offcut or a part sheet if you can,",
+            "  or black vinyl instead of ACM.",
+        ])
+    print(f"wrote {out}  (logo {W:.0f} x {H:.0f} mm on 3 sheets)")
 
 
 if __name__ == "__main__":
