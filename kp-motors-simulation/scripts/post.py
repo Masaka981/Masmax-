@@ -16,7 +16,35 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRAMES = os.path.join(ROOT, "renders", "frames")
-W, H, FPS, LAST = 1920, 1080, 30, 5280
+W, H, FPS = 1920, 1080, 30
+# The edit: main timeline frames plus the inserted shots (rendered separately with render.py --camera).
+EDIT = [("frames", 1, 2400),        # S01-S07c
+        ("ins_saw", 3121, 3480),    # S07d/e automatic tube saw (wide, close-up)
+        ("frames", 2401, 4740),     # S08-S13c
+        ("ins_qc", 3121, 3540),     # S13d cab interior + S13e X-ray
+        ("frames", 4741, 5280)]     # S14 reveal + end card
+SEGS = []
+_o = 1
+for _d, _a, _b in EDIT:
+    SEGS.append((_d, _a, _b, _o))
+    _o += _b - _a + 1
+LAST = _o - 1                       # length of the finished film in frames
+
+
+def m(f, folder="frames"):
+    """Frame number in a source folder -> frame number in the finished film."""
+    for d, a, b, o in SEGS:
+        if d == folder and a <= f <= b:
+            return o + f - a
+    raise ValueError(f"frame {f} of {folder} is not in the edit")
+
+
+def source(of):
+    """Film frame -> (folder, source frame)."""
+    for d, a, b, o in SEGS:
+        if o <= of <= o + b - a:
+            return d, a + of - o
+    raise ValueError(of)
 FONT_B = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 FONT_R = "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"
 ORANGE = (240, 128, 32, 255)
@@ -36,7 +64,7 @@ def shadowed(layer, draw_fn):
     draw_fn(ImageDraw.Draw(layer), None)
 
 
-def lower_third(num, title, sub):
+def lower_third(num, title, sub, label=None):
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     x, y = 110, 850
@@ -46,7 +74,7 @@ def lower_third(num, title, sub):
     band = band.filter(ImageFilter.GaussianBlur(25))
     im.alpha_composite(band)
     d.rectangle((x, y, x + 10, y + 105), fill=ORANGE)
-    d.text((x + 34, y - 4), f"STAGE {num}", font=font(FONT_B, 30), fill=ORANGE)
+    d.text((x + 34, y - 4), label or f"STAGE {num}", font=font(FONT_B, 30), fill=ORANGE)
     d.text((x + 34, y + 30), title, font=font(FONT_B, 54), fill=WHITE)
     if sub:
         d.text((x + 36, y + 92), sub, font=font(FONT_R, 28), fill=(230, 230, 230, 255))
@@ -77,12 +105,12 @@ def build_overlays():
         ("KP MOTORS INDUSTRY", font(FONT_B, 104), WHITE, 18),
         ("Vehicle manufacturing in the United Republic of Tanzania", font(FONT_R, 40), WHITE, 0),
     ], 400)
-    O.append((40, 300, title))
+    O.append((m(40), m(300), title))
     motto = centered([("Built in Tanzania, by Tanzanians.", font(FONT_B, 62), WHITE, 0)], 880)
-    O.append((1110, 1380, motto))
+    O.append((m(1110), m(1380), motto))
     stages = [
         (1681, "1", "Raw Materials", "Steel sheet and tube arrive from local suppliers"),
-        (1921, "2", "CNC Machining", "Laser cutting, press-brake forming, machining"),
+        (1921, "2", "CNC Machining", "Laser cutting, press-brake forming, machining, tube cutting"),
         (2401, "3", "Body Fabrication", "Chassis frame welded on a precision jig"),
         (2701, "4", "Robotic Welding", "A two-robot cell with human supervision"),
         (3121, "5", "Mechanical Assembly", "Electric motor, battery pack and suspension"),
@@ -92,14 +120,56 @@ def build_overlays():
         (4741, "9", "The Final Vehicle", "KP MOTORS box van, ready for the road"),
     ]
     for f0, n, t, s in stages:
-        O.append((f0 + 12, f0 + 12 + 125, lower_third(n, t, s)))
+        O.append((m(f0 + 12), m(f0 + 12 + 125), lower_third(n, t, s)))
+    # inserted shots
+    O.append((m(3121 + 12, "ins_saw"), m(3121 + 137, "ins_saw"),
+              lower_third("2", "Automatic Tube Cutting", "A CNC band saw cuts six chassis tubes to length in one pass", label="STAGE 2 \u00b7 CHASSIS TUBES")))
+    O.append((m(3121 + 12, "ins_qc"), m(3121 + 137, "ins_qc"),
+              lower_third("8", "Interior & Systems Check", "Cab, controls, steering and on-board diagnostics", label="STAGE 8 \u00b7 QUALITY CONTROL")))
+    O.append((m(3301 + 8, "ins_qc"), m(3301 + 92, "ins_qc"),
+              lower_third("8", "Internal Design", "X-ray view of the structure, drivetrain and cab", label="STAGE 8 \u00b7 QUALITY CONTROL")))
     end = centered([
         ("KP MOTORS", font(FONT_B, 64), WHITE, 16),
         ("Transforming Local Industry Through Engineering,", font(FONT_R, 38), WHITE, 8),
         ("Manufacturing and Automation.", font(FONT_R, 38), WHITE, 0),
     ], 840)
-    O.append((5175, LAST, end))
+    O.append((m(5175), LAST, end))
     return O
+
+
+# X-ray callouts: anchor points projected through CAM_QC_xray at build time (blender/xray_callouts.json)
+CALLOUTS = [  # label, label offset from the anchor (px), first source frame
+    ("Driver cab and controls", (-40, -260), 3396),
+    ("Ladder-frame chassis", (-320, 150), 3408),
+    ("Battery pack", (-120, 230), 3420),
+    ("Motor inverter", (-330, -120), 3432),
+    ("Electric drive motor", (-300, 170), 3444),
+    ("Front suspension", (210, 130), 3456),
+]
+
+
+def draw_callouts(im, src_f, data):
+    pts = data.get(str(src_f))
+    if not pts:
+        return
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    f = font(FONT_B, 30)
+    for name, (dx, dy), f0 in CALLOUTS:
+        a = max(0.0, min(1.0, (src_f - f0) / 10.0))
+        if a <= 0 or name not in pts:
+            continue
+        x, y = pts[name][0] * W, (1 - pts[name][1]) * H
+        lx, ly = x + dx, y + dy
+        al = int(255 * a)
+        tw = d.textlength(name, font=f)
+        bx0 = lx - tw / 2 - 16
+        d.line((x, y, lx, ly), fill=(255, 255, 255, int(220 * a)), width=3)
+        d.ellipse((x - 9, y - 9, x + 9, y + 9), outline=(255, 255, 255, al), width=3)
+        d.ellipse((x - 4, y - 4, x + 4, y + 4), fill=(240, 128, 32, al))
+        d.rounded_rectangle((bx0, ly - 24, bx0 + tw + 32, ly + 26), 10, fill=(10, 22, 40, int(200 * a)), outline=(240, 128, 32, al), width=2)
+        d.text((bx0 + 16, ly - 18), name, font=f, fill=(255, 255, 255, al))
+    im.alpha_composite(lay)
 
 
 def alpha_at(f, f0, f1, fade=12):
@@ -137,7 +207,7 @@ def soundtrack(path, n_frames, sr=48000):
     def lowpass(x, k):
         return np.convolve(x, np.ones(k) / k, mode="same")
     bed = lowpass(rng.standard_normal(n), 60) * 0.25 + np.sin(2 * np.pi * 100 * t) * 0.012
-    lvl = np.interp(t * FPS, [1, 1300, 1700, 5100, 5170], [0.0, 0.0, 1.0, 1.0, 0.0])
+    lvl = np.interp(t * FPS, [m(1), m(1300), m(1700), m(5100), m(5170)], [0.0, 0.0, 1.0, 1.0, 0.0])
     out[:, 0] += bed * lvl
     out[:, 1] += np.roll(bed, 997) * lvl
 
@@ -154,9 +224,32 @@ def soundtrack(path, n_frames, sr=48000):
         env = np.clip(np.minimum(np.arange(m), m - np.arange(m)) / (0.3 * sr), 0, 1)
         out[a:b, 0] += x * env * gain
         out[a:b, 1] += x * env * gain * 0.85
-    crackle(1921, 2080, 0.10)   # laser
-    crackle(2420, 2700, 0.14)   # manual weld
-    crackle(2701, 3000, 0.16)   # robot cell
+    crackle(m(1921), m(2080), 0.10)   # laser
+    crackle(m(2420), m(2700), 0.14)   # manual weld
+    crackle(m(2701), m(3000), 0.16)   # robot cell
+
+    # band saw: motor hum over the saw shots, blade whine + grinding while it cuts
+    a0, a1 = int(m(3121, "ins_saw") / FPS * sr), int(m(3480, "ins_saw") / FPS * sr)
+    tt = t[a0:a1]
+    hum = (np.sin(2 * np.pi * 148 * tt) + 0.5 * np.sin(2 * np.pi * 296 * tt)) * 0.010
+    env = np.clip(np.minimum(np.arange(a1 - a0), a1 - a0 - np.arange(a1 - a0)) / (0.4 * sr), 0, 1)
+    out[a0:a1, 0] += hum * env; out[a0:a1, 1] += hum * env
+    for c0 in (3168, 3348):
+        b0, b1 = int(m(c0, "ins_saw") / FPS * sr), int(m(c0 + 90, "ins_saw") / FPS * sr)
+        k = b1 - b0; tt = np.arange(k) / sr
+        x = rng.standard_normal(k)
+        x = x - lowpass(x, 6)
+        x = lowpass(x, 3) * 0.10
+        whine = np.sin(2 * np.pi * (1150 + 40 * np.sin(2 * np.pi * 3 * tt)) * tt) * 0.025
+        e = np.clip(np.minimum(np.arange(k), k - np.arange(k)) / (0.25 * sr), 0, 1)
+        out[b0:b1, 0] += (x + whine) * e; out[b0:b1, 1] += (x * 0.9 + whine) * e
+    # diagnostic chimes when the QC screen advances, and a double chime on PASS
+    for f0, notes in ((3186, (880,)), (3246, (880, 1318.5))):
+        for j, fr in enumerate(notes):
+            b0 = int((m(f0, "ins_qc") / FPS + 0.16 * j) * sr); k = int(0.5 * sr)
+            tt = np.arange(k) / sr
+            ch = np.sin(2 * np.pi * fr * tt) * np.exp(-tt * 7) * 0.06
+            out[b0:b0 + k, 0] += ch[:max(0, min(k, n - b0))]; out[b0:b0 + k, 1] += ch[:max(0, min(k, n - b0))]
 
     # master fades
     g = np.interp(t * FPS, [1, 45, n_frames - 60, n_frames], [0, 1, 1, 0])
@@ -179,10 +272,16 @@ def main():
     a = ap.parse_args()
 
     frames = list(range(a.first, a.last + 1))
-    missing = [f for f in frames if not os.path.exists(os.path.join(FRAMES, f"f{f:05d}.jpg"))]
+    def path(of):
+        d, f = source(of)
+        return os.path.join(ROOT, "renders", d, f"f{f:05d}.jpg")
+    missing = [f for f in frames if not os.path.exists(path(f))]
     if missing:
-        sys.exit(f"{len(missing)} frames missing, first {missing[0]}")
+        sys.exit(f"{len(missing)} frames missing, first {missing[0]} = {source(missing[0])}")
     overlays = build_overlays()
+    import json
+    cj = os.path.join(ROOT, "blender", "xray_callouts.json")
+    callouts = json.load(open(cj)) if os.path.exists(cj) else {}
     wav = os.path.splitext(a.out)[0] + ".wav"
     soundtrack(wav, LAST)
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
@@ -193,10 +292,13 @@ def main():
            "-movflags", "+faststart", a.out]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for f in frames:
-        im = Image.open(os.path.join(FRAMES, f"f{f:05d}.jpg")).convert("RGB")
+        im = Image.open(path(f)).convert("RGB")
         if im.size != (W, H):
             im = im.resize((W, H), Image.LANCZOS)
         im = im.convert("RGBA")
+        d_, sf = source(f)
+        if d_ == "ins_qc" and sf >= 3301:
+            draw_callouts(im, sf, callouts)
         for f0, f1, ov in overlays:
             al = alpha_at(f, f0, f1)
             if al > 0:

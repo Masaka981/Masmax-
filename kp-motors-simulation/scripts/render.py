@@ -2,6 +2,7 @@
 
 python render.py --frames 1-5280 [--step 1] [--pct 100] [--samples 24] [--out ../renders/frames]
 python render.py --frames 100,900,1500 --pct 50 --out ../renders/checks
+python render.py --frames 3121-3300 --camera CAM_SAW_wide --out ../renders/ins_saw   # inserted shot
 
 Existing frames are skipped, so an interrupted render can simply be restarted.
 """
@@ -34,6 +35,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "renders", "frames"))
     ap.add_argument("--res", default="", help="WxH override, e.g. 1280x720")
     ap.add_argument("--fast", action="store_true", help="fewer light bounces")
+    ap.add_argument("--camera", default="", help="render through this camera (ignores the shot markers), e.g. CAM_SAW_wide")
     a = ap.parse_args([x for x in sys.argv[1:] if x != "--"])
     bpy.ops.wm.open_mainfile(filepath=a.blend)
     sc = bpy.context.scene
@@ -50,6 +52,10 @@ def main():
         sc.cycles.glossy_bounces = 1
         sc.cycles.max_bounces = 4
         sc.cycles.adaptive_threshold = 0.08
+    if a.camera:
+        for mk in list(sc.timeline_markers):
+            sc.timeline_markers.remove(mk)
+        sc.camera = bpy.data.objects[a.camera]
     os.makedirs(a.out, exist_ok=True)
     for f in parse_frames(a.frames, a.step):
         path = os.path.join(a.out, f"f{f:05d}.jpg")

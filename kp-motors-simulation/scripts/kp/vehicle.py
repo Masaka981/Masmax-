@@ -106,8 +106,30 @@ def powertrain(name, M, parent):
     return bat, mot, hv
 
 
-def cab_shell(name, M, paint):
-    """Cab body (single solid with tumblehome) + glass + details. Built at vehicle origin."""
+def thin_glass(name="thin_glass_clear", tint=(0.80, 0.88, 0.86)):
+    """Single-sheet window glass: transparent with a Fresnel reflection (no refraction offset)."""
+    if name in C._mats:
+        return C._mats[name]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree; n = nt.nodes; l = nt.links
+    n.clear()
+    out = n.new("ShaderNodeOutputMaterial")
+    tr = n.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (*tint, 1)
+    gl = n.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.02
+    fr = n.new("ShaderNodeFresnel"); fr.inputs["IOR"].default_value = 1.52
+    mx = n.new("ShaderNodeMixShader")
+    l.new(fr.outputs[0], mx.inputs[0]); l.new(tr.outputs[0], mx.inputs[1]); l.new(gl.outputs[0], mx.inputs[2])
+    l.new(mx.outputs[0], out.inputs["Surface"])
+    m.diffuse_color = (*tint, 0.2)
+    C._mats[name] = m
+    return m
+
+
+def cab_shell(name, M, paint, open_cab=False):
+    """Cab body (single solid with tumblehome) + glass + details. Built at vehicle origin.
+    open_cab: hollow shell with real window openings, clear glass and no placeholder interior
+    (the detailed interior comes from cab_interior)."""
     prof = [(1.20, 0.45), (1.225, 0.70), (1.22, 0.96), (1.17, 1.02), (0.76, 1.07), (0.56, 1.80), (0.50, 1.83),
             (0.05, 1.83), (0.02, 1.78), (0.02, 0.45)]
     body = C.poly_extrude(name + "_body", prof, BODY_W, paint, taper_top=(1.10, ROOF_W, 1.83))
@@ -116,6 +138,20 @@ def cab_shell(name, M, paint):
     cut = C.cyl(name + "_archcut", 0.34, 1.6, (AXLE_F, 0, WHEEL_R), None, rot=(math.pi / 2, 0, 0), verts=40)
     bo = body.modifiers.new("arch", "BOOLEAN"); bo.object = cut; bo.operation = "DIFFERENCE"; bo.solver = "EXACT"
     body.modifiers.move(1, 0)
+    cutters = []
+    if open_cab:
+        so = body.modifiers.new("shell", "SOLIDIFY"); so.thickness = 0.03; so.offset = -1.0; so.use_even_offset = True
+        ws_rot = (0, math.atan2(-0.964, -0.264), 0)
+        cutters.append(C.box(name + "_wscut", (0.66, 0.96, 0.30), (0.672, 0, 1.44), None, rot=ws_rot))
+        tilt_ = math.atan2((BODY_W - ROOF_W) / 2, 0.73)
+        for s_ in (-1, 1):
+            cutters.append(C.box(f"{name}_swcut{s_}", (0.46, 0.48, 0.30),
+                                 (0.36, s_ * (BODY_W / 2 - (BODY_W - ROOF_W) / 2 * (0.35 / 0.73)), 1.45), None,
+                                 rot=(-s_ * (math.pi / 2 - tilt_), 0, 0)))
+        for k, ct in enumerate(cutters):
+            bo2 = body.modifiers.new(f"win{k}", "BOOLEAN"); bo2.object = ct; bo2.operation = "DIFFERENCE"; bo2.solver = "EXACT"
+            ct.hide_render = True
+    gmat = thin_glass() if open_cab else M["glass_dark"]
     parts = [body]
     # bonnet bulge
     bul = C.poly_extrude(name + "_bulge", [(1.16, 1.02), (1.16, 1.045), (0.80, 1.10), (0.78, 1.07)], 0.42, paint)
@@ -132,15 +168,16 @@ def cab_shell(name, M, paint):
         parts.append(C.box(f"{name}_hlr_{s}", (0.025, 0.18, 0.08), (1.248, s * 0.37, 0.83), M["chrome"]))
         parts.append(C.box(f"{name}_ind_{s}", (0.03, 0.06, 0.10), (1.24, s * 0.54, 0.83), M["amber"]))
     # windscreen glass (slanted)
-    ws = C.plane(name + "_windscreen", (0.74, 1.04), (0.672, 0, 1.44), M["glass_dark"], rot=(0, math.atan2(-0.964, -0.264), 0))
+    ws = C.plane(name + "_windscreen", (0.74, 1.04), (0.672, 0, 1.44), gmat, rot=(0, math.atan2(-0.964, -0.264), 0))
     parts.append(ws)
-    seal = C.plane(name + "_wsseal", (0.80, 1.10), (0.668, 0, 1.44), M["black_plastic"], rot=(0, math.atan2(-0.964, -0.264), 0))
-    parts.append(seal)
+    if not open_cab:
+        seal = C.plane(name + "_wsseal", (0.80, 1.10), (0.668, 0, 1.44), M["black_plastic"], rot=(0, math.atan2(-0.964, -0.264), 0))
+        parts.append(seal)
     # side windows + door seams + handles + mirrors
     tilt = math.atan2((BODY_W - ROOF_W) / 2, 0.73)
     for s in (-1, 1):
         g = C.plane(f"{name}_sidewin_{s}", (0.50, 0.52), (0.36, s * (BODY_W / 2 - (BODY_W - ROOF_W) / 2 * (0.35 / 0.73) + 0.007), 1.45),
-                    M["glass_dark"], rot=(s * (math.pi / 2 - tilt), 0, 0))
+                    gmat, rot=(s * (math.pi / 2 - tilt), 0, 0))
         g.rotation_euler = (-s * (math.pi / 2 - tilt), 0, 0)
         parts.append(g)
         y = s * (BODY_W / 2 + 0.002)
@@ -158,16 +195,166 @@ def cab_shell(name, M, paint):
     # wipers
     for y in (-0.22, 0.22):
         parts.append(C.box(f"{name}_wiper{y}", (0.02, 0.42, 0.012), (0.74, y, 1.13), M["black_plastic"], rot=(0, -1.29, 0.15 if y > 0 else -0.15)))
-    # interior: dashboard, seats, steering wheel
-    parts.append(C.box(name + "_dash", (0.25, 1.05, 0.12), (0.62, 0, 1.08), M["black_plastic"]))
-    for y in (-0.27, 0.27):
-        parts.append(C.box(f"{name}_seat{y}", (0.45, 0.42, 0.12), (0.22, y, 0.78), C.mat("seat_fabric", (0.08, 0.08, 0.09), rough=0.9), bevel=0.03))
-        parts.append(C.box(f"{name}_seatb{y}", (0.10, 0.42, 0.62), (0.05, y, 1.12), C.mat("seat_fabric", (0.08, 0.08, 0.09), rough=0.9), bevel=0.03))
-    sw = C.cyl(name + "_steer", 0.17, 0.03, (0.50, 0.27, 1.18), M["black_plastic"], rot=(0, math.radians(-60), 0), verts=24)
-    parts.append(sw)
+    # interior: dashboard, seats, steering wheel (placeholder; open cabs get cab_interior instead)
+    if not open_cab:
+        parts.append(C.box(name + "_dash", (0.25, 1.05, 0.12), (0.62, 0, 1.08), M["black_plastic"]))
+        for y in (-0.27, 0.27):
+            parts.append(C.box(f"{name}_seat{y}", (0.45, 0.42, 0.12), (0.22, y, 0.78), C.mat("seat_fabric", (0.08, 0.08, 0.09), rough=0.9), bevel=0.03))
+            parts.append(C.box(f"{name}_seatb{y}", (0.10, 0.42, 0.62), (0.05, y, 1.12), C.mat("seat_fabric", (0.08, 0.08, 0.09), rough=0.9), bevel=0.03))
+        sw = C.cyl(name + "_steer", 0.17, 0.03, (0.50, 0.27, 1.18), M["black_plastic"], rot=(0, math.radians(-60), 0), verts=24)
+        parts.append(sw)
     obj = C.join(parts, name)
     bpy.data.objects.remove(cut, do_unlink=True)
+    for ct in cutters:
+        bpy.data.objects.remove(ct, do_unlink=True)
     return obj
+
+
+DRIVER_Y = -0.30          # right-hand drive (Tanzania drives on the left)
+SEAT_TOP = 0.755
+CAB_FLOOR = 0.492
+WHEEL_C, WHEEL_TILT = (0.47, DRIVER_Y, 1.09), math.radians(28)   # steering-wheel centre (cab space), tilt from vertical
+
+
+def cab_interior(name, M, parent):
+    """Detailed cab interior for close-ups (cab space, built at the vehicle origin and parented to the cab).
+    Returns screens and parts the QC sequence animates."""
+    trim = C.mat("trim_charcoal", (0.045, 0.045, 0.05), rough=0.65)
+    trim_lt = C.mat("trim_grey", (0.30, 0.30, 0.31), rough=0.7)
+    fabric = C.mat_noise("seat_fabric_kp", (0.05, 0.05, 0.055), (0.09, 0.09, 0.10), scale=90, rough=(0.85, 0.95), bump=0.15)
+    accent = M["orange_stripe"]
+    out = {}
+    o = []
+    tr = []          # trim panels (ghosted with the body in the X-ray shot)
+    tr.append(C.box(name + "_floormat", (0.92, 1.12, 0.012), (0.48, 0, CAB_FLOOR - 0.006), M["rubber"]))
+    tr.append(C.box(name + "_firewall", (0.02, 1.12, 0.40), (0.98, 0, 0.69), trim))
+    # dashboard: lower body clear of the knees, soft top pad, glovebox seam, vents
+    o.append(C.box(name + "_dash", (0.32, 1.14, 0.13), (0.79, 0, 0.945), trim, bevel=0.02))
+    o.append(C.box(name + "_dashpad", (0.17, 1.14, 0.045), (0.705, 0, 1.025), trim_lt, rot=(0, math.radians(-8), 0), bevel=0.015))
+    o.append(C.box(name + "_glovebox", (0.004, 0.36, 0.10), (0.628, 0.30, 0.93), C.mat("seam", (0.01, 0.01, 0.01), rough=0.8)))
+    for y in (-0.49, -0.10, 0.10, 0.49):
+        o.append(C.box(f"{name}_vent{y}", (0.012, 0.12, 0.05), (0.630, y, 0.985), M["black_plastic"]))
+        o.append(C.box(f"{name}_ventrim{y}", (0.008, 0.13, 0.06), (0.633, y, 0.985), M["chrome"]))
+        for k in range(3):
+            o.append(C.box(f"{name}_slat{y}{k}", (0.016, 0.11, 0.004), (0.625, y, 0.97 + k * 0.015), M["machine_dark"]))
+    # instrument binnacle (driver side)
+    o.append(C.box(name + "_binnacle", (0.11, 0.36, 0.07), (0.67, DRIVER_Y, 1.075), trim, bevel=0.015))
+    # centre console with rotary drive selector, storage tray and buttons
+    o.append(C.box(name + "_console", (0.42, 0.20, 0.16), (0.42, 0, CAB_FLOOR + 0.08), trim, bevel=0.02))
+    o.append(C.box(name + "_consoletop", (0.36, 0.18, 0.01), (0.44, 0, CAB_FLOOR + 0.165), trim_lt))
+    o.append(C.cyl(name + "_selector", 0.032, 0.035, (0.52, 0, CAB_FLOOR + 0.185), M["chrome"], verts=32))
+    o.append(C.cyl(name + "_selring", 0.045, 0.008, (0.52, 0, CAB_FLOOR + 0.171), M["black_plastic"], verts=32))
+    for k, y in enumerate((-0.05, 0.0, 0.05)):
+        o.append(C.box(f"{name}_btn{k}", (0.03, 0.03, 0.008), (0.40, y, CAB_FLOOR + 0.173), M["black_plastic"], bevel=0.003))
+    # pedals (EV: accelerator + brake), driver side
+    o.append(C.box(name + "_brake", (0.025, 0.09, 0.09), (0.90, DRIVER_Y + 0.06, 0.60), M["rubber"], rot=(0, math.radians(-30), 0)))
+    o.append(C.box(name + "_accel", (0.020, 0.05, 0.15), (0.92, DRIVER_Y - 0.08, 0.60), M["rubber"], rot=(0, math.radians(-30), 0)))
+    # seats with bolsters, headrests and the KP orange accent stripe
+    for y in (DRIVER_Y, -DRIVER_Y):
+        o.append(C.box(f"{name}_seatped{y}", (0.34, 0.34, SEAT_TOP - CAB_FLOOR - 0.10), (0.28, y, (SEAT_TOP - 0.10 + CAB_FLOOR) / 2), M["machine_dark"]))
+        o.append(C.box(f"{name}_cush{y}", (0.46, 0.46, 0.10), (0.28, y, SEAT_TOP - 0.05), fabric, bevel=0.035))
+        for b in (-0.205, 0.205):
+            o.append(C.box(f"{name}_bols{y}{b}", (0.40, 0.06, 0.05), (0.28, y + b, SEAT_TOP + 0.01), fabric, bevel=0.02))
+        tilt = -0.17
+        o.append(C.box(f"{name}_back{y}", (0.11, 0.48, 0.60), (0.17, y, SEAT_TOP + 0.31), fabric, rot=(0, tilt, 0), bevel=0.035))
+        o.append(C.box(f"{name}_stripe{y}", (0.006, 0.06, 0.48), (0.229, y, SEAT_TOP + 0.33), accent, rot=(0, tilt, 0)))
+        for b in (-0.08, 0.08):
+            o.append(C.cyl(f"{name}_hrpost{y}{b}", 0.006, 0.08, (0.115, y + b, SEAT_TOP + 0.64), M["chrome"], rot=(0, tilt, 0), verts=8))
+        o.append(C.box(f"{name}_headrest{y}", (0.08, 0.26, 0.17), (0.105, y, SEAT_TOP + 0.74), fabric, rot=(0, tilt, 0), bevel=0.03))
+        # seat belt: B-pillar anchor -> across -> inboard buckle
+        sgn = 1 if y > 0 else -1
+        a, b_, c = (0.07, y + sgn * 0.27, 1.42), (0.16, y + sgn * 0.20, 1.10), (0.30, y - sgn * 0.21, SEAT_TOP + 0.02)
+        o.append(C.tube_between(f"{name}_belt1{y}", a, (a[0] + 0.01, a[1], 0.80), 0.008, M["machine_dark"], verts=8))
+        o.append(C.box(f"{name}_buckle{y}", (0.05, 0.03, 0.07), c, M["black_plastic"], bevel=0.005))
+        o.append(C.box(f"{name}_beltanchor{y}", (0.03, 0.02, 0.05), a, M["chrome"]))
+    # door trims, armrests, handles, speakers
+    for s in (-1, 1):
+        yy = s * 0.588
+        tr.append(C.box(f"{name}_doortrim{s}", (0.62, 0.02, 0.44), (0.40, yy, 0.80), trim, bevel=0.01))
+        tr.append(C.box(f"{name}_doortrimtop{s}", (0.62, 0.035, 0.05), (0.40, yy - s * 0.01, 1.04), trim_lt, bevel=0.01))
+        tr.append(C.box(f"{name}_armrest{s}", (0.30, 0.06, 0.04), (0.33, yy - s * 0.035, 0.90), trim_lt, bevel=0.01))
+        tr.append(C.box(f"{name}_ihandle{s}", (0.09, 0.012, 0.025), (0.56, yy - s * 0.015, 0.97), M["chrome"]))
+        tr.append(C.cyl(f"{name}_speaker{s}", 0.055, 0.008, (0.55, yy - s * 0.012, 0.66), M["machine_dark"], rot=(math.pi / 2, 0, 0), verts=24))
+    # headliner, dome light, rear-wall trim, mirror, sun visors
+    tr.append(C.box(name + "_headliner", (0.52, 0.94, 0.012), (0.30, 0, 1.795), C.mat("headliner", (0.55, 0.55, 0.53), rough=0.9)))
+    tr.append(C.box(name + "_rearwall", (0.012, 1.10, 1.20), (0.058, 0, 1.08), trim_lt))
+    o.append(C.box(name + "_mirror", (0.02, 0.22, 0.06), (0.585, 0, 1.64), M["black_plastic"], bevel=0.01))
+    o.append(C.box(name + "_mirrorglass", (0.003, 0.20, 0.045), (0.574, 0, 1.64), M["chrome"]))
+    o.append(C.tube_between(name + "_mirrorstalk", (0.59, 0, 1.67), (0.56, 0, 1.75), 0.008, M["black_plastic"]))
+    for y in (-0.27, 0.27):
+        o.append(C.box(f"{name}_visor{y}", (0.15, 0.38, 0.014), (0.53, y, 1.745), trim_lt, rot=(0, math.radians(30), 0), bevel=0.005))
+    j = C.join(o, name + "_mesh")
+    j.parent = parent
+    jt = C.join(tr, name + "_trim")
+    jt.parent = parent
+    out["trim"] = jt
+    dome = C.box(name + "_dome", (0.10, 0.06, 0.008), (0.30, 0, 1.786), C.mat("dome_led", (1, 0.95, 0.85), emit=(1.0, 0.92, 0.80), emit_str=6), parent=parent)
+    # steering wheel: rim (torus), 3 spokes, hub with badge, column into the dash
+    sw = C.empty(name + "_steer", WHEEL_C, rot=(0, -(math.pi / 2 - WHEEL_TILT), 0), parent=parent, size=0.1)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.175, minor_radius=0.016, major_segments=64, minor_segments=12)
+    rim = bpy.context.active_object; rim.name = name + "_rim"
+    for c in list(rim.users_collection):
+        c.objects.unlink(rim)
+    C.link(rim); rim.data.materials.append(C.mat("steering_leather", (0.03, 0.03, 0.03), rough=0.55))
+    for pz in rim.data.polygons:
+        pz.use_smooth = True
+    spin = C.empty(name + "_steerspin", (0, 0, 0), parent=sw, size=0.08)   # turns about the column axis (local Z)
+    rim.parent = spin
+    C.cyl(name + "_hub", 0.055, 0.04, (0, 0, 0.01), M["black_plastic"], parent=spin, verts=32)
+    for k, a in enumerate((90, 210, 330)):
+        a = math.radians(a)
+        sp = C.box(f"{name}_spoke{k}", (0.13, 0.035, 0.014), (0.11 * math.cos(a), 0.11 * math.sin(a), 0.0), M["black_plastic"], rot=(0, 0, a), parent=spin)
+    C.cyl(name + "_badge", 0.025, 0.006, (0, 0, 0.032), C.mat("kp_orange_badge", (0.95, 0.42, 0.04), rough=0.3, metal=0.5), parent=spin, verts=24)
+    col = C.tube_between(name + "_column", (0.68, DRIVER_Y, 0.99), WHEEL_C, 0.028, M["black_plastic"])
+    col.parent = parent
+    # screens (image planes, emissive): instrument cluster + centre touchscreen (3 states)
+    cl = C.plane(name + "_cluster", (0.27, 0.095), (0.623, DRIVER_Y, 1.065),
+                 C.mat_image("cluster_screen", "cluster.png", rough=0.2, emit=1.6), rot=(math.radians(90 - 12), 0, -math.pi / 2), parent=parent)
+    out["cluster"] = cl
+    C.box(name + "_tsbezel", (0.02, 0.33, 0.21), (0.668, 0.0, 1.14), M["black_plastic"], rot=(0, math.radians(14), 0), parent=parent, bevel=0.008)
+    scr = []
+    for k in range(3):
+        sc_ = C.plane(f"{name}_touch{k}", (0.305, 0.187), (0.655, 0.0, 1.143),
+                      C.mat_image(f"touch_screen{k}", f"syscheck_{k}.png", rough=0.2, emit=1.4), rot=(math.radians(90 - 14), 0, -math.pi / 2), parent=parent)
+        scr.append(sc_)
+    out["touch"] = scr
+    out["steer"] = sw
+    out["spin"] = spin
+    out["dome"] = dome
+    out["mesh"] = j
+    return out
+
+
+def xray_extras(name, M, parent):
+    """Extra drivetrain detail that only matters when the body is seen through (X-ray shot):
+    motor inverter, 12 V battery, LV wiring harness, brake lines, charge port, cargo-floor rails."""
+    o = []
+    inv = C.mat("inverter_alu", (0.70, 0.71, 0.72), metal=1.0, rough=0.3)
+    o.append(C.box(name + "_inverter", (0.30, 0.34, 0.12), (AXLE_R + 0.42, 0.0, 0.47), inv, bevel=0.01))
+    for k in range(6):
+        o.append(C.box(f"{name}_fin{k}", (0.30, 0.008, 0.03), (AXLE_R + 0.42, -0.14 + k * 0.056, 0.545), inv))
+    o.append(C.box(name + "_lv12", (0.22, 0.16, 0.18), (0.92, -0.38, 0.62), M["battery_black"], bevel=0.01))
+    o.append(C.box(name + "_lv12term", (0.03, 0.03, 0.02), (0.98, -0.42, 0.72), M["safety_red"]))
+    o.append(C.box(name + "_obc", (0.28, 0.22, 0.10), (-0.70, 0.30, 0.47), inv, bevel=0.01))
+    o.append(C.cyl(name + "_chgport", 0.05, 0.03, (-0.55, 0.615, 0.85), M["black_plastic"], rot=(math.pi / 2, 0, 0)))
+    # HV cable inverter -> motor; LV harness along the left rail to the dash; brake lines
+    o.append(C.tube_between(name + "_hvinv", (AXLE_R + 0.42, 0.10, 0.42), (AXLE_R + 0.10, 0.10, WHEEL_R + 0.06), 0.013, M["orange_hv"], verts=8))
+    o.append(C.tube_between(name + "_hvobc", (-0.70, 0.30, 0.42), (-0.60, 0.05, 0.40), 0.011, M["orange_hv"], verts=8))
+    harness = C.mat("lv_harness", (0.02, 0.02, 0.02), rough=0.6)
+    pts = [(-1.20, 0.36, 0.47), (-0.40, 0.36, 0.47), (0.40, 0.36, 0.47), (0.80, 0.30, 0.62), (0.80, 0.10, 0.92)]
+    for k in range(len(pts) - 1):
+        o.append(C.tube_between(f"{name}_lvh{k}", pts[k], pts[k + 1], 0.011, harness, verts=8))
+    tape = C.mat("harness_tape_blue", (0.05, 0.20, 0.60), rough=0.5)
+    for k in range(len(pts) - 1):
+        o.append(C.tube_between(f"{name}_lvt{k}", pts[k], pts[k + 1], 0.0055, tape, verts=6))
+    for s in (-1, 1):
+        o.append(C.tube_between(f"{name}_bl{s}", (0.95, -0.38, 0.70), (AXLE_F, s * (TRACK_Y - 0.10), WHEEL_R + 0.10), 0.004, M["copper"], verts=6))
+        o.append(C.tube_between(f"{name}_blr{s}", (0.95, -0.36, 0.48), (AXLE_R, s * (TRACK_Y - 0.10), WHEEL_R + 0.08), 0.004, M["copper"], verts=6))
+    for y in (-0.45, 0.0, 0.45):
+        o.append(C.box(f"{name}_cargorail{y}", (1.36, 0.04, 0.012), (-0.715, y, 0.726), M["steel"]))
+    j = C.join(o, name + "_xray")
+    j.parent = parent
+    return j
 
 
 def front_bumper(name, M, paint):
@@ -238,7 +425,7 @@ def cab_spaceframe(name, M):
     return C.join(objs, name)
 
 
-def build_vehicle(name, stage="boxvan", paint="sand", loc=(0, 0, 0), rot_z=0.0, M=None, lights_on=False):
+def build_vehicle(name, stage="boxvan", paint="sand", loc=(0, 0, 0), rot_z=0.0, M=None, lights_on=False, open_cab=False):
     """Create the vehicle at a given build stage. Returns dict of parent empties."""
     pm = {"sand": M["sand_paint"], "primer": M["primer"], "green": M["green_paint"]}[paint]
     root = C.empty(name, loc, rot=(0, 0, rot_z), size=1.0)
@@ -260,8 +447,11 @@ def build_vehicle(name, stage="boxvan", paint="sand", loc=(0, 0, 0), rot_z=0.0, 
         out["battery"], out["motor"] = bat, mot
     if _ge(stage, "cab"):
         cab_e = C.empty(name + "_cab_root", parent=root)
-        cb = cab_shell(name + "_cab", M, pm)
+        cb = cab_shell(name + "_cab", M, pm, open_cab=open_cab)
         cb.parent = cab_e
+        if open_cab:
+            out["interior"] = cab_interior(name + "_int", M, cab_e)
+            out["xray"] = xray_extras(name + "_xx", M, root)
         bp = front_bumper(name + "_bumper", M, pm)
         bp.parent = cab_e
         # bumper emblem (Ø 7 cm 3D badge), front facing +X

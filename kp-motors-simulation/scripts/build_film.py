@@ -39,6 +39,18 @@ SHOTS = [
 ]
 LAST = 5280
 
+# Inserted shots (revision 5). They are rendered separately with a camera override (render.py --camera)
+# and spliced into the edit by post.py. Their content exists only inside the window W0-W1, while the
+# main timeline shows the S10 camera at the far end of the hall, so the 5280 main frames are unchanged.
+W0, W1 = 3121, 3540
+INSERTS = [
+    # (name, camera, first, last, output folder)
+    ("S07d tube saw wide", "CAM_SAW_wide", 3121, 3300, "ins_saw"),
+    ("S07e tube saw close", "CAM_SAW_close", 3301, 3480, "ins_saw"),
+    ("S13d cab interior", "CAM_QC_cab", 3121, 3300, "ins_qc"),
+    ("S13e X-ray", "CAM_QC_xray", 3301, 3540, "ins_qc"),
+]
+
 
 # ------------------------------------------------------------------ helpers
 
@@ -1066,6 +1078,8 @@ def build():
         (4741, (13.2, 7.9, 2.1), (6.5, 4.2, 0.95)), (4950, (12.4, 4.9, 1.55), (6.5, 4.2, 1.0)),
         (5160, (11.3, 1.9, 1.3), (6.5, 4.2, 1.05))], lens=32)
     cam_path("CAM_END", [(5161, (ex, ey - 3.3, 1.6), (ex, ey, 1.6)), (5280, (ex, ey - 2.9, 1.62), (ex, ey, 1.6))], lens=55)
+    build_inserts(M, worker, people, eq, hero)
+
     # camera switching via timeline markers
     for name, f0, f1, cam in SHOTS:
         mk = sc.timeline_markers.new(name.split()[0], frame=f0)
@@ -1075,6 +1089,262 @@ def build():
     os.makedirs(os.path.dirname(OUT_BLEND), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=OUT_BLEND, compress=True)
     print("SAVED", OUT_BLEND, "objects:", len(bpy.data.objects))
+
+
+# ------------------------------------------------------------------ inserted shots (revision 5)
+
+def only_during(objs, f0, f1, visible=True):
+    """Key hide_render so objects render only inside [f0, f1] (visible=True) or everywhere except it."""
+    seen = set()
+    for o in objs:
+        for ob in [o] + list(o.children_recursive):
+            if ob.name in seen:
+                continue
+            seen.add(ob.name)
+            for fc in C.fcurves(ob):                     # a later, narrower call replaces earlier keys
+                if fc.data_path == "hide_render":
+                    fc.keyframe_points.clear()
+            for f, h in ((1, visible), (f0, not visible), (f1 + 1, visible)):
+                ob.hide_render = h; ob.keyframe_insert("hide_render", frame=f)
+            for fc in C.fcurves(ob):
+                if fc.data_path == "hide_render":
+                    for kp in fc.keyframe_points:
+                        kp.interpolation = "CONSTANT"
+
+
+def chips(name, emitter_parent, M, f0, f1, rate=500):
+    """Band-saw chips: small steel curls thrown out of the cut, falling under gravity."""
+    em = C.sphere(name + "_em", 0.01, (0, 0, 0), M["steel"], parent=emitter_parent, segs=6, rings=4)
+    inst = bpy.data.objects.get("chip_instance")
+    if inst is None:
+        inst = C.box("chip_instance", (1.0, 0.35, 0.12), (0, -500, -520), C.mat("chip_steel", (0.85, 0.80, 0.70), metal=1.0, rough=0.15))
+        inst.hide_render = True
+    ps = em.modifiers.new(name + "_ps", "PARTICLE_SYSTEM").particle_system
+    st = ps.settings
+    st.count = int(rate * (f1 - f0) / 30)
+    st.frame_start, st.frame_end = f0, f1
+    st.lifetime, st.lifetime_random = 22, 0.5
+    st.emit_from = "VERT"
+    st.normal_factor, st.factor_random = 0.5, 0.9
+    st.render_type = "OBJECT"; st.instance_object = inst
+    st.particle_size, st.size_random = 0.0065, 0.6
+    st.use_rotations = True; st.rotation_mode = "VEL"; st.use_dynamic_rotation = True
+    st.physics_type = "NEWTON"
+    em.show_instancer_for_render = False
+    return em
+
+
+def ghost_material(mat, val):
+    """Copy of `mat` that blends to an X-ray look (clear with cyan edge glow) as `val` goes 0 -> 1."""
+    g = bpy.data.materials.get("XR_" + mat.name)
+    if g is not None:
+        return g
+    g = mat.copy(); g.name = "XR_" + mat.name
+    nt = g.node_tree; n = nt.nodes; l = nt.links
+    out = [x for x in n if x.type == "OUTPUT_MATERIAL"][0]
+    src = out.inputs["Surface"].links[0].from_socket
+    tr = n.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (0.97, 0.99, 1.0, 1)
+    lw = n.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.35
+    pw = n.new("ShaderNodeMath"); pw.operation = "POWER"; pw.inputs[1].default_value = 1.6
+    l.new(lw.outputs["Facing"], pw.inputs[0])
+    mul = n.new("ShaderNodeMath"); mul.operation = "MULTIPLY"; mul.inputs[1].default_value = 1.8
+    l.new(pw.outputs[0], mul.inputs[0])
+    em = n.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (0.25, 0.70, 1.0, 1)
+    l.new(mul.outputs[0], em.inputs["Strength"])
+    add = n.new("ShaderNodeAddShader"); l.new(tr.outputs[0], add.inputs[0]); l.new(em.outputs[0], add.inputs[1])
+    mx = n.new("ShaderNodeMixShader")
+    v = n.new("ShaderNodeValue"); v.name = "xray"
+    for f, x in val:
+        v.outputs[0].default_value = x; v.outputs[0].keyframe_insert("default_value", frame=f)
+    l.new(v.outputs[0], mx.inputs[0]); l.new(src, mx.inputs[1]); l.new(add.outputs[0], mx.inputs[2])
+    l.new(mx.outputs[0], out.inputs["Surface"])
+    return g
+
+
+def build_inserts(M, worker, people, eq, hero):
+    import json
+    sc = bpy.context.scene
+    sc.cycles.transparent_max_bounces = max(sc.cycles.transparent_max_bounces, 24)
+    # ============================================================ S07d/e automatic bundle band saw
+    C.set_coll(eq)
+    CX, CY = 29.0, 23.15
+    SW = E.bundle_saw("SAW", (CX, CY), M)
+    Z, root = SW["Z"], SW["root"]
+    head, stock, sh, shj = SW["head"], SW["stock"], SW["shuttle"], SW["shjaw"]
+    Z_UP, Z_APP, Z_CUT = Z + 0.20, Z + 2 * E.RHS_A + 0.015, Z - 0.012
+    PIECE, X_HOME, STOP_BACK = 0.66, -1.36, 1.12
+    def kl(ob, f, loc):
+        ob.location = loc; ob.keyframe_insert("location", frame=f)
+    def jaws(f, closed):
+        for jw in SW["jaws"]:
+            kl(jw, f, (jw.location.x, 0.0 if closed else 0.05, Z))
+    s_len = 1.0
+    kl(head, W0 - 1, (0, 0, Z_UP)); kl(stock, W0 - 1, (0, 0, 0)); stock.scale = (1, 1, 1); stock.keyframe_insert("scale", frame=W0 - 1)
+    kl(sh, W0 - 1, (X_HOME, 0, Z)); kl(shj, W0 - 1, (0, 0, 0)); jaws(W0 - 1, True)
+    cool = SW["coolant"]; cool.scale = (0, 0, 0); cool.keyframe_insert("scale", frame=W0 - 1)
+    starts = []
+    pieces = []
+    land_z = [0.14 + 2 * E.RHS_A + E.RHS_A / 2 + 0.004, 0.14 + 3 * E.RHS_A + E.RHS_A / 2 + 0.008]
+    for k, c0 in enumerate((3128, 3308)):
+        starts.append(c0)
+        if k == 0:
+            jaws(c0 - 6, True)
+        jaws(c0, False)                                               # vises open, shuttle holds the bundle
+        kl(sh, c0, (X_HOME, 0, Z)); kl(stock, c0, (0, 0, 0))
+        kl(sh, c0 + 22, (X_HOME + PIECE, 0, Z)); kl(stock, c0 + 22, (PIECE, 0, 0))   # feed one piece length
+        jaws(c0 + 22, False); jaws(c0 + 28, True)                     # clamp
+        kl(shj, c0 + 28, (0, 0, 0)); kl(shj, c0 + 32, (0, 0.04, 0))   # shuttle lets go and returns
+        kl(sh, c0 + 32, (X_HOME + PIECE, 0, Z)); kl(sh, c0 + 57, (X_HOME, 0, Z))
+        kl(shj, c0 + 57, (0, 0.04, 0)); kl(shj, c0 + 62, (0, 0, 0))
+        fa, fb = c0 + 40, c0 + 130                                    # cut
+        kl(head, c0 + 28, (0, 0, Z_UP)); kl(head, fa, (0, 0, Z_APP)); kl(head, fb, (0, 0, Z_CUT))
+        kl(head, fb + 18, (0, 0, Z_UP))
+        cool.scale = (0, 0, 0); cool.keyframe_insert("scale", frame=fa - 2)
+        cool.scale = (1, 1, 1); cool.keyframe_insert("scale", frame=fa)
+        cool.keyframe_insert("scale", frame=fb)
+        cool.scale = (0, 0, 0); cool.keyframe_insert("scale", frame=fb + 2)
+        for j_, tp in enumerate(SW["tips"]):
+            chips(f"SAW_chips{k}{j_}", tp, M, fa + 3, fb - 2, rate=900)
+        kf = SW["kerf"]
+        kf.scale = (1, 1, 0.0001); kf.keyframe_insert("scale", frame=fa)
+        kf.scale = (1, 1, (Z + 2 * E.RHS_A) - Z_CUT); kf.keyframe_insert("scale", frame=fb)
+        kf.scale = (1, 1, 0.0001); kf.keyframe_insert("scale", frame=fb + 1)
+        # stock loses the cut piece: front end back at the blade, back end stays where it was
+        kl(stock, fb, (PIECE, 0, 0)); stock.scale = (s_len, 1, 1); stock.keyframe_insert("scale", frame=fb)
+        s_len = (4.6 * s_len - PIECE - 0.002) / 4.6
+        kl(stock, fb + 1, (0, 0, 0)); stock.scale = (s_len, 1, 1); stock.keyframe_insert("scale", frame=fb + 1)
+        for fc in C.fcurves(stock):
+            for kp in fc.keyframe_points:
+                if abs(kp.co.x - fb) < 0.5:
+                    kp.interpolation = "CONSTANT"
+        jaws(fb + 4, True); jaws(fb + 10, False)
+        # the cut piece: 6 loose tubes riding on a carrier empty along the outfeed, then kicked into the basket
+        pe = C.empty(f"SAW_piece{k}", (0.0015, 0, 0), parent=root, size=0.1)
+        kl(pe, fb, (0.0015, 0, 0)); kl(pe, fb + 8, (0.0015, 0, 0)); kl(pe, fb + 36, (STOP_BACK, 0, 0))
+        tubes = []
+        rnd = random.Random(30 + k)
+        for i, (iy, iz) in enumerate(E.BUNDLE):
+            t = E.square_tube(f"SAW_p{k}_{i}", PIECE, SW["m_rhs"], x0=0.0)
+            t.parent = pe
+            y0, z0 = iy * (E.RHS_A + E.RHS_GAP), Z + E.RHS_A / 2 + iz * E.RHS_A
+            kl(t, fb + 36, (0, y0, z0))
+            t.rotation_euler = (0, 0, 0); t.keyframe_insert("rotation_euler", frame=fb + 36)
+            d = 2 * i + rnd.randint(0, 2)                             # staggered roll-off
+            kl(t, fb + 40 + d, (0, 0.30 + y0 * 0.3, z0 - 0.02))
+            kl(t, fb + 46 + d, (rnd.uniform(-0.03, 0.03), 0.70, Z - 0.20))
+            tx = SW["basket"][1] - 0.16 + (i % 3) * 0.08 + rnd.uniform(-0.01, 0.01)
+            kl(t, fb + 52 + d, (rnd.uniform(-0.05, 0.05), tx, land_z[k] + (i // 3) * 0.0))
+            t.rotation_euler = (math.radians(rnd.uniform(-25, 25)), 0, math.radians(rnd.uniform(-5, 5)))
+            t.keyframe_insert("rotation_euler", frame=fb + 46 + d)
+            t.rotation_euler = (0, 0, math.radians(rnd.uniform(-5, 5))); t.keyframe_insert("rotation_euler", frame=fb + 52 + d)
+            tubes.append(t)
+        pe.scale = (0, 0, 0); pe.keyframe_insert("scale", frame=fb - 1)
+        pe.scale = (1, 1, 1); pe.keyframe_insert("scale", frame=fb)
+        C.set_interp(pe, "LINEAR")
+        pieces.append(pe)
+    for ob in (sh, shj, *SW["jaws"]):
+        C.set_interp(ob, "BEZIER")
+    C.set_interp(SW["kerf"], "LINEAR")
+    for fc in C.fcurves(head):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+    # operator at the pendant: presses Start before each cycle, then watches the cut
+    C.set_coll(people)
+    op = worker((CX - 0.95, CY - 1.38), 90, "coverall", "white", vest=True, pose_name="stand")
+    pd = SW["pendant"]
+    btn = pd.matrix_world @ Vector((0.13, -0.052 - 0.004, 0.01))
+    def press(f):
+        for c0 in starts:
+            if c0 - 14 <= f <= c0 + 2:
+                return btn
+        return None
+    P.hold(op, "R", W0, W1, press, step=2, palm=Vector((0, 1, -0.15)))
+    P.idle_head(op, W0, W1, seed=71, amp=6)
+    saw_objs = [root, op["root"], bpy.data.objects["chip_instance"]]
+    only_during([o for o in saw_objs if o.name != "chip_instance"], W0, 3480)
+
+    # ============================================================ S13d/e QC: cab interior + X-ray
+    C.set_coll(bpy.data.collections["15_vehicles"] if "15_vehicles" in bpy.data.collections else eq)
+    hx = V.build_vehicle("HEROX", "boxvan", "sand", loc=(17.5, 6.8, 0), rot_z=math.pi, M=M, lights_on=True, open_cab=True)
+    for i, w in enumerate(hx["wheels"]):
+        C.box(f"QCX_alignhead{i}", (0.12, 0.08, 0.12), (0, (0.13 if i % 2 == 0 else -0.13), 0), M["machine_dark"], parent=w)
+    pack = bpy.data.objects["HEROX_pack"]
+    pack.material_slots[0].material = C.mat("pack_casing", (0.20, 0.24, 0.30), metal=0.7, rough=0.35)
+    C.box("HEROX_packstripe", (0.80, 0.006, 0.04), (0, -0.283, 0.36), M["orange_hv"], parent=pack.parent)
+    only_during([hero["root"]], W0, W1, visible=False)
+    only_during([hx["root"]], W0, W1, visible=True)
+    cab = hx["cab"]
+    it = hx["interior"]
+    # cab courtesy light (soft), only for the interior shot
+    L = bpy.data.lights.new("HEROX_cablight", "AREA"); L.size = 0.4; L.energy = 6; L.color = (1.0, 0.93, 0.82)
+    lo = bpy.data.objects.new("HEROX_cablight", L); C.link(lo); lo.parent = cab; lo.location = (0.30, 0, 1.70)
+    # diagnostic screen: 3 states during the interior shot
+    for k, (a, b) in enumerate(((W0, 3185), (3186, 3245), (3246, W1))):
+        only_during([it["touch"][k]], a, b)
+    # QC inspector in the driver's seat: hands on the wheel, turns it lock-to-lock for the steering check
+    C.set_coll(people)
+    qi = worker((0, 0), 0, "whitecoat", "none", glasses=True, pose_name="carry")
+    qi["root"].parent = cab; qi["root"].location = (0.25, V.DRIVER_Y, 0.0); qi["root"].rotation_euler = (0, 0, 0)
+    h_ = qi["h"]
+    pz_seat = (V.SEAT_TOP + 0.115) / h_
+    P.plant_legs(qi, None, pz_seat, ((0.45 / h_, None), (0.45 / h_, None)))
+    for side in ("L", "R"):
+        sg = 1 if side == "L" else -1
+        Hh = Vector((0.0, sg * HB.RIG["hip_y"], pz_seat + HB.RIG["hip_dz"]))
+        A = Vector((0.45 / h_, sg * HB.RIG["hip_y"], (V.CAB_FLOOR / h_) + HB.RIG["ankle_z"]))
+        hp, kn, an, _ = P._leg_angles(Hh, A, 0.0, 0.0, side)
+        qi["hip" + side].rotation_euler = hp; qi["knee" + side].rotation_euler = kn; qi["ankle" + side].rotation_euler = an
+    qi["chest"].rotation_euler = (0, math.radians(6), 0)
+    bpy.context.view_layer.update()
+    qi["_chestM"] = qi["chest"].matrix_world.copy(); qi["_root0"] = qi["root"].matrix_world.translation.copy()
+    spin = it["spin"]
+    steer = ((W0, 0), (3192, 0), (3212, 75), (3226, 75), (3250, -75), (3264, -75), (3282, 0), (W1, 0))
+    for f, deg in steer:
+        spin.rotation_euler = (0, 0, math.radians(deg)); spin.keyframe_insert("rotation_euler", frame=f, index=2)
+    for side, a0 in (("L", 60), ("R", -60)):
+        HB.set_grip(qi, side, 62); qi["_grip_set" + side] = True
+        P.hold(qi, side, W0, 3300, lambda f, a0=a0: world_at(spin, f, (0.175 * math.cos(math.radians(a0)), 0.175 * math.sin(math.radians(a0)), 0.0)), step=3)
+    # head: road ahead -> cluster -> touchscreen -> wheel -> screen (PASS)
+    for f, yaw, pitch in ((W0, 0, -8), (3150, 0, -18), (3172, 32, -16), (3200, 32, -16), (3210, 0, -10), (3262, 0, -10), (3270, 34, -16), (3300, 34, -14)):
+        qi["head"].rotation_euler = (0, math.radians(-pitch), math.radians(yaw)); qi["head"].keyframe_insert("rotation_euler", frame=f)
+    only_during([qi["root"]], W0, 3300)
+    # the standing inspector beside the van would show through the glass body: keep him out of the X-ray shot
+    q2r = bpy.data.objects["GAUGE_blade"]
+    while q2r.parent:
+        q2r = q2r.parent
+    only_during([q2r], 3301, W1, visible=False)
+    # X-ray: body panels fade to glass with a cyan edge glow, revealing chassis, drivetrain and cab
+    fade = ((W0, 0.0), (3326, 0.0), (3386, 1.0), (W1, 1.0))
+    shell = [o for o in hx["root"].children_recursive if o.type in ("MESH", "CURVE", "FONT") and (
+        o.name.startswith(("HEROX_cab", "HEROX_bumper", "HEROX_box", "HEROX_badge", "HEROX_hlglow", "HEROX_int_trim")))]
+    for o in shell:
+        for sl in o.material_slots:
+            if sl.material:
+                sl.material = ghost_material(sl.material, fade)
+    # cameras
+    C.set_coll(C.coll("40_cameras"))
+    sw_ = lambda x, y, z: (CX + x, CY + y, z)
+    cam_path("CAM_SAW_wide", [(3121, sw_(2.35, -2.75, 1.75), sw_(-0.75, 0.05, 0.92)), (3300, sw_(2.0, -2.5, 1.65), sw_(-0.65, 0.05, 0.90))], lens=22, dof=8.0)
+    c = cam_path("CAM_SAW_close", [(3301, sw_(1.30, -0.58, 1.32), sw_(0.40, 0.0, 0.89)), (3352, sw_(0.80, -0.44, 1.28), sw_(0.0, 0.0, 0.92)),
+                                   (3480, sw_(0.72, -0.40, 1.25), sw_(0.0, 0.0, 0.90))], lens=38, dof=5.6)
+    def cabw(x, y, z):
+        return tuple(cab.matrix_world @ Vector((x, y, z)))
+    bpy.context.view_layer.update()
+    cam_path("CAM_QC_cab", [(3121, cabw(0.09, 0.16, 1.63), cabw(0.66, -0.08, 1.05)), (3300, cabw(0.13, 0.13, 1.61), cabw(0.66, -0.11, 1.06))], lens=18, dof=8.0)
+    cam_path("CAM_QC_xray", [(3301, (14.2, 10.6, 2.6), (17.6, 6.8, 0.75)), (3540, (16.6, 11.3, 2.2), (17.4, 6.8, 0.75))], lens=30)
+    # X-ray callout anchors -> screen positions for post.py
+    pts = {"Battery pack": (hx["battery"], (0, 0, 0.30)), "Electric drive motor": (hx["motor"], (0, 0, 0)),
+           "Motor inverter": (hx["root"], (V.AXLE_R + 0.42, 0.0, 0.47)), "Ladder-frame chassis": (hx["root"], (0.40, 0.33, 0.40)),
+           "Front suspension": (hx["root"], (V.AXLE_F, -0.40, 0.48)), "Driver cab and controls": (hx["root"], (0.47, V.DRIVER_Y, 1.09))}
+    from bpy_extras.object_utils import world_to_camera_view
+    cam = bpy.data.objects["CAM_QC_xray"]
+    res = {}
+    for f in range(3301, 3541):
+        sc.frame_set(f)
+        res[f] = {k: list(world_to_camera_view(sc, cam, ob.matrix_world @ Vector(p)))[:2] for k, (ob, p) in pts.items()}
+    sc.frame_set(1)
+    os.makedirs(os.path.join(ROOT, "renders", "ins_qc"), exist_ok=True)
+    json.dump(res, open(os.path.join(ROOT, "blender", "xray_callouts.json"), "w"))
 
 
 if __name__ == "__main__":

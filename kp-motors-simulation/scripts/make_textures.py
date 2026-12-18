@@ -148,6 +148,53 @@ def hv_sign():
     im.save(os.path.join(OUT, "sign_hv.png"))
 
 
+def dash_screens():
+    """Instrument cluster + centre touchscreen states for the QC interior shot (RHD KP van)."""
+    W, H = 1080, 380
+    im = Image.new("RGB", (W, H), (6, 9, 14)); d = ImageDraw.Draw(im)
+    for r0, col in ((150, (30, 40, 55)), (146, (8, 12, 18))):
+        d.ellipse((W / 2 - r0, H / 2 - r0 + 10, W / 2 + r0, H / 2 + r0 + 10), fill=col)
+    d.arc((W / 2 - 140, H / 2 - 130, W / 2 + 140, H / 2 + 150), 140, 400, fill=(40, 160, 230), width=8)
+    t = "0"; f = font(FONT_B, 120); w = d.textlength(t, font=f); d.text(((W - w) / 2, 105), t, font=f, fill=(240, 245, 250))
+    t = "km/h"; f = font(FONT_R, 34); w = d.textlength(t, font=f); d.text(((W - w) / 2, 235), t, font=f, fill=(150, 170, 190))
+    d.text((60, 60), "READY", font=font(FONT_B, 54), fill=(60, 220, 110))
+    d.text((60, 140), "P", font=font(FONT_B, 90), fill=(240, 160, 40))
+    d.text((60, 250), "ODO  12 km", font=font(FONT_R, 30), fill=(150, 170, 190))
+    d.text((W - 330, 60), "BATTERY", font=font(FONT_R, 30), fill=(150, 170, 190))
+    d.rounded_rectangle((W - 330, 110, W - 70, 160), 8, outline=(150, 170, 190), width=3)
+    d.rectangle((W - 324, 116, W - 324 + int(248 * 0.98), 154), fill=(60, 220, 110))
+    d.text((W - 330, 175), "98 %   180 km", font=font(FONT_B, 38), fill=(240, 245, 250))
+    d.text((W - 330, 250), "MOTOR  28 \u00b0C", font=font(FONT_R, 30), fill=(150, 170, 190))
+    im.save(os.path.join(OUT, "cluster.png"))
+    items = ["High-voltage battery", "Drive motor & inverter", "Brake system", "Lights & indicators", "Steering", "12 V system"]
+    for k, n_ok in enumerate((2, 4, 6)):
+        W, H = 980, 600
+        im = Image.new("RGB", (W, H), (10, 14, 20)); d = ImageDraw.Draw(im)
+        d.rectangle((0, 0, W, 90), fill=(18, 52, 98))
+        d.text((32, 18), "KP MOTORS", font=font(FONT_B, 48), fill=(255, 255, 255))
+        d.text((W - 360, 30), "QC SYSTEM CHECK", font=font(FONT_B, 34), fill=(240, 160, 40))
+        for i, it in enumerate(items):
+            y = 120 + i * 62
+            ok = i < n_ok
+            d.text((60, y), it, font=font(FONT_R, 38), fill=(230, 235, 240))
+            if ok:
+                d.ellipse((W - 150, y - 2, W - 104, y + 44), fill=(40, 190, 90))
+                d.line((W - 140, y + 22, W - 130, y + 34, W - 112, y + 8), fill=(255, 255, 255), width=6)
+                d.text((W - 90, y + 2), "OK", font=font(FONT_B, 34), fill=(60, 220, 110))
+            elif i == n_ok:
+                d.arc((W - 150, y - 2, W - 104, y + 44), 0, 270, fill=(240, 160, 40), width=6)
+            else:
+                d.ellipse((W - 150, y - 2, W - 104, y + 44), outline=(70, 80, 90), width=4)
+        if n_ok == len(items):
+            d.rectangle((40, 510, W - 40, 580), fill=(30, 150, 70))
+            t = "ALL SYSTEMS OK  \u2014  PASS"; f = font(FONT_B, 44); w = d.textlength(t, font=f)
+            d.text(((W - w) / 2, 520), t, font=f, fill=(255, 255, 255))
+        else:
+            d.rectangle((40, 530, 40 + int((W - 80) * n_ok / len(items)), 560), fill=(40, 160, 230))
+            d.rectangle((40, 530, W - 40, 560), outline=(70, 80, 90), width=3)
+        im.save(os.path.join(OUT, f"syscheck_{k}.png"))
+
+
 if __name__ == "__main__":
     logo()
     flag()
@@ -160,6 +207,7 @@ if __name__ == "__main__":
         else:
             portrait_placeholder(name, title, fname)
     tablet_progress()
+    dash_screens()
     plaque("Mhe. Dkt. Samia Suluhu Hassan", "Rais wa Jamhuri ya Muungano wa Tanzania", "plaque_president.png")
     plaque("Mwalimu Julius Kambarage Nyerere", "Baba wa Taifa", "plaque_nyerere.png")
     sign(["KP MOTORS INDUSTRY"], "sign_facade.png", bg=(245, 245, 242), fg=(25, 25, 28), W=3000, H=400, size=230)

@@ -597,3 +597,179 @@ def air_drop(name, loc, M, rz=0.0):
             C.box(f"{name}_foot", (0.25, 0.25, 0.02), (0, 0, 0.01), M["machine_dark"])]
     j = C.join(objs, name + "_mesh"); _p(j, r)
     return {"root": r, "out": C.empty(f"{name}_out", (0.0, 0.05, 1.08), parent=r, size=0.02)}
+
+
+# ---------------------------------------------------------------- automatic tube cutting
+
+RHS_A, RHS_T, RHS_GAP = 0.06, 0.003, 0.006     # 60 x 60 x 3 mm square tube
+BUNDLE = [(y, z) for z in (0, 1) for y in (-1, 0, 1)]  # 3 wide x 2 high
+
+
+def square_tube(name, L, m, a=RHS_A, t=RHS_T, x0=0.0):
+    """Hollow square tube along +X from x0 to x0+L (open ends show the bore)."""
+    h = a / 2
+    walls = [C.box(f"{name}_t", (L, a, t), (x0 + L / 2, 0, h - t / 2), m),
+             C.box(f"{name}_b", (L, a, t), (x0 + L / 2, 0, -h + t / 2), m),
+             C.box(f"{name}_l", (L, t, a - 2 * t), (x0 + L / 2, h - t / 2, 0), m),
+             C.box(f"{name}_r", (L, t, a - 2 * t), (x0 + L / 2, -h + t / 2, 0), m)]
+    return C.join(walls, name)
+
+
+def tube_bundle(name, L, m, x0, parent, z_bed):
+    """6 square tubes (3 x 2) lying on the bed, bundle centred on y=0."""
+    objs = []
+    for i, (iy, iz) in enumerate(BUNDLE):
+        t = square_tube(f"{name}_{i}", L, m, x0=x0)
+        t.location = (0, iy * (RHS_A + RHS_GAP), z_bed + RHS_A / 2 + iz * RHS_A)
+        objs.append(t)
+    j = C.join(objs, name)
+    j.parent = parent
+    return j
+
+
+def bundle_saw(name, loc, M, rz=0.0, infeed=4.9, outfeed=2.2):
+    """Automatic CNC horizontal band saw that cuts a bundle of square tubes in one pass.
+
+    Local frame: material travels +X through the blade plane at x=0; operator side is -Y.
+    Returns parts to animate: head (blade bottom edge at its origin), front/rear moving jaws,
+    shuttle (feed vise), stock (origin at the stock's front end, geometry runs backwards),
+    the blade-contact emitter, coolant stream and the bed height.
+    """
+    r = _root(name, loc, rz)
+    Z = 0.80                                     # bed / roller top height
+    m_rhs = C.mat_noise("rhs_mill_steel", (0.33, 0.34, 0.36), (0.45, 0.45, 0.47), scale=14, rough=(0.3, 0.5), bump=0.02, metal=0.9)
+    m_blade = C.mat("band_blade", (0.75, 0.76, 0.78), metal=1.0, rough=0.18)
+    grey, blue, dark = M["machine_grey"], M["machine_blue"], M["machine_dark"]
+    objs = []
+    # ---- saw base: cabinet with blue stripe, bed plate with blade slot, chip tray
+    objs += [C.box(f"{name}_base", (1.15, 1.30, Z - 0.06), (0, 0.10, (Z - 0.06) / 2), grey, bevel=0.02),
+             C.box(f"{name}_basestripe", (1.16, 1.31, 0.10), (0, 0.10, 0.10), blue),
+             C.box(f"{name}_bedA", (0.52, 0.80, 0.06), (-0.30, 0, Z - 0.03), M["steel"]),
+             C.box(f"{name}_bedB", (0.52, 0.80, 0.06), (0.30, 0, Z - 0.03), M["steel"]),
+             C.box(f"{name}_chiptray", (0.55, 0.45, 0.32), (0.0, 0.92, 0.30), dark, bevel=0.01),
+             C.box(f"{name}_chips", (0.50, 0.40, 0.02), (0.0, 0.92, 0.46),
+                   C.mat_noise("chip_heap", (0.25, 0.25, 0.26), (0.45, 0.45, 0.46), scale=60, rough=(0.3, 0.6), bump=0.4, metal=0.9))]
+    # ---- two guide columns + top beam + hydraulic feed cylinder
+    for y in (-0.66, 0.66):
+        objs.append(C.box(f"{name}_col{y}", (0.18, 0.16, 1.30), (-0.30, y, Z + 0.65), grey, bevel=0.015))
+    objs.append(C.box(f"{name}_beam", (0.24, 1.50, 0.16), (-0.30, 0, Z + 1.36), grey, bevel=0.015))
+    objs.append(C.cyl(f"{name}_hydcyl", 0.06, 0.40, (-0.30, 0, Z + 1.10), dark, verts=20))
+    # ---- vise: fixed jaws (operator side) front and rear of the blade
+    for x in (-0.20, 0.20):
+        objs.append(C.box(f"{name}_fjaw{x}", (0.14, 0.05, 0.16), (x, -(0.096 + 0.025 + 0.002), Z + 0.08), dark))
+        objs.append(C.box(f"{name}_jawrail{x}", (0.10, 0.55, 0.05), (x, 0.15, Z + 0.02), M["steel"]))
+    # ---- infeed roller conveyor
+    x0, x1 = -infeed - 0.55, -0.56
+    for y in (-0.31, 0.31):
+        objs.append(C.box(f"{name}_irail{y}", (x1 - x0, 0.05, 0.12), ((x0 + x1) / 2, y, Z - 0.07), blue))
+        objs.append(C.box(f"{name}_srail{y}", (x1 - x0 - 0.3, 0.03, 0.03), ((x0 + x1) / 2 + 0.15, y * 1.2, Z + 0.03), M["steel"]))
+    nl = int((x1 - x0) / 1.2) + 1
+    for k in range(nl + 1):
+        x = x0 + 0.1 + k * (x1 - x0 - 0.2) / nl
+        for y in (-0.28, 0.28):
+            objs.append(C.box(f"{name}_ileg{k}{y}", (0.07, 0.07, Z - 0.13), (x, y, (Z - 0.13) / 2), blue))
+    k = 0
+    x = x0 + 0.15
+    while x < x1 - 0.05:
+        objs.append(C.cyl(f"{name}_iroll{k}", 0.04, 0.56, (x, 0, Z - 0.04), M["galv"], rot=(math.pi / 2, 0, 0), verts=16))
+        x += 0.42; k += 1
+    # ---- outfeed roller table + discharge chute into the basket (+Y side)
+    o0, o1 = 0.56, 0.56 + outfeed
+    for y in (-0.31, 0.31):
+        objs.append(C.box(f"{name}_orail{y}", (o1 - o0, 0.05, 0.12), ((o0 + o1) / 2, y, Z - 0.07), blue))
+    for x in (o0 + 0.1, o1 - 0.1):
+        for y in (-0.28, 0.28):
+            objs.append(C.box(f"{name}_oleg{x}{y}", (0.07, 0.07, Z - 0.13), (x, y, (Z - 0.13) / 2), blue))
+    x = o0 + 0.12; k = 0
+    while x < o1 - 0.05:
+        objs.append(C.cyl(f"{name}_oroll{k}", 0.04, 0.56, (x, 0, Z - 0.04), M["galv"], rot=(math.pi / 2, 0, 0), verts=16))
+        x += 0.30; k += 1
+    STOP_X = 1.12 + 0.66 + 0.03            # retractable stop: cut piece halts right above the basket
+    objs.append(C.box(f"{name}_ostop", (0.05, 0.50, 0.18), (STOP_X, 0, Z + 0.06), M["safety_yellow"]))
+    ch = C.box(f"{name}_chute", (0.85, 0.55, 0.02), (1.45, 0.58, Z - 0.17), M["steel"], rot=(math.radians(-22), 0, 0))
+    objs.append(ch)
+    # basket (open mesh crate) for the cut pieces
+    bx, by, bz = 1.45, 1.05, 0.0
+    objs += [C.box(f"{name}_bskbase", (0.95, 0.55, 0.04), (bx, by, 0.10), M["safety_yellow"]),
+             C.box(f"{name}_bskfloor", (0.90, 0.50, 0.02), (bx, by, 0.13), M["steel_dark"])]
+    for (dx, dy, sx, sy) in ((0, -0.27, 0.95, 0.02), (0, 0.27, 0.95, 0.02), (-0.47, 0, 0.02, 0.55), (0.47, 0, 0.02, 0.55)):
+        for zz in (0.22, 0.34, 0.46):
+            objs.append(C.box(f"{name}_bsk{dx}{dy}{zz}", (sx, sy, 0.02), (bx + dx, by + dy, zz), M["safety_yellow"]))
+    for dx in (-0.47, 0.47):
+        for dy in (-0.27, 0.27):
+            objs.append(C.box(f"{name}_bskpost{dx}{dy}", (0.03, 0.03, 0.44), (bx + dx, by + dy, 0.32), M["safety_yellow"]))
+    j = C.join(objs, name + "_mesh"); _p(j, r)
+    # cut pieces already in the basket from earlier cycles (cross-member blanks): two loose layers
+    rnd = random.Random(5)
+    for layer, n in ((0, 6), (1, 5)):
+        for i in range(n):
+            pc = square_tube(f"{name}_bpiece{layer}{i}", 0.66, m_rhs, x0=-0.33)
+            pc.parent = r
+            pc.location = (bx + rnd.uniform(-0.05, 0.05), by - 0.19 + i * 0.075 + layer * 0.035, 0.14 + RHS_A / 2 + layer * RHS_A)
+            pc.rotation_euler = (0, 0, math.radians(rnd.uniform(-4, 4)))
+    # ---- moving vise jaws (+Y side), keyed by the caller
+    jaws = []
+    for x in (-0.20, 0.20):
+        jw = C.empty(f"{name}_mjaw{x}", (x, 0.0, Z), parent=r, size=0.1)
+        C.box(f"{name}_mjawb{x}", (0.14, 0.05, 0.16), (0, 0.096 + 0.025 + 0.002, 0.08), dark, parent=jw)
+        C.cyl(f"{name}_mjawrod{x}", 0.018, 0.40, (0, 0.35, 0.08), M["chrome"], rot=(math.pi / 2, 0, 0), parent=jw)
+        jaws.append(jw)
+    # ---- saw head (bow): blade bottom edge at the head origin
+    head = C.empty(f"{name}_head", (0, 0, Z + 0.20), parent=r, size=0.2)
+    hob = [C.box(f"{name}_hbeam", (0.30, 1.30, 0.24), (0, 0, 0.44), blue, bevel=0.02),
+           C.box(f"{name}_hslideL", (0.22, 0.20, 0.30), (-0.30, -0.66, 0.36), grey, bevel=0.01),
+           C.box(f"{name}_hslideR", (0.22, 0.20, 0.30), (-0.30, 0.66, 0.36), grey, bevel=0.01)]
+    for y in (-0.80, 0.80):
+        hob.append(C.cyl(f"{name}_wheelcov{y}", 0.30, 0.30, (0, y, 0.33), blue, rot=(0, math.pi / 2, 0), verts=40))
+        hob.append(C.cyl(f"{name}_wheelcap{y}", 0.10, 0.31, (0, y, 0.33), grey, rot=(0, math.pi / 2, 0), verts=24))
+    for y in (-0.21, 0.21):   # blade guide arms with carbide guide blocks
+        hob.append(C.box(f"{name}_garm{y}", (0.10, 0.07, 0.34), (0, y, 0.20), grey, bevel=0.01))
+        hob.append(C.box(f"{name}_gblk{y}", (0.06, 0.09, 0.06), (0, y, 0.035), dark))
+    hob.append(C.box(f"{name}_guard", (0.12, 0.30, 0.10), (0, 0, 0.27), M["safety_yellow"]))
+    hob.append(C.cyl(f"{name}_motor", 0.12, 0.30, (-0.05, 0.80, 0.72), dark, rot=(0, math.pi / 2, 0)))
+    hj = C.join(hob, name + "_headmesh"); _p(hj, head)
+    # blade: thin band between the guides, teeth down (x thickness 1.3 mm)
+    bl = C.box(f"{name}_blade", (0.0013, 1.60, 0.027), (0, 0, 0.0135), m_blade, parent=head)
+    # coolant: nozzles + translucent stream onto the cut (scaled on/off by the caller)
+    m_cool = C.mat("coolant_emulsion", (0.86, 0.88, 0.88), rough=0.08, transmission=0.25, ior=1.33)
+    for y in (-0.15, 0.15):
+        C.tube_between(f"{name}_nozzle{y}", (0.08, y * 1.3, 0.16), (0.03, y, 0.06), 0.006, M["orange_box"], parent=head)
+    cool = C.empty(f"{name}_coolant", (0, 0, 0), parent=head, size=0.05)
+    for y in (-0.15, 0.15):
+        C.tube_between(f"{name}_stream{y}", (0.03, y, 0.06), (0.004, y * 0.4, 0.0), 0.0055, m_cool, parent=cool)
+    tip = C.empty(f"{name}_tip", (0.0, 0.0, 0.0), parent=head, size=0.05)
+    tips = [C.empty(f"{name}_tip{s_}", (0.0, s_ * 0.105, 0.01), parent=head, size=0.03) for s_ in (-1, 1)]
+    # kerf: dark slot that deepens through the bundle as the blade sinks (scaled in z by the caller)
+    kerf = C.empty(f"{name}_kerf", (0, 0, Z + 2 * RHS_A + 0.001), parent=r, size=0.05)
+    C.box(f"{name}_kerfslot", (0.0036, 3 * RHS_A + 2 * RHS_GAP + 0.004, 1.0), (0, 0, -0.5),
+          C.mat("kerf_black", (0.01, 0.01, 0.012), rough=0.7), parent=kerf)
+    # hydraulic rod from the top beam into the head
+    rod = C.cyl(f"{name}_rod", 0.03, 0.70, (0, 0, 0.90), M["chrome"], parent=head)
+    rod.location = (-0.30 + 0.30, 0, 0.90)
+    # ---- shuttle feed vise that grips the bundle and pushes it forward
+    sh = C.empty(f"{name}_shuttle", (-1.0, 0, Z), parent=r, size=0.1)
+    so = [C.box(f"{name}_shbody", (0.22, 0.12, 0.30), (0, -0.24, 0.12), grey, bevel=0.01),
+          C.box(f"{name}_shbody2", (0.22, 0.12, 0.30), (0, 0.24, 0.12), grey, bevel=0.01),
+          C.box(f"{name}_shbridge", (0.22, 0.60, 0.07), (0, 0, 0.30), blue, bevel=0.01),
+          C.box(f"{name}_shfoot1", (0.30, 0.10, 0.05), (0, -0.37, 0.02), dark),
+          C.box(f"{name}_shfoot2", (0.30, 0.10, 0.05), (0, 0.37, 0.02), dark)]
+    sj = C.join(so, name + "_shmesh"); _p(sj, sh)
+    shjaw = C.empty(f"{name}_shjaw", (0, 0, 0), parent=sh, size=0.05)
+    C.box(f"{name}_shjawb", (0.16, 0.03, 0.14), (0, 0.096 + 0.016, 0.08), dark, parent=shjaw)
+    # ---- operator pendant on a swing arm (screen faces -Y)
+    pd = C.empty(f"{name}_pendant", (-0.95, -0.78, 1.38), parent=r, size=0.1)
+    C.tube_between(f"{name}_parm", (-0.62, -0.30, Z + 0.95), (-0.95, -0.72, Z + 0.95), 0.03, grey, parent=r)
+    C.cyl(f"{name}_ppole", 0.03, 0.22, (-0.95, -0.72, Z + 0.85), grey, parent=r)
+    C.box(f"{name}_pbox", (0.36, 0.10, 0.30), (0, 0, 0), grey, parent=pd, bevel=0.01)
+    C.box(f"{name}_pscr", (0.26, 0.005, 0.17), (-0.03, -0.051, 0.04), M["screen"], parent=pd)
+    C.cyl(f"{name}_pestop", 0.025, 0.02, (0.13, -0.055, 0.09), M["safety_red"], rot=(math.pi / 2, 0, 0), parent=pd)
+    C.cyl(f"{name}_pstart", 0.015, 0.012, (0.13, -0.052, 0.01), M["screen_green"], rot=(math.pi / 2, 0, 0), parent=pd)
+    C.cyl(f"{name}_pstop", 0.015, 0.012, (0.13, -0.052, -0.05), M["red_lens"], rot=(math.pi / 2, 0, 0), parent=pd)
+    # status beacon on the column
+    C.cyl(f"{name}_beaconpole", 0.015, 0.25, (-0.30, -0.66, Z + 1.42), dark, parent=r)
+    bg = C.cyl(f"{name}_beaconG", 0.04, 0.08, (-0.30, -0.66, Z + 1.58), M["screen_green"], parent=r)
+    # ---- stock bundle: origin at the front end, 4.6 m of tube behind it
+    stock = C.empty(f"{name}_stock", (0, 0, 0), parent=r, size=0.1)
+    tube_bundle(f"{name}_stockmesh", 4.6, m_rhs, -4.6, stock, Z)
+    return {"root": r, "head": head, "jaws": jaws, "shuttle": sh, "shjaw": shjaw, "stock": stock, "tip": tip, "tips": tips, "kerf": kerf,
+            "coolant": cool, "pendant": pd, "Z": Z, "m_rhs": m_rhs, "basket": (bx, by), "outfeed_end": o1}
