@@ -6,11 +6,12 @@ Both texts use **Orbitron SemiBold**, a robotic-style font that is free under th
 
 | File | Use |
 |---|---|
-| `out/masmax_logo_cnc.dxf` | **Send this one to the CNC.** It is in mm (R2010), every shape is a closed polyline, and the parts are drawn in their assembled positions. |
+| `out/masmax_logo_cnc_nested.dxf` | **Send this one to the CNC.** All parts packed tightly on the 4 × 4 ft board (layer `BOARD` is the board outline), in mm (R2010), closed polylines. |
+| `out/masmax_logo_cnc.dxf` | The parts in their assembled positions: use it to mark where each part goes on the wall. |
 | `out/masmax_logo_cnc.svg` | The same cut lines as an SVG in mm, for VCarve, LightBurn, Inkscape and similar programs |
 | `out/masmax_logo_preview.svg` / `.png` | A preview of the finished logo |
 | `out/masmax_layout_4x4.pdf` | Page 1: the assembled logo in the 4 × 4 ft area. Page 2: all parts nested on one 4 × 4 ft board |
-| `generate_logo.py`, `sheet_layout.py` | Make all of the files above again (`pip install shapely ezdxf matplotlib`) |
+| `generate_logo.py`, `nest.py`, `sheet_layout.py` | Make all of the files above again (`pip install shapely ezdxf matplotlib`; run `generate_logo.py`, then `sheet_layout.py`) |
 
 ## DXF layers
 
@@ -23,11 +24,13 @@ All parts are cut from **one 4 × 4 ft board in a single colour** (orange by def
 | `TAGLINE` | The text "BOOLEAN ROBOTICS" (15 pieces) | 864 × 50 mm |
 
 ## Board needed
-One Alucobond board, **4 × 4 ft (1220 × 1220 mm)**. The eagle sits in the top corner and both texts fit in the strip below it, with 10 mm between parts and 10 mm from the board edge. Page 2 of `out/masmax_layout_4x4.pdf` shows the layout. About 12% of the board is used, leaving a 406 × 978 mm offcut on the right.
+One Alucobond board, **4 × 4 ft (1220 × 1220 mm)**. `nest.py` turns each part and packs them all into a strip across the top of the board, **1220 × 411 mm (34% of the board)**. That leaves a **1220 × 809 mm offcut in one piece** for other jobs. Parts are 6 mm apart and 10 mm from the board edge. Page 2 of `out/masmax_layout_4x4.pdf` shows the layout.
+
+The strip cannot be shorter. The left half of the eagle (head, neck, body and a wing bar, which overlap) is one 409 × 678 mm part, and it is still 392 mm tall laid flat.
 
 ## Cutting notes
 - **Material:** Alucobond, 3 mm or 4 mm. Cut with the finished (coloured) face up.
-- **Tool:** a 3 mm or 6 mm single-flute upcut bit made for aluminium/ACM. Cut on the **outside** of each outline. Use tabs on the small pieces.
+- **Tool:** a 3 mm single-flute upcut bit made for aluminium/ACM: the nested parts are only 6 mm apart, so a 6 mm bit will not fit between them. Cut on the **outside** of each outline. Use tabs on the small pieces.
 - **Gaps:** the narrowest gap is about 8.5 mm (inside the letters), so either bit works everywhere.
 - **Assembly:** mount the parts on the wall or sign with VHB tape or MS-polymer adhesive. Mark the positions from the preview or the DXF.
 - **Size:** change `AREA_W`, `AREA_H` or `SIDE_MARGIN` in `generate_logo.py` and run both scripts again.

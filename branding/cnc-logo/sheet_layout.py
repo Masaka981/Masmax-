@@ -9,6 +9,7 @@ from matplotlib.patches import PathPatch, Rectangle
 from matplotlib.path import Path as MPath
 from shapely import affinity
 
+import nest
 from generate_logo import AREA_H, AREA_W, LOGO_COLOUR, OUT, SIDE_MARGIN, build, polys, to_mm
 
 SHEET_W, SHEET_H = 1220.0, 1220.0   # 4 x 4 ft
@@ -18,6 +19,7 @@ COLOURS = {"EMBLEM": LOGO_COLOUR, "TITLE": LOGO_COLOUR, "TAGLINE": LOGO_COLOUR}
 
 
 def draw_geom(ax, g, colour):
+    """Filled outline with its holes."""
     for poly in polys(g):
         verts, codes = [], []
         for ring in [poly.exterior, *poly.interiors]:
@@ -118,32 +120,40 @@ def main():
             "  the size: a wider logo would be",
             "  taller than 1220 mm.",
         ], edge=False, extra=margins)
-        # ---- page 2: every part nested on one board
-        emblem = at(groups["EMBLEM"], EDGE, EDGE)
-        ew, eh = size(emblem)
-        y = EDGE + eh + GAP
-        title = at(groups["TITLE"], EDGE, y)
-        tagline = at(groups["TAGLINE"], EDGE, y + size(title)[1] + GAP)
-        placed = [("EMBLEM", emblem), ("TITLE", title), ("TAGLINE", tagline)]
-        bottom = max(g.bounds[3] for _, g in placed)
-        right = max(g.bounds[2] for _, g in placed)
-        assert bottom <= SHEET_H - EDGE and right <= SHEET_W - EDGE, "parts do not fit the board"
+        # ---- page 2: every part packed tightly on one board
+        placed = [(layer, g) for layer, g in nest.nested_parts()]
+        nest.write_dxf(placed, OUT / "masmax_logo_cnc_nested.dxf")
+        strip = max(g.bounds[3] for _, g in placed) + nest.EDGE
         used = usage(placed)
-        page(pdf, placed, "Cutting: all parts on one 4 × 4 ft board", common + [
+        count = lambda layer: sum(len(polys(g)) for l, g in placed if l == layer)
+
+        def strip_line(ax):
+            ax.plot([0, SHEET_W], [SHEET_H - strip] * 2, color="#C00", lw=0.8, ls="--")
+            ax.text(SHEET_W / 2, SHEET_H - strip - 45, f"used strip {SHEET_W:.0f} × {strip:.0f} mm",
+                    ha="center", fontsize=7, color="#C00")
+            ax.text(SHEET_W / 2, (SHEET_H - strip) / 2, f"FREE OFFCUT\n{SHEET_W:.0f} × {SHEET_H - strip:.0f} mm",
+                    ha="center", va="center", fontsize=9, color="#888")
+
+        page(pdf, placed, "Cutting: all parts packed on one 4 × 4 ft board", common + [
             "ON THIS BOARD",
-            f"  Eagle emblem   {ew:.0f} × {eh:.0f} mm ({len(polys(emblem))} pcs)",
-            f"  \"mas -max\"     {size(title)[0]:.0f} × {size(title)[1]:.0f} mm ({len(polys(title))} pcs)",
-            f"  Tagline        {size(tagline)[0]:.0f} × {size(tagline)[1]:.0f} mm ({len(polys(tagline))} pcs)",
-            f"  {GAP:.0f} mm min. gap between parts",
+            f"  Eagle emblem   {count('EMBLEM')} pieces",
+            f"  \"mas -max\"     {count('TITLE')} pieces",
+            f"  Tagline        {count('TAGLINE')} pieces",
+            f"  {nest.GAP:.0f} mm gap between parts (3 mm bit)",
+            "  Parts are turned to pack tightly;",
+            "  file: masmax_logo_cnc_nested.dxf",
             "",
-            f"  Metal in parts {m2(used)} ({100 * used / sheet:.0f}% of board)",
+            "MATERIAL",
+            f"  Used strip  {SHEET_W:.0f} × {strip:.0f} mm",
+            f"     = {100 * strip / SHEET_H:.0f}% of the board",
+            f"  Metal in parts {m2(used)}",
+            f"  Free offcut {SHEET_W:.0f} × {SHEET_H - strip:.0f} mm",
+            "  in one piece, for other jobs.",
             "",
-            "OFFCUTS LEFT",
-            f"  Right strip {SHEET_W - EDGE - (EDGE + ew) - GAP:.0f} × {eh:.0f} mm",
-            f"  Bottom      {SHEET_W - 2 * EDGE:.0f} × {SHEET_H - EDGE - bottom - GAP:.0f} mm",
-            "  (the CNC software can nest the",
-            "  parts tighter still)",
-        ])
+            "  The strip cannot be shorter: the",
+            "  largest part (left half of the",
+            "  eagle) is 392 mm even laid flat.",
+        ], extra=strip_line)
     print(f"wrote {out}  (logo {W:.0f} x {H:.0f} mm, all parts on one board)")
 
 
