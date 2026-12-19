@@ -54,13 +54,22 @@ SUPPLIER = {"FR": "Local steel stockist (SHS 40x40x2, RHS 100x50x3 - pick the st
             "AL": "Local aluminium / window-fabrication supplier", "BP": "Import (CNC parts supplier, e.g. AliExpress/Alibaba)", "PP": "3D print (own printer or local print service)",
             "MD": "Local timber / board merchant (1220x2440 MDF)", "MC": "Local machine shop (lathe + keyway)", "HW": "Local fastener shop / steel stockist"}
 
+def supplier_of(pn, m):
+    if pn == "BP-19": return "Import / local electronics"
+    if pn.startswith("SM-"):
+        if m.get("kind") == "bar":
+            st = m.get("stock", "")
+            return f"Local steel stockist ({st or 'angle / flat bar'}, 6 m) - saw, drill" + (", weld" if "weld" in m["material"] else "")
+        return "Alucobond 4 mm: sign-shop CNC router (send MASMAX_ACP_order)"
+    return SUPPLIER[pn[:2]]
+
 def items():
     out = []; n = 0
     for sa, pns in ORDER:
         for pn in pns:
             n += 1; m = REG.part(pn).PART
             out.append(dict(item=n, pn=pn, desc=m["name"], material=m["material"], size=m["size"], qty=m["qty"], source=m["source"], sa=sa,
-                            supplier=SUPPLIER[pn[:2]] if pn != "BP-19" else "Import / local electronics", in_cad=m.get("in_model", True),
+                            supplier=supplier_of(pn, m), in_cad=m.get("in_model", True),
                             flag="Print" if pn.startswith("PP") else ("Fabricate" if pn[:2] in ("FR", "FB", "SM", "AL", "MD", "MC", "AN") else "Buy"),
                             structural=("non-structural" if pn.startswith("PP") else "")))
     for (sa, pn, desc, mat, size, qty, src, sup) in EXTRA:
