@@ -38,6 +38,7 @@ No robot nearby? Tap **Simulator** to try every feature on screen.
 | `firmware/test/` | Runs the real firmware on a PC with fake servos/serial/EEPROM (`g++ -std=c++17 -I stubs -x c++ host_test.cpp && ./a.out`) |
 | `android/` | Kotlin + Jetpack Compose app (`./gradlew assembleRelease`) |
 | `docs/PROTOCOL.md` | Every Bluetooth command and parameter |
+| `servo_gears/` | 3D-printable MG996R replacement gear train: parametric generator, STEP/STL, drawings, check report |
 | `docs/DESIGN.md` | Firmware analysis, feature compatibility matrix, architecture, screens, roadmap |
 
 ## Safety

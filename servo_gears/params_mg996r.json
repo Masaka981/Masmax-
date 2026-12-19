@@ -1,0 +1,204 @@
+{
+  "_README": "Every value marked EST is an estimate from the photos and MUST be replaced with your own caliper measurements before printing. See MEASURING.md. Units: mm, degrees.",
+  "name": "MG996R (Tower Pro type, 4-stage, 2 idler pins)",
+  "pressure_angle_deg": 20.0,
+  "print_process": "resin",
+  "process_tolerances": {
+    "_note": "Clearance added to every printed part. resin = MSLA 0.05 mm XY; fdm02 = 0.2 mm nozzle; fdm04 = 0.4 mm nozzle",
+    "resin": {
+      "backlash": 0.04,
+      "bore_clearance": 0.05,
+      "min_tooth_thickness": 0.2
+    },
+    "fdm02": {
+      "backlash": 0.08,
+      "bore_clearance": 0.12,
+      "min_tooth_thickness": 0.42
+    },
+    "fdm04": {
+      "backlash": 0.12,
+      "bore_clearance": 0.18,
+      "min_tooth_thickness": 0.82
+    }
+  },
+  "loads": {
+    "stall_torque_Nm_at_6V": 1.08,
+    "design_torque_fraction": 0.5,
+    "stage_efficiency": 0.9,
+    "_note": "MG996R datasheet: 9.4 kg.cm @4.8 V, 11 kg.cm @6 V stall. Design checks use 50 % of stall as the continuous crane load and full stall as the peak."
+  },
+  "axes_EST": {
+    "_note": "Axis layout. 'output' is the origin. Every other axis is placed at the centre distance computed from the meshing gears, in direction 'angle_deg' from the axis it meshes with. Measure the real centre distances (MEASURING.md step 3) and compare with the computed values in the report.",
+    "output": {
+      "at": [
+        0,
+        0
+      ]
+    },
+    "pin_B": {
+      "from": "output",
+      "mesh": [
+        "G3.pinion",
+        "G4.wheel"
+      ],
+      "angle_deg": 180.0
+    },
+    "pin_A": {
+      "from": "pin_B",
+      "mesh": [
+        "G2.pinion",
+        "G3.wheel"
+      ],
+      "angle_deg": 180.0
+    },
+    "motor": {
+      "from": "pin_B",
+      "mesh": [
+        "G0.wheel",
+        "G1.wheel"
+      ],
+      "angle_deg": 222.0
+    }
+  },
+  "gears": [
+    {
+      "id": "G0",
+      "name": "Motor pinion",
+      "axis": "motor",
+      "keep_original": true,
+      "material": "brass (original)",
+      "wheel": {
+        "z": 10,
+        "m": 0.25,
+        "x": 0.45,
+        "face": 1.9,
+        "z0": -0.4,
+        "_EST": true
+      },
+      "bore": {
+        "type": "press",
+        "d": 2.0
+      }
+    },
+    {
+      "id": "G1",
+      "name": "1st compound gear (bottom, pin B)",
+      "axis": "pin_B",
+      "wheel": {
+        "z": 50,
+        "m": 0.25,
+        "x": -0.45,
+        "face": 1.4,
+        "z0": 0.0,
+        "_EST": true
+      },
+      "pinion": {
+        "z": 12,
+        "m": 0.3,
+        "x": 0.3,
+        "face": 2.6,
+        "z0": 1.4,
+        "_EST": true
+      },
+      "bore": {
+        "type": "pin",
+        "d": 2.0
+      },
+      "hub_d": 4.2,
+      "hub_bottom": 0.0
+    },
+    {
+      "id": "G2",
+      "name": "2nd compound gear (left, pin A)",
+      "axis": "pin_A",
+      "wheel": {
+        "z": 44,
+        "m": 0.3,
+        "x": -0.3,
+        "face": 1.4,
+        "z0": 1.6,
+        "_EST": true
+      },
+      "pinion": {
+        "z": 12,
+        "m": 0.3,
+        "x": 0.3,
+        "face": 3.0,
+        "z0": 3.0,
+        "_EST": true
+      },
+      "bore": {
+        "type": "pin",
+        "d": 2.0
+      },
+      "hub_d": 3.4,
+      "hub_bottom": 0.0
+    },
+    {
+      "id": "G3",
+      "name": "3rd compound gear (top, pin B)",
+      "axis": "pin_B",
+      "wheel": {
+        "z": 44,
+        "m": 0.3,
+        "x": -0.3,
+        "face": 1.4,
+        "z0": 4.4,
+        "_EST": true
+      },
+      "pinion": {
+        "z": 12,
+        "m": 0.4,
+        "x": 0.3,
+        "face": 3.2,
+        "z0": 5.8,
+        "_EST": true
+      },
+      "bore": {
+        "type": "pin",
+        "d": 2.0
+      },
+      "hub_d": 4.4,
+      "hub_bottom": 4.1
+    },
+    {
+      "id": "G4",
+      "name": "Output gear",
+      "axis": "output",
+      "wheel": {
+        "z": 40,
+        "m": 0.4,
+        "x": -0.3,
+        "face": 2.6,
+        "z0": 6.2,
+        "_EST": true
+      },
+      "bore": {
+        "type": "output"
+      },
+      "output": {
+        "spline_teeth": 25,
+        "spline_od_EST": 5.9,
+        "spline_root_EST": 5.35,
+        "spline_len": 4.8,
+        "horn_screw_hole": 2.4,
+        "boss_d": 7.6,
+        "boss_len": 2.0,
+        "lower_journal_d": 4.9,
+        "lower_journal_len": 3.0,
+        "pot_slot_w": 1.3,
+        "pot_slot_d": 3.2,
+        "pot_slot_depth": 3.0
+      }
+    }
+  ],
+  "housing_inner_EST": {
+    "_note": "Inner wall of the gear cavity in the same coordinates (output at 0,0). Used only for the fit check.",
+    "x_min": -29.0,
+    "x_max": 9.3,
+    "y_min": -8.9,
+    "y_max": 8.9,
+    "floor_z": -0.6,
+    "cover_z": 10.2
+  }
+}
