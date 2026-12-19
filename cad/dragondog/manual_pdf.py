@@ -6,7 +6,9 @@ Typesetting engine: manual_book.py (LaTeX equations, boxes, syntax-coloured code
 computed from kinematics.py / gait.py at build time. Other inputs (regenerate first when the code changes):
 - matlab/figs/*.png and out/manual/octave_*.txt  (cd matlab; octave --eval "sim_one_leg; sim_whole_dog;
   test_dragondog_kinematics; example_01_leg_ik; example_02_jacobian; example_03_control_tick; example_04_head_tail")
-- out/manual/host_test.txt, arduino_compile.txt, avr_timing.txt  (firmware/DragonDog/test, chapter 11)
+- out/manual/host_test.txt, arduino_compile.txt, avr_timing.txt  (firmware/DragonDog/test, chapter 12)
+- out/manual/crawl_sim.*, crawl_timeline.png (python3 crawl_check.py), crawl_still_*.png (stills of
+  out/video/DragonDog_crawl_and_body_rotation.mp4, python3 animate_crawl.py)
 - out/manual/still_*.png  (ffmpeg stills of out/video/DragonDog_assembly_and_maneuvers.mp4)
 Requires: latex (texlive-latex-base, -recommended), dvipng, preview-latex-style, pygments, reportlab, matplotlib.
 """
@@ -27,6 +29,7 @@ from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.platypus import Image, NextPageTemplate, PageBreak, Paragraph, Spacer, Table
 
+import crawl_check as CC
 import gait as G
 import kinematics as K
 import manual_figs as MF
@@ -106,6 +109,14 @@ def cpp_func(name):
     src = read(os.path.join(FW, "DragonDog", "DragonDogKinematics.h"))
     m = re.search(r"((?://[^\n]*\n)*)inline [^\n]*\b%s\(.*?\n}\n" % name, src, re.S)
     return m.group(0) if m else f"// {name} not found"
+
+
+def hdr_method(sig):
+    """A Controller method (two-space indent) from DragonDogKinematics.h, up to its closing brace."""
+    src = read(os.path.join(FW, "DragonDog", "DragonDogKinematics.h"))
+    i = src.find(sig)
+    j = src.find("\n  }\n", i)
+    return "\n".join(ln[2:] if ln.startswith("  ") else ln for ln in src[i - 2:j + 4].split("\n")).strip("\n")
 
 
 def ino_func(sig):
@@ -209,8 +220,8 @@ def fig_states():
         a.add_patch(matplotlib.patches.FancyBboxPatch((x - .75, y - .32), 1.5, .64, boxstyle="round,pad=0.05",
                                                       fc=c, ec="none"))
         a.text(x, y, k, ha="center", va="center", color="white", fontsize=10, weight="bold")
-    for x0, x1, txt in ((1.7, 2.6, "w s q e a d"), (4.2, 5.2, "sway gain = 1\n(after 1 s)"),
-                        (6.8, 7.8, "x: speed = 0 and\nend of cycle")):
+    for x0, x1, txt in ((1.7, 2.6, "w s q e a d\n(stance ready)"), (4.2, 5.2, "sway gain = 1\n(after 1 s)"),
+                        (6.8, 7.8, "x: v = 0, legs\nhome, cycle end")):
         a.annotate("", (x1, 1.3), (x0, 1.3), arrowprops=dict(arrowstyle="-|>", color="#37474F", lw=1.3))
         a.text((x0 + x1) / 2, 1.48, txt, ha="center", fontsize=7.6, color="#37474F")
     a.annotate("", (0.9, 0.93), (8.6, 0.93), arrowprops=dict(arrowstyle="-|>", color="#37474F", lw=1.3,
@@ -218,7 +229,9 @@ def fig_states():
     a.text(4.75, -0.1, "sway gain = 0 (after 1 s): stand in WALK", ha="center", fontsize=7.6, color="#37474F")
     a.text(3.4, 2.25, "clock held at 0, feet down,\nbody shifts sideways", ha="center", fontsize=7.4,
            color=HEX["blue"])
-    a.text(6.0, 2.25, "gait clock runs,\nspeed ramps 20 mm/s\u00b2", ha="center", fontsize=7.4, color=HEX["green"])
+    a.text(6.0, 2.25, "gait clock runs,\nspeed ramps in 2.5 s", ha="center", fontsize=7.4, color=HEX["green"])
+    a.text(0.9, 2.25, "c (crawl), i k j l u o b\n(body rotation): IDLE only", ha="center", fontsize=7.4,
+           color=HEX["grey"])
     a.text(8.6, 2.25, "feet on N,\nbody returns to centre", ha="center", fontsize=7.4, color=HEX["orange"])
     fig.savefig(p, dpi=200, bbox_inches="tight")
     plt.close(fig)
@@ -252,7 +265,7 @@ def cover():
              ["Design state", f"stage 9, drawing set rev {REV}"],
              ["Code covered", "kinematics.py, gait.py (Python reference) - matlab/*.m (MATLAB, GNU Octave) - "
                               "firmware/DragonDog (Arduino C++)"],
-             ["Agreement", "the three implementations agree to 5e-8 mm and 5e-9 deg (chapter 16)"],
+             ["Agreement", "the three implementations agree to 5e-8 mm and 5e-9 deg (chapter 17)"],
              ["Edition", "book edition: colour-coded equations, boxed results, syntax-coloured code"],
              ["Author", "DragonDog project"]], [32, 145], header=False)
 
@@ -462,7 +475,7 @@ def ch_ik():
         "the last command for a leg whose target is unreachable.")
     W.box("tip", None, ["Always check the result with forward kinematics while developing: "
                         "$|\\mathrm{FK}(\\mathrm{IK}(\\pp)) - \\pp|$ must be below $10^{-9}$ mm in double and "
-                        "$10^{-4}$ mm in float. Every port in this book is tested that way (chapter 16)."])
+                        "$10^{-4}$ mm in float. Every port in this book is tested that way (chapter 17)."])
     p = NW["FL"]
     u, y, z = -(p[0] - XH) + 0.0, (p[1] - YA), p[2] - ZA
     u = 0.0 if abs(u) < 1e-9 else u
@@ -703,7 +716,7 @@ def ch_head():
                               r"+ d\,\vartheta_h + o}"],
              label=["look", "headservo"], text="Clamp both angles to the CAD limits. The small offset of the eyes "
                                                "below the pitch axis is ignored (under 1 deg at 300 mm).")
-    W.p("Example 4 in chapter 12 points the head at $(400, 120, 60)$ mm: yaw $25.6^\\circ$, pitch "
+    W.p("Example 4 in chapter 13 points the head at $(400, 120, 60)$ mm: yaw $25.6^\\circ$, pitch "
         "$-16.1^\\circ$, servo commands $(115.6, 73.9)^\\circ$.")
     W.code(read(os.path.join(MATLAB, "dragondog_head_fk.m")), "matlab", "dragondog_head_fk.m")
     W.code(inspect.getsource(K.head_look_at) + "\n\n" + inspect.getsource(K.head_to_servo), "python",
@@ -882,18 +895,18 @@ def ch_gait():
     W.section("Start, stop and stand-up")
     W.steps([("Start (SWAY_IN).", "Speed 0, gait clock held at 0, all feet down. The sway fades in over 1 s, so "
                                   "the centre of mass moves over the first support triangle before RL lifts."),
-             ("Walk (WALKING).", "The clock runs. The speed ramps at 20 mm/s$^2$ (and 20 deg/s$^2$): the stroke "
-                                 "$\\mathbf{d}$ is proportional to the speed, so a jump in speed would jump every "
-                                 "stance foot."),
-             ("Stop.", "The speed ramps to zero, then the cycle runs to its end: at zero speed every foot is "
-                       "exactly on its point $\\mathbf{N}$."),
+             ("Walk (WALKING).", "The clock runs. The speed ramps up over 2.5 s (chapter 10 derives the minimum "
+                                 "ramp time from the gait)."),
+             ("Stop.", "The speed ramps to zero, every leg steps once at zero speed onto its point $\\mathbf{N}$, "
+                       "then the cycle runs to its end."),
              ("Sway out (SWAY_OUT).", "The sway fades out over 1 s; the robot stands in WALK."),
              ("Stand-up from HOME (the video).", "Lower the feet to an intermediate height (foot $z = -117$ mm), "
                                                  "step in to the WALK $x, y$ with one creep cycle in place (sway "
                                                  "20 mm), then rise to the WALK height. Going straight from HOME to "
                                                  "WALK would drag the feet sideways.")])
-    W.p("A Python copy of the firmware state machine confirms it: the largest foot step per 20 ms tick is the "
-        "normal swing (6 mm), and the margin never drops below 22 mm through start, walk and stop.")
+    W.p("The firmware does not evaluate these equations as pure functions of time: its controller keeps every "
+        "stance foot where it landed (chapter 10). At a constant speed both give the same foot paths to 8e-13 mm; "
+        "while the speed changes the stateful version does not drag the stance feet.")
     W.section("Trot (not for this robot)")
     t = G.TROT
     W.box("caution", "Trot", [
@@ -905,6 +918,134 @@ def ch_gait():
     W.code(read(os.path.join(MATLAB, "dragondog_gait_feet.m")), "matlab", "dragondog_gait_feet.m",
            run=">> [pf, swing] = dragondog_gait_feet(t, [30 0 0], P.creep, N)")
     W.code(cpp_func("gaitFeet"), "cpp", "DragonDogKinematics.h")
+
+
+def ch_crawl():
+    o = CC.load()
+    res = CC.check(o)
+    spans = CC.sections(o)
+    sweep = CC.stance_sweep()
+    env = CC.pose_envelope()
+    W.chapter("Crawl mode and body rotation",
+              "a lower, wider stance for crawling, how the firmware changes stance and speed without dragging the "
+              "feet, and body rotation with the feet planted - with the limits that keep the MG996R safe.",
+              uses=["dd::Controller", "crawl_sim.cpp", "crawl_check.py", "animate_crawl.py"])
+    W.section("How low can it crawl?")
+    W.p("Lowering the body bends the knees further, which lengthens the lever arms of the foot force about the hip "
+        "and knee; with one leg in the air the diagonal pair carries about half the weight (chapter 5). The same "
+        "creep was checked in every walking case for lower stances. Below the WALK height the speeds are reduced "
+        "to 2/3, and the feet are moved outward so that the abduction joint stays inside its limit during the "
+        "body sway:")
+    rows = [["Stance", "feet $|y|$ (mm)", "foot $z$ (mm)", "lower (mm)", "peak $\\tau$ (N m)", "% of 6 V stall",
+             "min margin (mm)", "limits"]]
+    for name, yo, z, low, tau, pct, m, ok in sweep:
+        col = "green" if pct < 60 else ("orange" if pct <= 75 else "red")
+        rows.append([kw(name, "navy") if name else "-", f"{yo:g}", f"{z:g}", f"{low:g}", f(tau), kw(f"{pct:.0f} %", col),
+                     f(m, 1), kw("ok", "green") if ok else kw("OUT", "red")])
+    W.table(rows, [20, 20, 20, 18, 24, 26, 26, 23], caption="Creep in lower stances (all seven walking cases, speeds "
+                                                           "x 2/3 below WALK).")
+    W.box("def", "CRAWL stance (PROV)", [
+        "Feet 20 mm further out and the body 20 mm lower: in the level frame (the body frame of an unrotated body at "
+        "WALK height) the feet stand at",
+        W.eq_flow(r"\mathbf{N}_{\mathrm{crawl}} = \bigl(\pm\cL{X_H},\ \pm(\cL{Y_A} + 40),\ \cL{Z_A} - 155\bigr) = "
+                  r"(\pm 132,\ \pm 73,\ -135)\ \mathrm{mm},\qquad z_b = -20\ \mathrm{mm}", label="ncrawl", width=BW),
+        "so the body sees them at $z = -115$ mm. Crawl speeds are 2/3 of the walk speeds: 20 mm/s forward and "
+        "back, 6.7 mm/s sideways, 3.3 deg/s turning. The peak static torque is 73 % of the 6 V stall torque, the "
+        "practical ceiling for a hobby servo: 30 mm lower would need 81 %, 40 mm lower 83 %."])
+    W.box("caution", "Crawl is the limit of the MG996R", [
+        "At 73 % of stall the servos run warm: crawl in short runs, at 6 V, and stop if a servo gets hot. A "
+        "belly-low crawl (40 mm and more) needs stronger servos (about 20 kg cm) or a lighter robot."])
+    W.section("Stateful feet: changing speed without slipping")
+    W.p("The gait of chapter 9 is a pure function of time. With it, the stance stroke " + W.ref("stroke")
+        + " changes as soon as the speed changes, and every stance foot moves with it: on the ground that is a "
+        "slip (the controller simulation found up to 15 mm). The firmware therefore keeps the feet as state:")
+    W.result("Stateful creep (dd::Controller::feet)", [
+        r"\res{\text{stance:}\quad \dot{\pp} = -\bigl(v_x - \omega_z p_y,\ \ v_y + \omega_z p_x\bigr),\qquad \pp "
+        r"\leftarrow \pp + \dot{\pp}\,\Delta t}",
+        r"\res{\text{swing:}\quad \pp = \mathbf{S} + (\mathbf{e} - \mathbf{S})\,c(\cG{\sigma}) + \hat{\mathbf{z}}\,h\,"
+        r"\frac{1-\cos 2\pi\cG{\sigma}}{2},\qquad \mathbf{e} = \mathbf{N} + \tfrac{\mathbf{d}}{2}}"],
+        label=["stst", "stsw"],
+        text="$\\mathbf{S}$ = where the foot lifted off, $\\mathbf{e}$ = touch-down point. A stance foot moves only "
+             "against the body motion, so it stays put on the ground.")
+    W.p("At a constant speed the foot lifts off at $\\mathbf{S} = \\mathbf{N} - \\mathbf{d}/2$, and " + W.ref("stst")
+        + "-" + W.ref("stsw") + " become exactly " + W.ref("stance") + "-" + W.ref("swing") + ". The host test runs "
+        "the controller for 30 s at 30 mm/s and compares it with the stateless `gaitFeetN()`: 8e-13 mm in double. "
+        "To get there, the controller accounts for the part of a 20 ms tick before lift-off and after touch-down:")
+    W.eq(r"\mathbf{S} = \pp + \dot{\pp}\,\bigl(\Delta t - \cG{\psi}\cG{T}\bigr),\qquad \pp_{\mathrm{td}} = \mathbf{e} + "
+         r"\dot{\pp}\,(\cG{\psi} - \cG{s})\,\cG{T}", label="tick")
+    W.section("How fast may the speed ramp?")
+    W.p("A foot that has not stepped since the start keeps sliding backward under the body. In a normal stride it "
+        "never goes further than $\\mathbf{d}/2 = v\\cG{\\beta}\\cG{T}/2$ behind $\\mathbf{N}$. The last leg to lift, "
+        "FR, stands for $t_L = \\tfrac46\\cG{T} = 2$ s after the start. With a linear ramp to $v$ over $T_r$ "
+        "($T_r \\ge t_L$) it travels")
+    W.eq(r"\int_0^{t_L}\frac{v\,t}{T_r}\,dt = \frac{v\,t_L^2}{2T_r}\ \le\ \frac{v\,\cG{\beta}\cG{T}}{2}\quad"
+         r"\Longrightarrow\quad T_r \ge \frac{t_L^2}{\cG{\beta}\cG{T}} = \frac{2^2}{2.5} = 1.6\ \mathrm{s}",
+         label="ramp")
+    W.p("The firmware ramps the walk speeds in 2.5 s (12 mm/s$^2$, 4 mm/s$^2$, 2 deg/s$^2$); the crawl speeds reach "
+        "2/3 of that in 1.67 s, still above 1.6 s. With the earlier 20 mm/s$^2$ ramp a quick turn start drove the "
+        "RR abduction 1 deg past its limit.")
+    W.section("Changing stance and stopping")
+    W.steps([("Stop ('x').", "The speed ramps to zero. Each leg that touches down at zero speed lands exactly on "
+                             "$\\mathbf{N}$ (its stroke is zero) and is marked home. When all four are home the gait "
+                             "runs to the end of the cycle and the sway fades out."),
+             ("Crawl on ('c', standing only).", "The stance target becomes $\\mathbf{N}_{\\mathrm{crawl}}$ at once, "
+              "so every swing now ends there " + W.ref("stsw") + ". One creep cycle in place moves each foot out "
+              "20 mm in its own swing, with the normal body sway; then the body lowers 20 mm at 10 mm/s with all "
+              "four feet planted (body pose $z$, " + W.ref("pose") + ")."),
+             ("Crawl off ('c').", "The reverse order: the body rises first, then one cycle in place moves the feet "
+                                  "back to the WALK points."),
+             ("Walking from crawl.", "'w s q e a d' are accepted at any time, but the robot starts only when the "
+                                     "stance is complete and the body is level.")])
+    W.section("Body rotation with the feet planted")
+    W.p("Keys i/k (pitch), j/l (roll) and u/o (yaw) change the commanded pose by 2 deg; the pose ramps at "
+        "15 deg/s and the feet are seen from the rotated body through " + W.ref("pose") + ". The controller "
+        "accepts a new pose only standing, and only if it passes three checks for every leg: reachable, inside the "
+        "joint limits, and below 75 % of the stall torque. With the four feet planted symmetrically and the centre "
+        "of mass over the body origin, each foot still carries $W/4$ when the body turns - but the force is now "
+        "tilted in the body frame:")
+    W.result("Pose check (dd::Controller::poseOk)", r"\res{\FF_B = R^{T}\begin{pmatrix}0\\0\\-W/4\end{pmatrix},\qquad "
+                                                    r"\tauv = J_B^{T}\,\FF_B\,/\,1000,\qquad \max_j |\tau_j| \le 0.75\,"
+                                                    r"\tau_{\mathrm{stall}} = 0.81\ \mathrm{N\,m}}", label="posechk")
+    W.table([["Stance", "roll", "pitch", "yaw", "firmware caps (roll / pitch / yaw)"]] +
+            [[kw(k, "navy"), f"+-{v[0]:.1f}", f"+-{v[2]:.1f}", f"+-{v[4]:.1f}",
+              "15 / 7 / 12 deg" if k == "WALK" else "20 / 12 / 12 deg"] for k, v in env.items()],
+            [25, 25, 25, 25, 77], caption="Largest single-axis body rotation inside the joint limits (deg); the "
+                                          "torque stays below 75 % in all of them. Combined rotations are checked by "
+                                          "poseOk().")
+    W.box("caution", "Rotation is for standing only", [
+        "While walking even 5 deg of rotation drives the abduction joints out of their limits during the sway "
+        "(17 % of the samples in WALK), so the controller levels the body before it starts walking.",
+        "The torque check assumes the centre of mass is over the body origin (PROV). A high centre of mass moves "
+        "sideways when the body rolls: measure it before using the full range."])
+    W.section("The controller in code")
+    W.p("The whole state machine is `dd::Controller` in `DragonDogKinematics.h`; the sketch only reads the serial "
+        "commands and writes the servos. That is what makes the PC simulation below the real firmware.")
+    W.code(hdr_method("void feet(real dt) {"), "cpp", "DragonDogKinematics.h - Controller::feet")
+    W.code(hdr_method("bool poseOk(const Pose &b) const {"), "cpp", "DragonDogKinematics.h - Controller::poseOk")
+    W.section("Simulation of the firmware controller")
+    W.p("`test/crawl_sim.cpp` compiles the controller on a PC (in float, like the AVR), feeds it the command script "
+        "`test/crawl_script.txt` at 50 Hz and writes every tick. `crawl_check.py` rebuilds the world motion "
+        "(odometry of the commanded speed, sway, pose) and checks it; `animate_crawl.py` renders the same ticks on "
+        "the CAD model (chapter 16).")
+    W.terminal(read(os.path.join(MAN, "crawl_sim.txt")).split("\nStance sweep")[0], "$ python3 crawl_check.py")
+    W.figure(os.path.join(MAN, "crawl_timeline.png"), 172, "The controller over the demo: body height, FL foot, body "
+                                                           "pose, FL joints, peak torque and stability margin.")
+    W.box("result", "What the simulation shows", [
+        f"Over {len(o['t'])} ticks: no unreachable target, no joint-limit clamp, stance-foot slip "
+        f"{res['slip']:.2f} mm, stability margin at least {res['margin']:.1f} mm, peak static torque "
+        f"{res['tau']:.2f} N m = {100 * res['tau'] / G.STALL[1]:.0f} % of stall (at {res['tau_t']:.1f} s: "
+        f"{next((n for n, a, b in spans if a <= res['tau_t'] <= b), '')}), peak joint speed "
+        f"{max(res['wmax']):.0f} deg/s. Kinematic and static only: no servo lag, backlash or dynamics."])
+    W.section("Commands")
+    W.table([["Key", "Action", "Key", "Action"],
+             ["w / s", "forward / back 30 mm/s (crawl 20)", "c", "crawl on / off (standing)"],
+             ["q / e", "sideways 10 mm/s (crawl 6.7)", "i / k", "pitch nose up / down 2 deg"],
+             ["a / d", "turn 5 deg/s (crawl 3.3)", "j / l", "roll left side up / right side up 2 deg"],
+             ["x", "stop", "u / o", "yaw left / right 2 deg"],
+             ["h", "stop; level the body", "b", "level the body"],
+             ["?", "print the state", "", "refused commands print 'refused'"]], [14, 74, 14, 75],
+            caption="HC-05 / Serial commands, one character.")
+
 
 
 # ====================================================================================================== PART III
@@ -969,9 +1110,9 @@ def ch_servo():
 
 def ch_firmware():
     W.chapter("The Arduino firmware",
-              "the 50 Hz control loop, the C++ API, the start/stop state machine, the example sketch piece by "
-              "piece, the measured compute time and the safety rules.",
-              uses=["DragonDog.ino", "DragonDogKinematics.h", "gaitFeet()", "ik()"])
+              "the 50 Hz control loop, the C++ API, the controller state machine, the sketch, the measured compute "
+              "time and the safety rules.",
+              uses=["DragonDog.ino", "DragonDogKinematics.h", "dd::Controller", "ik()"])
     W.section("The control loop")
     W.figure(MF.fig_loop(), 155, "Every 20 ms (50 Hz, the PCA9685 frame rate).")
     W.section("API reference (DragonDogKinematics.h, namespace dd)")
@@ -988,7 +1129,17 @@ def ch_firmware():
            ("void gaitFeet(real t, real vx, real vy, real wzDeg, const Gait &g,\n              Vec3 out[4], "
             "unsigned char &swingMask, real swayGain = 1);",
             "The four foot targets at gait time t. Bit i of swingMask = leg i in the air; swayGain fades the "
-            "sway in and out.", W.ref("phase") + ", " + W.ref("stroke") + "-" + W.ref("sway"))]
+            "sway in and out (stateless, the reference of chapter 9).", W.ref("phase") + ", " + W.ref("stroke") + "-"
+            + W.ref("sway")),
+           ("Vec3 stanceFoot(int leg, real yOut);\nvoid gaitFeetN(..., const Vec3 nom[4], Vec3 out[4], ...);",
+            "Stance point for a foot offset yOut (WALK 20, CRAWL 40 mm); gaitFeet for any stance.", W.ref("ncrawl")),
+           ("Vec3 poseFoot(const Vec3 &p, const Pose &b);\nvoid legTorque(int leg, const Joints &q, const Vec3 &F, "
+            "real tau[3]);", "Level-frame point seen from the posed body; static joint torques for a foot force.",
+            W.ref("pose") + ", " + W.ref("tau")),
+           ("struct Controller {\n  void begin();  bool command(char c);  void tick(real dt);\n  Joints q[4];  "
+            "Mode mode;  bool crawl;  Pose pose;  ...\n};",
+            "The whole firmware state machine: commands, stance changes, stateful gait, body pose, IK and limits. "
+            "After tick(), q[] holds the 12 joint angles to send.", W.ref("stst") + "-" + W.ref("posechk"))]
     for sig, desc, ref in api:
         W.code(sig, "cpp", None, numbers=False)
         W.add(Paragraph(md(f"{desc} <font color='{HEX['grey']}'>Equations: {ref}</font>"), ST["small"]),
@@ -996,30 +1147,30 @@ def ch_firmware():
     W.section("The start / stop state machine")
     W.figure(fig_states(), 165, "Firmware modes. Commands: w s (forward / back 30 mm/s), q e (sideways 10 mm/s), "
                                 "a d (turn 5 deg/s), x h (stop), ? (print state).")
-    W.section("The sketch, piece by piece")
-    W.sub("Writing the legs")
-    W.code(ino_func("void writeLeg(") + "\n" + ino_func("void writeFeet()"), "cpp", "DragonDog.ino")
-    W.p("`writeFeet()` is the whole kinematics pipeline in a few lines: gait, IK, clamp, servo mapping, PWM. An "
-        "unreachable target skips the leg and the servo keeps its last pulse.")
-    W.sub("Commands from the HC-05")
-    W.code(ino_func("void command("), "cpp", "DragonDog.ino")
-    W.sub("The 50 Hz loop")
-    W.code(ino_func("void loop()"), "cpp", "DragonDog.ino")
+    W.section("The sketch")
+    W.p("The sketch is short because `dd::Controller` does all the work: every 20 ms it reads the commands, calls "
+        "`tick()` and writes the twelve joint angles through the calibration and the PCA9685.")
+    W.code(read(os.path.join(FW, "DragonDog", "DragonDog.ino")).split("// ===", 2)[2].split("\n", 1)[1].lstrip(),
+           "cpp", "DragonDog.ino")
+    W.sub("Inside Controller::tick")
+    W.code(hdr_method("void tick(real dt) {"), "cpp", "DragonDogKinematics.h - Controller::tick")
     W.box("tip", None, [
         "`nextTick += TICK_MS` (not `nextTick = millis() + TICK_MS`) keeps the average rate exactly 50 Hz even when "
         "one tick runs late.",
-        "The stop test `v[0] == 0` is exact: the ramp `v += clamp(target - v, ...)` lands on 0.0 exactly.",
-        "Everything is a pure function of `tGait`, `v` and `swayGain`: to debug, print them and replay the tick on "
-        "a PC with `host_test.cpp` or in MATLAB (example 3, chapter 12)."])
+        "The tests `v[0] == 0` and `pose.z == -CRAWL_DROP` are exact: `approach()` and the clamped ramp land on the "
+        "target value exactly.",
+        "To debug, replay a command script on a PC with `test/crawl_sim.cpp` (chapter 10): it runs this exact "
+        "controller."])
     W.section("Build size and timing")
     W.terminal(read(os.path.join(MAN, "arduino_compile.txt")), "$ arduino-cli compile --fqbn arduino:avr:nano "
                                                                "DragonDog")
     W.terminal(read(os.path.join(MAN, "avr_timing.txt")), "$ simavr -m atmega328p -f 16000000 avr_timing.ino.elf")
     W.p("The ATmega328P has no floating-point unit, so the four IK solutions (`sqrt`, `atan2`, `acos`) take most of "
-        "the time: about 8.7 ms of the 20 ms budget, measured on simavr's cycle-accurate model at 16 MHz. "
+        "the time. A full controller tick (crawl, walking, body pose, servo mapping) takes 11.9 ms of the 20 ms "
+        "budget, measured on simavr's cycle-accurate model at 16 MHz. "
         "**Estimate, not measured:** the 12 PCA9685 writes take about 0.15 ms each at 400 kHz I2C (the sketch sets "
         "`Wire.setClock(400000)`), 1.8 ms together; at the default 100 kHz they would take about 6.5 ms. One tick "
-        "uses about 10.5 ms. For more work per tick move to a 32-bit board (ESP32, RP2040) or run the gait at "
+        "uses about 13.7 ms. For more work per tick move to a 32-bit board (ESP32, RP2040) or run the gait at "
         "25 Hz.")
     W.section("Testing the C++ port on a PC")
     W.terminal(read(os.path.join(MAN, "host_test.txt")), "$ cd firmware/DragonDog/test")
@@ -1047,7 +1198,8 @@ def ch_examples():
               "Solves $J\\thd = \\pd$ for the stance stroke, checks the determinant formula " + W.ref("det")
               + " and computes the torques for half the robot weight on one foot - the worst case of the creep."),
              ("example_03_control_tick", "The firmware tick in MATLAB",
-              "The same four operations as `writeFeet()` in the firmware, printed every 10th tick over one cycle. "
+              "The same operations the firmware controller performs at a constant speed (gait, IK, servo mapping, "
+              "counts), printed every 10th tick over one cycle. "
               "Watch FL: lifted between 0.5 and 1.0 s, then its joints sweep back through the stance."),
              ("example_04_head_tail", "Head look-at and tail cables",
               "Points the head at a target with " + W.ref("look") + " and drives the tail servos through "
@@ -1135,6 +1287,40 @@ def ch_video():
         rows.append(row + [""])
     W.add(Table(rows, colWidths=[TEXT_W / 2] * 2, style=[("VALIGN", (0, 0), (-1, -1), "TOP"),
                                                          ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+    W.section("Crawl mode and body rotation video")
+    o = CC.load()
+    dur = o["t"][-1]
+    W.p("`out/video/DragonDog_crawl_and_body_rotation.mp4` (1280 x 720, 30 fps, %.0f s) is driven by the firmware "
+        "itself: `animate_crawl.py` runs `dd::Controller` through `test/crawl_sim.cpp` on the command script and "
+        "shows, in every frame, the joint angles the Arduino would send at that tick. The body is placed by the "
+        "odometry of the commanded speed, the sway and the pose; the stance feet then stay on the ground "
+        "(0.01 mm). It first walks in WALK for comparison, then switches to CRAWL, crawls forward and turns, "
+        "rotates the body, and switches back." % dur)
+    W.table([["Time (s)", "Controller state"]] + [[f"{a:.1f} - {b:.1f}", n] for n, a, b in CC.sections(o)],
+            [35, 142], caption="Crawl video timeline (from the controller state).")
+    rows, row = [], []
+    for t, cap in CRAWL_STILLS:
+        pth = os.path.join(MAN, f"crawl_still_{t:05.1f}.png")
+        if not os.path.exists(pth):
+            continue
+        row.append([Image(pth, width=86 * mm, height=86 * mm * 9 / 16),
+                    Paragraph(md(f"<b>{t:g} s</b>  {cap}"), ST["small"])])
+        if len(row) == 2:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row + [""])
+    if rows:
+        W.add(Table(rows, colWidths=[TEXT_W / 2] * 2, style=[("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                                             ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+
+
+CRAWL_STILLS = [(8.0, "WALK: creep forward 30 mm/s, body 145 mm high"),
+                (21.0, "crawl on: feet step out 20 mm, one at a time"),
+                (35.0, "CRAWL: creep forward 20 mm/s, body 125 mm high"),
+                (55.0, "CRAWL: turn left 3.3 deg/s"),
+                (67.1, "pitch +10 deg (nose up), feet planted"), (71.2, "roll +10 deg (left side up)"),
+                (77.2, "yaw -10 deg (nose right)"), (84.0, "crawl off: feet step back in")]
 
 
 def ch_verify():
@@ -1151,7 +1337,10 @@ def ch_verify():
              ["FL foot at HOME vs CAD assembly", "(135.2, 119.4, -98.7) both"],
              ["Head and tail, MATLAB vs Python", "to 0.01 mm"],
              ["Video: IK clamps / foot error, 4918 frames", "0 / 0 mm"],
-             ["Firmware start/walk/stop sequence (Python copy)", "max foot step 6 mm per tick, margin >= 22 mm"]],
+             ["Controller at 30 mm/s vs stateless gaitFeetN (double / float)", "8e-13 mm / 1e-3 mm"],
+             ["Controller stops on the stance points", "0 mm"],
+             ["Controller demo, 88 s (crawl_sim): clamps / slip / margin", "0 / 0.01 mm / >= 12 mm"],
+             ["Crawl video: frames from the controller ticks", "same joint angles"]],
             [105, 72], caption="Cross-checks.")
     W.terminal(read(os.path.join(MAN, "octave_test_dragondog_kinematics.txt")), ">> test_dragondog_kinematics")
     W.section("Limitations")
@@ -1241,6 +1430,7 @@ def build():
     ch_head()
     ch_tail()
     ch_gait()
+    ch_crawl()
     ch_servo()
     ch_firmware()
     ch_examples()

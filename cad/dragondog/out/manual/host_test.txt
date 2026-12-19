@@ -1,9 +1,13 @@
 $ g++ -std=c++11 -O2 -DDD_REAL=double host_test.cpp && ./a.out ref_gait.csv
 427 samples (sizeof(real) = 8): feet vs Python 4.99e-08 mm, joints vs Python 5.00e-09 deg, FK(IK) 5.68e-14 mm
 HOME -> servo 90.0 90.0 95.0 deg -> counts 307 307 319 (MATLAB: 307 307 319)
+poseFoot vs Python 4.40e-09 mm, legTorque vs Python 1.18e-09 N m
+Controller at 30 mm/s vs gaitFeetN 7.82e-13 mm (v 30.0); stopped after 8.02 s on the WALK points (0.00e+00 mm)
 PASS
 
 $ g++ -std=c++11 -O2 host_test.cpp && ./a.out ref_gait.csv     (float, as on the AVR)
 427 samples (sizeof(real) = 4): feet vs Python 5.29e-05 mm, joints vs Python 4.39e-05 deg, FK(IK) 4.58e-05 mm
 HOME -> servo 90.0 90.0 95.0 deg -> counts 307 307 319 (MATLAB: 307 307 319)
+poseFoot vs Python 4.53e-06 mm, legTorque vs Python 8.03e-08 N m
+Controller at 30 mm/s vs gaitFeetN 1.36e-03 mm (v 30.0); stopped after 8.06 s on the WALK points (0.00e+00 mm)
 PASS

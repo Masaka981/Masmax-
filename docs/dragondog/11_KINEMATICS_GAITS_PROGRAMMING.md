@@ -1,6 +1,6 @@
 # 11. Kinematics, walking gaits, MATLAB simulation and firmware (programming manual)
 
-Deliverable: **`cad/dragondog/out/DragonDog_Kinematics_Gaits_Manual.pdf`** (75 pages, book edition, built by
+Deliverable: **`cad/dragondog/out/DragonDog_Kinematics_Gaits_Manual.pdf`** (88 pages, book edition, built by
 `manual_pdf.py` with the typesetting engine `manual_book.py`).
 
 **Book edition:** four parts (Kinematics, Walking gaits, From equations to servos, Simulation in MATLAB) and
@@ -45,7 +45,7 @@ renumbers the chapters.
   `_support_margin`, `_foot_forces`, `_pwm`, `_walk_feet`, `_gait_check`, `_draw_robot`. Screenshots in `matlab/figs/`.
   `test_dragondog_kinematics.m` now also checks the gait against Python. Runs in MATLAB and GNU Octave.
 - `firmware/DragonDog/DragonDog/DragonDog.ino` + `DragonDogKinematics.h`: Arduino Nano + PCA9685 example firmware
-  (creep gait, HC-05 commands w s q e a d x h ?). `firmware/DragonDog/test/host_test.cpp` checks the C++ port on a PC
+  (creep gait, CRAWL mode, body rotation; HC-05 commands w s q e a d x h c i k j l u o b ?). `firmware/DragonDog/test/host_test.cpp` checks the C++ port on a PC
   against `ref_gait.csv`; `test/avr_timing/` measures the compute time per tick in simavr.
 - `cad/dragondog/manual_figs.py`, `manual_book.py`, `manual_pdf.py`: manual figures, book typesetting engine and PDF.
 
@@ -102,3 +102,25 @@ renumbers the chapters.
 - The torque check is static. MG996R gears have backlash, so a loaded foot sags by a few mm.
 - L3, the pulse range, the channel map, the calibration and the centre of mass are PROV.
 - See chapter 13 of the manual.
+
+## Crawl mode and body rotation (stage 9 firmware update)
+
+- **CRAWL stance (PROV):** feet (±132, ±73) mm, i.e. 20 mm further out, and the body 20 mm lower (feet at
+  z = -115 in the body frame). Speeds x 2/3 (20 mm/s, 6.7 mm/s, 3.3 deg/s). Creep check: peak static torque 0.79 N m =
+  73 % of MG996R stall at 6 V, min stability margin 14.5 mm, all joint limits ok. Lower is not recommended: 30 mm
+  lower needs 81 %, 40 mm lower 83 % (`crawl_check.py` stance sweep; manual chapter 10).
+- **Command `c`** (standing only): one creep cycle in place steps each foot out 20 mm, then the body lowers 20 mm at
+  10 mm/s with all feet planted; `c` again reverses it (rise first, then step in).
+- **Body rotation `i k` (pitch), `j l` (roll), `u o` (yaw), `b` level:** 2 deg per key, ramped at 15 deg/s,
+  standing only. A pose is accepted only if every leg is reachable, inside its joint limits and below 75 % of stall
+  with W/4 per foot (`Controller::poseOk`). Caps WALK 15/7/12 deg, CRAWL 20/12/12 deg (roll/pitch/yaw).
+- **Firmware restructured (flagged):** the whole state machine is now `dd::Controller` in `DragonDogKinematics.h`;
+  the sketch only does I/O. Feet are **stateful** (a stance foot stays where it landed): the stateless gait dragged
+  stance feet up to 15 mm when the speed changed. At a constant speed the controller equals `gaitFeetN()` to
+  8e-13 mm (host test). Speed ramps changed from 20 mm/s^2 to full speed in 2.5 s (12 mm/s^2, 4 mm/s^2,
+  2 deg/s^2; the minimum is 1.6 s, derived in chapter 10). A stop now steps every leg once at zero speed.
+- **Checks:** `firmware/DragonDog/test/crawl_sim.cpp` runs the controller on `test/crawl_script.txt`; over 88 s:
+  0 unreachable targets, 0 joint-limit clamps, stance-foot slip 0.01 mm, margin >= 12.6 mm, peak 73 % of stall.
+  Build 20 060 bytes flash (65 %), 935 bytes RAM; controller tick 11.9 ms on the ATmega328P (simavr) + ~1.8 ms I2C.
+- **Video:** `cad/dragondog/out/video/DragonDog_crawl_and_body_rotation.mp4` (`animate_crawl.py`), driven tick by
+  tick by the controller output.

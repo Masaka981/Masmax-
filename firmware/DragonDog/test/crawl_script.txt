@@ -1,0 +1,76 @@
+# DragonDog crawl demo (video out/video/DragonDog_crawl_and_body_rotation.mp4), run by test/crawl_sim.cpp.
+# "<t> c" absolute time, "+<d> c" d s after the robot is quiet, "^<d> c" d s after the previous command.
+# 1) walk in the normal WALK stance for comparison (2 cycles at full speed), then stop
+1.0 w
+^9.0 x
+# 2) crawl on: the feet step out 20 mm (one cycle in place), then the body lowers 20 mm
++1.0 c
+# 3) crawl forward at 20 mm/s, stop, turn left at 3.3 deg/s, stop
++1.0 w
+^12.0 x
++1.0 a
+^9.0 x
+# 4) body rotation while crawl-standing (2 deg per key): pitch +-10, roll +-10, yaw +-10
++1.0 i
+^0.14 i
+^0.14 i
+^0.14 i
+^0.14 i
+^0.6 k
+^0.14 k
+^0.14 k
+^0.14 k
+^0.14 k
+^0.14 k
+^0.14 k
+^0.14 k
+^0.14 k
+^0.14 k
+^0.6 i
+^0.14 i
+^0.14 i
+^0.14 i
+^0.14 i
+^0.6 j
+^0.14 j
+^0.14 j
+^0.14 j
+^0.14 j
+^0.6 l
+^0.14 l
+^0.14 l
+^0.14 l
+^0.14 l
+^0.14 l
+^0.14 l
+^0.14 l
+^0.14 l
+^0.14 l
+^0.6 j
+^0.14 j
+^0.14 j
+^0.14 j
+^0.14 j
+^0.6 u
+^0.14 u
+^0.14 u
+^0.14 u
+^0.14 u
+^0.6 o
+^0.14 o
+^0.14 o
+^0.14 o
+^0.14 o
+^0.14 o
+^0.14 o
+^0.14 o
+^0.14 o
+^0.14 o
+^0.6 u
+^0.14 u
+^0.14 u
+^0.14 u
+^0.14 u
+# 5) crawl off: the body rises, then the feet step back in
++1.0 c
++1.5 .

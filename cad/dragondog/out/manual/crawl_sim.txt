@@ -1,0 +1,56 @@
+$ crawl_sim test/crawl_script.txt   (dd::Controller, float, 50 Hz)
+controller: 0 unreachable targets, 0 joint-limit clamps, 0 refused commands
+
+Demo timeline (from the controller state):
+    0.00 -   1.00 s  stand (walk)
+    1.00 -   2.02 s  walk start (sway in)
+    2.04 -  12.50 s  walk forward
+   12.50 -  17.02 s  walk stop (steps in place)
+   17.02 -  18.04 s  walk sway out
+   18.04 -  19.06 s  stand (walk)
+   19.06 -  23.10 s  stance change (step out)
+   23.10 -  24.12 s  crawl sway out
+   24.12 -  26.14 s  body lowers
+   26.14 -  27.16 s  stand (crawl)
+   27.16 -  28.18 s  crawl start (sway in)
+   28.20 -  40.82 s  crawl forward
+   40.82 -  46.18 s  crawl stop (steps in place)
+   46.18 -  47.20 s  crawl sway out
+   47.20 -  48.22 s  stand (crawl)
+   48.22 -  49.24 s  crawl start (sway in)
+   49.26 -  58.88 s  crawl turn
+   58.88 -  64.24 s  crawl stop (steps in place)
+   64.24 -  65.26 s  crawl sway out
+   65.26 -  66.28 s  stand (crawl)
+   66.28 -  69.98 s  body rotation
+   69.98 -  70.46 s  stand (crawl)
+   70.46 -  74.16 s  body rotation
+   74.16 -  74.64 s  stand (crawl)
+   74.64 -  78.34 s  body rotation
+   78.34 -  79.36 s  stand (crawl)
+   79.36 -  81.36 s  body rises
+   81.36 -  85.40 s  stance change (step in)
+   85.40 -  86.42 s  walk sway out
+   86.42 -  87.94 s  stand (walk)
+
+Checks over 4398 ticks:
+  FK(commanded joints) vs body targets  3.0e-05 mm
+  joints outside the limits             0
+  stance-foot slip in the world         0.01 mm (speed ramps, first-order turn)
+  largest foot-target step per tick     6.7 mm
+  min stability margin                  12.6 mm
+  peak static joint torque              0.79 N m = 73 % of 6 V stall (t = 40.2 s)
+  peak joint speed th1/th2/th3          73 / 217 / 259 deg/s
+  crawl speed                           20 mm/s forward, 3.3 deg/s turn
+
+Stance sweep (creep, all 7 cases; speeds x 2/3 below WALK):
+  stance    feet y  foot z  lower  peak tau  % stall  margin  limits
+  WALK         53    -135      0     0.61      57    14.9  ok
+  -            63    -125     10     0.69      64    15.9  ok
+  CRAWL        73    -115     20     0.79      73    14.5  ok
+  -            83    -105     30     0.87      81    13.2  ok
+  -            83     -95     40     0.90      83    13.2  ok
+
+Body rotation alone, standing (deg): roll +/-, pitch +/-, yaw +/-
+  WALK   roll 18.0/18.0  pitch 8.0/8.0  yaw 15.5/15.5
+  CRAWL  roll 25.5/25.5  pitch 15.5/15.5  yaw 16.0/16.0

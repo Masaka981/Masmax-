@@ -12,3 +12,4 @@ cad/dragondog/out/video/mesh_cache.pkl
 cad/dragondog/out/video/preview_*.png
 cad/dragondog/out/video/_part*
 cad/dragondog/out/manual/tex/
+cad/dragondog/out/manual/crawl_sim.csv

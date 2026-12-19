@@ -99,6 +99,7 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | `partnumbers.py`, `exploded.py`, `release.py` | Part-number register, exploded layouts, release export |
 | `out/views/` | Isometric/side/rear views, exploded leg, head and tail, hip/knee section |
 | `animate.py`, `out/video/DragonDog_assembly_and_maneuvers.mp4` | 132 s MP4 (1280x720, 30 fps): exploded parts -> assembly (incl. tail cable threading), trot walk, turn in place, side steps, body pitch/roll/height/yaw, head and tail maneuvers, tail-drive cutaway. Poses come from the CAD posing code + `kinematics.ik` within the joint limits |
+| `animate_crawl.py`, `crawl_check.py`, `out/video/DragonDog_crawl_and_body_rotation.mp4` | 88 s MP4: WALK vs CRAWL (feet out 20 mm, body 20 mm lower), crawl forward and turn, body pitch/roll/yaw; every frame is the joint output of the firmware `dd::Controller` (run on the PC by `firmware/DragonDog/test/crawl_sim.cpp`), checked by `crawl_check.py` |
 
 Rebuild: `pip install cadquery==2.8.0 && python3 build.py` (several hours with the lofted body; add `--quick` for coarser sweeps), then
 `python3 drawings_pdf.py` (needs `reportlab`, `pypdf`, `vtk`, and on headless Linux `libosmesa6`). Video: `python3 animate.py` (needs `vtk` and `ffmpeg`; about 10 min).

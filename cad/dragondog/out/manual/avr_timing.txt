@@ -1,4 +1,6 @@
 $ simavr -m atmega328p -f 16000000 avr_timing.ino.elf   (ATmega328P at 16 MHz, float, mean of 50 ticks)
-gaitFeet (4 feet)     us 1176
+gaitFeet (4 feet)     us 1208
 ik x 4                us 5841
-full tick (no I2C)    us 8671
+full tick (no I2C)    us 8881
+Controller tick       us 11925
+  (crawl, walking, mode 2, + servo mapping, no I2C)

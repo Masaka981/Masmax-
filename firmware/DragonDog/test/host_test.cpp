@@ -1,4 +1,5 @@
-// Host test of DragonDogKinematics.h against the Python reference (cad/dragondog/matlab/ref_gait.csv, from gait.py).
+// Host test of DragonDogKinematics.h against the Python reference (cad/dragondog/matlab/ref_gait.csv, from gait.py),
+// plus the body pose, the static torque and the Controller (constant speed = stateless gait; stop on the stance points).
 //   g++ -std=c++11 -O2 -DDD_REAL=double test/host_test.cpp -o /tmp/dd_test && /tmp/dd_test ../../cad/dragondog/matlab/ref_gait.csv
 #include <cstdio>
 #include <cstdlib>
@@ -40,8 +41,40 @@ int main(int argc, char **argv) {
   jointsToServo(home, cal, s);
   printf("HOME -> servo %.1f %.1f %.1f deg -> counts %u %u %u (MATLAB: 307 307 319)\n", s[0], s[1], s[2],
          servoToCounts(s[0]), servoToCounts(s[1]), servoToCounts(s[2]));
+  // body pose and static torque (references from crawl_check.rot and gait.joint_torque)
+  Pose b = {5, -3, 7, -10};
+  Vec3 pp = {100, 50, -120}, pb = poseFoot(pp, b);
+  double epose = fmax(fabs(pb.x - 110.96066164), fmax(fabs(pb.y - 28.20444099), fabs(pb.z + 107.20187068)));
+  Joints qw; ik(0, walkFoot(0), qw);
+  Vec3 F = {0, 0, -BODY_WEIGHT / 4}; real tau[3];
+  legTorque(0, qw, F, tau);
+  double etau = fmax(fabs(tau[0] + 0.14631615), fmax(fabs(tau[1]), fabs(tau[2] - 0.27564439)));
+  printf("poseFoot vs Python %.2e mm, legTorque vs Python %.2e N m\n", epose, etau);
+  // controller at a constant speed = the stateless gait (gaitFeetN), and it ends standing on the stance points
+  Controller c; c.begin();
+  c.command('w');
+  for (int i = 0; i < 1500; i++) c.tick(0.02);              // 30 s: ramp + 7 cycles at 30 mm/s
+  Vec3 nom[4], ref[4]; unsigned char mk;
+  for (int l = 0; l < 4; l++) nom[l] = walkFoot(l);
+  gaitFeetN(c.tGait, c.v[0], c.v[1], c.v[2], CREEP, nom, ref, mk, c.swayGain);
+  double ectl = 0;
+  for (int l = 0; l < 4; l++)
+    ectl = fmax(ectl, fmax(fabs(c.level[l].x - ref[l].x), fmax(fabs(c.level[l].y - ref[l].y), fabs(c.level[l].z - ref[l].z))));
+  double vss = c.v[0];
+  c.command('x');
+  int ticks = 0;
+  while (c.mode != IDLE && ticks < 2000) { c.tick(0.02); ticks++; }
+  double ehome = 0;
+  for (int l = 0; l < 4; l++) {
+    Vec3 w = walkFoot(l);
+    ehome = fmax(ehome, fmax(fabs(c.level[l].x - w.x), fmax(fabs(c.level[l].y - w.y), fabs(c.level[l].z - w.z))));
+  }
+  printf("Controller at 30 mm/s vs gaitFeetN %.2e mm (v %.1f); stopped after %.2f s on the WALK points (%.2e mm)\n",
+         ectl, vss, ticks * 0.02, ehome);
   double tol = sizeof(real) == 8 ? 1e-6 : 2e-2;
-  bool ok = n > 400 && ep < tol && eq < tol && efk < tol && servoToCounts(s[2]) == 319;
+  bool ok = n > 400 && ep < tol && eq < tol && efk < tol && servoToCounts(s[2]) == 319 && epose < 1e-4 &&
+            etau < 1e-6 + (sizeof(real) == 8 ? 0 : 1e-5) && ectl < (sizeof(real) == 8 ? 1e-6 : 0.05) &&
+            ehome < tol && c.mode == IDLE && c.ikFail == 0 && c.clampHits == 0;
   printf(ok ? "PASS\n" : "FAIL\n");
   return ok ? 0 : 1;
 }
