@@ -646,10 +646,13 @@ def build():
                 t = f1w + 18
             kr(t + 22, home)
             f = t + 40
+    # fine, white-hot MIG spatter: thin short streaks (the close-up S09b is ~0.4 m from the arc)
+    m_rspark = C.mat("rob_spark", (1.0, 0.7, 0.3), emit=(1.0, 0.62, 0.25), emit_str=70)
     for ri, R in enumerate(RB):
         for (a_, b_) in weld_windows[ri]:
             if (1480 <= a_ <= 1680) or (2690 <= a_ <= 3060):
-                E.sparks(f"rob{ri}_sp{a_}", R["tip"], M, a_ + 1, b_, rate=800, speed=1.8, life=10)
+                E.sparks(f"rob{ri}_sp{a_}", R["tip"], M, a_ + 1, b_, rate=2000, speed=2.0, life=4,
+                         size=0.0009, stretch=10.0, mat=m_rspark)
                 E.flicker_light(f"rob{ri}_arc{a_}", R["tip"], a_ + 1, b_, color=(0.55, 0.7, 1.0), energy=500, seed=a_ + ri)
     rop = worker((40.0, 16.90), 90, "coverall", "white", vest=True, pose_name="reach_low")
     def load_pt(f, xx):

@@ -473,14 +473,17 @@ def scanner(name, parent, M):
 
 # ---------------------------------------------------------------- effects
 
-def sparks(name, emitter_parent, M, f0, f1, rate=600, speed=2.0, life=10, size=0.006, gravity=True):
-    """Welding/cutting sparks: particle system on a tiny emitter attached to a tool tip."""
+def sparks(name, emitter_parent, M, f0, f1, rate=600, speed=2.0, life=10, size=0.006, gravity=True,
+           stretch=3.5, mat=None):
+    """Welding/cutting sparks: particle system on a tiny emitter attached to a tool tip.
+    stretch = length/width of each spark streak (velocity-aligned); mat overrides the spark material."""
     em = C.sphere(name + "_em", 0.01, (0, 0, 0), M["spark"], parent=emitter_parent, segs=6, rings=4)
     em.hide_render = False
-    inst = bpy.data.objects.get("spark_instance")
+    iname = "spark_instance" if (stretch == 3.5 and mat is None) else f"spark_instance_{stretch:g}"
+    inst = bpy.data.objects.get(iname)
     if inst is None:
-        inst = C.sphere("spark_instance", 1.0, (0, -500, -500), M["spark"], segs=6, rings=4)
-        inst.scale = (1.0, 1.0, 3.5)
+        inst = C.sphere(iname, 1.0, (0, -500, -500), mat or M["spark"], segs=6, rings=4)
+        inst.scale = (1.0, 1.0, stretch)
         inst.hide_render = True
     ps_mod = em.modifiers.new(name + "_ps", "PARTICLE_SYSTEM")
     ps = ps_mod.particle_system
