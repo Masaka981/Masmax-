@@ -14,6 +14,10 @@
 //    c crawl on / off: feet step out 20 mm, body 20 mm lower; all speeds x 2/3 (standing only)
 //    i / k pitch nose up / down   j / l roll left side up / right side up   u / o yaw left / right
 //      (2 deg per key, standing only, refused outside the joint limits)   b level the body   ? state
+//
+//  Main board rev 1 (docs/dragondog/12_ELECTRONICS_PCB.md): servo headers front row = PCA9685 ch 0-7, rear row =
+//  ch 8-15 (table CH below); red LED eyes on D5 (left) / D6 (right) through 330 R; battery voltage on A0 (VBAT / 3).
+//  The HC-05 shares D0/D1 with USB: pull both JP1 shunts to upload a sketch.
 // =====================================================================================================================
 #include <Wire.h>
 #include <Adafruit_PWMServoDriver.h>
@@ -22,9 +26,18 @@ using namespace dd;
 
 Adafruit_PWMServoDriver pwm(0x40);
 
-// PCA9685 channel per leg joint (PROV, manual): FL 0-2, FR 3-5, RL 6-8, RR 9-11
-const uint8_t CH[4][3] = {{0, 1, 2}, {3, 4, 5}, {6, 7, 8}, {9, 10, 11}};
-const uint8_t CH_HEAD_YAW = 12, CH_HEAD_PITCH = 13, CH_TAIL_UD = 14, CH_TAIL_LR = 15;
+// PCA9685 channel per leg joint, main board rev 1 (PROV): front header row FR 0-2, head 3-4, FL 5-7;
+// rear header row RL 8-10, tail 11-12, RR 13-15. Leg order of the table: FL, FR, RL, RR; joints abd, hip, knee.
+const uint8_t CH[4][3] = {{5, 6, 7}, {0, 1, 2}, {8, 9, 10}, {13, 14, 15}};
+const uint8_t CH_HEAD_YAW = 3, CH_HEAD_PITCH = 4, CH_TAIL_UD = 11, CH_TAIL_LR = 12;
+
+// eyes + battery (main board rev 1)
+const uint8_t PIN_EYE_L = 5, PIN_EYE_R = 6;        // PWM, 330 R -> red 5 mm LED -> GND (9 mA at full brightness)
+const uint8_t PIN_VBAT = A0;                       // R3 20k / R4 10k: VBAT / 3
+const float VBAT_SCALE = 3.0f * 5.0f / 1023.0f;    // PROV: calibrate against a meter (5 V rail and resistor tolerance)
+const float VBAT_LOW = 6.6f;                       // 2S Li-ion: 3.3 V per cell -> stop and charge
+float vbat = 0;
+uint16_t tickCount = 0;
 // calibration per leg: direction (+1/-1) and offset (deg) of abduction, hip, knee servo (PROV: calibrate)
 Cal CAL[4] = {{{1, 1, 1}, {0, 0, 0}}, {{-1, -1, -1}, {0, 0, 0}}, {{1, 1, 1}, {0, 0, 0}}, {{-1, -1, -1}, {0, 0, 0}}};
 
@@ -42,6 +55,15 @@ void writeAll() {
   for (int leg = 0; leg < 4; leg++) writeLeg(leg, dog.q[leg]);
 }
 
+void updateEyes() {
+  // eyes: dim when idle, bright when walking, slow pulse in crawl mode, blinking when the battery is low
+  uint8_t b = dog.mode == IDLE ? 60 : 230;
+  if (dog.crawl) b = 80 + (uint8_t)(70 * (1 + sin(tickCount * 0.08f)));
+  if (vbat > 1.0f && vbat < VBAT_LOW && (tickCount / 25) % 2) b = 0;
+  analogWrite(PIN_EYE_L, b);
+  analogWrite(PIN_EYE_R, b);
+}
+
 void printState() {
   Serial.print(F("mode ")); Serial.print((int)dog.mode);
   Serial.print(dog.crawl ? F(" CRAWL") : F(" WALK"));
@@ -49,7 +71,8 @@ void printState() {
   Serial.print(' '); Serial.print(dog.v[2]);
   Serial.print(F(" feet y ")); Serial.print(YA + dog.yOut);
   Serial.print(F(" pose r/p/y/z ")); Serial.print(dog.pose.roll); Serial.print(' '); Serial.print(dog.pose.pitch);
-  Serial.print(' '); Serial.print(dog.pose.yaw); Serial.print(' '); Serial.println(dog.pose.z);
+  Serial.print(' '); Serial.print(dog.pose.yaw); Serial.print(' '); Serial.print(dog.pose.z);
+  Serial.print(F(" VBAT ")); Serial.println(vbat);
 }
 
 void setup() {
@@ -62,6 +85,8 @@ void setup() {
   writeAll();
   pwm.setPWM(CH_HEAD_YAW, 0, servoToCounts(90)); pwm.setPWM(CH_HEAD_PITCH, 0, servoToCounts(90));
   pwm.setPWM(CH_TAIL_UD, 0, servoToCounts(90)); pwm.setPWM(CH_TAIL_LR, 0, servoToCounts(90));
+  pinMode(PIN_EYE_L, OUTPUT); pinMode(PIN_EYE_R, OUTPUT);
+  vbat = analogRead(PIN_VBAT) * VBAT_SCALE;
   nextTick = millis();
 }
 
@@ -75,4 +100,9 @@ void loop() {
   nextTick += TICK_MS;
   dog.tick(TICK_MS / 1000.0);            // state machine, gait, body pose, IK, joint limits
   writeAll();
+  if (++tickCount % 50 == 0) {           // battery once per second (low-pass 1:4)
+    vbat += (analogRead(PIN_VBAT) * VBAT_SCALE - vbat) * 0.25f;
+    if (vbat > 1.0f && vbat < VBAT_LOW) Serial.println(F("battery low: stop and charge"));
+  }
+  updateEyes();
 }

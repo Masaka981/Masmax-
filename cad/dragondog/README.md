@@ -91,6 +91,7 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | `build.py` | Builds everything, runs the checks, exports STL/STEP/views/limits |
 | `mass_budget.py` | Stage 9: robot mass (slicer weights + bought parts) and leg / head / tail servo torque check -> `out/mass_budget.md` |
 | `lettering_render.py` | Stage 9: close-up renders of the MASMAX lettering |
+| `pcb.py`, `pcb_outputs.py`, `pcb_schematic.py`, `pcb_3d.py` | Main board (doc 12): 105x70 single-layer THT PCB, netlist, router, GND pour, DRC; Gerbers + drill, BOM, schematic PDF, STEP and 3D renders incl. the red LED eyes -> `out/pcb/` |
 | `drawings_pdf.py` | Generates the PDF drawing set (HLR projections, dimensions from the model, BOM, kinematics, validation, VTK renders) |
 | `out/step/` | STEP per printed part, named `<part no>_<name>.step` |
 | `out/stl/`, `out/3mf/` | Print-oriented STL and 3MF per part, same names |

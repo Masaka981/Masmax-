@@ -1,0 +1,51 @@
+DragonDog main board rev 1 netlist (electrical nets; SDA2 joined to SDA by wire link W1)
+
++5V          C2.1 C3.1 J5.1 R7.2 R8.2 U1.27 U2.28 U3.3
+BT_RXD       J5.3 R1.2 R2.2
+BT_TXD       J5.4 JP1.2
+EYE_L        D1.A J6.2 R5.2
+EYE_L_PWM    R5.1 U1.8
+EYE_R        D2.A J6.1 R6.2
+EYE_R_PWM    R6.1 U1.9
+GND          C1.2 C2.2 C3.2 C4.1 C5.2 C6.2 D1.K D2.K J1.2 J10.3 J11.3 J12.3 J13.3 J14.3 J15.3 J16.3 J17.3 J18.3 J19.3 J2.2 J2.4 J20.3 J21.3 J22.3 J23.3 J24.3 J25.3 J3.2 J4.2 J5.2 J6.3 R2.1 R4.1 U1.4 U2.1 U2.14 U2.2 U2.23 U2.24 U2.25 U2.3 U2.4 U2.5 U3.2
+PWM0         RN1.8 U2.6
+PWM1         RN1.7 U2.7
+PWM10        RN2.6 U2.17
+PWM11        RN2.5 U2.18
+PWM12        RN2.4 U2.19
+PWM13        RN2.3 U2.20
+PWM14        RN2.2 U2.21
+PWM15        RN2.1 U2.22
+PWM2         RN1.6 U2.8
+PWM3         RN1.5 U2.9
+PWM4         RN1.4 U2.10
+PWM5         RN1.3 U2.11
+PWM6         RN1.2 U2.12
+PWM7         RN1.1 U2.13
+PWM8         RN2.8 U2.15
+PWM9         RN2.7 U2.16
+RX           JP1.1 U1.2
+S0           J10.1 RN1.9
+S1           J11.1 RN1.10
+S10          J20.1 RN2.11
+S11          J21.1 RN2.12
+S12          J22.1 RN2.13
+S13          J23.1 RN2.14
+S14          J24.1 RN2.15
+S15          J25.1 RN2.16
+S2           J12.1 RN1.11
+S3           J13.1 RN1.12
+S4           J14.1 RN1.13
+S5           J15.1 RN1.14
+S6           J16.1 RN1.15
+S7           J17.1 RN1.16
+S8           J18.1 RN2.9
+S9           J19.1 RN2.10
+SCL          R8.1 U1.24 U2.26
+SDA          R7.1 U1.23 U2.27 W1.1 W1.2
+TX           JP1.3 U1.1
+TX_J         JP1.4 R1.1
+V6A          C5.1 J10.2 J11.2 J12.2 J13.2 J14.2 J15.2 J16.2 J17.2 J3.1
+V6B          C6.1 J18.2 J19.2 J20.2 J21.2 J22.2 J23.2 J24.2 J25.2 J4.1
+VBAT         C1.1 J1.1 J2.1 J2.3 R3.1 U3.1
+VSENSE       C4.2 R3.2 R4.2 U1.19
