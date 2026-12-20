@@ -21,9 +21,12 @@ Everything is in `cad/dragondog/out/pcb/`.
 - Frame: u = 0 at the rear edge, 105 at the front; v = 0 at the right edge, 70 at the left.
 - Keep-outs from the mechanics: no pads within 3.3 mm of the long edges (tray ledges underneath); no part
   bodies within 2.5 mm of the short edges (clamp bars); parts are at most 16 mm tall.
-- Rules: clearance 0.30 mm (pour 0.45), signal track 0.4, +5V 0.6, servo rails 1.8–2.0, VBAT 2.4 (0.5 to
-  the sense divider). The router keeps a grid of 0.2 mm and checks the exact clearance.
-- **Results:** DRC OK, connectivity OK, no router failures, minimum clearance **0.476 mm** (EYE_L).
+- Rules: clearance 0.30 mm (pour 0.45). **Tracks are T40 (40 mil = 1.016 mm) minimum** for signals, +5V and the
+  battery-sense branch; the power rails stay wider (servo rails 1.8–2.0, VBAT 2.4, stubs 1.2). **No sharp corners:**
+  every bend is a tangent arc (radius up to 2 mm, drawn in ≤ 12° steps) and all track ends are round. The router
+  keeps a grid of 0.2 mm and checks the exact clearance. For T40, SDA/SCL, VSENSE (round the east end of the Nano)
+  and TX_J were re-drawn by hand.
+- **Results:** DRC OK, connectivity OK, no router failures, minimum clearance **0.437 mm** (TX_J).
 
 ## 2. Blocks
 

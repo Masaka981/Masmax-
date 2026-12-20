@@ -34,7 +34,9 @@ CLR_POUR = 0.45                     # GND pour clearance to other nets
 EDGE = 0.50                         # copper to board edge
 G = 0.2                             # router grid (mm)
 F = 0.05                            # pour / plot raster (mm)
-W_SIG, W_5V = 0.40, 0.60            # track widths (mm)
+W_T40 = 40 * 0.0254                 # "T40" track: 40 mil = 1.016 mm
+W_SIG, W_5V = W_T40, W_T40          # signal and +5V tracks: T40 (wider power rails stay wider)
+R_FILLET = 2.0                      # max corner radius of a track bend (mm): no sharp corners anywhere
 LEDGE = 3.0                         # tray ledges under both long edges (v < 3, v > 67): no solder joints there
 CLAMP = 2.5                         # clamp bars on both short edges (top side, |y| < 28.5): no part bodies
 
@@ -339,12 +341,59 @@ def holes():
     return [(pd.x, pd.y, pd.drill / 2) for pd in PADS if pd.shape == "hole"]
 
 
+# ===================================================================== rounded corners
+def fillet(pts, rmax=R_FILLET, check=None):
+    """Replace every bend of a polyline by a circular arc (tangent to both legs).
+    Tangent length <= 45 % of each leg, so neighbouring arcs never overlap. `check(a, b)` -> bool may veto an
+    arc piece (router clearance); then the radius is halved, down to 0.15 mm, else the corner is kept sharp."""
+    pts = [tuple(map(float, p)) for p in pts]
+    clean = [pts[0]]
+    for p in pts[1:]:
+        if math.hypot(p[0] - clean[-1][0], p[1] - clean[-1][1]) > 1e-6:
+            clean.append(p)
+    pts = clean
+    if len(pts) < 3:
+        return pts
+    out = [pts[0]]
+    for k in range(1, len(pts) - 1):
+        a, b, c = pts[k - 1], pts[k], pts[k + 1]
+        l1, l2 = math.hypot(b[0] - a[0], b[1] - a[1]), math.hypot(c[0] - b[0], c[1] - b[1])
+        u1 = ((b[0] - a[0]) / l1, (b[1] - a[1]) / l1)
+        u2 = ((c[0] - b[0]) / l2, (c[1] - b[1]) / l2)
+        cr = u1[0] * u2[1] - u1[1] * u2[0]
+        th = math.atan2(cr, u1[0] * u2[0] + u1[1] * u2[1])       # signed turn angle
+        if abs(th) < 1e-3:
+            out.append(b)
+            continue
+        R = rmax
+        done = False
+        while R >= 0.15 and not done:
+            t = min(R * math.tan(abs(th) / 2), 0.45 * l1, 0.45 * l2)
+            r = t / math.tan(abs(th) / 2)
+            p1 = (b[0] - u1[0] * t, b[1] - u1[1] * t)
+            nrm = (-u1[1], u1[0]) if th > 0 else (u1[1], -u1[0])
+            cx, cy = p1[0] + nrm[0] * r, p1[1] + nrm[1] * r
+            a0 = math.atan2(p1[1] - cy, p1[0] - cx)
+            n = max(2, int(math.ceil(abs(th) / math.radians(12))))
+            arc = [(cx + r * math.cos(a0 + th * i / n), cy + r * math.sin(a0 + th * i / n)) for i in range(n + 1)]
+            seq = [out[-1]] + arc
+            if check is None or all(check(seq[i], seq[i + 1]) for i in range(len(seq) - 1)):
+                out.extend(arc)
+                done = True
+            R *= 0.5
+        if not done:
+            out.append(b)
+    out.append(pts[-1])
+    return out
+
+
 # ===================================================================== fixed power tracks (hand drawn)
 def fixed_tracks():
     T = []
     assert BY_REF["U1"].pads[22].num == "23" and BY_REF["U1"].pads[23].num == "24"
 
     def path(net, w, *pts):
+        pts = fillet(pts, max(R_FILLET, 1.5 * w))
         for a, b in zip(pts[:-1], pts[1:]):
             T.append(Shape(net, "seg", a[0], a[1], b[0], b[1], w))
 
@@ -365,18 +414,28 @@ def fixed_tracks():
     a4, a5 = BY_REF["U1"].pads[22], BY_REF["U1"].pads[23]          # pins 23 (A4/SDA), 24 (A5/SCL)
     w1a, w1b = BY_REF["W1"].pads[0], BY_REF["W1"].pads[1]
     path("SDA", W_SIG, (a4.x, a4.y), (a4.x, w1b.y), (w1b.x, w1b.y))
-    path("SDA2", W_SIG, (w1a.x, w1a.y), (w1a.x - 0.6, 29.4), (36.2, 29.4), (36.2, vi(1)), (U_PCA_B, vi(1)))
+    # T40: SDA2 hugs the Nano pin row at v 29.65, drops to v 29.0 west of the Nano; SCL at v 30.7 passes
+    # between SDA2 and PCA pin 1 (clearances 0.68 / 0.46 mm)
+    path("SDA2", W_SIG, (w1a.x, w1a.y), (w1a.x - 1.0, 29.65), (59.0, 29.65), (57.6, 29.0), (36.2, 29.0),
+         (36.2, vi(1)), (U_PCA_B, vi(1)))
     path("SDA2", W_SIG, (30.48, vi(1)), (U_PCA_B, vi(1)))
-    path("SCL", W_SIG, (a5.x, a5.y), (a5.x, 32.5), (70.0, 32.5), (67.0, 30.5), (39.2, 30.5), (39.2, vi(2)), (U_PCA_B, vi(2)))
+    path("SCL", W_SIG, (a5.x, a5.y), (a5.x, 32.5), (56.0, 32.5), (54.2, 30.7), (39.2, 30.7), (39.2, vi(2)),
+         (U_PCA_B, vi(2)))
     path("SCL", W_SIG, (30.48, vi(2)), (U_PCA_B, vi(2)))
     # battery rail along the right edge (outer side of the terminal row), stubs up to the VBAT pads
     vr = 2.6
-    path("VBAT", 2.4, (6.0, vr), (40.5, vr))
-    for u in (6.0, 16.16, 27.0, 40.5):
-        path("VBAT", 2.4 if u < 40 else 1.2, (u, vr), (u, V_PWR))
+    path("VBAT", 2.4, (6.0, V_PWR), (6.0, vr), (38.6, vr))          # rounded corner at J2.1
+    path("VBAT", 1.2, (38.0, vr), (40.5, vr), (40.5, V_PWR))       # rounded corner into U3 IN
+    for u in (16.16, 27.0):
+        path("VBAT", 2.4, (u, vr), (u, V_PWR))
     path("VBAT", 1.2, (36.3, V_PWR), (36.3, vr))
     # thin VBAT branch to the battery-sense divider (R3) along the edge, under the strip parts
-    path("VBAT", 0.5, (40.5, 2.1), (92.0, 2.1), (92.0, 4.8))
+    path("VBAT", W_T40, (40.5, 2.1), (92.0, 2.1), (92.0, 4.8))
+    # battery sense, hand routed round the east end of the Nano so the GND pour reaches J6.3 (eye GND)
+    path("VSENSE", W_SIG, (92.0, 7.34), (94.54, 7.34), (97.08, 9.88), (100.6, 9.88), (100.6, 30.2), (88.38, 30.2),
+         (88.38, 27.74))
+    # Bluetooth TX link: straight diagonal between R1.2 and JP1.3 (0.42 / 0.47 mm clearance)
+    path("TX_J", W_SIG, (57.5, 9.3), (60.44, 6.46))
     return T
 
 
@@ -462,6 +521,7 @@ class Router:
                 continue
             pts = [(pd.x, pd.y)] + pts[1:]
             pts = self._simplify(pts, allowed)
+            pts = fillet(pts, R_FILLET, check=lambda a, b: self._los(a, b, allowed))
             for a, b in zip(pts[:-1], pts[1:]):
                 s = Shape(net, "seg", a[0], a[1], b[0], b[1], w)
                 self.shapes.append(s)
@@ -503,6 +563,18 @@ class Router:
             t = pred[t]
         return path[::-1]
 
+    @staticmethod
+    def _los(a, b, allowed):
+        L = math.hypot(b[0] - a[0], b[1] - a[1])
+        n = max(2, int(L / (G * 0.4)))
+        for k in range(n + 1):
+            x = a[0] + (b[0] - a[0]) * k / n
+            y = a[1] + (b[1] - a[1]) * k / n
+            i, j = int(round(x / G)), int(round(y / G))
+            if not (0 <= i < GX and 0 <= j < GY) or not allowed[i, j]:
+                return False
+        return True
+
     def _simplify(self, pts, allowed):
         def ok(a, b):
             L = math.hypot(b[0] - a[0], b[1] - a[1])
@@ -531,7 +603,7 @@ class Router:
 
 # routing plan: (router net, width); order matters (the first nets get the straight lines)
 ROUTE_PLAN = [(f"PWM{c}", W_SIG) for c in range(16)] + [(f"S{c}", W_SIG) for c in range(16)] + [
-    ("+5V", W_5V), ("SDA2", W_SIG), ("SCL", W_SIG), ("SDA", W_SIG), ("VSENSE", W_SIG), ("VBAT", 0.5),
+    ("+5V", W_5V), ("SDA2", W_SIG), ("SCL", W_SIG), ("SDA", W_SIG), ("VSENSE", W_SIG), ("VBAT", W_T40),
     ("TX", W_SIG), ("RX", W_SIG), ("TX_J", W_SIG), ("BT_TXD", W_SIG), ("BT_RXD", W_SIG),
     ("EYE_L_PWM", W_SIG), ("EYE_R_PWM", W_SIG), ("EYE_R", W_SIG), ("EYE_L", W_SIG),
     ("V6A", 1.5), ("V6B", 1.5),

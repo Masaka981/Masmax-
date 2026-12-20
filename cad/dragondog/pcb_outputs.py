@@ -299,7 +299,8 @@ Files:
   {NAME}-Edge_Cuts.gm1     board outline
   {NAME}.drl               Excellon drill, metric, ALL HOLES NON-PLATED
 Top side: no copper; solder mask optional (fab default).
-Order as a 1-layer board. Minimum track 0.40 mm, minimum clearance {pcb.CLR:.2f} mm (checked >= 0.47 mm), min drill 0.8 mm.
+Order as a 1-layer board. Tracks: T40 (40 mil = 1.016 mm) minimum, power rails 1.2-2.4 mm; every bend is a round arc (R <= 2 mm),
+no sharp corners. Minimum clearance {pcb.CLR:.2f} mm (checked >= {min(pcb.LAST_MINCLR.values()):.2f} mm), min drill 0.8 mm.
 Wire link W1: a 0.6 mm tinned copper wire on the top side.
 """)
     zp = os.path.join(OUT, f"{NAME}_gerbers.zip")
@@ -446,6 +447,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     d = pickle.load(open(os.path.join(OUT, "route.pkl"), "rb"))
     tracks = [pcb.Shape(n, k, *a) for n, k, a in d["tracks"]]
+    pcb.LAST_MINCLR = d["minclr"]
     pour = d["pour"]
     zp = write_gerbers(tracks, pour)
     board_figure(os.path.join(OUT, "pcb_top.png"), "top", tracks, pour,
