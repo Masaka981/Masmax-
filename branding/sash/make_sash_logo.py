@@ -18,9 +18,12 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "cnc-logo"))
 from generate_logo import build, polys, svg_path, to_mm  # noqa: E402
+from shapely import affinity  # noqa: E402
+from shapely.ops import unary_union  # noqa: E402
 
 OUT = HERE / "out"
 PNG_HEIGHT = 2400
+SASH_PARTS = ("TITLE", "EMBLEM")   # the "BOOLEAN ROBOTICS" tagline is left off the sash
 BOLDER = 0.0018      # stroke thickening, as a fraction of the logo height
 
 # Right panel of the sash in the photo (pixel corners, clockwise from top-left), the star to
@@ -29,12 +32,16 @@ PANEL = np.float32([(890, 100), (1436, 142), (1344, 1872), (880, 1890)])
 FLAT_W, FLAT_H = 500.0, 1700.0      # the panel as a flat rectangle (same proportions)
 STAR_BOX = (1062, 232, 1290, 458)   # x0, y0, x1, y1 around the star and its glow
 CLEAN_X = (905, 1055)               # empty background strip on the same panel, used to cover it
-LOGO_CENTRE = (1172, 335)           # photo pixel where the logo is centred (near the star's centre)
-LOGO_PHOTO_H = 320                  # logo height in photo pixels (name text starts at y ~ 527)
+LOGO_CENTRE = (1172, 325)           # photo pixel where the logo is centred (near the star's centre)
+LOGO_PHOTO_H = 345                  # logo height in photo pixels (name text starts at y ~ 527)
 
 
 def gold_svg():
-    groups, _, (w, h) = to_mm(build())
+    groups, _, _ = to_mm(build())
+    groups = {k: g for k, g in groups.items() if k in SASH_PARTS}
+    x0, y0, x1, y1 = unary_union(list(groups.values())).bounds
+    groups = {k: affinity.translate(g, -x0, -y0) for k, g in groups.items()}
+    w, h = x1 - x0, y1 - y0
     # thicken every stroke a little so the logo stays bold at sash size (print only, not CNC)
     groups = {k: g.buffer(BOLDER * h, join_style="mitre") for k, g in groups.items()}
     pad = 0.04 * h
