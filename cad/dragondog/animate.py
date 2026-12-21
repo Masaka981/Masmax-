@@ -129,11 +129,57 @@ def build_cache():
     print(f"cache: {len(meshes)} meshes, {sum(len(t) for _, t in meshes)} triangles, {time.time() - t0:.0f} s")
 
 
+def add_mainboard(data):
+    """Populated main board rev 1 (pcb_3d.py, merged per colour) on the tray ledges + red eye LEDs in the head."""
+    import cadquery as cq
+    import head_tail as HT
+    import parts as PA
+    import pcb_3d as P3
+    print("adding main board + eye LEDs to the mesh cache ...", flush=True)
+    P3.ITEMS.clear()
+    items = P3.build()
+    zb = PA.WALL + P.PCB_UNDER + P.PCB_LIFT                          # PCB underside on the tray ledges
+    mv = cq.Vector(P.PCB_X0, P.PCB_Y0, zb)                           # board (u, v) -> body (x, y)
+    by_col = {}
+    for name, so, col in items:
+        by_col.setdefault(col, []).append(so)
+
+    def addmesh(shape, tol=0.08):
+        shape = shape.val() if isinstance(shape, cq.Workplane) else shape
+        vs, ts = shape.tessellate(tol, 0.3)
+        data["meshes"].append((np.array([(v.x, v.y, v.z) for v in vs], np.float32), np.array(ts, np.int32)))
+        return PX(len(data["meshes"]) - 1)
+
+    cols = {}
+    for col, sols in by_col.items():
+        data["body"][f"mainboard_{col}"] = addmesh(cq.Compound.makeCompound(sols).translate(mv))
+        cols[f"mainboard_{col}"] = P3.COL[col]
+    head = data["HG"]["HEAD"]
+    eyes = [it for it in P3.eye_parts() if it[0] != "head"]
+    for side, tag in ((1, "L"), (-1, "R")):
+        sols = [so for (n, so, c) in eyes if c == "red" and (so.Center().y > 0) == (side > 0)]
+        head[f"eye_led_{tag}"] = addmesh(HT.to_head_pose(cq.Compound.makeCompound(sols)), 0.03)
+    leads = [so for (n, so, c) in eyes if c != "red"]
+    head["eye_cable"] = addmesh(HT.to_head_pose(cq.Compound.makeCompound(leads)), 0.05)
+    data["mainboard_v1"] = cols
+    print(f"  board: {len(by_col)} colour groups from {len(items)} solids; PCB underside at z {zb:.1f} mm", flush=True)
+
+
+MB_COL = {}
+
+
 def load_cache():
     if not os.path.exists(CACHE):
         build_cache()
     with open(CACHE, "rb") as f:
-        return pickle.load(f)
+        data = pickle.load(f)
+    if "mainboard_v1" not in data:
+        add_mainboard(data)
+        with open(CACHE, "wb") as f:
+            pickle.dump(data, f)
+    MB_COL.update(data["mainboard_v1"])
+    MB_COL["HEAD_eye_cable"] = (0.15, 0.15, 0.15)
+    return data
 
 
 # =========================================================================== helpers
@@ -198,8 +244,9 @@ def _is_leg(k, groups):
 
 
 STAGES = [
-    ("Belly tray DD-120 (3 pieces, M3) + PCB clamps DD-125-01",
-     lambda k: k.startswith("tray") or k in ("pcb_clamp_R", "pcb_clamp_F")),
+    ("Belly tray DD-120 (3 pieces, M3)", lambda k: k.startswith("tray")),
+    ("Main board rev 1 (105 x 70, single layer, THT, T40 tracks) on the tray ledges, clamp bars DD-125-01 (M3)",
+     lambda k: k.startswith("mainboard") or k in ("pcb_clamp_R", "pcb_clamp_F")),
     ("Abduction stations DD-110 (end plate + 2 halves, M3; 608 seats; raised MAS MAX lettering)",
      lambda k: k.startswith(("F_station", "R_station"))),
     ("Abduction MG996R on 2 ear bars DD-113-01 (4 x M3 + nuts), 608 pair",
@@ -215,7 +262,8 @@ STAGES = [
      lambda k: _is_leg(k, ("SHANK", "CRANK", "LINK"))),
     ("Neck mount DD-310-01 + yaw SG90", lambda k: k.startswith("NECK_")),
     ("Yaw yoke DD-310-02 + pitch SG90", lambda k: k.startswith("YAW_")),
-    ("Head halves DD-320-01 / -02 (3 x M3 + nuts), pivot screw", lambda k: k.startswith("HEAD_")),
+    ("Head halves DD-320-01 / -02 (3 x M3 + nuts), pivot screw, red 5 mm LED eyes D1 / D2 (cable to J6)",
+     lambda k: k.startswith("HEAD_")),
     ("Tail drive cassette DD-430-01: 2 x MG90S, cable drums, PTFE eyelet + liners",
      lambda k: k.startswith("TDRV_")),
     ("Tail mount DD-410-01 + 10 segments DD-420-01..10", lambda k: k.startswith("TAIL_")),
@@ -238,7 +286,7 @@ def stage_times():
 
 
 ST_TIMES, T_ASM_END = stage_times()          # T_ASM_END ~ 35 s
-T_ORBIT_END = T_ASM_END + 4.0
+T_ORBIT_END = T_ASM_END + 6.0
 # locomotion
 T_LOCO = T_ORBIT_END
 GAITS = []                                    # (t_start, t_end)
@@ -338,9 +386,20 @@ def tail_state(t):
     return up, 0.0
 
 
+def eye_level(t):
+    """Eye LED PWM 0..1 as in the firmware updateEyes(): off during assembly, power-on blink, idle 60, walking 230."""
+    if t < T_ASM_END + 0.6:
+        return 0.0
+    tp = t - T_ASM_END - 0.6
+    if tp < 1.2:                                                   # power-on: two blinks
+        return 1.0 if (tp % 0.6) < 0.3 else 0.0
+    walk = max([window(t, a - 0.3, b + 0.3, 0.4) for a, b in GAITS] + [0.0])
+    return (60 + (230 - 60) * walk) / 255.0
+
+
 def captions(t):
     if t < ST_T0:
-        return "DragonDog - assembly", "Exploded parts (stage 9, rev K): 12 x MG996R, 2 x SG90, 2 x MG90S, 16 x 608, 2.98 kg"
+        return "DragonDog - assembly", "Exploded parts (stage 9, rev K) + main board rev 1: 12 x MG996R, 2 x SG90, 2 x MG90S, 16 x 608, 2 red LED eyes"
     for si, ((cap, _), (a, d)) in enumerate(zip(STAGES, ST_TIMES)):
         nxt = ST_TIMES[si + 1][0] if si + 1 < len(ST_TIMES) else T_ASM_END
         if a <= t < nxt:
@@ -349,6 +408,8 @@ def captions(t):
                                                 "PTFE liner, 10 segments, tip knot")
             return "DragonDog - assembly", cap
     if t < T_ORBIT_END:
+        if t > T_ASM_END + 0.6:
+            return "DragonDog - power on", "Eyes blink twice, then idle glow (PWM 60/255 on D5 / D6); bright (230) while walking"
         return "DragonDog - assembled", "HOME pose (0, 40, -80) deg; body 280 x 105 mm; all joints M3 screws + nuts"
     if t < T_RISEA0:
         return "Locomotion", "Standing at HOME (0, 40, -80): CAD reference pose, not a walking pose at 2.98 kg"
@@ -382,12 +443,12 @@ def captions(t):
 # =========================================================================== exploded offsets
 def explode_offset(key):
     import exploded as EX
-    BODY_OFF = {"tray": (0, 0, -40), "pcb_clamp_R": (0, 0, 40), "pcb_clamp_F": (0, 0, 40), "shelf": (0, 0, 95),
+    BODY_OFF = {"tray": (0, 0, -40), "pcb_clamp_R": (0, 0, 75), "pcb_clamp_F": (0, 0, 75), "mainboard": (0, 0, 45), "shelf": (0, 0, 95),
                 "cover": (0, 0, 190), "ridge": (0, 0, 260), "F_station": (110, 0, 20), "R_station": (-110, 0, 20),
                 "F_cap": (110, 0, 120), "R_cap": (-110, 0, 120), "rump": (-150, 0, 170)}
     if key in BODY_OFF:
         return np.array(BODY_OFF[key], float)
-    for base in ("F_station", "R_station", "tray", "cover"):                 # lettering, split-joint screws
+    for base in ("F_station", "R_station", "tray", "cover", "mainboard"):                 # lettering, split-joint screws
         if key.startswith(base + "_"):
             return np.array(BODY_OFF[base], float)
     if key in ("battery", "hc05", "dc_jack"):
@@ -632,10 +693,19 @@ def camera(t, body_xyz, yaw_deg, yaw_at=lambda t: 0.0):
         az = az * (1 - w) + 115.0 * w
         el = el * (1 - w) + 50.0 * w
         dist = dist * (1 - w) + 680.0 * w
+        bs = ST_TIMES[1][0]                                    # main board stage: close-up on the tray
+        w = window(t, bs - 0.7, bs + ST_DUR + 0.9, 0.8)
+        fp = lerp(fp, (0.0, 0, 18.0), w)
+        az = az * (1 - w) + 250.0 * w
+        el = el * (1 - w) + 66.0 * w
+        dist = dist * (1 - w) + 620.0 * w
         return fp + bx, az, el, dist
     if t < T_ORBIT_END:
         f = (t - T_ASM_END) / (T_ORBIT_END - T_ASM_END)
-        return np.array([-20.0, 0, 40.0]) + bx, 285.0 + 75.0 * sstep(f), 22.0, 1150.0
+        fp, az, el, dist = np.array([-20.0, 0, 40.0]) + bx, 285.0 + 75.0 * sstep(f), 22.0, 1150.0
+        w = window(t, T_ASM_END + 0.1, T_ORBIT_END - 1.0, 0.9)     # power on: close-up of the eyes
+        return lerp(fp, bx + np.array([185.0, 0, 120.0]), w), az * (1 - w) + 385.0 * w, el * (1 - w) + 6.0 * w, \
+            dist * (1 - w) + 520.0 * w
     fp = bx + np.array([0, 0, -20.0])
     y0 = yaw_at(T_TURN0)
     if t < T_TURN1 - 0.5:                       # walk + turn: world-fixed view from the front-left
@@ -789,7 +859,7 @@ class Renderer:
         gp.SetBold(1)
         gp.SetJustificationToRight()
         self.tag.SetDisplayPosition(int(RW * 0.975), int(RH * 0.945))
-        self.tag.SetInput("DRAGONDOG  stage 9 / rev K")
+        self.tag.SetInput("DRAGONDOG  stage 9 / rev K  +  main board rev 1")
         self.info = vtk.vtkTextActor()
         ip = self.info.GetTextProperty()
         ip.SetFontSize(int(RH * 0.022))
@@ -813,7 +883,7 @@ class Renderer:
         mp.SetInputData(self.pd[mid])
         ac = vtk.vtkActor()
         ac.SetMapper(mp)
-        col = RL.colour_of(key)
+        col = MB_COL.get(key) or ((0.55, 0.04, 0.03) if "eye_led" in key else RL.colour_of(key))
         pr = ac.GetProperty()
         pr.SetColor(*col)
         pr.SetDiffuse(0.85)
@@ -850,10 +920,18 @@ class Renderer:
                 for c in range(4):
                     m.SetElement(r, c, M[r, c])
             m.Modified()
-            ac.SetVisibility(vis)
+            ac.SetVisibility(int(vis > 0.02))
+            if "eye_led" in key:                                   # LED glow = firmware PWM level
+                e = st["eye"]
+                pr = ac.GetProperty()
+                pr.SetColor(0.55 + 0.45 * e, 0.04 + 0.30 * e * e, 0.03 + 0.25 * e * e)
+                pr.SetAmbientColor(1.0, 0.15, 0.08)
+                pr.SetAmbient(0.18 + 0.82 * e)
+                pr.SetDiffuse(0.85 - 0.35 * e)
             op = 0.28 if (trans and (key.startswith("TAIL_"))) else 1.0
+            op = min(op, float(vis))
             ac.GetProperty().SetOpacity(op)
-            ea.SetVisibility(vis and op >= 1.0)
+            ea.SetVisibility(int(vis > 0.02 and op >= 1.0))
         self.ren.SetUseDepthPeeling(1 if trans else 0)
         for k, (pd, tube, ac) in self.cab.items():
             pts = st["cables"].get(k)
@@ -931,7 +1009,9 @@ def frame_states(data, frames=None):
                 delay = min(0.06, 0.9 / max(n, 1)) * j if n > 1 else 0.0
                 f = sstep((t - a - delay) / max(d - delay - 0.3, 0.4))
                 off = offs[k] * (1.0 - f)
-            vis = 0 if (T_CUT0 - 0.6 <= t < T_FIN0 - 0.2 and k in CUT_HIDE) else 1
+                if si > 1:                                         # board close-up: later parts fade out
+                    vis = 1.0 - window(t, ST_TIMES[1][0] - 0.5, ST_TIMES[1][0] + ST_DUR + 0.7, 0.6)
+            vis = 0 if (T_CUT0 - 0.6 <= t < T_FIN0 - 0.2 and k in CUT_HIDE) else (vis if asm else 1)
             parts[k] = (px, off, vis)
         cab = {}
         if t >= thread[0]:
@@ -939,7 +1019,8 @@ def frame_states(data, frames=None):
                 f = 1.0 if t >= thread[0] + thread[1] else sstep((t - thread[0] - ci * 0.9) / 1.8)
                 if f > 0:
                     cab[k] = cable_points(routes, k, tail_d, rho[0] if k in ("up", "down") else rho[1], f)
-        translucent = (thread[0] - 0.2 <= t < thread[0] + thread[1] + 0.3) or (T_CUT0 - 0.6 <= t < T_FIN0 - 0.2)
+        translucent = (thread[0] - 0.2 <= t < thread[0] + thread[1] + 0.3) or (T_CUT0 - 0.6 <= t < T_FIN0 - 0.2) or \
+            any(0.0 < v[2] < 1.0 for v in parts.values())
         fp, az, el, dist = camera(t, W[:3, 3], sim.pose[i][5], lambda tt: sim.pose[min(int(round(tt * FPS)), sim.n - 1)][5])
         th1 = "  ".join(f"{lg} {a[0]:+3.0f}/{a[1]:+3.0f}/{a[2]:+4.0f}" for lg, a in ang.items())
         info = (f"t {t:5.1f} s   head yaw {head[0]:+3.0f} pitch {head[1]:+3.0f} deg\n"
@@ -948,7 +1029,7 @@ def frame_states(data, frames=None):
         if asm:
             info = f"t {t:5.1f} s"
         yield i, {"t": t, "W": W, "parts": parts, "cables": cab, "translucent": translucent,
-                  "ground": 0 if asm or t < T_ASM_END else 1, "cam": (fp, az, el, dist), "cap": captions(t),
+                  "ground": 0 if asm or t < T_ASM_END else 1, "cam": (fp, az, el, dist), "cap": captions(t), "eye": eye_level(t),
                   "info": info}, sim
 
 
