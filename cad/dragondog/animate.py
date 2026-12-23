@@ -932,7 +932,7 @@ class Renderer:
             op = min(op, float(vis))
             ac.GetProperty().SetOpacity(op)
             ea.SetVisibility(int(vis > 0.02 and op >= 1.0))
-        self.ren.SetUseDepthPeeling(1 if trans else 0)
+        self.ren.SetUseDepthPeeling(1 if (trans or st.get("peel")) else 0)     # peel: translucent effects (fire sim)
         for k, (pd, tube, ac) in self.cab.items():
             pts = st["cables"].get(k)
             if pts is None or len(pts) < 2:

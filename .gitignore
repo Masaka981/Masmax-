@@ -14,3 +14,6 @@ cad/dragondog/out/video/_part*
 cad/dragondog/out/manual/tex/
 cad/dragondog/out/manual/crawl_sim.csv
 cad/dragondog/out/pcb/route.pkl
+cad/dragondog/out/video/_fire_plan.pkl
+cad/dragondog/out/video/_fire_plan.png
+cad/dragondog/out/video/fire_preview_*.png
