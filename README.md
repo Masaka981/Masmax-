@@ -46,3 +46,24 @@ No robot nearby? Tap **Simulator** to try every feature on screen.
 * The robot refuses postures outside its safe height window (`@ERR posture`).
 * The app warns before moves that leave fewer than three feet on the ground, and before running risky routines.
 * Optional link watchdog (`btWdMs`) stops walking if Bluetooth goes silent.
+
+---
+
+# PORT-CRANE — desktop remote-control container crane
+
+A tabletop ship-to-shore crane that loads and unloads HO-scale containers between a model ship and the quay,
+driven from a desktop console over USB or Bluetooth. **Full design: [`docs/crane/DESIGN.md`](docs/crane/DESIGN.md)**
+(mechanics, bill of materials ≈ $210, wiring, safety, anti-sway, calibration).
+3D views and simulation: [PDF](docs/crane/PORT-CRANE_3D_and_simulation.pdf) · [video](docs/crane/PORT-CRANE_simulation.mp4).
+Mechanical design to manufacture (3D-printed parts, motor brackets, BOM, assembly): [`mechanical/`](mechanical/README.md) · [build PDF](docs/crane/PORT-CRANE_mechanical_design.pdf) · [mechanism animation](docs/crane/PORT-CRANE_mechanisms.mp4).
+
+**Rev B** (yellow TT DC gear motors with encoders, 19.5 × 21.6 mm aluminium-tube frame, 608 bearings, braided-thread capstan drives, MG996R twistlock gripper, 3 mm printed walls ≈ 850 g PETG; Arduino Mega + TB6612FNG): [`mechanical/revB/`](mechanical/revB/README.md) · [Rev B build PDF](docs/crane/PORT-CRANE_RevB_mechanical_design.pdf) · [Rev B mechanism animation](docs/crane/PORT-CRANE_RevB_mechanisms.mp4) · firmware [`firmware/PortCraneB`](firmware/PortCraneB).
+
+![Port crane console](docs/crane/console.png)
+
+| Path | Contents |
+|---|---|
+| `firmware/PortCrane/` | Arduino Uno + CNC Shield V3: 3 stepper axes, homing, soft limits, interlocks, anti-sway input shaper, automatic pick & place, EEPROM parameters |
+| `firmware/test/crane_test.cpp` | Runs the real firmware against a simulated crane (`g++ -std=c++17 -O2 -I stubs -x c++ crane_test.cpp && ./a.out`) |
+| `desktop/crane-console.html` | Desktop console: open it in Chrome/Edge. Built-in simulator, or **Connect crane** (Web Serial) to drive the real one with the keyboard, a gamepad or the mouse |
+| `docs/crane/PROTOCOL.md` | Every command, status field and parameter |

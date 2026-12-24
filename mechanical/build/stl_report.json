@@ -1,0 +1,178 @@
+{
+ "bogie": {
+  "size": [
+   54.0,
+   70.0,
+   29.0
+  ],
+  "bed_mm2": 3639,
+  "vol_cm3": 31.24,
+  "petg_g_40pct": 21.8,
+  "open_edges": 0
+ },
+ "boom_hanger": {
+  "size": [
+   44.0,
+   34.0,
+   68.0
+  ],
+  "bed_mm2": 1450,
+  "vol_cm3": 33.57,
+  "petg_g_40pct": 23.4,
+  "open_edges": 0
+ },
+ "boom_tip_bracket": {
+  "size": [
+   80.0,
+   74.0,
+   30.0
+  ],
+  "bed_mm2": 5076,
+  "vol_cm3": 33.77,
+  "petg_g_40pct": 23.6,
+  "open_edges": 0
+ },
+ "container40": {
+  "size": [
+   28.0,
+   139.0,
+   30.0
+  ],
+  "bed_mm2": 3701,
+  "vol_cm3": 20.58,
+  "petg_g_40pct": 14.4,
+  "open_edges": 0
+ },
+ "electronics_tray": {
+  "size": [
+   84.6,
+   69.3,
+   9.0
+  ],
+  "bed_mm2": 5820,
+  "vol_cm3": 17.94,
+  "petg_g_40pct": 12.5,
+  "open_edges": 0
+ },
+ "hoist_drum": {
+  "size": [
+   28.0,
+   28.0,
+   80.0
+  ],
+  "bed_mm2": 560,
+  "vol_cm3": 25.58,
+  "petg_g_40pct": 17.9,
+  "open_edges": 0
+ },
+ "hoist_frame": {
+  "size": [
+   45.0,
+   131.1,
+   57.0
+  ],
+  "bed_mm2": 4719,
+  "vol_cm3": 50.19,
+  "petg_g_40pct": 35.1,
+  "open_edges": 0
+ },
+ "omega_mount": {
+  "size": [
+   81.8,
+   64.0,
+   23.0
+  ],
+  "bed_mm2": 3977,
+  "vol_cm3": 38.64,
+  "petg_g_40pct": 27.0,
+  "open_edges": 0
+ },
+ "rail_belt_clamp": {
+  "size": [
+   66.0,
+   48.0,
+   14.0
+  ],
+  "bed_mm2": 2110,
+  "vol_cm3": 18.91,
+  "petg_g_40pct": 13.2,
+  "open_edges": 0
+ },
+ "rope_sheave": {
+  "size": [
+   20.0,
+   20.0,
+   6.0
+  ],
+  "bed_mm2": 235,
+  "vol_cm3": 1.25,
+  "petg_g_40pct": 0.9,
+  "open_edges": 0
+ },
+ "spreader": {
+  "size": [
+   30.0,
+   145.0,
+   50.0
+  ],
+  "bed_mm2": 3939,
+  "vol_cm3": 31.19,
+  "petg_g_40pct": 21.8,
+  "open_edges": 0
+ },
+ "spreader_guide": {
+  "size": [
+   13.4,
+   11.1,
+   10.6
+  ],
+  "bed_mm2": 149,
+  "vol_cm3": 0.6,
+  "petg_g_40pct": 0.4,
+  "open_edges": 0
+ },
+ "spreader_sheave": {
+  "size": [
+   28.0,
+   28.0,
+   6.0
+  ],
+  "bed_mm2": 536,
+  "vol_cm3": 3.06,
+  "petg_g_40pct": 2.1,
+  "open_edges": 0
+ },
+ "trolley_motor_mount": {
+  "size": [
+   52.0,
+   53.5,
+   29.0
+  ],
+  "bed_mm2": 2097,
+  "vol_cm3": 30.62,
+  "petg_g_40pct": 21.4,
+  "open_edges": 0
+ },
+ "trolley_plate": {
+  "size": [
+   90.0,
+   80.0,
+   20.5
+  ],
+  "bed_mm2": 7033,
+  "vol_cm3": 51.51,
+  "petg_g_40pct": 36.0,
+  "open_edges": 0
+ },
+ "trolley_yoke": {
+  "size": [
+   64.0,
+   78.0,
+   25.2
+  ],
+  "bed_mm2": 4049,
+  "vol_cm3": 41.7,
+  "petg_g_40pct": 29.1,
+  "open_edges": 0
+ }
+}

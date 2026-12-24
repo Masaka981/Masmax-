@@ -1,0 +1,82 @@
+{
+ "bogie": [
+  54,
+  70,
+  29
+ ],
+ "omega_mount": [
+  81.8,
+  64,
+  23
+ ],
+ "rail_belt_clamp": [
+  66,
+  48,
+  14
+ ],
+ "trolley_plate": [
+  90,
+  80,
+  20.5
+ ],
+ "trolley_yoke": [
+  64,
+  78,
+  25.2
+ ],
+ "rope_sheave": [
+  20,
+  20,
+  6
+ ],
+ "spreader_sheave": [
+  28,
+  28,
+  6
+ ],
+ "hoist_frame": [
+  45,
+  131.1,
+  57
+ ],
+ "hoist_drum": [
+  28,
+  28,
+  80
+ ],
+ "trolley_motor_mount": [
+  52,
+  53.5,
+  29
+ ],
+ "boom_tip_bracket": [
+  80,
+  74,
+  30
+ ],
+ "boom_hanger": [
+  44,
+  34,
+  68
+ ],
+ "spreader": [
+  30,
+  145,
+  50
+ ],
+ "spreader_guide": [
+  13.4,
+  11.1,
+  10.6
+ ],
+ "container40": [
+  28,
+  139,
+  30
+ ],
+ "electronics_tray": [
+  84.6,
+  69.3,
+  9
+ ]
+}

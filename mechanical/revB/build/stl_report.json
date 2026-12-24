@@ -1,0 +1,350 @@
+{
+ "bogie": {
+  "size": [
+   58.0,
+   64.0,
+   70.8
+  ],
+  "bed_mm2": 288,
+  "vol_cm3": 37.27,
+  "petg_g": 44.0,
+  "petg_g_40pct": 26.0,
+  "open_edges": 0
+ },
+ "capstan": {
+  "size": [
+   17.0,
+   17.0,
+   26.0
+  ],
+  "bed_mm2": 206,
+  "vol_cm3": 2.73,
+  "petg_g": 3.5,
+  "petg_g_40pct": 1.9,
+  "open_edges": 0
+ },
+ "container40": {
+  "size": [
+   28.0,
+   139.0,
+   30.0
+  ],
+  "bed_mm2": 3745,
+  "vol_cm3": 20.59,
+  "petg_g": 26.1,
+  "petg_g_40pct": 14.4,
+  "open_edges": 0
+ },
+ "cross_clamp": {
+  "size": [
+   28.0,
+   28.0,
+   48.4
+  ],
+  "bed_mm2": 728,
+  "vol_cm3": 11.84,
+  "petg_g": 14.6,
+  "petg_g_40pct": 8.3,
+  "open_edges": 0
+ },
+ "electronics_tray": {
+  "size": [
+   118.0,
+   135.0,
+   9.0
+  ],
+  "bed_mm2": 10175,
+  "vol_cm3": 32.98,
+  "petg_g": 40.3,
+  "petg_g_40pct": 23.0,
+  "open_edges": 0
+ },
+ "enc_disc": {
+  "size": [
+   25.0,
+   25.0,
+   6.6
+  ],
+  "bed_mm2": 325,
+  "vol_cm3": 0.74,
+  "petg_g": 0.9,
+  "petg_g_40pct": 0.5,
+  "open_edges": 0
+ },
+ "gantry_drive": {
+  "size": [
+   85.6,
+   36.3,
+   38.3
+  ],
+  "bed_mm2": 673,
+  "vol_cm3": 12.45,
+  "petg_g": 15.3,
+  "petg_g_40pct": 8.7,
+  "open_edges": 0
+ },
+ "girder_saddle": {
+  "size": [
+   26.0,
+   26.0,
+   50.1
+  ],
+  "bed_mm2": 322,
+  "vol_cm3": 8.0,
+  "petg_g": 10.2,
+  "petg_g_40pct": 5.6,
+  "open_edges": 0
+ },
+ "hoist_block": {
+  "size": [
+   29.0,
+   44.0,
+   36.1
+  ],
+  "bed_mm2": 361,
+  "vol_cm3": 11.46,
+  "petg_g": 13.2,
+  "petg_g_40pct": 8.0,
+  "open_edges": 0
+ },
+ "hoist_drum": {
+  "size": [
+   30.0,
+   30.0,
+   92.0
+  ],
+  "bed_mm2": 511,
+  "vol_cm3": 17.39,
+  "petg_g": 21.3,
+  "petg_g_40pct": 12.1,
+  "open_edges": 0
+ },
+ "hoist_limit": {
+  "size": [
+   28.0,
+   49.0,
+   58.0
+  ],
+  "bed_mm2": 1225,
+  "vol_cm3": 9.42,
+  "petg_g": 11.0,
+  "petg_g_40pct": 6.6,
+  "open_edges": 0
+ },
+ "hoist_motor_mount": {
+  "size": [
+   46.2,
+   69.3,
+   38.1
+  ],
+  "bed_mm2": 932,
+  "vol_cm3": 10.53,
+  "petg_g": 13.4,
+  "petg_g_40pct": 7.4,
+  "open_edges": 0
+ },
+ "limit_slider": {
+  "size": [
+   16.0,
+   37.0,
+   10.0
+  ],
+  "bed_mm2": 257,
+  "vol_cm3": 2.47,
+  "petg_g": 3.1,
+  "petg_g_40pct": 1.7,
+  "open_edges": 0
+ },
+ "lock_crank": {
+  "size": [
+   17.9,
+   17.9,
+   5.4
+  ],
+  "bed_mm2": 124,
+  "vol_cm3": 0.49,
+  "petg_g": 0.6,
+  "petg_g_40pct": 0.3,
+  "open_edges": 0
+ },
+ "lock_link": {
+  "size": [
+   6.0,
+   71.1,
+   3.0
+  ],
+  "bed_mm2": 411,
+  "vol_cm3": 1.23,
+  "petg_g": 1.6,
+  "petg_g_40pct": 0.9,
+  "open_edges": 0
+ },
+ "lock_link_b": {
+  "size": [
+   6.0,
+   50.9,
+   3.0
+  ],
+  "bed_mm2": 289,
+  "vol_cm3": 0.87,
+  "petg_g": 1.1,
+  "petg_g_40pct": 0.6,
+  "open_edges": 0
+ },
+ "rail_end": {
+  "size": [
+   88.0,
+   22.0,
+   89.5
+  ],
+  "bed_mm2": 1536,
+  "vol_cm3": 14.38,
+  "petg_g": 16.6,
+  "petg_g_40pct": 10.0,
+  "open_edges": 0
+ },
+ "shaft_coupler": {
+  "size": [
+   16.0,
+   16.0,
+   18.0
+  ],
+  "bed_mm2": 147,
+  "vol_cm3": 2.56,
+  "petg_g": 2.9,
+  "petg_g_40pct": 1.8,
+  "open_edges": 0
+ },
+ "sheave": {
+  "size": [
+   31.0,
+   31.0,
+   9.0
+  ],
+  "bed_mm2": 414,
+  "vol_cm3": 2.74,
+  "petg_g": 3.5,
+  "petg_g_40pct": 1.9,
+  "open_edges": 0
+ },
+ "sheave_hanger": {
+  "size": [
+   28.0,
+   78.2,
+   21.5
+  ],
+  "bed_mm2": 729,
+  "vol_cm3": 8.75,
+  "petg_g": 10.3,
+  "petg_g_40pct": 6.1,
+  "open_edges": 0
+ },
+ "spreader": {
+  "size": [
+   30.0,
+   145.0,
+   49.0
+  ],
+  "bed_mm2": 4191,
+  "vol_cm3": 24.21,
+  "petg_g": 29.9,
+  "petg_g_40pct": 16.9,
+  "open_edges": 0
+ },
+ "spreader_guide": {
+  "size": [
+   12.4,
+   11.1,
+   10.6
+  ],
+  "bed_mm2": 138,
+  "vol_cm3": 0.57,
+  "petg_g": 0.7,
+  "petg_g_40pct": 0.4,
+  "open_edges": 0
+ },
+ "tee_portal": {
+  "size": [
+   26.0,
+   28.0,
+   42.0
+  ],
+  "bed_mm2": 288,
+  "vol_cm3": 11.24,
+  "petg_g": 13.6,
+  "petg_g_40pct": 7.9,
+  "open_edges": 0
+ },
+ "tee_top": {
+  "size": [
+   28.0,
+   28.0,
+   42.0
+  ],
+  "bed_mm2": 288,
+  "vol_cm3": 11.29,
+  "petg_g": 13.8,
+  "petg_g_40pct": 7.9,
+  "open_edges": 0
+ },
+ "tip_bracket": {
+  "size": [
+   63.9,
+   105.0,
+   37.0
+  ],
+  "bed_mm2": 994,
+  "vol_cm3": 20.44,
+  "petg_g": 25.3,
+  "petg_g_40pct": 14.3,
+  "open_edges": 0
+ },
+ "trolley_drive": {
+  "size": [
+   39.5,
+   60.2,
+   96.8
+  ],
+  "bed_mm2": 651,
+  "vol_cm3": 13.95,
+  "petg_g": 17.1,
+  "petg_g_40pct": 9.7,
+  "open_edges": 0
+ },
+ "trolley_truck": {
+  "size": [
+   102.0,
+   32.0,
+   54.5
+  ],
+  "bed_mm2": 1201,
+  "vol_cm3": 28.83,
+  "petg_g": 32.4,
+  "petg_g_40pct": 20.1,
+  "open_edges": 0
+ },
+ "trolley_wheel": {
+  "size": [
+   32.0,
+   32.0,
+   18.0
+  ],
+  "bed_mm2": 520,
+  "vol_cm3": 4.3,
+  "petg_g": 5.5,
+  "petg_g_40pct": 3.0,
+  "open_edges": 0
+ },
+ "twistlock": {
+  "size": [
+   11.0,
+   6.0,
+   16.0
+  ],
+  "bed_mm2": 62,
+  "vol_cm3": 0.52,
+  "petg_g": 0.7,
+  "petg_g_40pct": 0.4,
+  "open_edges": 0
+ }
+}
