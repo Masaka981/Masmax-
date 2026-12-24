@@ -766,7 +766,7 @@ def build():
     for nm in ("CARRIER1", "CARRIER2"):
         bpy.data.objects[nm].location.z = GRATE
     cab1.location.z = GRATE; cab2.location.z = GRATE
-    pt = worker((45.2, 28.12), 90, "painter", "hood", pose_name="stand")
+    pt = worker((45.2, 27.90), 90, "painter", "hood", pose_name="stand")
     pt["root"].location.z = GRATE
     GUN = P.spray_gun(pt, "R", "SPRAYGUN", M)
     gun_tip = GUN["tip"]
@@ -777,11 +777,11 @@ def build():
         t = ((f - 1) % 36) / 36.0
         t = t * t * (3 - 2 * t)
         d = 1 if k % 2 == 0 else -1
-        x = 45.2 + d * (-0.34 + 0.68 * t)  # stroke kept in front of the body (no extreme shoulder abduction)
-        z = 1.45 - 0.11 * (k % 7)
+        x = 45.40 + d * (-0.28 + 0.56 * t)  # stroke centred on the gun (right) shoulder: the arm never folds across the chest
+        z = 1.38 - 0.10 * (k % 7)         # top pass at chest height: no raised-elbow shoulder pose
         aim = Vector((0.0, 1.0, -0.06)).normalized()
         return (Vector((x, face_y, z)) - aim * GUN_DIST, aim)
-    P.hold(pt, "R", 1, LAST, spray, step=3, tip=GUN["tip_local"], tool_axis=GUN["axis"], up=(0, 0, 1), tool_up=GUN["up"])
+    P.hold(pt, "R", 1, LAST, spray, step=3, pole=(-0.45, -0.25, -1.0), tip=GUN["tip_local"], tool_axis=GUN["axis"], up=(0, 0, 1), tool_up=GUN["up"])
     # the left hand carries the hose bundle away from the fresh paint
     hose_hold = lambda f: P.local_pt(pt, (0.26, 0.19, 1.00 + 0.015 * math.sin(f / 23.0)))
     P.hold(pt, "L", 1, LAST, hose_hold, step=6, pole=(-0.55, 0.12, -1.0))   # elbow hangs by the side
