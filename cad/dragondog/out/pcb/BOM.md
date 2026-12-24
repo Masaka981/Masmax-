@@ -26,6 +26,11 @@
 | J6 | 1 | EYES | 1 x 3 header to the eye LEDs (EYE_R, EYE_L, GND), 3 cores of the head cable | PCB |  |
 | R3 | 1 | 20k | battery sense divider top 1/4 W | PCB |  |
 | R4 | 1 | 10k | battery sense divider bottom 1/4 W | PCB |  |
+| Q1 | 1 | IRLU024N | N-MOSFET logic level, I-PAK standing: 55 V, 17 A, 0.080 ohm at VGS 5 V (pump low-side switch) | PCB | pump driver PROV: any logic-level I-PAK N-FET, Rds(on) < 0.1 ohm at 4.5 V |
+| R9 | 1 | 100R | MOSFET gate series resistor 1/4 W | PCB | pump driver PROV |
+| R10 | 1 | 100k | MOSFET gate pull-down 1/4 W (pump off while the Nano resets) | PCB | pump driver PROV |
+| D3 | 1 | 1N5819 | Schottky 40 V 1 A, DO-41 standing: pump flyback diode (cathode = pad 1 = V6A) | PCB | pump driver PROV |
+| J7 | 1 | PUMP | 1 x 2 header (or JST-XH 2) to the 6 V diaphragm pump: 1 = PUMP+ (6 V), 2 = PUMP- (switched) | PCB | pump driver PROV |
 | D1 | 1 | LED red 5 mm | left eye, head socket (42, +20.5, 6.5) | off-board |  |
 | D2 | 1 | LED red 5 mm | right eye, head socket (42, -20.5, 6.5) | off-board |  |
 | (sockets) | 1 | DIP-28 600 mil socket | for the U2 adapter | PCB |  |
@@ -34,5 +39,6 @@
 | (hardware) | 1 | M3 x 8 + M3 nut + washer | U3 tab to the board | PCB |  |
 | F1 | 1 | blade fuse 15 A + inline holder | battery + lead, before the main switch DD-B31 | off-board | added (PROV) |
 | (cable) | 1 | 3-core 0.14 mm2, ~40 cm | eye LEDs D1/D2 <- J6 through the yoke (doc 03: 4-core cable) | off-board |  |
+| (cable) | 1 | 2-core 0.5 mm2 + JST-XH 2 / Dupont plug | J7 -> 6 V diaphragm pump (doc 13) | off-board | pump driver PROV |
 | (cable) | 1 | 4-way Dupont cable ~15 cm | J5 -> HC-05 on the shelf | off-board |  |
 | (cable) | 4 | silicone wire 18 AWG pairs | J1 battery, J2 -> buck inputs, buck outputs -> J3 / J4 | off-board |  |

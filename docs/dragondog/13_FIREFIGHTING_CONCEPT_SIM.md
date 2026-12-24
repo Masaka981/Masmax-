@@ -4,7 +4,7 @@ Deliverable: **`cad/dragondog/out/video/DragonDog_firefighting_concept.mp4`** (7
 `cad/dragondog/firefight.py`.
 
 > **CONCEPT ONLY.** DragonDog has no fire-fighting hardware. The water payload below is drawn in the video and
-> labelled there as a concept. It is **not** in the CAD model, the BOM or the firmware. The fires are demo-scale
+> labelled there as a concept. It is **not** in the CAD model. Since main board rev 2, the pump driver is on the PCB, in the BOM and in the firmware (doc 12 §8); tanks, tube, nozzle and flame sensor are still concept only. The fires are demo-scale
 > (gel fuel in steel pans). This is a demonstration concept, not a real fire-fighting machine.
 
 ## Concept payload (all PROV)
@@ -12,9 +12,9 @@ Deliverable: **`cad/dragondog/out/video/DragonDog_firefighting_concept.mp4`** (7
 | Item | Value | Note |
 |---|---|---|
 | Water tanks | 2 × 125 ml saddle tanks, Ø36 × 120 mm, either side of the dorsal ridge, on 4 mm rails | Twin tanks keep the centre of mass on the body axis. They partly cover the buck vents in the top cover, so the vents must be re-checked |
-| Pump | 6 V mini diaphragm pump, 0.4 L/min, on the front station cap | Can run from buck A (6 V); it needs a MOSFET driver pin (not on main board rev 1) |
+| Pump | 6 V mini diaphragm pump, 0.4 L/min, on the front station cap | Runs from buck A (6 V). **Driver now on main board rev 2:** Q1 low-side MOSFET on J7, gate A1, firmware keys `p` / `n` / `m` (doc 12 §8) |
 | Tube / nozzle | silicone tube 4 mm OD up the neck (service loop for head yaw / pitch), 2 mm nozzle in the mouth | Jet speed 0.4 L/min ÷ 3.14 mm² = **2.1 m/s** |
-| Flame sensor | IR flame sensor 760–1100 nm on the snout | The eye "alert" blink is concept only; it is not in the firmware |
+| Flame sensor | IR flame sensor 760–1100 nm on the snout | The flame sensor is concept only (no input on the board). The eyes now blink at 5 Hz in the firmware while the pump runs |
 | Mass | +0.35 kg → about 3.33 kg (+12 %) | The creep gait was checked at 2.98 kg (48–57 % of MG996R stall). Re-check the servo torque with the payload |
 
 ## What the simulation computes

@@ -134,6 +134,12 @@ def fp_to220_flat():
     return pads, (2.54 - 5.1, 3.8, 2.54 + 5.1, 19.4)
 
 
+def fp_ipak():
+    """I-PAK (TO-251) standing, leads 1 G / 2 D / 3 S at 2.29 mm along +x, body 6.6 x 2.3 (tab = drain, not soldered)."""
+    pads = [(k, (k - 1) * 2.29, 0.0, "oval", 1.5, 2.2, 1.0) for k in (1, 2, 3)]
+    return pads, (-1.01, -1.0, 5.59, 1.3)
+
+
 def fp_link(pitch):
     """Wire link (0 ohm jumper wire on the top side)."""
     return [(1, 0.0, 0.0, "circle", 2.0, 2.0, 0.8), (2, pitch, 0.0, "circle", 2.0, 2.0, 0.8)], (0.0, -0.3, pitch, 0.3)
@@ -170,8 +176,8 @@ def build_parts():
 
     # --- U1 Arduino Nano on 2 x 15 female headers. DIP-30 numbering = Nano pin numbering.
     # pins 1..15: D1/TX D0/RX RST GND D2 D3 D4 D5 D6 D7 D8 D9 D10 D11 D12 ; 16..30: D13 3V3 AREF A0..A7 5V RST GND VIN
-    nano = {1: "TX", 2: "RX", 4: "GND", 8: "EYE_L_PWM", 9: "EYE_R_PWM", 19: "VSENSE", 23: "SDA", 24: "SCL",
-            27: "+5V"}                      # pin 29 (2nd GND) is joined to pin 4 on the Nano itself; not used here
+    nano = {1: "TX", 2: "RX", 4: "GND", 8: "EYE_L_PWM", 9: "EYE_R_PWM", 19: "VSENSE", 20: "PUMP_PWM", 23: "SDA",
+            24: "SCL", 27: "+5V"}                      # pin 29 (2nd GND) is joined to pin 4 on the Nano itself; not used here
     pads, body = fp_dip(30, 15.24, pad=1.8, drill=1.0)
     add("U1", "Arduino Nano (ATmega328P)", "nano", NANO_U1, NANO_V1, 270, (pads, (-16.84, -3.8, 1.6, 39.36)),
         nano, desc="Arduino Nano V3 on 2 x 15 female headers (USB to the front)", h=8.5 + 1.6 + 4.0)
@@ -257,6 +263,21 @@ def build_parts():
     add("R3", "20k", "res_v", 92.0, 4.8, 90, fp_standing(), {1: "VBAT", 2: "VSENSE"}, desc="battery sense divider top 1/4 W", h=10.0)
     add("R4", "10k", "res_v", 94.54, 4.8, 90, fp_standing(), {1: "GND", 2: "VSENSE"}, desc="battery sense divider bottom 1/4 W", h=10.0)
     add("C4", "100n", "cap", 97.08, 4.8, 90, fp_cap(), {1: "GND", 2: "VSENSE"}, desc="ceramic 100 nF, 5.08", h=6.0)
+
+    # --- pump driver (PROV): low-side logic-level N-MOSFET on the buck A 6 V rail, gate from A1 (software PWM,
+    # Timer2). A1 is the only free Nano pin that reaches this area on one copper layer (doc 12).
+    add("Q1", "IRLU024N", "ipak", 76.0, 37.0, 90, fp_ipak(), {1: "PUMP_G", 2: "PUMP_N", 3: "GND"},
+        desc="N-MOSFET logic level, I-PAK standing: 55 V, 17 A, 0.080 ohm at VGS 5 V (pump low-side switch)",
+        prov="pump driver PROV: any logic-level I-PAK N-FET, Rds(on) < 0.1 ohm at 4.5 V", h=9.5)
+    add("R9", "100R", "res_v", 85.04, 31.4, 180, fp_standing(), {1: "PUMP_PWM", 2: "PUMP_G"},
+        desc="MOSFET gate series resistor 1/4 W", prov="pump driver PROV", h=10.0)
+    add("R10", "100k", "res_v", 72.9, 37.3, 180, fp_standing(), {1: "PUMP_G", 2: "GND"},
+        desc="MOSFET gate pull-down 1/4 W (pump off while the Nano resets)", prov="pump driver PROV", h=10.0)
+    add("D3", "1N5819", "diode_v", 67.0, 41.6, 270, fp_standing(pad=1.8, drill=1.0), {1: "V6A", 2: "PUMP_N"},
+        desc="Schottky 40 V 1 A, DO-41 standing: pump flyback diode (cathode = pad 1 = V6A)", prov="pump driver PROV", h=9.0)
+    add("J7", "PUMP", "hdr2", 64.0, 41.6, 270, fp_row(2), {1: "V6A", 2: "PUMP_N"},
+        desc="1 x 2 header (or JST-XH 2) to the 6 V diaphragm pump: 1 = PUMP+ (6 V), 2 = PUMP- (switched)",
+        prov="pump driver PROV", h=8.5)
 
     # --- off-board parts (schematic + BOM only)
     for ref, val, net, desc in (("D1", "LED red 5 mm", "EYE_L", "left eye, head socket (42, +20.5, 6.5)"),
@@ -434,6 +455,16 @@ def fixed_tracks():
     # battery sense, hand routed round the east end of the Nano so the GND pour reaches J6.3 (eye GND)
     path("VSENSE", W_SIG, (92.0, 7.34), (94.54, 7.34), (97.08, 9.88), (100.6, 9.88), (100.6, 30.2), (88.38, 30.2),
          (88.38, 27.74))
+    # pump driver (PROV): 6 V branch from C5.1 round the north of the driver, MOSFET source straight to C5.2,
+    # gate A1 -> R9 -> round the SDA corner -> Q1.G
+    path("V6A", W_T40, (87.5, 38.0), (87.5, 43.45), (67.0, 43.45), (67.0, 41.6))
+    path("V6A", 1.2, (64.0, 41.6), (67.0, 41.6))
+    path("PUMP_N", 1.2, (76.0, 39.29), (70.0, 39.29), (67.0, 39.06))
+    path("PUMP_N", 1.2, (64.0, 39.06), (67.0, 39.06))
+    path("GND", 1.5, (76.0, 41.58), (80.4, 41.58), (82.5, 39.4), (82.5, 38.0))
+    path("PUMP_PWM", W_SIG, (85.84, 27.74), (85.04, 31.4))
+    path("PUMP_G", W_SIG, (82.5, 31.4), (80.3, 33.6), (80.3, 35.6), (78.9, 37.0), (76.0, 37.0))
+    path("PUMP_G", W_SIG, (76.0, 37.0), (72.9, 37.3))
     # Bluetooth TX link: straight diagonal between R1.2 and JP1.3 (0.42 / 0.47 mm clearance)
     path("TX_J", W_SIG, (57.5, 9.3), (60.44, 6.46))
     return T
@@ -606,7 +637,7 @@ ROUTE_PLAN = [(f"PWM{c}", W_SIG) for c in range(16)] + [(f"S{c}", W_SIG) for c i
     ("+5V", W_5V), ("SDA2", W_SIG), ("SCL", W_SIG), ("SDA", W_SIG), ("VSENSE", W_SIG), ("VBAT", W_T40),
     ("TX", W_SIG), ("RX", W_SIG), ("TX_J", W_SIG), ("BT_TXD", W_SIG), ("BT_RXD", W_SIG),
     ("EYE_L_PWM", W_SIG), ("EYE_R_PWM", W_SIG), ("EYE_R", W_SIG), ("EYE_L", W_SIG),
-    ("V6A", 1.5), ("V6B", 1.5),
+    ("V6A", 1.5), ("V6B", 1.5), ("PUMP_PWM", W_SIG), ("PUMP_G", W_SIG), ("PUMP_N", 1.2),
 ]
 NET_ORDER = {"+5V": ["U3.3", "J5.1", "C2.1", "U1.27", "U2.28", "C3.1", "R7.2", "R8.2"],
              "VBAT": ["U3.1", "R3.1"]}

@@ -404,13 +404,13 @@ def draw():
     DRAWN.append(("W1", "1", net_of("W1", 1))); DRAWN.append(("W1", "2", net_of("W1", 2)))
 
     # ------------------------------------------------------------- F: servo outputs
-    block(210, 6, 416, 146, "F  SERVO OUTPUTS: 2 x 8 x 220R series + 16 headers (S, V+, GND)")
+    block(210, 6, 416, 117, "F  SERVO OUTPUTS: 2 x 8 x 220R series + 16 headers (S, V+, GND)")
     for g, (rn, chans, x0) in enumerate((("RN1", range(0, 8), 222), ("RN2", range(8, 16), 318))):
-        ax.add_patch(Rectangle((x0 + 8, 18), 20, 118, fc="#fffbe6", ec=DARK, lw=1.0, ls="-"))
-        T(x0 + 18, 139, rn, 7.5, weight="bold")
-        T(x0 + 18, 13.5, "4116R-2-221 (8 x 220R)", 5.4, style="italic")
+        ax.add_patch(Rectangle((x0 + 8, 14), 20, 94.5, fc="#fffbe6", ec=DARK, lw=1.0, ls="-"))
+        T(x0 + 18, 110.5, rn, 7.5, weight="bold")
+        T(x0 + 18, 11.0, "4116R-2-221 (8 x 220R)", 5.4, style="italic")
         for k, c in enumerate(chans):
-            yy = 130 - k * 14.5
+            yy = 106 - k * 11.5
             pw = [q for q in pcb.BY_REF[rn].pads if q.net == f"PWM{c}"][0]
             sp = [q for q in pcb.BY_REF[rn].pads if q.net == f"S{c}"][0]
             ax.add_patch(Rectangle((x0 + 14.5, yy - 1.1), 7, 2.2, fc="white", ec=DARK, lw=0.9))
@@ -440,12 +440,62 @@ def draw():
             T(hx + 16, yy + 0.4, f"{ref}  ch {c}", 5.6, ha="left", weight="bold")
             T(hx + 16, yy - 3.6, pcb.CH_FUNC[c], 5.4, ha="left", color=GREY)
 
+    # ------------------------------------------------------------- G: pump driver (PROV)
+    block(210, 120, 330, 170, "G  PUMP DRIVER (PROV): low-side N-MOSFET, gate from A1")
+    by = 140
+    resistor("R9", "100R", 236, by, vertical=False, labels=False)
+    pin("R9", 1, 230, by, "L", stub=3)
+    DRAWN.append(("R9", "2", net_of("R9", 2)))
+    line([(242, by), (258, by)]); dot(248, by)
+    T(252, by + 1.6, "PUMP_G", 5.0, color=BLUE)
+    resistor("R10", "100k", 248, by - 8, labels=False)
+    DRAWN.append(("R10", "1", net_of("R10", 1)))
+    pin("R10", 2, 248, by - 14, "D", stub=1.5)
+    # Q1 N-channel enhancement MOSFET (gate bar, broken channel, arrow in, source tied to body)
+    gx, cx, lx = 258, 260, 262.5
+    line([(gx, by - 4), (gx, by + 4)], lw=1.2)
+    for y0 in (by + 2.5, by, by - 2.5):
+        line([(cx, y0 - 1.0), (cx, y0 + 1.0)], lw=1.4)
+    line([(cx, by + 2.5), (lx, by + 2.5), (lx, by + 12)])
+    line([(cx, by - 2.5), (lx, by - 2.5), (lx, by - 10)])
+    line([(cx, by), (lx, by), (lx, by - 2.5)])
+    ax.add_patch(Polygon([(cx + 0.2, by), (cx + 1.6, by + 0.8), (cx + 1.6, by - 0.8)], closed=True, fc=DARK, ec=DARK))
+    T(lx + 2.5, by + 2.2, "Q1", 6.4, ha="left", weight="bold")
+    T(lx + 2.5, by - 0.4, "IRLU024N", 5.6, ha="left")
+    T(lx + 2.5, by - 2.9, "I-PAK, logic level", 5.0, ha="left", color=GREY)
+    T(gx - 1.0, by + 5.2, "G", 4.8, color=GREY); T(lx + 1.2, by + 9.5, "D", 4.8, color=GREY); T(lx + 1.2, by - 8.0, "S", 4.8, color=GREY)
+    DRAWN.append(("Q1", "1", net_of("Q1", 1))); DRAWN.append(("Q1", "2", net_of("Q1", 2)))
+    pin("Q1", 3, lx, by - 10, "D", stub=1.5)
+    # drain -> J7.2 (PUMP-), flyback diode D3 to V6A, J7.1 = PUMP+
+    e = connector("J7", "1 x 2 header", 305, 161, [1, 2], side="L", pitch=8, labels=False, names=["PUMP+", "PUMP-"])
+    line([(lx, by + 12), (e[2][0], e[2][1])])
+    dot(282, e[2][1])
+    T(270, e[2][1] + 1.6, "PUMP_N", 5.0, color=BLUE)
+    line([(e[1][0], e[1][1]), (276, e[1][1])])
+    dot(282, e[1][1])
+    power_sym(276, e[1][1], "U", "V6A")
+    DRAWN.append(("J7", "1", net_of("J7", 1))); DRAWN.append(("J7", "2", net_of("J7", 2)))
+    dy0 = (e[1][1] + e[2][1]) / 2
+    line([(282, e[2][1]), (282, dy0 - 1.6)]); line([(282, dy0 + 1.6), (282, e[1][1])])
+    ax.add_patch(Polygon([(280, dy0 - 1.6), (284, dy0 - 1.6), (282, dy0 + 1.6)], closed=True, fc="white", ec=DARK, lw=0.9))
+    line([(280, dy0 + 1.6), (284, dy0 + 1.6)], lw=1.2)
+    T(285, dy0 + 0.6, "D3", 6.2, ha="left", weight="bold"); T(285, dy0 - 1.8, "1N5819", 5.4, ha="left")
+    DRAWN.append(("D3", "1", net_of("D3", 1))); DRAWN.append(("D3", "2", net_of("D3", 2)))
+    # pump motor (off-board)
+    line([(308, e[1][1]), (319, e[1][1]), (319, dy0 + 3.2)], color=GREY)
+    line([(308, e[2][1]), (319, e[2][1]), (319, dy0 - 3.2)], color=GREY)
+    ax.add_patch(Circle((319, dy0), 3.2, fc="#e8f3fc", ec=DARK, lw=1.0, ls="--"))
+    T(319, dy0, "M", 6.5, weight="bold")
+    T(319, e[2][1] - 4.2, "6 V pump\n(off-board)", 5.0, color=GREY)
+    T(268, 129, "A1 = software PWM 977 Hz (Timer2 ISR)\nsoft start, run-time limit, off at VBAT low\npump current <= 1 A (PROV)", 5.0,
+      color=GREY, ha="left")
+
     # ------------------------------------------------------------- notes + title block
     ax.add_patch(Rectangle((6, 6), 199, 25, fill=False, ec=DARK, lw=1.0))
     T(9, 27, "NOTES", 6.5, ha="left", weight="bold")
     notes = ["1. Single-layer PCB (bottom copper), all parts THT on top. 105 x 70 mm (GIVEN). Net labels with the same name are connected.",
              "2. Servo channel map changed for the PCB (front header row = ch 0-7, rear = ch 8-15): firmware CH table updated.",
-             "3. PROV: LM2940 logic LDO, PCA9685 on a DIP-28 adapter, 220R networks, 1000 uF rail caps, F1 15 A, pin choices D5/D6/A0.",
+             "3. PROV: LM2940 logic LDO, PCA9685 on a DIP-28 adapter, 220R networks, 1000 uF rail caps, F1 15 A, pin choices D5/D6/A0/A1, pump driver (G).",
              "4. Servo current returns through J3/J4 GND straight to the bucks; logic GND joins at the board pour.",
              "5. No zero-backlash claim applies here; servo supply 6.0 V set on each XL4015 before connecting servos."]
     for k, s in enumerate(notes):
@@ -492,7 +542,7 @@ def main():
     x0, y0 = 210, 150
     errs = check()
     ax.add_patch(Rectangle((332, 3.5), 0, 0))
-    T(203, 27, "DragonDog main board rev 1 - schematic (A3)", 8, ha="right", weight="bold")
+    T(203, 27, "DragonDog main board rev 2 - schematic (A3)", 8, ha="right", weight="bold")
     T(203, 6.8 + 0.0, f"DragonDog project | sheet 1/1 | from the PCB netlist (pcb.py) | netlist check: {'OK' if not errs else str(len(errs)) + ' errors'}",
       4.6, ha="right", color=GREY, va="bottom")
     f.savefig(os.path.join(OUT, "DragonDog_MainBoard_schematic.pdf"))

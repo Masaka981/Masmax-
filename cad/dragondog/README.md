@@ -91,7 +91,7 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | `build.py` | Builds everything, runs the checks, exports STL/STEP/views/limits |
 | `mass_budget.py` | Stage 9: robot mass (slicer weights + bought parts) and leg / head / tail servo torque check -> `out/mass_budget.md` |
 | `lettering_render.py` | Stage 9: close-up renders of the MASMAX lettering |
-| `pcb.py`, `pcb_outputs.py`, `pcb_schematic.py`, `pcb_3d.py` | Main board (doc 12): 105x70 single-layer THT PCB, netlist, router, GND pour, DRC; Gerbers + drill, BOM, schematic PDF, STEP and 3D renders incl. the red LED eyes -> `out/pcb/` |
+| `pcb.py`, `pcb_outputs.py`, `pcb_schematic.py`, `pcb_3d.py` | Main board (doc 12): 105x70 single-layer THT PCB, netlist, router, GND pour, DRC; Gerbers + drill, BOM, schematic PDF, STEP and 3D renders incl. the red LED eyes; rev 2 adds the pump MOSFET driver (Q1, J7, gate A1) -> `out/pcb/` |
 | `drawings_pdf.py` | Generates the PDF drawing set (HLR projections, dimensions from the model, BOM, kinematics, validation, VTK renders) |
 | `out/step/` | STEP per printed part, named `<part no>_<name>.step` |
 | `out/stl/`, `out/3mf/` | Print-oriented STL and 3MF per part, same names |
@@ -100,7 +100,7 @@ Limits: see `out/joint_limits.md` (CAD sweep). HOME (0, 40, −80); recommended 
 | `partnumbers.py`, `exploded.py`, `release.py` | Part-number register, exploded layouts, release export |
 | `out/views/` | Isometric/side/rear views, exploded leg, head and tail, hip/knee section |
 | `animate.py`, `out/video/DragonDog_assembly_and_maneuvers.mp4` | Final assembly video, 168 s MP4 (1280x720, 30 fps): exploded parts -> assembly incl. the populated main board rev 1 (close-up), red LED eyes in the head and tail cable threading; power-on (eyes blink, then glow at the firmware PWM levels); creep walk, turn in place, side steps, body pitch/roll/height/yaw, head and tail maneuvers, tail-drive cutaway. Poses come from the CAD posing code + `kinematics.ik` within the joint limits. The board / eye meshes are added to the mesh cache from `pcb_3d.py` |
-| `firefight.py`, `out/video/DragonDog_firefighting_concept.mp4` | CONCEPT simulation (doc 13): the robot walks to 3 demo fires and puts them out with a water jet from the mouth. Ballistic aim solved with the head joints; real creep gait / IK. The water payload is NOT in the CAD / BOM |
+| `firefight.py`, `out/video/DragonDog_firefighting_concept.mp4` | CONCEPT simulation (doc 13): the robot walks to 3 demo fires and puts them out with a water jet from the mouth. Ballistic aim solved with the head joints; real creep gait / IK. The water payload is NOT in the CAD; its pump driver is on main board rev 2 (doc 12 §8) |
 | `animate_crawl.py`, `crawl_check.py`, `out/video/DragonDog_crawl_and_body_rotation.mp4` | 88 s MP4: WALK vs CRAWL (feet out 20 mm, body 20 mm lower), crawl forward and turn, body pitch/roll/yaw; every frame is the joint output of the firmware `dd::Controller` (run on the PC by `firmware/DragonDog/test/crawl_sim.cpp`), checked by `crawl_check.py` |
 
 Rebuild: `pip install cadquery==2.8.0 && python3 build.py` (several hours with the lofted body; add `--quick` for coarser sweeps), then

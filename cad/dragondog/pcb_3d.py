@@ -106,6 +106,7 @@ def build():
         pin_row(P[f"J{10 + c}"].pads)
     pin_row(P["J5"].pads)
     pin_row(P["J6"].pads)
+    pin_row(P["J7"].pads)
     pin_row(P["JP1"].pads)
     jp = P["JP1"].pads
     for a, bb in ((0, 1), (2, 3)):
@@ -153,15 +154,26 @@ def build():
         w, d = (4.6, 2.4) if horiz else (2.4, 4.6)
         add(ref, box(cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2, T + 1.5, T + 5.5), col)
     # --- standing resistors (body over pin 1, wire back to pin 2)
-    for ref in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"):
+    for ref in ("R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "D3"):
         r = P[ref]
         a, c = r.pads
-        add(ref, zcyl(2.4, a.x, a.y, T + 1.0, T + 7.5), "res")
-        for k, colr in enumerate(("red", "black", "gold")):
-            add(ref + "band", zcyl(2.5, a.x, a.y, T + 5.6 - 1.4 * k, T + 6.1 - 1.4 * k), colr if colr != "black" else "chip")
+        if ref == "D3":                                    # DO-41 Schottky, cathode band at the top
+            add(ref, zcyl(2.7, a.x, a.y, T + 1.0, T + 6.2), "chip")
+            add(ref + "band", zcyl(2.8, a.x, a.y, T + 5.4, T + 6.0), "silver")
+        else:
+            add(ref, zcyl(2.4, a.x, a.y, T + 1.0, T + 7.5), "res")
+            for k, colr in enumerate(("red", "black", "gold")):
+                add(ref + "band", zcyl(2.5, a.x, a.y, T + 5.6 - 1.4 * k, T + 6.1 - 1.4 * k), colr if colr != "black" else "chip")
         add(ref + "w1", cyl_axis(0.6, (c.x, c.y, T), (c.x, c.y, T + 9.0)), "silver")
         add(ref + "w2", cyl_axis(0.6, (a.x, a.y, T + 9.0), (c.x, c.y, T + 9.0)), "silver")
         add(ref + "w3", cyl_axis(0.6, (a.x, a.y, T + 7.5), (a.x, a.y, T + 9.0)), "silver")
+    # --- Q1 IRLU024N I-PAK standing (pins along v): body 6.6 x 2.3 x 6.1, drain tab on the +u face
+    q = P["Q1"].pads
+    qv0, qv1 = q[0].y - 1.01, q[2].y + 1.01
+    add("Q1", box(q[0].x - 1.15, q[0].x + 0.85, qv0, qv1, T + 2.4, T + 8.5), "black")
+    add("Q1tab", box(q[0].x + 0.85, q[0].x + 1.35, qv0, qv1, T + 2.4, T + 9.5), "silver")
+    for pd in q:
+        add("Q1lead", box(pd.x - 0.3, pd.x + 0.3, pd.y - 0.4, pd.y + 0.4, -1.5, T + 2.4), "silver")
     # --- wire link W1
     a, c = P["W1"].pads
     add("W1a", cyl_axis(0.6, (a.x, a.y, T), (a.x, a.y, T + 1.0)), "silver")
@@ -337,9 +349,9 @@ def main():
     c = (pcb.BW / 2, pcb.BH / 2, 4.0)
     p = os.path.join(OUT, "pcb_3d_top.png")
     render(items, p, (c[0] + 120, c[1] - 165, 150), c, textures=tex, zoom=1.05)
-    annotate(p, "DragonDog main board rev 1 - 3D view (parts side)",
+    annotate(p, "DragonDog main board rev 2 - 3D view (parts side)",
              ["105 x 70 mm, single layer, all THT.  Front of the robot = right (servo headers ch 0-7), rear = left (ch 8-15).",
-              "Arduino Nano on sockets (USB to the front), PCA9685 on a DIP-28 adapter, LM2940 lying flat, eye header J6 (EYE_R, EYE_L, GND)."])
+              "Arduino Nano on sockets (USB to the front), PCA9685 on a DIP-28 adapter, LM2940 lying flat, eye header J6 (EYE_R, EYE_L, GND), pump driver Q1 + J7 (behind the Nano)."])
     p = os.path.join(OUT, "pcb_3d_bottom.png")
     render(items, p, (c[0] - 70, c[1] - 175, -185), (c[0] + 4, c[1] + 6, 22), textures=tex, zoom=0.9)
     annotate(p, "Bottom (solder side): one copper layer, GND pour, 1.8-2.0 mm servo rails",
