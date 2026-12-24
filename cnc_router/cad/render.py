@@ -78,14 +78,18 @@ def actor(it, offset=(0, 0, 0), edges=False):
     return a
 
 def render(insts, fname, view=(1.0, -1.25, 0.75), up=(0, 0, 1), size=(2400, 1600), explode=0.0, sa_off=None, zoom=1.0,
-           focus=None, floor=True, labels=None, bg=((0.93, 0.95, 0.98), (0.62, 0.68, 0.76))):
+           focus=None, floor=True, labels=None, bg=((0.93, 0.95, 0.98), (0.62, 0.68, 0.76)), style=None):
+    """style: optional function(inst, vtkActor) called for every actor (e.g. to grey out parts already fitted)."""
     r = vtk.vtkRenderer(); w = vtk.vtkRenderWindow(); w.SetOffScreenRendering(1); w.AddRenderer(r); w.SetSize(*size)
-    w.SetMultiSamples(0 if os.environ.get('NOMS') else 8)
+    w.SetMultiSamples(0 if (os.environ.get('NOMS') or style) else 8)
+    if style: w.SetAlphaBitPlanes(1); r.SetUseDepthPeeling(1); r.SetMaximumNumberOfPeels(8); r.SetOcclusionRatio(0.0)
     r.GradientBackgroundOn(); r.SetBackground2(*bg[0]); r.SetBackground(*bg[1])
     lo = np.full(3, 1e9); hi = -lo
     for it in insts:
         off = it.ex * explode + (np.asarray(sa_off.get(it.sa, (0, 0, 0))) if sa_off else 0)
-        a = actor(it, off); r.AddActor(a)
+        a = actor(it, off)
+        if style: style(it, a)
+        r.AddActor(a)
         b = a.GetBounds(); lo = np.minimum(lo, b[0::2]); hi = np.maximum(hi, b[1::2])
     if floor:
         pl = vtk.vtkPlaneSource(); c = (lo + hi) / 2; d = (hi - lo).max() * 1.6

@@ -90,6 +90,7 @@ The Y drag-chain tray AL-04 moved down to z 420 to clear the motor cover. ⚠ Ge
 |---|---|
 | `calculations.md` | Rev C checks: CAD masses and CG, roller-unit stiffness, roller loads per axis, 6200 life and static SF, contact stress on the tube, axle, members, **ACP wall stiffness (§5.0)**, tool-tip deflection budget with a steel-carriage option, tube straightness, drives (86HS78, 4:1 planetary Y, X critical speed, Z), steel parts and **ACP panels / bolted joints / fabrication rules / operating limits (§8)**, PSU, flags. Rev A in `calc/archive/` |
 | `BOM.csv` | 112 lines: item, part number, description, material, size, qty, unit cost (blank), supplier type, make/buy/print, sub-assembly |
+| `MASMAX_Assembly_Guide.pdf` | **illustrated assembly guide** (24 pages): a picture per step (new parts in colour, fitted parts see-through), parts list per step, instructions, torque table, CHECK boxes with the targets (`cad/assembly_guide_images.py` + `make_assembly_guide.py`) |
 | `MASMAX_BOM.xlsx` / `MASMAX_BOM.pdf` | **bill of materials for buying**: summary, full BOM with price column and totals, shopping list by supplier, bar stock (6 m lengths), saw cut list (`python3 make_bom_docs.py`) |
 | `cut_list.csv` | every tube / flat bar / angle cut + 6 m stock bar count |
 | `assembly.md` | build sequence, torque table, squareness and alignment checks, commissioning (steps/mm) |
