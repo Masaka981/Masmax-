@@ -36,7 +36,7 @@ flowchart LR
 | UNO D2 (X step), D5 (X dir), D8 (enable) | DM556 PUL+, DIR+, ENA+ | Take from the shield's X pins, no plug-in driver fitted. PUL-, DIR-, ENA- to GND. Leave ENA unconnected if the driver will not enable |
 | DM556 | NEMA 23 | Set 8 microsteps (1,600 steps/rev). Set current to the motor label |
 | Nano TX, RX, GND | UNO D0, D1, GND | Unplug to program |
-| Nano D2 | Shaft sensor | LOW for the 82 degree feed window. Use an open-collector (NPN) sensor so 24 V never reaches the pin |
+| Nano D2 | Shaft sensor | LOW for the 78 degree feed window. Use an open-collector (NPN) sensor so 24 V never reaches the pin |
 | Nano D3 | Safety relay auxiliary contact to GND | Information only |
 | Nano D4 | Fault reset button to GND | |
 | Nano D5 to D8 | Four-way size switch to GND | Small, medium, large, custom |

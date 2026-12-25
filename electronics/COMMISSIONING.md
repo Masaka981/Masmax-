@@ -24,7 +24,7 @@ Do these in order. Stop if a step fails.
 - [ ] Spring balance at the pull roller: web pull under 50 N
 - [ ] Feed 1,000 mm three times and measure. New steps/mm = old x 1000 / measured
 - [ ] Put the result in `calc/presets.json` and `feed_sync.ino` for each size
-- [ ] Shaft sensor is on for 82 degrees, and the blade is clear for all of it
+- [ ] Shaft sensor is on for 78 degrees, and the blade is clear for all of it
 - [ ] 20 cuts per size: length within 1 mm
 - [ ] Block the feed: the controller stops the main drive before the blade falls
 
@@ -46,5 +46,6 @@ Do these in order. Stop if a step fails.
 ## 7. Bottom former
 - [ ] Cups open 50 tubes in a row
 - [ ] Tube stands G past the mandrel face, within 2 mm
+- [ ] Follow the bench tests in `mechanical/STATIONS.md` first
 - [ ] Bottom holds after ejection. Fill 10 bags with 1 kg of sand after drying
 - [ ] 100 bags in a row at full speed per size, rejects counted: ____

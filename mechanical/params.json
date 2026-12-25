@@ -1,12 +1,83 @@
 {
-  "frame": {"length": 3600, "inner_width": 1300, "leg": 850, "leg_pairs": 5, "rhs": 50, "bar_stock": 6000, "saw_kerf": 3},
-  "sheet": {"length": 2440, "width": 1220, "thickness": 6, "gap": 10},
-  "former": {"length": 900, "half_width": 100, "gusset_plate_width": 80, "spacer_zone": 20},
-  "mandrel": {"clearance": 2, "strip_length": 500, "strip_width": 48, "strips_per_corner": 3, "usable_length": 430},
-  "layout_x": {"roll": 350, "dancer": 800, "slitter": 1050, "feed": 1200, "former": 1300, "pull": 2270, "cutter": 2350},
-  "cutter_to_mandrel": 560,
-  "roll": {"max_diameter": 600, "max_width": 1200, "core": 76, "paper_density": 700, "shaft_diameter": 40, "bearing_span": 1350},
-  "feed": {"max_speed_mm_s": 500, "accel_mm_s2": 2000, "web_pull_limit_N": 50, "inertia_kg_m2": 0.0045, "motor_holding_Nm": 3.0, "usable_fraction": 0.8},
-  "timing_deg": {"feed": 82, "cut": 20, "open jaws": 20, "carry onto mandrel": 44, "fold and glue": 42, "press and hold": 108, "eject": 44},
-  "carriage_cam": {"base_radius": 100, "lift": 40, "lever_length": 800, "max_pressure_angle_deg": 40}
+  "frame": {
+    "length": 3600,
+    "inner_width": 1300,
+    "leg": 850,
+    "leg_pairs": 5,
+    "rhs": 50,
+    "bar_stock": 6000,
+    "saw_kerf": 3
+  },
+  "sheet": {
+    "length": 2440,
+    "width": 1220,
+    "thickness": 6,
+    "gap": 10
+  },
+  "former": {
+    "length": 900,
+    "half_width": 100,
+    "gusset_plate_width": 80,
+    "spacer_zone": 20
+  },
+  "mandrel": {
+    "clearance": 2,
+    "strip_length": 500,
+    "strip_width": 48,
+    "strips_per_corner": 3,
+    "usable_length": 430
+  },
+  "layout_x": {
+    "roll": 350,
+    "dancer": 800,
+    "slitter": 1050,
+    "feed": 1200,
+    "former": 1300,
+    "pull": 2270,
+    "cutter": 2350,
+    "cam_shaft": 2635,
+    "seam_glue": 1300
+  },
+  "cutter_to_mandrel": 680,
+  "roll": {
+    "max_diameter": 600,
+    "max_width": 1200,
+    "core": 76,
+    "paper_density": 700,
+    "shaft_diameter": 40,
+    "bearing_span": 1350
+  },
+  "feed": {
+    "max_speed_mm_s": 500,
+    "accel_mm_s2": 2000,
+    "web_pull_limit_N": 50,
+    "inertia_kg_m2": 0.0045,
+    "motor_holding_Nm": 3.0,
+    "usable_fraction": 0.8
+  },
+  "timing_deg": {
+    "feed": [0, 78],
+    "blade down, glue pad up": [78, 98],
+    "blade up, glue pad down": [98, 118],
+    "jaws grip and open tube": [78, 108],
+    "tube advance": [108, 130],
+    "mandrel in": [108, 152],
+    "side tucks in": [144, 162],
+    "lower arm in": [152, 170],
+    "side tucks out": [166, 184],
+    "lower arm out": [172, 190],
+    "upper arm in": [180, 198],
+    "press and hold": [198, 306],
+    "upper arm out": [306, 324],
+    "mandrel out, bag stripped": [310, 354],
+    "jaws return": [324, 346],
+    "bag drops": [346, 382]
+  },
+  "carriage_cam": {
+    "base_radius": 100,
+    "lift": 40,
+    "lever_length": 800,
+    "max_pressure_angle_deg": 40
+  },
+  "fold_plane": 200
 }

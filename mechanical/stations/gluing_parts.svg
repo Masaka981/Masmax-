@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="574mm" height="289mm" viewBox="-10 -10 574 289">
+<polygon points="0,119 12,119 12,12 20,12 20,49 248,49 248,12 256,12 256,119 268,119 268,0 238,0 238,34 30,34 30,0 0,0" stroke="#111" stroke-width="0.3" fill="none"/>
+<circle cx="69" cy="41.5" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="89" cy="41.5" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="99" cy="41.5" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="119" cy="41.5" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="149" cy="41.5" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="6" cy="109" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="6" cy="79" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="262" cy="109" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="262" cy="79" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="127" x2="268" y2="127" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="129" x2="0" y2="125" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="268" y1="129" x2="268" y2="125" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="128" y="125.5" font-size="4" font-family="sans-serif" fill="#25a">268</text>
+<line x1="274" y1="119" x2="274" y2="0" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="272" y1="119" x2="276" y2="119" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="272" y1="0" x2="276" y2="0" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="276" y="61.5" font-size="4" font-family="sans-serif" fill="#25a">119</text>
+<text x="298" y="5" font-size="4" font-family="sans-serif" fill="#25a">GLUE PAD FRAME - 1 off, 6 mm aluminium plate</text>
+<text x="298" y="12" font-size="4" font-family="sans-serif" fill="#25a">Stands across the glue tray. Printed racks screw to the legs</text>
+<text x="298" y="19" font-size="4" font-family="sans-serif" fill="#25a">Positions from the lower left corner:</text>
+<text x="298" y="26" font-size="4" font-family="sans-serif" fill="#25a">  4.5 dia: (69, 77.5), (89, 77.5), (99, 77.5), (119, 77.5), (149, 77.5), (6, 10), (6, 40), (262, 10), (262, 40)</text>
+<polygon points="0,249 120,249 120,149 0,149" stroke="#111" stroke-width="0.3" fill="none"/>
+<circle cx="15" cy="234" r="2.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="15" cy="164" r="2.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="105" cy="234" r="2.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="105" cy="164" r="2.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<polygon points="48.25,172.25 48.0026,171.006 47.2981,169.952 46.2437,169.247 45,169 43.7563,169.247 42.7019,169.952 41.9974,171.006 41.75,172.25 41.75,225.75 41.9974,226.994 42.7019,228.048 43.7563,228.753 45,229 46.2437,228.753 47.2981,228.048 48.0026,226.994 48.25,225.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<polygon points="78.25,172.25 78.0026,171.006 77.2981,169.952 76.2437,169.247 75,169 73.7563,169.247 72.7019,169.952 71.9974,171.006 71.75,172.25 71.75,225.75 71.9974,226.994 72.7019,228.048 73.7563,228.753 75,229 76.2437,228.753 77.2981,228.048 78.0026,226.994 78.25,225.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="257" x2="120" y2="257" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="259" x2="0" y2="255" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="120" y1="259" x2="120" y2="255" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="54" y="255.5" font-size="4" font-family="sans-serif" fill="#25a">120</text>
+<line x1="126" y1="249" x2="126" y2="149" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="124" y1="249" x2="128" y2="249" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="124" y1="149" x2="128" y2="149" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="128" y="201" font-size="4" font-family="sans-serif" fill="#25a">100</text>
+<text x="150" y="154" font-size="4" font-family="sans-serif" fill="#25a">SEAM GLUE SLIDE - 1 off, 6 mm aluminium plate</text>
+<text x="150" y="161" font-size="4" font-family="sans-serif" fill="#25a">Slots run across the machine: 53 mm of adjustment</text>
+<text x="150" y="168" font-size="4" font-family="sans-serif" fill="#25a">Positions from the lower left corner:</text>
+<text x="150" y="175" font-size="4" font-family="sans-serif" fill="#25a">  5.5 dia: (15, 15), (15, 85), (105, 15), (105, 85)</text>
+<text x="150" y="182" font-size="4" font-family="sans-serif" fill="#25a">  slot 6.5 x 60 upright, centre (45, 50)</text>
+<text x="150" y="189" font-size="4" font-family="sans-serif" fill="#25a">  slot 6.5 x 60 upright, centre (75, 50)</text>
+</svg>

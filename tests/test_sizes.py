@@ -57,7 +57,10 @@ class SizesTest(unittest.TestCase):
                 self.assertEqual((p["dro_width_mm"], p["dro_gusset_mm"]), (W, G / 2))
                 self.assertEqual(p["mandrel_mm"], {"width": W - 2, "depth": G - 2})
                 self.assertEqual(p["jaw_position_mm"], H + G + 30)
-                self.assertEqual(p["carriage_stroke_mm"], 560 - G)
+                self.assertEqual(p["tube_advance_mm"], 200 - G)
+                self.assertEqual(p["seam_glue_centre_mm"], -(G + 40))
+                self.assertEqual((p["upper_arm_reach_mm"], p["lower_arm_reach_mm"]), (G - 2, G / 2 - 12))
+                self.assertEqual(p["glue_pad_mm"], {"width": W - G - 20, "distance_from_cut": G / 2})
                 self.assertGreater(p["feed_steps_per_mm"], 0)
                 self.assertEqual(set(p), set(data["template"]))
 

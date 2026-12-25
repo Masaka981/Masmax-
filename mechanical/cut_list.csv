@@ -15,16 +15,13 @@ Mandrel,Face plate medium,Aluminium plate,6,1,138,68,W-2 x G-2
 Mandrel,Face plate large,Aluminium plate,6,1,198,78,mandrel_large.dxf
 Mandrel,Yoke plate,Aluminium plate,6,2,340,80,Upper and lower
 Mandrel,Slotted corner carrier,Aluminium plate,6,2,200,100,"One fixed, one on width screw"
-Bottom former,Main fold arm,Aluminium plate,6,2,210,90,Spring loaded; round edges R3
-Bottom former,Side tuck arm,Aluminium plate,6,2,90,45,Spring loaded
-Bottom former,Carriage jaw,Aluminium plate,6,2,190,80,Two suction cups each
-Bottom former,Carriage base,Aluminium plate,6,1,260,200,
+Bottom former,Tube jaw,Aluminium plate,6,2,190,80,Two suction cups each
 Slitter,Knife carriage plate,Aluminium plate,6,2,200,150,Second set later for two-up
 Slitter,Rail end plate,Aluminium plate,6,2,200,120,
 Feed,Roller side plate,Aluminium plate,6,2,300,180,Feed and pinch roller bearings
 Feed,Pull roller side plate,Aluminium plate,6,2,200,150,
-Cams,Carriage cam disc,Aluminium plate,6,2,300,300,Two discs bolted to make 12 mm
-Cams,Other cam disc,Aluminium plate,6,10,200,200,"Five cams, two discs each; up to 25 mm lift"
+Cams,Mandrel slide cam disc,Aluminium plate,6,2,300,300,Reserved; profile not designed yet
+Cams,Jaw and drop cam disc,Aluminium plate,6,2,240,240,Reserved; profiles not designed yet
 Feed,Feed roller tube 50 OD,Steel tube,3,1,1200,50,"Add 5 mm rubber, grind to 60 mm"
 Feed,Pull roller tube 50 OD,Steel tube,3,1,260,50,"Add 5 mm rubber, grind to 60.5 mm"
 Feed,Pinch roller bar 40 dia,Steel bar,40,2,260,40,Feed and pull positions; spring loaded
@@ -34,7 +31,30 @@ Drive,Main cam shaft,Steel bar,30,1,1400,30,8 mm keyway
 Slitter,Slitter rail rod,Steel bar,20,2,1300,20,"Full width, ready for two-up"
 Former,Guide rod,Steel bar,16,4,350,16,"Two width, two gusset"
 Mandrel,Guide rod,Steel bar,16,4,350,16,"Two width, two vertical"
-Bottom former,Carriage guide rod,Steel bar,16,2,800,16,
+Bottom former,Mandrel slide rod,Steel bar,16,2,800,16,
 Screws,Width screw,Tr16x4 bar,16,2,250,16,"Former and mandrel, chained 1:1"
 Screws,Gusset and depth screw,Tr16x4 bar,16,4,200,16,"Two former, two mandrel, linked 1:1"
 Screws,Slitter screw,Tr16x4 bar,16,1,450,16,300 mm travel
+Cutting,Upper blade,Tool steel,5,1,240,73.0,stations/cutting_parts.dxf
+Cutting,Lower blade,Tool steel,5,1,240,30,stations/cutting_parts.dxf
+Cutting,Cam lever,Aluminium plate,6,5,290,40,stations/cutting_parts.dxf
+Gluing,Glue pad frame,Aluminium plate,6,1,268,119,stations/gluing_parts.dxf
+Gluing,Seam glue slide,Aluminium plate,6,1,120,100,stations/gluing_parts.dxf
+Folding,Fold head side plate,Aluminium plate,6,2,240,130,stations/folding_parts.dxf
+Folding,Side tuck plate,Aluminium plate,6,2,70,16,stations/folding_parts.dxf
+Folding,Upper arm plate small,Aluminium plate,6,1,96,75,stations/folding_parts.dxf
+Folding,Lower arm plate small,Aluminium plate,6,1,96,65,stations/folding_parts.dxf
+Folding,Upper arm plate medium,Aluminium plate,6,1,136,75,stations/folding_parts.dxf
+Folding,Lower arm plate medium,Aluminium plate,6,1,136,65,stations/folding_parts.dxf
+Folding,Upper arm plate large,Aluminium plate,6,1,196,75,stations/folding_parts.dxf
+Folding,Lower arm plate large,Aluminium plate,6,1,196,65,stations/folding_parts.dxf
+Cams,Blade cam disc,Aluminium plate,6,2,290.0,290.0,stations/cams.dxf
+Cams,Side tuck cam disc,Aluminium plate,6,1,240.0,240.0,stations/cams.dxf
+Cams,Lower arm cam disc,Aluminium plate,6,1,240.0,240.0,stations/cams.dxf
+Cams,Upper arm cam disc,Aluminium plate,6,1,240.0,240.0,stations/cams.dxf
+Cutting,"Lower beam, upper beam, yoke",RHS 50x50 steel,3,3,390,50,
+Cutting,Lower beam stub,RHS 50x50 steel,3,2,60,50,"Weld to the lower beam, see STATIONS.md"
+Cutting,Blade guide rod,Steel bar,16,2,400,16,M12 both ends
+Folding,Main arm shaft,Steel bar,10,2,330,10,
+Folding,Tuck arm shaft,Steel bar,10,2,48,10,
+Gluing,Seam wheel square shaft,Steel bar,12,1,500,12,"Square bar, ends turned to 12 mm round"

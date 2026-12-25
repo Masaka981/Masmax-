@@ -12,7 +12,14 @@
         "depth": 38
       },
       "jaw_position_mm": 270,
-      "carriage_stroke_mm": 520
+      "tube_advance_mm": 160,
+      "seam_glue_centre_mm": -80,
+      "upper_arm_reach_mm": 38,
+      "lower_arm_reach_mm": 8.0,
+      "glue_pad_mm": {
+        "width": 40,
+        "distance_from_cut": 20.0
+      }
     },
     "medium": {
       "W_mm": 140,
@@ -26,7 +33,14 @@
         "depth": 68
       },
       "jaw_position_mm": 370,
-      "carriage_stroke_mm": 490
+      "tube_advance_mm": 130,
+      "seam_glue_centre_mm": -110,
+      "upper_arm_reach_mm": 68,
+      "lower_arm_reach_mm": 23.0,
+      "glue_pad_mm": {
+        "width": 50,
+        "distance_from_cut": 35.0
+      }
     },
     "large": {
       "W_mm": 200,
@@ -40,7 +54,14 @@
         "depth": 78
       },
       "jaw_position_mm": 510,
-      "carriage_stroke_mm": 480
+      "tube_advance_mm": 120,
+      "seam_glue_centre_mm": -120,
+      "upper_arm_reach_mm": 78,
+      "lower_arm_reach_mm": 28.0,
+      "glue_pad_mm": {
+        "width": 100,
+        "distance_from_cut": 40.0
+      }
     }
   },
   "template": {
@@ -55,6 +76,10 @@
       "depth": null
     },
     "jaw_position_mm": null,
-    "carriage_stroke_mm": null
+    "tube_advance_mm": null,
+    "seam_glue_centre_mm": null,
+    "upper_arm_reach_mm": null,
+    "lower_arm_reach_mm": null,
+    "glue_pad_mm": null
   }
 }

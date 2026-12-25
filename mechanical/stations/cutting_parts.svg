@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="547mm" height="243mm" viewBox="-10 -10.0 547 243">
+<polygon points="0,73 240,56.22 240,-0 0,-0" stroke="#111" stroke-width="0.3" fill="none"/>
+<polygon points="33.25,9.25 33.0026,8.00628 32.2981,6.9519 31.2437,6.24739 30,6 28.7563,6.24739 27.7019,6.9519 26.9974,8.00628 26.75,9.25 26.75,14.75 26.9974,15.9937 27.7019,17.0481 28.7563,17.7526 30,18 31.2437,17.7526 32.2981,17.0481 33.0026,15.9937 33.25,14.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<polygon points="123.25,9.25 123.003,8.00628 122.298,6.9519 121.244,6.24739 120,6 118.756,6.24739 117.702,6.9519 116.997,8.00628 116.75,9.25 116.75,14.75 116.997,15.9937 117.702,17.0481 118.756,17.7526 120,18 121.244,17.7526 122.298,17.0481 123.003,15.9937 123.25,14.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<polygon points="213.25,9.25 213.003,8.00628 212.298,6.9519 211.244,6.24739 210,6 208.756,6.24739 207.702,6.9519 206.997,8.00628 206.75,9.25 206.75,14.75 206.997,15.9937 207.702,17.0481 208.756,17.7526 210,18 211.244,17.7526 212.298,17.0481 213.003,15.9937 213.25,14.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="81" x2="240" y2="81" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="83" x2="0" y2="79" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="240" y1="83" x2="240" y2="79" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="114" y="79.5" font-size="4" font-family="sans-serif" fill="#25a">240</text>
+<line x1="246" y1="73" x2="246" y2="-0" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="244" y1="73" x2="248" y2="73" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="244" y1="-0" x2="248" y2="-0" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="248" y="38.5" font-size="4" font-family="sans-serif" fill="#25a">73</text>
+<text x="270" y="5" font-size="4" font-family="sans-serif" fill="#25a">UPPER BLADE - 1 off, 5 mm tool steel</text>
+<text x="270" y="12" font-size="4" font-family="sans-serif" fill="#25a">Sloping edge cuts. Grind 20 deg bevel on the side away from the lower blade; harden</text>
+<text x="270" y="19" font-size="4" font-family="sans-serif" fill="#25a">Positions from the lower left corner:</text>
+<text x="270" y="26" font-size="4" font-family="sans-serif" fill="#25a">  slot 6.5 x 12 upright, centre (30, 61)</text>
+<text x="270" y="33" font-size="4" font-family="sans-serif" fill="#25a">  slot 6.5 x 12 upright, centre (120, 61)</text>
+<text x="270" y="40" font-size="4" font-family="sans-serif" fill="#25a">  slot 6.5 x 12 upright, centre (210, 61)</text>
+<polygon points="0,133 240,133 240,103 0,103" stroke="#111" stroke-width="0.3" fill="none"/>
+<circle cx="30" cy="123" r="3.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="120" cy="123" r="3.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="210" cy="123" r="3.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="141" x2="240" y2="141" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="143" x2="0" y2="139" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="240" y1="143" x2="240" y2="139" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="114" y="139.5" font-size="4" font-family="sans-serif" fill="#25a">240</text>
+<line x1="246" y1="133" x2="246" y2="103" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="244" y1="133" x2="248" y2="133" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="244" y1="103" x2="248" y2="103" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="248" y="120" font-size="4" font-family="sans-serif" fill="#25a">30</text>
+<text x="270" y="108" font-size="4" font-family="sans-serif" fill="#25a">LOWER BLADE - 1 off, 5 mm tool steel</text>
+<text x="270" y="115" font-size="4" font-family="sans-serif" fill="#25a">Top edge cuts, ground square. Countersink M6 flush on the cutting face; harden</text>
+<text x="270" y="122" font-size="4" font-family="sans-serif" fill="#25a">Positions from the lower left corner:</text>
+<text x="270" y="129" font-size="4" font-family="sans-serif" fill="#25a">  6.5 dia: (30, 10), (120, 10), (210, 10)</text>
+<polygon points="0,203 290,203 290,163 0,163" stroke="#111" stroke-width="0.3" fill="none"/>
+<circle cx="15" cy="183" r="5.1" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="185" cy="183" r="8" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="270" cy="183" r="7.5" stroke="#c22" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="211" x2="290" y2="211" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="213" x2="0" y2="209" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="290" y1="213" x2="290" y2="209" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="139" y="209.5" font-size="4" font-family="sans-serif" fill="#25a">290</text>
+<line x1="296" y1="203" x2="296" y2="163" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="294" y1="203" x2="298" y2="203" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="294" y1="163" x2="298" y2="163" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="298" y="185" font-size="4" font-family="sans-serif" fill="#25a">40</text>
+<text x="320" y="168" font-size="4" font-family="sans-serif" fill="#25a">CAM LEVER - 5 off, 6 mm aluminium plate</text>
+<text x="320" y="175" font-size="4" font-family="sans-serif" fill="#25a">Two for the blade, one per fold cam. Left to right: pull link, pivot bush, 6202 roller pin</text>
+<text x="320" y="182" font-size="4" font-family="sans-serif" fill="#25a">Positions from the lower left corner:</text>
+<text x="320" y="189" font-size="4" font-family="sans-serif" fill="#25a">  10.2 dia: (15, 20)</text>
+<text x="320" y="196" font-size="4" font-family="sans-serif" fill="#25a">  15 dia: (270, 20)</text>
+<text x="320" y="203" font-size="4" font-family="sans-serif" fill="#25a">  16 dia: (185, 20)</text>
+</svg>

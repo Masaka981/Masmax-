@@ -23,6 +23,19 @@ Values given in the brief are not repeated. On 2026-12-25 the owner sent photos 
 | A10 | Web pull under 50 N; feed at 500 mm/s and 2,000 mm/s2; stepper gives 80% of 3 Nm at speed | Feed motor size. Measure |
 | A11 | Other dimensions in `mechanical/params.json` and the parts list are first-design values, not tested on a machine | Fit |
 
+### Cutting, gluing and folding stations
+
+| # | Assumption | Effect if wrong |
+|---|---|---|
+| S1 | "Folding station" means folding the bag bottom. The tube former is a later step | Order of work |
+| S2 | The mandrel slides into the tube. Earlier the tube was pulled over the mandrel, but the jaws would have hit the fold arms | Jaws and mandrel slide |
+| S3 | Bottom glue is stamped during the cut, before folding, because there is no time for it during the fold | Glue must stay wet for about 1 s |
+| S4 | Tube is up to 5 plies x 0.11 mm; paper shear strength 60 MPa; dull blade needs 4 times the force | Lever and cam load |
+| S5 | W is at least G + 40, so the bottom flaps have room for glue. Squarer bags in the range are not covered | Size range. **Confirm** |
+| S6 | Arm plates, face plate and glue pad are swapped per size. In-between sizes use the next smaller arm plates | Change-over time |
+| S7 | Smallest gap between fold arms is 1.2 mm by calculation, before cable stretch and wear | Collision. Check by hand crank |
+| S8 | `costing/` was not updated for these details, as the owner asked to set prices aside | Build cost |
+
 ## Electrical and safety
 
 | # | Assumption | Effect if wrong |
