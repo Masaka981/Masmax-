@@ -10,6 +10,7 @@ feed three servos. Three soft springs take the fast shaking that servos are too 
 | Program | `firmware/BedStabilizer/` (settings in `Config.h`) |
 | Monitor and measuring page | `tools/bed-monitor.html`, opened in Chrome or Edge on a computer |
 | Files to print and laser cut | `hardware/bed/stl/`, `hardware/bed/laser/` |
+| Simulation video, servos off and on | [`docs/media/steady-bed-simulation.mp4`](media/steady-bed-simulation.mp4) |
 | Shopping list | `hardware/bed/bom.csv` |
 
 ## How it works
