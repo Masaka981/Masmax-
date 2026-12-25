@@ -68,10 +68,30 @@ svg { display: block; }
   <g id="sparks"></g>
 
   <g id="text">
-    <text id="greeting" class="script" text-anchor="middle" fill="url(#goldText)" filter="url(#textGlow)" clip-path="url(#reveal)">Merry Christmas</text>
-    <text id="line2" class="bold" text-anchor="middle" fill="#FFE7A3" letter-spacing="3">& Happy New Year 2027</text>
-    <text id="line3" class="sans" text-anchor="middle" fill="#DCE4F5">Thank you for being with us this year</text>
-    <text id="sign" class="sans" text-anchor="middle" fill="#7FD3EC" letter-spacing="2">— the mas-max team —</text>
+    <text id="greeting" class="script" text-anchor="middle" fill="url(#goldText)" filter="url(#textGlow)" clip-path="url(#reveal)">Heri ya Krismasi</text>
+    <text id="line2" class="bold" text-anchor="middle" fill="#FFE7A3" letter-spacing="3">na Mwaka Mpya 2027</text>
+    <text id="line3" class="sans" text-anchor="middle" fill="#DCE4F5">Asante kwa kuwa nasi mwaka huu</text>
+    <text id="sign" class="sans" text-anchor="middle" fill="#7FD3EC" letter-spacing="2">— Timu ya mas-max —</text>
+  </g>
+
+  <!-- contact card: WhatsApp number and website -->
+  <g id="contact">
+    <g id="rowWa">
+      <rect id="pillWa" rx="44" fill="#25D366"/>
+      <g id="waIcon">
+        <circle r="26" fill="none" stroke="#fff" stroke-width="5"/>
+        <path d="M-17,19 L-24,27 L-13,24 Z" fill="#fff" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M-9,-11 C-12,-6 -10,2 -3,9 C4,15 11,15 14,11 L10,5 L5,7 C1,5 -3,1 -5,-3 L-3,-8 Z" fill="#fff"/>
+      </g>
+      <text id="waText" class="bold" fill="#fff" dominant-baseline="central">0654 946 787</text>
+    </g>
+    <g id="rowWeb">
+      <rect id="pillWeb" rx="44" fill="none" stroke="#22BDE6" stroke-width="4"/>
+      <g id="webIcon" fill="none" stroke="#22BDE6" stroke-width="4">
+        <circle r="24"/><ellipse rx="10" ry="24"/><path d="M-24,0 H24 M-20,-12 H20 M-20,12 H20"/>
+      </g>
+      <text id="webText" class="bold" fill="#fff" dominant-baseline="central">masmaxs.com</text>
+    </g>
   </g>
 
   <rect id="fade" width="100%" height="100%" fill="#000"/>
@@ -90,8 +110,10 @@ scene.setAttribute("viewBox", `0 0 ${W} ${H}`);
 // ---------- layout (vertical 9:16 or square)
 const square = W / H > 0.8;
 const L = square
-  ? {logoTop: 46, logoH: 560, g: 752, gSize: 118, l2: 838, l2Size: 40, l3: 920, l3Size: 30, sign: 972, signSize: 27}
-  : {logoTop: 215, logoH: 900, g: 1360, gSize: 160, l2: 1478, l2Size: 54, l3: 1640, l3Size: 38, sign: 1712, signSize: 34};
+  ? {logoTop: 28, logoH: 430, g: 585, gSize: 110, l2: 662, l2Size: 36, l3: 722, l3Size: 27, sign: 762, signSize: 24,
+     cA: 842, cB: 950, cSize: 40, cH: 80, cGap: 92}
+  : {logoTop: 150, logoH: 820, g: 1185, gSize: 150, l2: 1290, l2Size: 50, l3: 1388, l3Size: 36, sign: 1448, signSize: 32,
+     cA: 1580, cB: 1690, cSize: 50, cH: 92, cGap: 112};
 const LOGO = {x0: 52, y0: 392, w: 616, h: 870};          // logo bounds in its px grid
 const ls = L.logoH / LOGO.h;
 const lx = W / 2 - LOGO.w * ls / 2;
@@ -103,6 +125,24 @@ for (const [k, v] of [["greeting", "g"], ["line2", "l2"], ["line3", "l3"], ["sig
   $(k).setAttribute("font-size", L[v + "Size"] || L[v === "g" ? "gSize" : v + "Size"]);
 }
 $("greeting").setAttribute("font-size", L.gSize);
+
+// contact rows: a pill with an icon and the text
+function layoutRow(row, pill, icon, text, cy, cx) {
+  $(text).setAttribute("font-size", L.cSize);
+  $(text).setAttribute("letter-spacing", 2);
+  const tw = $(text).getComputedTextLength();
+  const iw = L.cH * 0.62, pad = L.cH * 0.42, gap = L.cH * 0.24;
+  const w = pad + iw + gap + tw + pad, x0 = cx - w / 2;
+  Object.entries({x: x0, y: cy - L.cH / 2, width: w, height: L.cH, rx: L.cH / 2})
+    .forEach(([k, v]) => $(pill).setAttribute(k, v));
+  $(icon).setAttribute("transform", `translate(${x0 + pad + iw / 2},${cy}) scale(${L.cH / 92})`);
+  $(text).setAttribute("x", x0 + pad + iw + gap); $(text).setAttribute("y", cy + 2);
+}
+function layoutContact() {
+  layoutRow("rowWa", "pillWa", "waIcon", "waText", L.cA, W / 2);
+  layoutRow("rowWeb", "pillWeb", "webIcon", "webText", L.cB, W / 2);
+}
+document.fonts.ready.then(layoutContact);
 
 // ---------- deterministic random
 let seed = 20261225;
@@ -179,7 +219,9 @@ function placePiece(q, p, e) {
 }
 
 // ---------- the timeline
+let laidOut = false;
 window.render = function (t) {
+  if (!laidOut) { layoutContact(); laidOut = true; }
   $("fade").setAttribute("opacity", 1 - easeOut(prog(t, 0, 0.7)));
 
   for (const f of snow) {
@@ -245,6 +287,17 @@ window.render = function (t) {
     $(id).setAttribute("transform", `translate(0,${30 * (1 - p)})`);
   };
   rise("line2", 6.6); rise("line3", 7.3); rise("sign", 7.8);
+
+  // contact card pops in, then gently pulses so the number stands out
+  const pop = (id, start) => {
+    const p = prog(t, start, 0.7), e = easeOutBack(p);
+    const beat = t > start + 1 ? 1 + 0.035 * Math.max(0, Math.sin((t - start) * 4)) : 1;
+    const box = $(id).getBBox(), cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    $(id).setAttribute("opacity", clamp(p * 2));
+    $(id).setAttribute("transform",
+      `translate(${cx},${cy}) scale(${(0.4 + 0.6 * e) * beat}) translate(${-cx},${-cy})`);
+  };
+  pop("rowWa", 8.6); pop("rowWeb", 9.2);
 };
 window.render(0);
 </script>

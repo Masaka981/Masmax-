@@ -6,7 +6,7 @@ function of time, steps it frame by frame in headless Chromium, and encodes the 
 ffmpeg.
 
 Outputs (in ./out):
-  masmax_christmas.mp4          - 1080 x 1920, 30 fps, H.264: for WhatsApp chats and Status
+  masmax_christmas.mp4          - 1080 x 1920, 30 fps, H.264 + AAC music: for WhatsApp chats and Status
   masmax_christmas_square.mp4   - 1080 x 1080 version for feeds
   masmax_christmas_poster.png   - the last frame, as a still card
   christmas.html                - the scene itself (open in a browser to watch it play)
@@ -21,16 +21,19 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "cnc-logo"))
 from generate_logo import build, polys  # noqa: E402
+import music  # noqa: E402
 
 OUT = HERE / "out"
 FONTS = HERE / "fonts"
 FPS = 30
-DURATION = 10.0  # seconds
+DURATION = 16.5  # seconds (matches the music)
 
-GREETING = "Merry Christmas"
-LINE2 = "& Happy New Year 2027"
-LINE3 = "Thank you for being with us this year"
-SIGN = "— the mas-max team —"
+GREETING = "Heri ya Krismasi"
+LINE2 = "na Mwaka Mpya 2027"
+LINE3 = "Asante kwa kuwa nasi mwaka huu"
+SIGN = "— Timu ya mas-max —"
+WHATSAPP = "0654 946 787"
+WEBSITE = "masmaxs.com"
 
 
 def ring_path(ring):
@@ -64,7 +67,8 @@ def html(width, height):
         .replace("/*PIECES*/[]", data) \
         .replace("/*W*/1080", str(width)).replace("/*H*/1920", str(height)) \
         .replace("{{GREETING}}", GREETING).replace("{{LINE2}}", LINE2) \
-        .replace("{{LINE3}}", LINE3).replace("{{SIGN}}", SIGN)
+        .replace("{{LINE3}}", LINE3).replace("{{SIGN}}", SIGN) \
+        .replace("{{WHATSAPP}}", WHATSAPP).replace("{{WEBSITE}}", WEBSITE)
 
 
 def render(name, width, height):
@@ -90,8 +94,13 @@ const {{chromium}} = require('playwright');
 """
     subprocess.run(["node", "-e", js], check=True, cwd=HERE)
     video = OUT / name
+    audio = OUT / "music.wav"
+    if not audio.exists():
+        music.make(audio)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(frames / "f%04d.png"),
+                    "-i", str(audio), "-af", "loudnorm=I=-9:TP=-1:LRA=7,aresample=44100",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "slow",
+                    "-c:a", "aac", "-b:a", "192k", "-shortest",
                     "-movflags", "+faststart", str(video)], check=True)
     last = sorted(frames.glob("*.png"))[-1]
     return video, last, frames
@@ -106,6 +115,7 @@ def main():
     if "--vertical-only" not in sys.argv:
         _, _, frames = render("masmax_christmas_square.mp4", 1080, 1080)
         shutil.rmtree(frames)
+    (OUT / "music.wav").unlink(missing_ok=True)
     for f in OUT.glob("christmas_*x*.html"):
         f.unlink()
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
