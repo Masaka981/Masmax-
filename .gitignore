@@ -8,3 +8,4 @@ android/.kotlin/
 firmware/test/host_test
 deliver/
 branding/sash/out/sash_mockup.png
+__pycache__/
