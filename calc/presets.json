@@ -1,0 +1,52 @@
+{
+  "presets": {
+    "small": {
+      "W_mm": 100,
+      "G_mm": 40,
+      "H_mm": 200,
+      "dro_width_mm": 100,
+      "dro_gusset_mm": 40,
+      "feed_steps_per_mm": 8.4883,
+      "mandrel_mm": {
+        "width": 100,
+        "depth": 40
+      }
+    },
+    "medium": {
+      "W_mm": 140,
+      "G_mm": 70,
+      "H_mm": 270,
+      "dro_width_mm": 140,
+      "dro_gusset_mm": 70,
+      "feed_steps_per_mm": 8.4883,
+      "mandrel_mm": {
+        "width": 140,
+        "depth": 70
+      }
+    },
+    "large": {
+      "W_mm": 200,
+      "G_mm": 80,
+      "H_mm": 400,
+      "dro_width_mm": 200,
+      "dro_gusset_mm": 80,
+      "feed_steps_per_mm": 8.4883,
+      "mandrel_mm": {
+        "width": 200,
+        "depth": 80
+      }
+    }
+  },
+  "template": {
+    "W_mm": null,
+    "G_mm": null,
+    "H_mm": null,
+    "dro_width_mm": null,
+    "dro_gusset_mm": null,
+    "feed_steps_per_mm": 8.4883,
+    "mandrel_mm": {
+      "width": null,
+      "depth": null
+    }
+  }
+}
