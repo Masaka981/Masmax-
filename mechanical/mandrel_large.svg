@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="550mm" height="383mm" viewBox="-15 -108 550 383">
+<polygon points="0,0 198,0 198,-78 0,-78" stroke="#111" stroke-width="0.3" fill="none"/>
+<circle cx="24" cy="-9" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="24" cy="-69" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="174" cy="-9" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="174" cy="-69" r="2.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="12" x2="198" y2="12" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="14" x2="0" y2="10" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="198" y1="14" x2="198" y2="10" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="93" y="10.5" font-size="4" font-family="sans-serif" fill="#25a">198</text>
+<line x1="24" y1="-86" x2="174" y2="-86" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="24" y1="-84" x2="24" y2="-88" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="174" y1="-84" x2="174" y2="-88" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="93" y="-87.5" font-size="4" font-family="sans-serif" fill="#25a">150</text>
+<line x1="0" y1="-96" x2="24" y2="-96" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="-94" x2="0" y2="-98" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="24" y1="-94" x2="24" y2="-98" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="6" y="-97.5" font-size="4" font-family="sans-serif" fill="#25a">24</text>
+<line x1="208" y1="0" x2="208" y2="-78" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="206" y1="0" x2="210" y2="0" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="206" y1="-78" x2="210" y2="-78" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="210" y="-37" font-size="4" font-family="sans-serif" fill="#25a">78</text>
+<line x1="228" y1="-9" x2="228" y2="-69" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="226" y1="-9" x2="230" y2="-9" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="226" y1="-69" x2="230" y2="-69" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="230" y="-37" font-size="4" font-family="sans-serif" fill="#25a">60</text>
+<text x="248" y="-50" font-size="4" font-family="sans-serif" fill="#25a">FACE PLATE, LARGE - 1 off, 6 mm aluminium</text>
+<text x="248" y="-42" font-size="4" font-family="sans-serif" fill="#25a">4 holes 4.5 dia, countersink for M4 on the outer face</text>
+<text x="248" y="-34" font-size="4" font-family="sans-serif" fill="#25a">Holes 24 mm and 9 mm from the edges</text>
+<text x="248" y="-26" font-size="4" font-family="sans-serif" fill="#25a">Break all paper edges to R0.5 to R1</text>
+<polygon points="0,75 500,75 500,27 0,27" stroke="#111" stroke-width="0.3" fill="none"/>
+<circle cx="40" cy="51" r="2.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="215" cy="51" r="2.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="390" cy="51" r="2.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="460" cy="51" r="3.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="485" cy="51" r="3.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<text x="0" y="24" font-size="4" font-family="sans-serif" fill="#25a">OUTER STRIP - 4 off, 6 mm aluminium - bolt holes 5.5, countersink M5 outside; mount holes 6.5</text>
+<polygon points="0,140 500,140 500,92 0,92" stroke="#111" stroke-width="0.3" fill="none"/>
+<circle cx="40" cy="116" r="2.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="215" cy="116" r="2.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="390" cy="116" r="2.75" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="460" cy="116" r="3.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="485" cy="116" r="3.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<text x="0" y="89" font-size="4" font-family="sans-serif" fill="#25a">MIDDLE STRIP - 4 off, 6 mm aluminium - bolt holes 5.5; tap front end M4 x 12 deep on the 24 mm centreline; mount holes 6.5</text>
+<polygon points="0,205 500,205 500,157 0,157" stroke="#111" stroke-width="0.3" fill="none"/>
+<circle cx="40" cy="181" r="2.1" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="215" cy="181" r="2.1" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="390" cy="181" r="2.1" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="460" cy="181" r="3.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<circle cx="485" cy="181" r="3.25" stroke="#c22" stroke-width="0.3" fill="none"/>
+<text x="0" y="154" font-size="4" font-family="sans-serif" fill="#25a">INNER STRIP - 4 off, 6 mm aluminium - bolt holes 4.2, tap M5; mount holes 6.5</text>
+<line x1="0" y1="215" x2="40" y2="215" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="217" x2="0" y2="213" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="40" y1="217" x2="40" y2="213" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="14" y="213.5" font-size="4" font-family="sans-serif" fill="#25a">40</text>
+<line x1="0" y1="224" x2="215" y2="224" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="226" x2="0" y2="222" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="215" y1="226" x2="215" y2="222" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="101.5" y="222.5" font-size="4" font-family="sans-serif" fill="#25a">215</text>
+<line x1="0" y1="233" x2="390" y2="233" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="235" x2="0" y2="231" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="390" y1="235" x2="390" y2="231" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="189" y="231.5" font-size="4" font-family="sans-serif" fill="#25a">390</text>
+<line x1="0" y1="242" x2="460" y2="242" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="244" x2="0" y2="240" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="460" y1="244" x2="460" y2="240" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="224" y="240.5" font-size="4" font-family="sans-serif" fill="#25a">460</text>
+<line x1="0" y1="251" x2="485" y2="251" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="253" x2="0" y2="249" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="485" y1="253" x2="485" y2="249" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="236.5" y="249.5" font-size="4" font-family="sans-serif" fill="#25a">485</text>
+<line x1="0" y1="260" x2="500" y2="260" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="0" y1="262" x2="0" y2="258" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="500" y1="262" x2="500" y2="258" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="244" y="258.5" font-size="4" font-family="sans-serif" fill="#25a">500</text>
+<line x1="510" y1="205" x2="510" y2="157" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="508" y1="205" x2="512" y2="205" stroke="#25a" stroke-width="0.3" fill="none"/>
+<line x1="508" y1="157" x2="512" y2="157" stroke="#25a" stroke-width="0.3" fill="none"/>
+<text x="512" y="183" font-size="4" font-family="sans-serif" fill="#25a">48</text>
+</svg>

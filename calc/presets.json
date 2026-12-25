@@ -5,36 +5,42 @@
       "G_mm": 40,
       "H_mm": 200,
       "dro_width_mm": 100,
-      "dro_gusset_mm": 40,
+      "dro_gusset_mm": 20.0,
       "feed_steps_per_mm": 8.4883,
       "mandrel_mm": {
-        "width": 100,
-        "depth": 40
-      }
+        "width": 98,
+        "depth": 38
+      },
+      "jaw_position_mm": 270,
+      "carriage_stroke_mm": 520
     },
     "medium": {
       "W_mm": 140,
       "G_mm": 70,
       "H_mm": 270,
       "dro_width_mm": 140,
-      "dro_gusset_mm": 70,
+      "dro_gusset_mm": 35.0,
       "feed_steps_per_mm": 8.4883,
       "mandrel_mm": {
-        "width": 140,
-        "depth": 70
-      }
+        "width": 138,
+        "depth": 68
+      },
+      "jaw_position_mm": 370,
+      "carriage_stroke_mm": 490
     },
     "large": {
       "W_mm": 200,
       "G_mm": 80,
       "H_mm": 400,
       "dro_width_mm": 200,
-      "dro_gusset_mm": 80,
+      "dro_gusset_mm": 40.0,
       "feed_steps_per_mm": 8.4883,
       "mandrel_mm": {
-        "width": 200,
-        "depth": 80
-      }
+        "width": 198,
+        "depth": 78
+      },
+      "jaw_position_mm": 510,
+      "carriage_stroke_mm": 480
     }
   },
   "template": {
@@ -47,6 +53,8 @@
     "mandrel_mm": {
       "width": null,
       "depth": null
-    }
+    },
+    "jaw_position_mm": null,
+    "carriage_stroke_mm": null
   }
 }

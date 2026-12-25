@@ -54,8 +54,10 @@ class SizesTest(unittest.TestCase):
             with self.subTest(name):
                 W, G, H = p["W_mm"], p["G_mm"], p["H_mm"]
                 self.assertEqual((W, G, H), tuple(10 * d for d in EXPECTED[name][0]))
-                self.assertEqual((p["dro_width_mm"], p["dro_gusset_mm"]), (W, G))
-                self.assertEqual(p["mandrel_mm"], {"width": W, "depth": G})
+                self.assertEqual((p["dro_width_mm"], p["dro_gusset_mm"]), (W, G / 2))
+                self.assertEqual(p["mandrel_mm"], {"width": W - 2, "depth": G - 2})
+                self.assertEqual(p["jaw_position_mm"], H + G + 30)
+                self.assertEqual(p["carriage_stroke_mm"], 560 - G)
                 self.assertGreater(p["feed_steps_per_mm"], 0)
                 self.assertEqual(set(p), set(data["template"]))
 

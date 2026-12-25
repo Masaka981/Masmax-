@@ -1,0 +1,40 @@
+assembly,part,material,thickness_or_dia_mm,quantity,length_mm,width_mm,note
+Frame,Leg,RHS 50x50 steel,3,10,850,50,Weld M12 foot nut in base
+Frame,Top rail,RHS 50x50 steel,3,2,3600,50,
+Frame,Bottom rail,RHS 50x50 steel,3,8,837,50,Between legs
+Frame,Top cross member,RHS 50x50 steel,3,5,1300,50,
+Frame,Bottom cross member,RHS 50x50 steel,3,5,1300,50,
+Frame,Former and mandrel support beam,RHS 50x50 steel,3,4,1300,50,
+Frame,Lever and cam post,RHS 50x50 steel,3,2,600,50,
+Former,Forming half-plate,Aluminium plate,6,4,900,100,"Two layers; halves overlap at W=100, meet at W=200"
+Former,Gusset plate,Aluminium plate,6,2,900,80,Taper entry 150 mm; round paper edge to R3
+Former,Side carriage plate,Aluminium plate,6,2,900,110,
+Mandrel,Corner strip,Aluminium plate,6,12,500,48,Three per corner; see mandrel_large.dxf
+Mandrel,Face plate small,Aluminium plate,6,1,98,38,W-2 x G-2
+Mandrel,Face plate medium,Aluminium plate,6,1,138,68,W-2 x G-2
+Mandrel,Face plate large,Aluminium plate,6,1,198,78,mandrel_large.dxf
+Mandrel,Yoke plate,Aluminium plate,6,2,340,80,Upper and lower
+Mandrel,Slotted corner carrier,Aluminium plate,6,2,200,100,"One fixed, one on width screw"
+Bottom former,Main fold arm,Aluminium plate,6,2,210,90,Spring loaded; round edges R3
+Bottom former,Side tuck arm,Aluminium plate,6,2,90,45,Spring loaded
+Bottom former,Carriage jaw,Aluminium plate,6,2,190,80,Two suction cups each
+Bottom former,Carriage base,Aluminium plate,6,1,260,200,
+Slitter,Knife carriage plate,Aluminium plate,6,2,200,150,Second set later for two-up
+Slitter,Rail end plate,Aluminium plate,6,2,200,120,
+Feed,Roller side plate,Aluminium plate,6,2,300,180,Feed and pinch roller bearings
+Feed,Pull roller side plate,Aluminium plate,6,2,200,150,
+Cams,Carriage cam disc,Aluminium plate,6,2,300,300,Two discs bolted to make 12 mm
+Cams,Other cam disc,Aluminium plate,6,10,200,200,"Five cams, two discs each; up to 25 mm lift"
+Feed,Feed roller tube 50 OD,Steel tube,3,1,1200,50,"Add 5 mm rubber, grind to 60 mm"
+Feed,Pull roller tube 50 OD,Steel tube,3,1,260,50,"Add 5 mm rubber, grind to 60.5 mm"
+Feed,Pinch roller bar 40 dia,Steel bar,40,2,260,40,Feed and pull positions; spring loaded
+Unwind,Roll shaft,Steel bar,40,1,1500,40,Two lathe-made 76 mm core cones
+Unwind,Idler and dancer roller tube 50 OD,Steel tube,3,3,1250,50,6204 bearing each end
+Drive,Main cam shaft,Steel bar,30,1,1400,30,8 mm keyway
+Slitter,Slitter rail rod,Steel bar,20,2,1300,20,"Full width, ready for two-up"
+Former,Guide rod,Steel bar,16,4,350,16,"Two width, two gusset"
+Mandrel,Guide rod,Steel bar,16,4,350,16,"Two width, two vertical"
+Bottom former,Carriage guide rod,Steel bar,16,2,800,16,
+Screws,Width screw,Tr16x4 bar,16,2,250,16,"Former and mandrel, chained 1:1"
+Screws,Gusset and depth screw,Tr16x4 bar,16,4,200,16,"Two former, two mandrel, linked 1:1"
+Screws,Slitter screw,Tr16x4 bar,16,1,450,16,300 mm travel

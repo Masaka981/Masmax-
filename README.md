@@ -46,3 +46,21 @@ No robot nearby? Tap **Simulator** to try every feature on screen.
 * The robot refuses postures outside its safe height window (`@ERR posture`).
 * The app warns before moves that leave fewer than three feet on the ground, and before running risky routines.
 * Optional link watchdog (`btWdMs`) stops walking if Bluetooth goes silent.
+
+
+---
+
+# Paper bag machine
+
+A separate project in this repository: an adjustable machine for flat-bottom kraft bags, 100 x 40 x 200 to 200 x 80 x 400 mm.
+
+| Path | Contents |
+|---|---|
+| `mechanical/README.md` | **Start here:** how it works, settings per size, layout, what to test first |
+| `calc/` | Size calculator and presets: `python3 -m calc.sizes 14 7 27` (cm) |
+| `mechanical/` | Cut list, screws, CNC files: `python3 -m mechanical.build` |
+| `electronics/` | Wiring, GRBL settings, feed controller, commissioning |
+| `costing/` | Parts list and cost per bag: `python3 -m costing.unit_cost` |
+| `ASSUMPTIONS.md` | Every assumption and open question |
+
+Tests: `python3 -m unittest discover -s tests -t .`

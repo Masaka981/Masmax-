@@ -1,0 +1,44 @@
+part,supplier_type,quantity,unit_cost_tzs,total_tzs,source,price_status
+"RHS 50x50x3, 6 m bar",Steel stockist,8,65000,520000,Kariakoo,estimate
+"Aluminium plate 6 mm, 2440x1220 (cut to plates, mandrel, cams)",Aluminium stockist,1,520000,520000,CNC-made,estimate
+"Steel bar 40 mm, 2.1 m (roll shaft, pinch rollers)",Steel stockist,1,85000,85000,lathe-made,estimate
+"Steel bar 30 mm, 1.5 m (main shaft)",Steel stockist,1,45000,45000,lathe-made,estimate
+"Bright bar 20 mm, 1.3 m (slitter rail)",Steel stockist,2,25000,50000,lathe-made,estimate
+"Bright bar 16 mm, 6 m (guide rods)",Steel stockist,1,40000,40000,lathe-made,estimate
+"Tube 50 OD x 3, 6 m (rollers)",Steel stockist,1,45000,45000,lathe-made,estimate
+"Tr16x4 screw bar, 1 m",Bearing and machine shop,2,45000,90000,lathe-made,estimate
+"Bronze bar 50 mm, 0.4 m (8 nuts)",Metal stockist,1,110000,110000,lathe-made,estimate
+"Rubber lagging, feed and pull rollers",Rubber workshop,1,90000,90000,Kariakoo,estimate
+"Motor 1 HP, 4-pole, 3-phase 230/400 V",Motor shop,1,220000,220000,Kariakoo,estimate
+"Worm gearbox 60:1, for 1 HP",Motor shop,1,220000,220000,Kariakoo,estimate
+"VFD 0.75 kW, 230 V 1-phase in, 3-phase out",Electrical shop,1,230000,230000,Kariakoo,estimate
+"Chain 08B 5 m, sprockets 17T and 30T, small link chains",Bearing and machine shop,1,150000,150000,Kariakoo,estimate
+"NEMA 23 stepper, 3 Nm",Electronics shop,1,110000,110000,Kariakoo,estimate
+DM556 driver,Electronics shop,1,75000,75000,Kariakoo,estimate
+36 V 10 A power supply,Electronics shop,1,65000,65000,Kariakoo,estimate
+Arduino UNO and CNC shield,Electronics shop,1,45000,45000,Kariakoo,estimate
+"Arduino Nano, relay module, 5 V converter",Electronics shop,1,30000,30000,Kariakoo,estimate
+"Digital scale (DRO), 150 mm and up",Tool shop,2,45000,90000,Kariakoo,estimate
+"Shaft sensor, NPN",Electronics shop,1,15000,15000,Kariakoo,estimate
+"Safety relay, 2-channel, manual reset",Electrical shop,1,180000,180000,Kariakoo,estimate
+"Contactor 24 V DC coil, with mirror contact",Electrical shop,2,35000,70000,Kariakoo,estimate
+"Emergency stop, latching, 2 NC",Electrical shop,2,12000,24000,Kariakoo,estimate
+"Guard switch, direct opening, 2 NC",Electrical shop,4,20000,80000,Kariakoo,estimate
+"Isolator, 16 A breaker, RCD",Electrical shop,1,90000,90000,Kariakoo,estimate
+24 V power supply,Electronics shop,1,40000,40000,Kariakoo,estimate
+"Enclosure, buttons, lamps, size switch",Electrical shop,1,85000,85000,Kariakoo,estimate
+"Cable, glands, terminals, trunking",Electrical shop,1,80000,80000,Kariakoo,estimate
+"Vacuum pump 24 V, valve, 4 suction cups, hose",Pneumatics shop,1,120000,120000,Kariakoo,estimate
+Pillow block UCP206,Bearing and machine shop,2,12000,24000,Kariakoo,estimate
+Ball bearing 6204-2RS,Bearing and machine shop,20,4500,90000,Kariakoo,estimate
+Ball bearing 6201-2RS,Bearing and machine shop,16,3000,48000,Kariakoo,estimate
+Cam follower bearing 35 mm,Bearing and machine shop,6,4000,24000,Kariakoo,estimate
+Linear bearing LM16UU,Bearing and machine shop,20,6000,120000,Kariakoo,estimate
+Linear bearing LM20UU,Bearing and machine shop,4,8000,32000,Kariakoo,estimate
+Rotary slitter knife pair,Blade supplier,1,80000,80000,Kariakoo,estimate
+"Cut-off blade, 240 mm",Blade supplier,1,50000,50000,Kariakoo,estimate
+Guards: mesh and 4 mm polycarbonate,Hardware shop,1,160000,160000,Kariakoo,estimate
+"Fasteners, keys, springs",Hardware shop,1,100000,100000,Kariakoo,estimate
+"Handwheels, gears, glue rollers, sensor mounts (filament)",Electronics shop,2,45000,90000,3D printed,estimate
+"Glue tray, brake band, dancer weight",Hardware shop,1,45000,45000,Kariakoo,estimate
+"Welding rods, discs, paint, grease",Hardware shop,1,90000,90000,Kariakoo,estimate

@@ -1,0 +1,16 @@
+item,size,quantity,where
+Pillow block bearing,UCP206 (30 mm),2,Main cam shaft
+Open-top roll bearing saddle,40 mm shaft; 2x 6204 rollers each,2,Roll shaft (fabricated)
+Ball bearing,6204-2RS (20x47x14),20,"Rollers, saddles, lever pivot"
+Ball bearing,6201-2RS (12x32x10),16,"Tr16 screw journals, 14 fitted + 2 spare"
+Cam follower or 6202-2RS bearing,35 mm OD,6,One per cam
+Linear bearing,LM16UU,20,"Two per 16 mm rod, 10 rods"
+Linear bearing,LM20UU,4,Slitter rail
+Hex bolt and nut,M12x40,20,"Feet, main bearings, gearbox"
+Hex bolt and nut,M8x40,60,"Station plates, motor mount"
+Cap screw,M6x20,80,"Brackets, guards"
+Countersunk screw,M5x16,20,"Mandrel strips, 12 fitted + 8 spare"
+Cap screw,M5x20,40,"Nut flanges, 28 fitted + 12 spare"
+Countersunk screw,M4x16,12,"Mandrel face plates, 4 fitted + 8 spare"
+Extension spring,1.5 mm wire; 12 mm OD; 60 mm,8,"Fold arms, blade return, pinch rollers"
+Parallel key,8x7x30,3,"Main shaft sprocket, cam hub, gearbox"

@@ -1,0 +1,25 @@
+; GRBL 1.1 settings for the paper feed (X axis). Send one line at a time.
+; Roller 60 mm, 200 steps/rev, 8 microsteps, 1:1 drive: 1600 / (pi x 60) = 8.488
+$0=10
+; Keep the motor energised between feeds
+$1=255
+$2=0
+; Change to 1 if the paper feeds backwards
+$3=0
+$4=0
+$5=0
+$6=0
+$10=1
+$11=0.010
+$12=0.002
+$13=0
+; No limits or homing: the axis only ever moves forward
+$20=0
+$21=0
+$22=0
+; Steps per mm, then calibrate. The feed controller also sets this per preset
+$100=8.488
+; Max rate, mm/min (500 mm/s, 159 rpm)
+$110=30000
+; Acceleration, mm/s2
+$120=2000

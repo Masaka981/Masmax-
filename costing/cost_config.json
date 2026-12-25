@@ -1,0 +1,15 @@
+{
+  "contingency": 0.15,
+  "budget_tzs": 4000000,
+  "gsm": 80,
+  "paper_tzs_per_kg": 2800,
+  "operators": 2,
+  "wage_tzs_per_day": 15000,
+  "average_power_kw": 0.6,
+  "electricity_tzs_per_kwh": 300,
+  "wet_glue_g_per_m2": 50,
+  "glue_tzs_per_kg": 1500,
+  "machine_life_years": 3,
+  "working_days_per_year": 300,
+  "maintenance_per_year": 0.05
+}
