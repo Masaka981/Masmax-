@@ -55,7 +55,7 @@ The six cams are: blade, jaws, carriage (40 mm lift, 800 mm lever), side tuck, m
 1. **Opening the tube with suction cups.** Kraft is porous. Test with a hand-made tube, the pump and two cups before building the carriage. If it fails, run the bottom former as a slower hand-loaded station with its own guarding.
 2. **1.5 s glue hold.** Starch may not grip in this time. Test on your paper. PVA grabs faster; a slower shaft gives a longer hold.
 3. **Web pull through the former.** It must stay under 50 N, or the feed will slip or stall.
-4. **Hoist.** A full 1,200 x 600 mm roll is about 234 kg. Never lift it by hand.
+4. **Hoist.** Pre-slit 600 mm diameter rolls weigh about 58, 86 and 113 kg (300, 440 and 580 mm wide). A full 1,200 mm roll is about 234 kg. Do not lift any of them by hand.
 
 ## Files
 

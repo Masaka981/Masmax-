@@ -49,6 +49,6 @@ flowchart LR
 
 - Mains in the left of the enclosure, signals on the right. Shield the motor and stepper cables, and earth the shield.
 - Earth the frame, motor, gearbox, enclosure and VFD to one busbar.
-- Use a VFD with **single-phase 230 V input and three-phase 230 V output**, and connect the motor for 230 V (usually delta). It also runs from one phase and neutral of a three-phase supply.
+- Use a VFD with **single-phase 230 V input and three-phase 230 V output**, and connect the motor for 230 V (usually delta). The workshop supply is single-phase.
 - Use an RCD type that the VFD manual allows. Type AC is not suitable.
 - After power-off, wait the time in the VFD manual before opening it.
