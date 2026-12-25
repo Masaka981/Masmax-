@@ -24,6 +24,7 @@ BEND_DIFFUSE = int(os.environ.get("KP_BEND", 12))
 NARROW_M = float(os.environ.get("KP_NM", 0.91))
 NARROW_F = float(os.environ.get("KP_NF", 0.88))
 LIP_DZ = float(os.environ.get("KP_LIPDZ", 0.036))
+TAPER_IT = int(os.environ.get("KP_TAPER", 6))     # smoothing passes of the cloth thickness at its edges
 BEND_MIX = float(os.environ.get("KP_MIX", 0.8))       # 1 = rotation-blended bend, 0 = plain linear blend
 STATURE = 1.76          # metres for the reference (h = 1.0) worker
 
@@ -390,6 +391,21 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
         a = inflate.get(mat[i], 0.0)
         ids = remap[f]
         push[ids] = np.maximum(push[ids], a)
+    # taper the thickness across each cloth edge (neckline, cuffs, ankles): a hard 6 mm step at the material
+    # boundary showed as a ridge round the neck and a ragged edge at the sleeve cuff
+    nb = [[] for _ in range(len(Vs))]
+    for f in flist:
+        ids = remap[f]
+        for a_, b_ in zip(ids, np.roll(ids, 1)):
+            nb[a_].append(b_); nb[b_].append(a_)
+    nb = [np.unique(q) for q in nb]
+    edge = np.array([len(q) > 0 and np.ptp(push[q]) > 1e-6 for q in nb])
+    zone = edge.copy()
+    for _ in range(3):
+        zone = zone | np.array([zone[q].any() if len(q) else False for q in nb])
+    for _ in range(TAPER_IT):
+        avg = np.array([push[q].mean() if len(q) else push[i] for i, q in enumerate(nb)])
+        push = np.where(zone, avg, push)
     Vs = Vs + nrm * push[:, None]
 
     # ---------------------------------------------------------------- finger bones (rest, in rig space)

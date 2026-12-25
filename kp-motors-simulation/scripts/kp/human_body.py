@@ -298,3 +298,44 @@ def neck_split(skin_m, top_m, gender):
         L.new(mix.outputs[0], mo.inputs["Surface"])
         out_mats.append(m)
     return out_mats[0], out_mats[1]
+
+
+CUFF_Z = {"male": 0.886, "female": 0.915}     # rest-pose height of the sleeve cuff (just above the wrist faces)
+
+
+def cuff_split(sleeve_m, hand_m, gender):
+    """Clean sleeve cuff: below a level line just above the wrist (rest-pose generated coordinates) the
+    sleeve faces shade as the hand (skin or glove), so the cuff is a smooth ring instead of the jagged
+    polygon boundary between the sleeve and hand regions."""
+    key = f"cuff_{sleeve_m.name}_{hand_m.name}_{gender}"
+    if key in bpy.data.materials:
+        return bpy.data.materials[key]
+    dm = template(gender)["dims"]
+    m = sleeve_m.copy(); m.name = key
+    nt = m.node_tree; n = nt.nodes; L = nt.links
+    mo = next(x for x in n if x.type == "OUTPUT_MATERIAL")
+    orig = mo.inputs["Surface"].links[0].from_socket
+    tc = n.new("ShaderNodeTexCoord")
+    sep = n.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sep.inputs[0])
+    r = n.new("ShaderNodeMapRange"); r.clamp = False
+    r.inputs["From Min"].default_value = 0; r.inputs["From Max"].default_value = 1
+    r.inputs["To Min"].default_value = dm["zmin"]; r.inputs["To Max"].default_value = dm["zmax"]
+    L.new(sep.outputs["Z"], r.inputs["Value"])
+    sm = n.new("ShaderNodeMapRange"); sm.interpolation_type = "SMOOTHSTEP"
+    sm.inputs["From Min"].default_value = CUFF_Z[gender] + 0.004
+    sm.inputs["From Max"].default_value = CUFF_Z[gender] - 0.004
+    L.new(r.outputs["Result"], sm.inputs["Value"])           # 1 below the cuff line (hand)
+    hp = next(x for x in hand_m.node_tree.nodes if x.type == "BSDF_PRINCIPLED")
+    other = n.new("ShaderNodeBsdfPrincipled")
+    for k in ("Base Color", "Roughness", "Metallic", "Subsurface Weight", "Subsurface Radius", "Subsurface Scale",
+              "Coat Weight", "Coat Roughness"):
+        try:
+            other.inputs[k].default_value = hp.inputs[k].default_value
+        except (KeyError, TypeError):
+            pass
+    if hp.inputs["Base Color"].links:                         # textured hand material: reuse its colour
+        L.new(hp.inputs["Base Color"].links[0].from_socket, other.inputs["Base Color"])
+    mix = n.new("ShaderNodeMixShader"); L.new(sm.outputs["Result"], mix.inputs[0])
+    L.new(orig, mix.inputs[1]); L.new(other.outputs[0], mix.inputs[2])
+    L.new(mix.outputs[0], mo.inputs["Surface"])
+    return m

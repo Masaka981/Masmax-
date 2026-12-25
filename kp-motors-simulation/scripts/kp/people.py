@@ -53,8 +53,8 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
         J["knee" + side] = C.empty(f"{name}_knee{side}", rel("knee" + side, "hip" + side), parent=J["hip" + side])
         J["ankle" + side] = C.empty(f"{name}_ankle{side}", rel("ankle" + side, "knee" + side), parent=J["knee" + side])
     # skinned body, clothing by material region
-    sleeve = arm_m or sk
     hand_m = M["glove"] if outfit in ("coverall", "welder", "painter") else sk
+    sleeve = HB.cuff_split(arm_m, hand_m, gender) if arm_m else sk
     vm = HB.vest_mat(top_m, gender) if vest else top_m
     sk_n, top_n = HB.neck_split(sk, top_m, gender)
     slots = [sk_n, top_n, sleeve, leg_m, hand_m, M["boot"], M["_hair"], M["_sclera"], M["_iris"],
@@ -65,17 +65,13 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
     dm = J["dims"]
     ez, top = dm["eye_z"], dm["head_top"]
     wr = dm["waist_ring"]
-    if outfit not in ("coverall", "painter"):
+    if outfit not in ("coverall", "painter", "shopcoat", "whitecoat"):
         belt = C.cyl(name + "_belt", 1.0, 0.04, (0.5 * (wr[0] + wr[1]) - 0.004, 0, dm["waist_z"] - lay["pelvis"][2]),
                      M["cloth_black"], verts=40, parent=pelvis)
         belt.scale = (0.5 * (wr[1] - wr[0]) - 0.004, wr[2] + 0.004, 1)
     # (no separate collar ring: it cut through the trapezius; the neckline is shaded by HB.neck_split)
-    if outfit in ("shopcoat", "whitecoat"):  # coat skirt below the waist
-        # sized to clear the hips with the legs posed (women's hips are wider: the trousers showed through)
-        r_b, r_t = (0.240, 0.218) if gender == "female" else (0.225, 0.198)
-        sk_o = C.cyl(name + "_coatskirt", r_b, 0.36, (0.01, 0, dm["waist_z"] - lay["pelvis"][2] - 0.17), top_m, verts=32,
-                     r2=r_t, parent=pelvis)
-        sk_o.scale = (0.80, 1.0, 1.0)
+    if outfit in ("shopcoat", "whitecoat"):  # coat skirt below the waist, skinned to the hips and thighs
+        coat_skirt(name, J, gender, lay, top_m)
     if helmet in ("white", "yellow", "blue"):
         hm = M["helmet_" + helmet]
         cz = ez + 0.035
@@ -112,12 +108,76 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
         C.box(name + "_capbill", (0.09, 0.15, 0.008), (dm["head_front"] + 0.02, 0, cz + 0.004), M["cloth_black"], parent=head)
     if glasses:
         gz = ez + 0.004
-        C.box(name + "_glasses", (0.012, 0.155, 0.036), (dm["head_front"] - 0.008, 0, gz),
-              C.mat("safety_glass", (0.2, 0.25, 0.3), rough=0.05, metal=0.3), parent=head)
+        # clear polycarbonate lens with a thin dark top frame and temple arms (a solid grey bar read as a
+        # blindfold): the eyes stay visible through the lens
+        gx = dm["head_front"] - 0.006
+        lens = C.mat("safety_lens", (0.80, 0.86, 0.90), rough=0.02, alpha=0.18)
+        frame = C.mat("safety_frame", (0.04, 0.045, 0.05), rough=0.4)
+        C.box(name + "_glasses", (0.003, 0.150, 0.034), (gx, 0, gz - 0.002), lens, parent=head, bevel=0.0012)
+        C.box(name + "_glframe", (0.006, 0.152, 0.005), (gx, 0, gz + 0.016), frame, parent=head)
+        C.box(name + "_glbridge", (0.006, 0.014, 0.010), (gx + 0.001, 0, gz + 0.008), frame, parent=head)
+        hw = dm["head_half_w"]
+        for k in (-1, 1):
+            C.box(name + f"_gltemple{k}", (0.11, 0.003, 0.004), (gx - 0.058, k * (hw + 0.004), gz + 0.014), frame, parent=head)
     for side in ("L", "R"):
         C.box(f"{name}_boot{side}", (0.275, 0.11, 0.095), (0.06, 0, -0.03), M["boot"], parent=J["ankle" + side], bevel=0.03)
     J["h"] = h
     return J
+
+
+def coat_skirt(name, J, gender, lay, mat):
+    """Open-front lab/shop coat skirt from the waist to just above the knee. It is a skinned surface
+    (pelvis at the waist blending to each thigh toward the hem), so it follows the legs instead of
+    standing round the hips like a rigid tube."""
+    dm = J["dims"]
+    z0 = dm["waist_z"] + 0.03                                # overlaps the coat body above (no gap)
+    z1 = lay["kneeL"][2] + 0.10
+    fem = gender == "female"
+    wr = dm["waist_ring"]                                      # (x min, x max, half width) of the waist
+    cx = 0.5 * (wr[0] + wr[1])
+    rx0, ry0 = 0.5 * (wr[1] - wr[0]) + 0.004, wr[2] + 0.005   # at the waist: flush on the coat body
+    rx1, ry1 = rx0 + (0.040 if fem else 0.030), ry0 + (0.050 if fem else 0.036)   # hem: a slight A-line
+    NA, NZ = 44, 9
+    gap = math.radians(22)                                    # open front: half-angle of the opening
+    verts, faces, wts = [], [], []
+    for iz in range(NZ):
+        u = iz / (NZ - 1)
+        z = z0 + (z1 - z0) * u
+        # hips are widest a third of the way down; the coat drapes from there
+        bulge = (0.045 if fem else 0.034) * math.sin(math.pi * min(1.0, u / 0.66) * 0.5 + math.pi * 0.25 * min(1.0, u / 0.66))
+        ease = min(1.0, u / 0.12)                             # flare out from the waist seam (no ledge)
+        rx = rx0 + 0.012 * ease + (rx1 - rx0) * u + bulge * 0.7
+        ry = ry0 + 0.013 * ease + (ry1 - ry0) * u + bulge
+        for ia in range(NA):
+            a = gap + (2 * math.pi - 2 * gap) * ia / (NA - 1)
+            x, y = cx + rx * math.cos(a), ry * math.sin(a)
+            # front panels lap slightly inward toward the opening (coat closed by its buttons above)
+            verts.append((x, y, z))
+            leg = 0.92 * (u ** 1.15)
+            wl = max(0.0, min(1.0, 0.5 + y / (1.4 * ry)))
+            wts.append((1 - leg, leg * wl, leg * (1 - wl)))
+    for iz in range(NZ - 1):
+        for ia in range(NA - 1):
+            i = iz * NA + ia
+            faces.append((i, i + 1, i + NA + 1, i + NA))
+    me = bpy.data.meshes.new(name + "_coatskirt")
+    me.from_pydata(verts, [], faces)
+    for pg in me.polygons:
+        pg.use_smooth = True
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(name + "_coatskirt", me)
+    ob.parent = J["rig"]
+    C.link(ob)
+    groups = [ob.vertex_groups.new(name=g) for g in ("pelvis", "hipL", "hipR")]
+    for vi, w3 in enumerate(wts):
+        for g, w in zip(groups, w3):
+            if w > 1e-3:
+                g.add([vi], w, "REPLACE")
+    so = ob.modifiers.new("thick", "SOLIDIFY"); so.thickness = 0.007; so.offset = 1.0
+    md = ob.modifiers.new("skin", "ARMATURE"); md.object = J["rig"]
+    ob.modifiers.move(1, 0)                                   # deform first, then thicken
+    J["coatskirt"] = ob
+    return ob
 
 
 # ------------------------------------------------------------------ poses
@@ -151,7 +211,8 @@ POSES = {
 }
 
 
-PELVIS_Z = {"crouch": 0.50, "reach_low": 0.91}
+POSES["kneel"] = dict(POSES["crouch"])           # upper body as the crouch; legs set by kneel_legs
+PELVIS_Z = {"crouch": 0.50, "reach_low": 0.91, "kneel": 0.47}
 
 
 FEET = {"crouch": ((0.10, None), (0.02, None)), "reach_low": ((0.03, None), (0.03, None))}
@@ -162,7 +223,9 @@ def apply_pose(J, name, frame=None):
     if frame is not None:
         for k in POSES[name]:
             J[k].keyframe_insert("rotation_euler", frame=frame)
-    if name in FEET:
+    if name == "kneel":
+        kneel_legs(J, frame, PELVIS_Z[name])
+    elif name in FEET:
         plant_legs(J, frame, PELVIS_Z[name], FEET[name])
     else:
         plant_legs(J, frame, PELVIS_Z.get(name, HB.RIG["pelvis_z"]))
@@ -250,6 +313,46 @@ def plant_legs(J, frame=None, pelvis_z=None, feet=((0.0, None), (0.0, None)), pi
             J[j + side].rotation_euler = v
             if frame is not None:
                 J[j + side].keyframe_insert("rotation_euler", frame=frame)
+
+
+def kneel_legs(J, frame=None, pelvis_z=0.47, down="R", front_x=0.36, knee_r=0.055, pelvis_x=0.0):
+    """One-knee kneel: the 'down' knee rests on the floor under the hip with the shin flat behind it and the
+    toes tucked; the other foot stands flat in front. Keeps both hips well short of the deep-squat flexion
+    that balloons the seat of the coverall."""
+    J["pelvis"].location = (pelvis_x, 0.0, pelvis_z)
+    if frame is not None:
+        J["pelvis"].keyframe_insert("location", frame=frame)
+    for side in ("L", "R"):
+        sg = 1 if side == "L" else -1
+        H = Vector((pelvis_x, sg * _R["hip_y"], pelvis_z + _R["hip_dz"]))
+        if side == down:
+            dz = H.z - knee_r
+            dx = math.sqrt(max(0.0, L_TH ** 2 - dz * dz))          # knee slightly ahead of the hip
+            a_h = math.atan2(-dx, dz)                                # thigh (0,0,-1) rotated about Y
+            knee = math.pi / 2 - a_h                                 # shin lies flat, pointing back
+            hp, kn, an = (0.0, a_h, 0.0), (0.0, knee, 0.0), (0.0, -a_h - knee + math.radians(70), 0.0)
+        else:
+            A = Vector((front_x, H.y, ANKLE_Z))
+            hp, kn, an, _ = _leg_angles(H, A, 0.0, 0.0, side)
+        for j, v in (("hip", hp), ("knee", kn), ("ankle", an)):
+            J[j + side].rotation_euler = v
+            if frame is not None:
+                J[j + side].keyframe_insert("rotation_euler", frame=frame)
+
+
+def kneel_blend(J, frame, t, pz_stand, pz_kneel=0.47, down="R", front_x=0.26, pelvis_x=0.0):
+    """Go down from a two-foot stand (t=0) into kneel_legs (t=1): joint angles blend, so the knee lowers
+    toward the floor as the pelvis drops."""
+    legs = [j + sd for j in ("hip", "knee", "ankle") for sd in ("L", "R")]
+    plant_legs(J, None, pz_stand)
+    a0 = {j: Vector(J[j].rotation_euler) for j in legs}
+    kneel_legs(J, None, pz_kneel, down=down, front_x=front_x, pelvis_x=pelvis_x)
+    a1 = {j: Vector(J[j].rotation_euler) for j in legs}
+    J["pelvis"].location = (pelvis_x * t, 0.0, pz_stand + (pz_kneel - pz_stand) * t)
+    J["pelvis"].keyframe_insert("location", frame=frame)
+    for j in legs:
+        J[j].rotation_euler = a0[j].lerp(a1[j], t)
+        J[j].keyframe_insert("rotation_euler", frame=frame)
 
 
 class _Path:

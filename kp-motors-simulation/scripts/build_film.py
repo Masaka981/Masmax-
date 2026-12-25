@@ -703,7 +703,7 @@ def build():
             return (Vector(nut) + d * length, -d)
         # the socket (hand +Z side of the wrench) sits square on the nut: wrench face toward the worker
         P.hold(J, side, f0, f1, fn, step=3, up=out, tool_up=(0, 0, 1))
-    m1 = worker((48.56, 18.42), 90, "coverall", "white", pose_name="crouch")
+    m1 = worker((48.56, 18.42), 90, "coverall", "white", pose_name="kneel")
     P.tool_on_hand(m1, "R", "tw1", M, 0.36)
     hub1 = (47.6 + V.AXLE_F, 19.6 - V.TRACK_Y - 0.085, V.WHEEL_R + 0.03)
     ratchet(m1, "R", hub1, 1, LAST)
@@ -737,12 +737,12 @@ def build():
     for f, deg in look:
         m3b["head"].rotation_euler = (0, math.radians(14 if deg == 0 else 4), math.radians(deg))
         m3b["head"].keyframe_insert("rotation_euler", frame=f)
-    m4 = worker((57.85, 18.72), 90, "coverall", "white", vest=True, pose_name="crouch")
+    m4 = worker((57.85, 18.72), 90, "coverall", "white", vest=True, pose_name="kneel")
     def steady(f, xx):
         p = world_at(bat, f, (xx, -0.285, 0.36))
         return p if p.z > 0.22 else None
     for side, xx in (("L", -0.25), ("R", 0.25)):
-        P.hold(m4, side, 1, LAST, lambda f, xx=xx: steady(f, xx), step=5, rest_pose="crouch", palm=Vector((0, 1, 0)))
+        P.hold(m4, side, 1, LAST, lambda f, xx=xx: steady(f, xx), step=5, rest_pose="kneel", palm=Vector((0, 1, 0)))
     P.idle_head(m4, 1, LAST, seed=34, amp=6)
     E.shop_press("SHOP_PRESS", (47.2, 24.0), M)
     E.workbench("WB_mech", (50.5, 24.1), M, w=2.4)
@@ -875,7 +875,8 @@ def build():
     for f in range(F_SQ0, F_ON + 9, 2):
         t = ease((f - F_SQ0) / (F_SQ1 - F_SQ0))
         t2 = ease((f - F_SQ1) / (F_ON - F_SQ1))
-        P.plant_legs(a5, f, pz_walk_end + (0.46 - pz_walk_end) * t, ((0.0, None), (0.0, None)), pelvis_x=0.045 * t2)
+        # one knee down (a deep two-foot squat ballooned the seat of the coverall)
+        P.kneel_blend(a5, f, t, pz_walk_end, 0.47, down="R", front_x=0.26, pelvis_x=0.045 * t2 / max(t, 1e-3))
         a5["chest"].rotation_euler = (0, math.radians(38 * t + 7 * t2), 0); a5["chest"].keyframe_insert("rotation_euler", frame=f)
         a5["head"].rotation_euler = (0, math.radians(10 - 15 * t), 0); a5["head"].keyframe_insert("rotation_euler", frame=f)
     for f in (1, WALK0):
@@ -987,7 +988,8 @@ def build():
     seam_x, side_y = 17.0, 6.8 - 0.62
     def inspect(f):
         z = 1.05 + 0.22 * (0.5 - 0.5 * math.cos(f / 40.0))
-        return (Vector((seam_x, side_y - 0.06 - 0.08, z)), Vector((0, 1, 0)))
+        # fist 8 cm off the door: the 8 cm feeler blade sits in the shut-line (it hung 6 cm short in the air)
+        return (Vector((seam_x, side_y - 0.081, z)), Vector((0, 1, 0)))
     P.hold(q2, "R", 1, 4636, inspect, step=4)
     # gauge back in the pocket, then the open palm presses the PASS sticker onto the door, below the window
     gauge = [o for o in bpy.data.objects if o.name.startswith("GAUGE_") and o.type == "MESH"]
@@ -995,7 +997,7 @@ def build():
         o.scale = (1, 1, 1); o.keyframe_insert("scale", frame=4640)
         o.scale = (0, 0, 0); o.keyframe_insert("scale", frame=4641)
         C.set_interp(o, "CONSTANT")
-    HB.set_grip(q2, "R", 66, frame=1); HB.set_grip(q2, "R", 66, frame=4640); HB.set_grip(q2, "R", 12, frame=4652)
+    HB.set_grip(q2, "R", 80, frame=1); HB.set_grip(q2, "R", 80, frame=4640); HB.set_grip(q2, "R", 12, frame=4652)
     HB.set_grip(q2, "R", 12, frame=LAST)
     TAG = Vector((17.20, side_y, 1.02))                      # sticker centre on the door skin
     def press(f):
@@ -1107,8 +1109,8 @@ def build():
     cam_path("CAM_A_drone", [
         (1, (-160, -340, 150), (25, 0, 0)), (220, (-90, -250, 105), (25, -3, 0)), (420, (-20, -150, 55), (24, -15, 2)),
         (560, (40, -95, 28), (22, -8, 3)), (720, (36, -62, 12), (25, -15, 2)), (840, (26.5, -48, 3.0), (25.5, -25, 1.8)),
-        (940, (25.5, -22, 1.8), (25.5, -7, 1.6)), (1020, (25.5, -8.4, 1.65), (25.5, 0, 1.6)),
-        (1080, (24.8, -4.6, 1.65), (23.0, -0.2, 1.9)), (1170, (22.8, -3.0, 1.6), (21.2, -0.2, 2.25)),
+        (940, (25.5, -22, 1.8), (21.2, -7, 2.7)), (1020, (25.5, -8.4, 1.65), (23.6, 0, 1.55)),
+        (1080, (24.8, -4.6, 1.65), (21.8, -0.2, 1.6)), (1170, (22.8, -3.0, 1.6), (21.2, -0.2, 2.25)),
         (1260, (20.6, -2.9, 1.6), (19.2, -0.2, 2.25)), (1350, (18.2, -3.0, 1.6), (16.8, -0.2, 2.2)),
         (1420, (15.0, -2.2, 1.65), (13.7, 0.0, 1.7)), (1480, (13.7, 0.4, 1.75), (13.9, 8.0, 2.0)),
         (1580, (14.2, 3.0, 3.8), (32, 15, 1.5)), (1680, (13.0, 2.0, 6.2), (36, 17, 0.8))], lens=24)
