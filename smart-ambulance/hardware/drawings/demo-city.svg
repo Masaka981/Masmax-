@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-70 -20 2490 1290" font-family="sans-serif" fill="#0c1b38"><rect x="-70" y="-20" width="2490" height="1290" fill="#fff"/><rect x="0" y="0" width="2400" height="1200" fill="#eceadf"/>
+<rect x="40" y="40" width="280" height="260" fill="#d5ccb8"/>
+<text x="180" y="180" text-anchor="middle" font-size="30">house</text>
+<rect x="700" y="40" width="300" height="260" fill="#e3c0a4"/>
+<text x="850" y="180" text-anchor="middle" font-size="30">shop</text>
+<rect x="1400" y="40" width="300" height="260" fill="#aacb99"/>
+<text x="1550" y="180" text-anchor="middle" font-size="30">park</text>
+<rect x="2100" y="40" width="260" height="260" fill="#b9cdf2"/>
+<text x="2230" y="180" text-anchor="middle" font-size="30">hospital</text>
+<rect x="40" y="700" width="280" height="440" fill="#d5ccb8"/>
+<text x="180" y="930" text-anchor="middle" font-size="30">house</text>
+<rect x="700" y="700" width="300" height="440" fill="#aacb99"/>
+<text x="850" y="930" text-anchor="middle" font-size="30">park</text>
+<rect x="1400" y="700" width="300" height="440" fill="#e3c0a4"/>
+<text x="1550" y="930" text-anchor="middle" font-size="30">shop</text>
+<rect x="2100" y="700" width="260" height="440" fill="#d5ccb8"/>
+<text x="2230" y="930" text-anchor="middle" font-size="30">house</text>
+<rect x="0" y="340" width="2400" height="320" fill="#a4aab4"/>
+<rect x="340" y="0" width="320" height="1200" fill="#a4aab4"/>
+<rect x="1040" y="0" width="320" height="1200" fill="#a4aab4"/>
+<rect x="1740" y="0" width="320" height="1200" fill="#a4aab4"/>
+<path d="M340 680L660 680" stroke="#fff" stroke-width="10"/>
+<path d="M1020 660L1020 340" stroke="#fff" stroke-width="10"/>
+<path d="M1720 660L1720 340" stroke="#fff" stroke-width="10"/>
+<path d="M500.0 1100.0L500.0 1081.0L500.0 1062.0L500.0 1043.0L500.0 1024.0L500.0 1004.9L500.0 985.9L500.0 966.9L500.0 947.9L500.0 928.9L500.0 909.9L500.0 890.9L500.0 871.9L500.0 852.9L500.0 833.8L500.0 814.8L500.0 795.8L500.0 776.8L500.0 757.8L500.0 738.8L500.0 719.8L500.0 700.8L500.0 681.8L500.0 662.7L500.8 643.8L503.9 625.0L509.1 606.7L516.5 589.2L525.9 572.7L537.2 557.4L550.2 543.6L564.8 531.4L580.7 521.0L597.7 512.6L615.6 506.3L634.2 502.1L653.1 500.2L672.1 500.0L691.1 500.0L710.1 500.0L729.1 500.0L748.1 500.0L767.1 500.0L786.1 500.0L805.2 500.0L824.2 500.0L843.2 500.0L862.2 500.0L881.2 500.0L900.2 500.0L919.2 500.0L938.2 500.0L957.2 500.0L976.3 500.0L995.3 500.0L1014.3 500.0L1033.3 500.0L1052.3 500.0L1071.3 500.0L1090.3 500.0L1109.3 500.0L1128.3 500.0L1147.4 500.0L1166.4 500.0L1185.4 500.0L1204.4 500.0L1223.4 500.0L1242.4 500.0L1261.4 500.0L1280.4 500.0L1299.4 500.0L1318.5 500.0L1337.5 500.0L1356.5 500.0L1375.5 500.0L1394.5 500.0L1413.5 500.0L1432.5 500.0L1451.5 500.0L1470.5 500.0L1489.6 500.0L1508.6 500.0L1527.6 500.0L1546.6 500.0L1565.6 500.0L1584.6 500.0L1603.6 500.0L1622.6 500.0L1641.6 500.0L1660.7 500.0L1679.7 500.0L1698.7 500.0L1717.7 500.0L1736.7 500.0L1755.7 500.0L1774.7 500.0L1793.7 500.0L1812.7 500.0L1831.8 500.0L1850.8 500.0L1869.8 500.0L1888.8 500.0L1907.8 500.0L1926.8 500.0L1945.8 500.0L1964.8 500.0L1983.8 500.0L2002.9 500.0L2021.9 500.0L2040.9 500.0L2059.9 500.0L2078.9 500.0L2097.9 500.0L2116.9 500.0L2135.9 500.0L2154.9 500.0L2174.0 500.0L2193.0 500.0L2212.0 500.0L2231.0 500.0L2250.0 500.0" fill="none" stroke="#ffe800" stroke-width="16"/>
+<circle cx="700" cy="700" r="26" fill="#0c1b38"/><text x="700" y="711" text-anchor="middle" font-size="32" fill="#fff">1</text>
+<text x="500" y="315" text-anchor="middle" font-size="30">x 500</text>
+<circle cx="1400" cy="700" r="26" fill="#0c1b38"/><text x="1400" y="711" text-anchor="middle" font-size="32" fill="#fff">2</text>
+<text x="1200" y="315" text-anchor="middle" font-size="30">x 1200</text>
+<circle cx="2100" cy="700" r="26" fill="#0c1b38"/><text x="2100" y="711" text-anchor="middle" font-size="32" fill="#fff">3</text>
+<text x="1900" y="315" text-anchor="middle" font-size="30">x 1900</text>
+<circle cx="500" cy="1100" r="20" fill="#0a3d9c"/>
+<circle cx="2250" cy="500" r="20" fill="#0a3d9c"/>
+<text x="530" y="1110" text-anchor="start" font-size="30">Pickup</text>
+<text x="2240" y="460" text-anchor="middle" font-size="30">Drop-off</text>
+<text x="20" y="488" text-anchor="start" font-size="30">y 700</text>
+<text x="1200" y="1250" text-anchor="middle" font-size="36">2400 mm</text>
+<text transform="translate(-24 600) rotate(-90)" text-anchor="middle" font-size="36">1200 mm</text></svg>

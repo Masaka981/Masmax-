@@ -46,3 +46,8 @@ No robot nearby? Tap **Simulator** to try every feature on screen.
 * The robot refuses postures outside its safe height window (`@ERR posture`).
 * The app warns before moves that leave fewer than three feet on the ground, and before running risky routines.
 * Optional link watchdog (`btWdMs`) stops walking if Bluetooth goes silent.
+
+
+## Also in this repository
+
+[`smart-ambulance/`](smart-ambulance/README.md): a separate prototype, a tabletop smart ambulance with leveling deck, V2X traffic lights and demo app.

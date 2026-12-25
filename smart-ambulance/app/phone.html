@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ambulance phone unit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<style>main{max-width:520px;margin:auto}button{width:100%;margin-block:16px}dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0}</style>
+</head>
+<body>
+<header class="band"><h1>Ambulance phone unit</h1></header>
+<main class="band">
+  <p>Fix the phone flat on the vehicle, screen up, top edge forward. It sends its position, tilt and vibration to the edge server.</p>
+  <button id="go" class="main" type="button">Start</button>
+  <p id="msg" role="status"></p>
+  <dl>
+    <div><dt>GPS accuracy</dt><dd id="acc">–</dd></div><div><dt>Speed</dt><dd id="spd">–</dd></div>
+    <div><dt>Tilt, roll / pitch</dt><dd id="tilt">–</dd></div><div><dt>Vibration, RMS</dt><dd id="vib">–</dd></div>
+  </dl>
+</main>
+<script type="module">
+import { MotionMeter } from './phone-motion.js';
+const $ = (id) => document.getElementById(id), say = (t) => { $('msg').textContent = t; };
+const meter = new MotionMeter();
+let ws, fix = null, on = false, lock = null, watch = 0, seen = 0;
+
+function connect() {
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`);
+  ws.onopen = () => say('Sending to the edge server.');
+  ws.onclose = () => { if (on) { say('Lost the server. Trying again.'); setTimeout(connect, 1500); } };
+}
+function motion(e) {
+  const a = e.accelerationIncludingGravity; if (a?.x == null) return;
+  meter.add(a.x, a.y, a.z, (e.interval || 16) / 1000);
+}
+setInterval(() => {
+  if (!on) return;
+  const m = meter.read();
+  if (m) { $('tilt').textContent = `${m.roll.toFixed(1)}° / ${m.pitch.toFixed(1)}°`; $('vib').textContent = `${m.vib.toFixed(2)} m/s²`; }
+  if (fix && Date.now() - seen < 10000 && ws?.readyState === 1) ws.send(JSON.stringify({ cmd: 'phone', fix: { ...fix, ...m } }));
+}, 250);
+
+$('go').onclick = async () => {
+  if (on) { on = false; ws?.close(); navigator.geolocation.clearWatch(watch); removeEventListener('devicemotion', motion); lock?.release(); $('go').textContent = 'Start'; say('Stopped.'); return; }
+  if (!isSecureContext) { say('The browser only shares GPS on https or localhost. See "Phone as GPS" in docs/05-setup-and-tests.md.'); return; }
+  try { if (typeof DeviceMotionEvent?.requestPermission === 'function') await DeviceMotionEvent.requestPermission(); } catch { /* tilt stays blank */ }
+  on = true; $('go').textContent = 'Stop'; connect();
+  addEventListener('devicemotion', motion);
+  try { lock = await navigator.wakeLock?.request('screen'); } catch { /* optional */ }
+  watch = navigator.geolocation.watchPosition((p) => {
+    const c = p.coords; seen = Date.now();
+    if (ws?.readyState === 1) say('Sending to the edge server.');
+    fix = { lat: c.latitude, lng: c.longitude, accuracy: c.accuracy, speed: c.speed };
+    $('acc').textContent = `${Math.round(c.accuracy)} m`; $('spd').textContent = c.speed == null ? '–' : `${(c.speed * 3.6).toFixed(0)} km/h`;
+  }, (e) => say(e.code === 1 ? 'Location is blocked. Allow it for this page and tap Start again.' : 'No GPS position yet. Try near a window or outdoors.'),
+  { enableHighAccuracy: true, maximumAge: 500, timeout: 20000 });
+};
+</script>
+</body>
+</html>

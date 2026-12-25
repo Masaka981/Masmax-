@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart ambulance demo</title>
+<meta name="claude:search" content="Live demo of a tabletop smart ambulance. A small city map shows the ambulance driving from pickup to hospital while traffic lights turn green for it, with a data-flow view from vehicle to server to signal and live tilt and vibration charts. You can start a trip, switch signal priority and deck leveling on or off, and choose the road surface.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+  <h1>Smart ambulance demo</h1>
+  <p id="summary" role="status">Loading</p>
+  <label class="source">Data from
+    <select id="source">
+      <option value="sim">Built-in simulation</option>
+      <option value="server">Edge server</option>
+      <option value="usb">Arduino on USB</option>
+    </select>
+  </label>
+</header>
+
+<main>
+<section class="band drive">
+  <div class="mapbox">
+    <div id="map" aria-label="Map of the demo city"></div>
+    <div class="maptools">
+      <label>Map <select id="base">
+        <option value="city">Demo city</option>
+        <option value="osm">OpenStreetMap</option>
+      </select></label>
+      <button id="fit" type="button">Show whole city</button>
+    </div>
+  </div>
+  <div class="side">
+    <p class="next"><span id="nextLabel">Next crossing</span><strong id="nextDist">–</strong><span id="nextLight">–</span></p>
+    <dl class="trip">
+      <div><dt>Trip time</dt><dd id="tripTime">0 s</dd></div>
+      <div><dt>Stopped at lights</dt><dd id="tripWait">0 s</dd></div>
+      <div><dt>Speed on the board</dt><dd id="speed">0 mm/s</dd></div>
+    </dl>
+    <div class="buttons">
+      <button id="run" type="button" class="main">Pause</button>
+      <button id="reset" type="button">Back to pickup</button>
+    </div>
+    <label class="check"><input type="checkbox" id="priority" checked> Signal priority (V2X)</label>
+    <label class="check"><input type="checkbox" id="stab" checked> Deck leveling</label>
+    <label class="field" id="roadField">Road surface
+      <select id="road"><option value="0">Smooth</option><option value="1">Worn</option><option value="2" selected>Rough</option><option value="3">Potholes</option></select>
+    </label>
+    <label class="field" id="srcField" hidden>Position from
+      <select id="src"><option value="ENC">Wheel sensor</option><option value="SIM">Virtual drive</option><option value="EXT">Phone GPS</option></select>
+    </label>
+    <button id="cal" type="button" hidden>Set current position as level</button>
+    <p id="last" class="note"></p>
+  </div>
+</section>
+
+<section class="band flow">
+  <h2>How the green light is requested</h2>
+  <div id="flow"></div>
+  <ol id="log" aria-label="Recent messages"></ol>
+</section>
+
+<section class="band ride">
+  <h2>Ride comfort</h2>
+  <p id="rideNote"></p>
+  <div class="tiles">
+    <p><span>Chassis tilt</span><strong id="tChassis">–</strong></p>
+    <p><span>Patient deck tilt</span><strong id="tDeck">–</strong></p>
+    <p><span>Chassis vibration</span><strong id="vChassis">–</strong></p>
+    <p><span>Patient deck vibration</span><strong id="vDeck">–</strong></p>
+  </div>
+  <p class="legend"><span class="k1">Chassis</span><span class="k2">Patient deck</span></p>
+  <div class="charts">
+    <figure><figcaption>Roll, degrees (left side up is positive)</figcaption><div id="cRoll"></div></figure>
+    <figure><figcaption>Pitch, degrees (nose down is positive)</figcaption><div id="cPitch"></div></figure>
+    <figure><figcaption>Vibration, m/s² RMS</figcaption><div id="cVib"></div></figure>
+  </div>
+  <details><summary>Show the last 10 readings as a table</summary><div class="scroll"><table id="table"></table></div></details>
+</section>
+
+<section class="band setup">
+  <h2>Use a phone as the vehicle's GPS</h2>
+  <p>Run the edge server, open <code>/phone.html</code> on the phone and tap Start. Positions within 60 m of the route move the ambulance on this map. To try it on your own street, place the demo city there first.</p>
+  <form id="originForm">
+    <label class="field">Latitude of the south-west corner <input id="lat" inputmode="decimal" autocomplete="off"></label>
+    <label class="field">Longitude <input id="lng" inputmode="decimal" autocomplete="off"></label>
+    <button type="submit">Place the city here</button>
+  </form>
+  <p id="phoneState" class="note">No phone connected.</p>
+</section>
+</main>
+<script src="vendor/leaflet.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

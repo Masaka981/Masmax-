@@ -1,0 +1,21 @@
+Group,Part,Qty,Notes,Guide price USD (total)
+Vehicle,Arduino Uno R3 or compatible,1,A Nano also works (same pins); mount it on the same area,10
+Vehicle,MPU-6050 module (GY-521),2,Deck (required) and chassis (strongly recommended),6
+Vehicle,MG90S metal-gear micro servo,2,SG90 fits too but wears faster,8
+Vehicle,"Universal joint, 4 mm bore, about 23 mm long",1,Deck pivot; must not twist,4
+Vehicle,"M2 ball-link rod ends + M2 studs, for 29 mm pushrods",4,Two per pushrod,4
+Vehicle,"M3 rubber vibration standoff, 8 mm",4,Between deck and stretcher tray,3
+Vehicle,"Wheel, 40 mm diameter, 12 mm wide, 3 mm bore, soft tyre",4,,6
+Vehicle,"Steel axle, 3 mm x 122 mm",2,Turns together with the wheels,2
+Vehicle,"Steel rod, 4 mm x 40 mm",1,Glued into the pivot post,1
+Vehicle,LM393 slotted IR speed sensor + 20-slot disc (26 mm),1,On the rear axle; ream or bush the disc to 3 mm,2
+Vehicle,4x AA holder with switch + 4 NiMH cells,1,Servo supply (4.8 V). Not 4 alkaline cells: 6 V+,9
+Vehicle,1000 uF 10 V capacitor,1,Across the servo supply,1
+Vehicle,HC-05 Bluetooth module,1,Optional wireless link,5
+Vehicle,"LED, 330 ohm resistor, push button",1,Priority lamp and calibrate button,1
+City,Arduino Uno R3 or compatible,1,Drives the traffic lights,10
+City,"5 mm LEDs: 6 red, 6 yellow, 6 green",18,,3
+City,330 ohm resistor,18,One per LED,1
+City,"Board 2400 x 1200 mm, plywood or foam board",1,Two 1200 x 1200 mm halves are easier to move,30
+Both,"Screws: M3 x 10/12 + nuts, M2, one M4 x 12; jumper wires; cable ties",1,,8
+Both,PLA filament,1,About 0.4 kg for all parts,10

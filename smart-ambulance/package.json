@@ -1,0 +1,28 @@
+{
+  "name": "smart-ambulance-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Edge server and demo app for the smart ambulance tabletop prototype",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test",
+    "build": "node server/build-standalone.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "serialport": "^12.0.0"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^5.0.0",
+    "@fontsource/barlow-condensed": "^5.0.0",
+    "avr8js": "^0.21.0",
+    "esbuild": "^0.25.0",
+    "leaflet": "1.9.4"
+  }
+}
