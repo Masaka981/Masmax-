@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Steady bed monitor</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#14202e;--dim:#566273;--line:#dfe4ea;--bed:#2a78d6;--floor:#eb6834;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1a1a19;--ink:#edf1f5;--dim:#a5b0bd;--line:#323b46;--bed:#3987e5;--floor:#d95926;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 16px 48px;display:grid;gap:16px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 8px}p{margin:0}.dim{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:600;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:#1f5fae;border-color:#1f5fae;color:#fff}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid var(--bed);outline-offset:2px}
+select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#say{font-size:20px;font-weight:650;min-height:1.45em}#say.bad{color:var(--bad)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--dim);font-size:14px}td b{font-size:18px}
+canvas{width:100%;height:210px;display:block}.key{display:flex;gap:16px;font-size:14px}.key i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+</style></head><body><main>
+<header><h1>Steady bed monitor</h1><p class="dim">Connect the Arduino by USB. Works in Chrome or Edge on a computer.</p></header>
+<section class="card"><div class="row"><button class="main" id="connect">Connect</button><button data-cmd="CAL" disabled>Calibrate level</button>
+<button id="level" disabled>Turn leveling off</button><button id="csv" disabled>Save recording</button></div>
+<p id="say" role="status" style="margin-top:12px">Not connected</p></section>
+<section class="card"><h2>Set up the arms</h2>
+<p class="dim">Turn leveling off first. Raise must lift that arm. Then nudge until each arm is level.</p><div id="arms" style="display:grid;gap:8px;margin-top:12px"></div></section>
+<section class="card"><h2>Measure the bed</h2>
+<p class="dim">Drive the same stretch of track twice: first with the servos off, then on. The messages above tell you when.</p>
+<div class="row" style="margin:12px 0"><label>Each drive lasts <select id="secs"><option>5</option><option selected>10</option><option>20</option></select> seconds</label>
+<button class="main" id="test" disabled>Start the test</button><button data-cmd="STOP" disabled>Stop</button></div>
+<div class="scroll"><table><thead><tr><th>Measured</th><th>Floor</th><th>Bed, servos off</th><th>Bed, servos on</th><th>Bed vs floor, off</th><th>Bed vs floor, on</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="dim" id="verdict" style="margin-top:10px">No test yet.</p></section>
+<section class="card"><div class="row" style="justify-content:space-between"><h2>Live tilt</h2>
+<label class="dim">Show <select id="axis"><option value="roll">side to side</option><option value="pitch">front to back</option></select></label></div>
+<div class="key"><span><i style="background:var(--bed)"></i>Bed <b id="nb">–</b></span><span><i style="background:var(--floor)"></i>Floor <b id="nf">–</b></span></div>
+<canvas id="plot" role="img" aria-label="Tilt of bed and floor over the last 15 seconds"></canvas>
+<p class="dim" id="sensors"></p></section>
+</main><script>
+const $ = (id) => document.getElementById(id), SAY = {
+  READY: 'Ready', NOT_CALIBRATED: 'Put the trolley on a level table and press Calibrate level', CAL_START: 'Calibrating: do not touch it', CAL_OK: 'Calibrated',
+  CAL_FAILED: 'Calibration failed', LEVELING_ON: 'Leveling is on', LEVELING_OFF: 'Leveling is off', TEST_GET_READY_OFF: 'Get ready at the start. Servos are off',
+  TEST_DRIVE_OFF: 'Drive now (servos off)', TEST_GET_READY_ON: 'Go back to the start. Servos are on', TEST_DRIVE_ON: 'Drive now (servos on)', TEST_DONE: 'Test finished',
+  TEST_STOPPED: 'Test stopped', TEST_FAILED_SENSOR: 'Test stopped: a sensor lost contact. Check its wires', LEG_MOVING: 'Moving that arm for 3 seconds', ERR_TEST: 'Both sensors must work before a test' };
+const WHY = { NO_ANSWER: 'does not answer. Check its four wires (and AD0 on the floor sensor)', MOVED: 'was moving. Let the trolley stand still and try again', WRONG_WAY_UP: 'is mounted a different way. See BED_AXES and FLOOR_AXES in Config.h' };
+const ROWS = [['Average tilt', '°', 2, 0], ['Shaking (up and down)', ' m/s²', 2, 3], ['Strongest push along the bed', ' g', 3, 6]];
+for (const [k, n] of [['F', 'Front'], ['L', 'Left'], ['R', 'Right']]) $('arms').insertAdjacentHTML('beforeend', `<div class="row"><b style="width:52px">${n}</b><button data-cmd="LEG,${k},25" disabled>Raise</button><button data-cmd="TRIM,${k},-10" aria-label="Nudge ${n} down" disabled>Nudge down</button><button data-cmd="TRIM,${k},10" aria-label="Nudge ${n} up" disabled>Nudge up</button><span class="dim" id="t${k}"></span></div>`);
+let writer, live = [], log = [], runs = {}, leveling = true, lastLine = 0;
+function say(t, bad) { $('say').textContent = t; $('say').className = bad ? 'bad' : ''; }
+function parse(line) {
+  const star = line.lastIndexOf('*'); if (star < 0) return null;
+  const body = line.slice(0, star); let c = 0; for (const ch of body) c ^= ch.charCodeAt(0);
+  return parseInt(line.slice(star + 1), 16) === c ? body.split(',') : null;
+}
+function table() {
+  $('rows').innerHTML = ROWS.map(([name, unit, d, i]) => { const f = (r, k) => (r ? r[i + k].toFixed(d) + unit : '–'), pc = (r) => (r ? `<b>${r[i + 2]}%</b>` : '–');
+    return `<tr><td>${name}</td><td>${f(runs.ON ?? runs.OFF, 1)}</td><td>${f(runs.OFF, 0)}</td><td>${f(runs.ON, 0)}</td><td>${pc(runs.OFF)}</td><td>${pc(runs.ON)}</td></tr>`; }).join('');
+}
+function verdict() {
+  const { ON, OFF } = runs; if (!ON || !OFF) { $('verdict').textContent = OFF ? 'Now drive the same stretch with the servos on.' : 'No test yet.'; return; }
+  const notes = [];
+  if (ON[1] < 0.5) notes.push('The floor hardly tilted, so the tilt row says little. Use bumps under one side.');
+  if (ON[4] < 0.3) notes.push('The floor hardly shook, so the shaking row says little. Use a washboard.');
+  if (ON[7] < 0.08) notes.push('There was no real braking, so the push row says little.');
+  if (Math.abs(ON[1] - OFF[1]) > 0.4 * Math.max(ON[1], OFF[1]) || Math.abs(ON[4] - OFF[4]) > 0.4 * Math.max(ON[4], OFF[4])) notes.push('The two drives were quite different. Repeat them at the same speed.');
+  $('verdict').textContent = notes.length ? notes.join(' ') : 'Lower is better: 100% means the bed moves as much as the floor. Repeat the test three times before you trust a number.';
+}
+function handle(line) {
+  const p = parse(line.trim()); if (!p) return; lastLine = performance.now();
+  if (p[0] === 'B') { const v = p.slice(1).map(Number); if (v.length !== 13 || v.some(Number.isNaN)) return;
+    live.push(v); log.push(v); if (live.length > 300) live.shift(); if (log.length > 72000) log.shift();
+    leveling = !!(v[12] & 1); $('level').textContent = leveling ? 'Turn leveling off' : 'Turn leveling on';
+    $('sensors').textContent = [v[12] & 2 ? '' : 'Bed sensor missing.', v[12] & 4 ? '' : 'Floor sensor missing.'].join(' ').trim(); draw();
+  } else if (p[0] === 'R') { runs[p[1]] = p.slice(2).map(Number); table(); verdict(); }
+  else if (p[0] === 'I' && p[1] === 'TRIM') $(`t${p[2]}`).textContent = Math.abs(p[3]) > 120 ? `${p[3]} µs: better move the arm one tooth on the shaft` : `${p[3]} µs`;
+  else if (p[0] === 'I') {
+    if (p[1] === 'BED_SENSOR' || p[1] === 'FLOOR_SENSOR') say(`The ${p[1] === 'BED_SENSOR' ? 'bed' : 'floor'} sensor ${WHY[p[2]] ?? p[2]}`, true);
+    else if (SAY[p[1]] && !(p[1] === 'READY' && $('say').className === 'bad') && !(p[1] === 'CAL_FAILED' && $('say').className === 'bad') && !(p[1] === 'READY' && $('say').textContent === SAY.NOT_CALIBRATED)) say(SAY[p[1]], /FAILED|ERR/.test(p[1]));
+    if (p[1] === 'TEST_GET_READY_OFF') { runs = {}; table(); verdict(); }
+  }
+}
+function draw() {
+  const c = $('plot'), r = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight, x = c.getContext('2d'), css = getComputedStyle(document.documentElement), col = (n) => css.getPropertyValue(n).trim();
+  if (c.width !== w * r) { c.width = w * r; c.height = h * r; } x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, w, h);
+  const k = $('axis').value === 'roll' ? 1 : 2, vals = live.flatMap((v) => [v[k], v[k + 2]]), top = [2, 5, 10, 20, 45].find((m) => vals.every((v) => Math.abs(v) < m)) ?? 90, L = 40, y = (v) => h / 2 - (v / top) * (h / 2 - 12);
+  x.font = '13px system-ui'; x.textBaseline = 'middle'; x.textAlign = 'right';
+  for (const v of [-top, 0, top]) { x.strokeStyle = col('--line'); x.beginPath(); x.moveTo(L, y(v)); x.lineTo(w, y(v)); x.stroke(); x.fillStyle = col('--dim'); x.fillText(`${v}°`, L - 6, y(v)); }
+  for (const [i, n] of [[k + 2, '--floor'], [k, '--bed']]) { x.strokeStyle = col(n); x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath(); live.forEach((v, j) => x[j ? 'lineTo' : 'moveTo'](L + (w - L) * (300 - live.length + j) / 299, y(Math.max(-top, Math.min(top, v[i]))))); x.stroke(); } x.lineWidth = 1;
+  const v = live.at(-1); if (v) { $('nb').textContent = `${v[k].toFixed(1)}°`; $('nf').textContent = `${v[k + 2].toFixed(1)}°`; }
+}
+const send = (cmd) => { let c = 0; for (const ch of cmd) c ^= ch.charCodeAt(0); return writer?.write(new TextEncoder().encode(`${cmd}*${c.toString(16).toUpperCase().padStart(2, '0')}\n`)); };
+const enable = (on) => document.querySelectorAll('[data-cmd],#level,#test,#csv').forEach((b) => { b.disabled = !on && b.id !== 'csv'; });
+$('connect').onclick = async () => {
+  if (!navigator.serial) return say('This browser cannot open USB devices. Use Chrome or Edge on a computer', true);
+  let port; try { port = await navigator.serial.requestPort(); } catch { return; }
+  try { await port.open({ baudRate: 115200 }); } catch { return say('The port is busy. Close the Arduino Serial Monitor and try again', true); }
+  writer = port.writable.getWriter(); enable(true); $('connect').disabled = true; say('Connected. Waiting for the bed (about 5 seconds)'); lastLine = performance.now();
+  const reader = port.readable.getReader(), dec = new TextDecoder(); let text = '';
+  try { for (;;) { const { value, done } = await reader.read(); if (done) break; text += dec.decode(value, { stream: true }); const l = text.split('\n'); text = l.pop(); l.forEach(handle); } } catch { /* unplugged */ }
+  writer = null; enable(false); $('connect').disabled = false; say('Disconnected. Check the USB cable', true);
+};
+setInterval(() => { if (writer && performance.now() - lastLine > 7000) say('No data. Is BedStabilizer uploaded to this board?', true); }, 1000);
+document.querySelectorAll('[data-cmd]').forEach((b) => { b.onclick = () => send(b.dataset.cmd); });
+$('level').onclick = () => send(`STAB,${leveling ? 0 : 1}`); $('test').onclick = () => send(`TEST,${$('secs').value}`); $('axis').onchange = draw; addEventListener('resize', draw);
+$('csv').onclick = () => { const head = 'ms,bed_roll_deg,bed_pitch_deg,floor_roll_deg,floor_pitch_deg,bed_shake_ms2,floor_shake_ms2,forward_g,lean_deg,front_deg,left_deg,right_deg,flags';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([[head, ...log].join('\n')], { type: 'text/csv' })); a.download = 'steady-bed.csv'; a.click(); URL.revokeObjectURL(a.href); };
+table(); draw();
+</script></body></html>

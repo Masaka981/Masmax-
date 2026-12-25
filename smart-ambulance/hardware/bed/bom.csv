@@ -1,0 +1,18 @@
+Part,Qty,Notes,Guide price USD (total)
+Arduino Uno R3 or compatible,1,"A Nano also works (same pin names), taped in the same place",10
+MPU-6050 module (GY-521),2,Bed and floor,6
+MG90S metal-gear micro servo,3,"Buy 4: one spare. Each bag also has the plastic horn and screws you need",14
+"Compression spring, 0.6 mm wire, 9.6 mm outside, 42 mm free, 10 active coils",3,"About 0.15 N/mm: 100 g shortens it 6 to 7 mm. Anything from 0.12 to 0.18 N/mm that is 8.4 mm or more inside works",6
+"Mini breadboard, 170 holes",1,,2
+4x AA holder with switch + 4 NiMH cells,1,Servo supply (4.8 V). Not 4 alkaline cells: 6 V+,9
+"1000 uF capacitor, 10 V or 16 V",1,Across the servo supply. Striped side to minus,1
+"Cap screws: M4 x 30 (4), M3 x 10 (6), M2.5 x 8 (6), M2 x 6 (6), M2 x 8 (3)",25,,8
+"Birch plywood, laser cut: 6 mm (floor), 5 mm (deck), 3 mm (tray)",3,"Files: hardware/bed/laser. Or cut the rectangles with a saw and drill the holes",20
+"PETG filament, about 100 g",1,"Blocks, brackets, arms, cups, struts",3
+"TPU filament, about 100 g",1,"Wheels. Or buy four 60 mm wheels, about 16 mm wide, 4 mm bore",4
+"PLA filament, a few grams",1,Rails,1
+"Foam 10 mm, about 110 x 320 mm",1,Mattress,2
+"Elastic band or ribbon, 10 mm",2,Straps,1
+"Doll up to 28 cm or a small bag of rice, about 90 g",1,Stand-in patient,3
+"Jumper wires (male to male), thin silicone wire, 2 m USB cable",1,,8
+"Thick silicone grease, wood glue, double-sided foam tape",1,,8

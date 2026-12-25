@@ -61,7 +61,7 @@ city over your street at the bottom of the app first. Have someone else walk or 
 
 ```bash
 npm test                   # city, protocol, signals, whole trips, and firmware/build in an emulated Uno
-firmware/test/run.sh       # control math, then recompiles both sketches and tests them the same way
+firmware/test/run.sh       # control math, then recompiles all three sketches and tests them the same way
 hardware/build.sh          # STL export and clash check at full tilt
 npm run build              # rebuild dist/ after changing app/ or core/
 ```
