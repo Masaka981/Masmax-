@@ -10,6 +10,7 @@ A handheld, 3D-printed machine that makes a three-strand plait. Two rotors take 
 | Folder | What's in it |
 |---|---|
 | [`docs/Hair_Braider_Manual.pdf`](docs/Hair_Braider_Manual.pdf) | Exploded view, parts lists, technical data, assembly, wiring, setup, use and safety |
+| [`docs/assembly_video.mp4`](docs/assembly_video.mp4) | Animated assembly, 99 seconds, no sound |
 | `stl/` | One STL per printed part, already the right way up, no supports |
 | `cad/` | STEP model of the whole machine, and two ready-to-slice 3MF plates |
 | `firmware/HairBraider/` | Arduino Nano sketch |
