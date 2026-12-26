@@ -57,7 +57,8 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
     sleeve = HB.cuff_split(arm_m, hand_m, gender) if arm_m else sk
     vm = HB.vest_mat(top_m, gender) if vest else top_m
     sk_n, top_n = HB.neck_split(sk, top_m, gender)
-    slots = [sk_n, top_n, sleeve, leg_m, hand_m, M["boot"], M["_hair"], M["_sclera"], M["_iris"],
+    style = "black" if rnd.random() < 0.3 else "tan"
+    slots = [sk_n, top_n, sleeve, leg_m, hand_m, _boot_mats(style)[0], M["_hair"], M["_sclera"], M["_iris"],
              vm, vm, HB.lip_mat(skin)]
     HB.attach_body(name, J, root, gender, slots)
     for side in ("L", "R"):
@@ -120,9 +121,176 @@ def person(name, loc, rot_z=0.0, outfit="coverall", skin=0, helmet="white", vest
         for k in (-1, 1):
             C.box(name + f"_gltemple{k}", (0.11, 0.003, 0.004), (gx - 0.058, k * (hw + 0.004), gz + 0.014), frame, parent=head)
     for side in ("L", "R"):
-        C.box(f"{name}_boot{side}", (0.275, 0.11, 0.095), (0.06, 0, -0.03), M["boot"], parent=J["ankle" + side], bevel=0.03)
+        ob = bpy.data.objects.new(f"{name}_boot{side}", safety_boot_mesh(side, style))
+        ob.parent = J["ankle" + side]
+        C.link(ob)
     J["h"] = h
     return J
+
+
+_BOOT_MATS = {}
+_BOOT_MESH = {}
+
+
+def _boot_mats(style="tan"):
+    """Leather safety boot: nubuck upper, darker toe cap / collar / heel counter, lug outsole, laces."""
+    if style not in _BOOT_MATS:
+        if style == "tan":
+            up = C.mat_noise("boot_nubuck_tan", (0.36, 0.21, 0.09), (0.46, 0.29, 0.13), scale=90, rough=(0.65, 0.85), bump=0.15)
+            trim = C.mat("boot_leather_brown", (0.13, 0.065, 0.03), rough=0.38)
+            sole = C.mat_noise("boot_sole_black", (0.025, 0.022, 0.02), (0.04, 0.036, 0.032), scale=60, rough=(0.6, 0.8), bump=0.3)
+            lace = C.mat("boot_lace_brown", (0.10, 0.055, 0.025), rough=0.7)
+        else:
+            up = C.mat_noise("boot_leather_black", (0.028, 0.028, 0.03), (0.045, 0.045, 0.048), scale=70, rough=(0.35, 0.55), bump=0.08)
+            trim = C.mat("boot_collar_honey", (0.42, 0.24, 0.08), rough=0.55)
+            sole = C.mat_noise("boot_sole_dark", (0.05, 0.045, 0.04), (0.08, 0.07, 0.06), scale=60, rough=(0.6, 0.8), bump=0.3)
+            lace = C.mat("boot_lace_black", (0.03, 0.03, 0.03), rough=0.7)
+        metal = C.mat("boot_eyelet", (0.62, 0.58, 0.50), rough=0.3, metal=1.0)
+        _BOOT_MATS[style] = (up, trim, sole, lace, metal)
+    return _BOOT_MATS[style]
+
+
+def safety_boot_mesh(side, style="tan"):
+    """One shared mesh per (side, style), in the ankle joint's frame (rig units; floor at z = -ANKLE_Z).
+    Lofted leather upper with a rounded toe cap, padded collar, heel counter, laced instep and shaft
+    with metal eyelets, on a thick lug outsole with toe spring (so a pitched foot rolls instead of
+    digging its corner into the floor)."""
+    key = (side, style)
+    if key in _BOOT_MESH:
+        return _BOOT_MESH[key]
+    import bmesh
+    s = 1 if side == "L" else -1
+    F = -ANKLE_Z
+    X0, X1 = -0.098, 0.228
+    bm = bmesh.new()
+
+    def smooth(e0, e1, x):
+        t = min(1.0, max(0.0, (x - e0) / (e1 - e0)))
+        return t * t * (3 - 2 * t)
+
+    def hw(x):        # half width of the foot at x
+        return 0.046 + 0.015 * smooth(-0.06, 0.10, x) - 0.004 * smooth(0.12, 0.20, x)
+
+    def yc(x):        # foot centre line (big toe side is toward the body)
+        return s * (0.007 - 0.012 * smooth(0.10, 0.23, x))
+
+    def top(x):       # upper height above the floor
+        pts = [(-0.10, 0.092), (-0.04, 0.112), (0.03, 0.118), (0.07, 0.102), (0.10, 0.088), (0.13, 0.078),
+               (0.16, 0.071), (0.19, 0.066), (0.21, 0.058), (0.228, 0.040)]
+        for (xa, za), (xb, zb) in zip(pts, pts[1:]):
+            if x <= xb:
+                return za + (zb - za) * (x - xa) / (xb - xa)
+        return pts[-1][1]
+
+    def rounding(x, x0, x1, r=0.035):   # closes the loft at its ends (rounded heel / toe)
+        a = min(1.0, max(0.0, (x - x0) / r)); b = min(1.0, max(0.0, (x1 - x) / r))
+        return math.sqrt(max(0.0, 1 - (1 - a) ** 2)) * math.sqrt(max(0.0, 1 - (1 - b) ** 2))
+
+    def loft(x0, x1, nx, sect, mi, close0=True, close1=True, na=20):
+        """sect(x, ang) -> (y, z); a ring per station, rings joined; ends fanned to a point if closed."""
+        rings = []
+        for i in range(nx + 1):
+            x = x0 + (x1 - x0) * i / nx
+            rings.append([bm.verts.new(Vector((x, *sect(x, 2 * math.pi * k / na)))) for k in range(na)])
+        for ra, rb in zip(rings, rings[1:]):
+            for k in range(na):
+                f = bm.faces.new((ra[k], ra[(k + 1) % na], rb[(k + 1) % na], rb[k])); f.material_index = mi; f.smooth = True
+        for ring, close, sgn in ((rings[0], close0, -1), (rings[-1], close1, 1)):
+            if close:
+                c = sum((v.co for v in ring), Vector()) / na
+                cv = bm.verts.new(c + Vector((sgn * 0.002, 0, 0)))
+                for k in range(na):
+                    f = bm.faces.new((ring[k], ring[(k + 1) % na], cv) if sgn > 0 else (ring[(k + 1) % na], ring[k], cv))
+                    f.material_index = mi; f.smooth = True
+
+    def supell(ang, n=3.2):
+        c, sn = math.cos(ang), math.sin(ang)
+        return (math.copysign(abs(c) ** (2 / n), c), math.copysign(abs(sn) ** (2 / n), sn))
+
+    SOLE_T = 0.028
+    def upper(off=0.0, zlift=0.0, zmax=9.0):
+        def sect(x, ang):
+            r = rounding(x, X0, X1)
+            cy, cz = supell(ang)
+            zb, zt = F + SOLE_T - 0.004, F + min(top(x), zmax) + off + zlift
+            zm, hh = 0.5 * (zb + zt), 0.5 * (zt - zb)
+            w = (hw(x) + off) * (0.25 + 0.75 * r)
+            hh2 = hh * (0.55 + 0.45 * r)
+            return (yc(x) + w * cy, zm + hh2 * cz if cz > 0 else zm + hh * cz)
+        return sect
+    loft(X0, X1, 34, upper(), 0)
+    # toe cap (darker leather over the front) and heel counter
+    loft(0.150, X1 + 0.003, 10, upper(0.0028, 0.001), 1, close0=False)
+    loft(X0 - 0.003, -0.035, 8, upper(0.0025, 0.0, 0.072), 1, close1=False)
+    # outsole: thicker footprint with toe spring and a rounded heel
+    def sole(x, ang):
+        r = rounding(x, X0 - 0.006, X1 + 0.006, 0.03)
+        cy, cz = supell(ang, 5.0)
+        spring = 0.014 * smooth(0.16, X1 + 0.006, x) ** 1.6 + 0.006 * (1 - smooth(X0 - 0.006, -0.07, x))
+        zb, zt = F + spring, F + SOLE_T
+        w = (hw(x) + 0.006) * (0.35 + 0.65 * r)
+        return (yc(x) + w * cy, 0.5 * (zb + zt) + 0.5 * (zt - zb) * cz)
+    loft(X0 - 0.006, X1 + 0.006, 36, sole, 2)
+    # shaft: elliptical tube from the heel up past the ankle, padded collar on top
+    SX = -0.018
+    def shaft_ring(z, rx, ry, mi, nz=1):
+        return z, rx, ry
+    zs = [F + 0.05, F + 0.11, F + 0.150, F + 0.162]
+    rxs = [0.062, 0.058, 0.056, 0.056]; rys = [0.052, 0.050, 0.049, 0.049]
+    na = 24
+    rings = []
+    for z, rx, ry in zip(zs, rxs, rys):
+        rings.append([bm.verts.new(Vector((SX + rx * math.cos(2 * math.pi * k / na), s * 0.006 + ry * math.sin(2 * math.pi * k / na), z)))
+                      for k in range(na)])
+    for ra, rb in zip(rings, rings[1:]):
+        for k in range(na):
+            f = bm.faces.new((ra[k], ra[(k + 1) % na], rb[(k + 1) % na], rb[k])); f.material_index = 0; f.smooth = True
+    # padded collar: a soft torus round the top of the shaft
+    nt, nr = 28, 8
+    tor = []
+    for k in range(nt):
+        a = 2 * math.pi * k / nt
+        ring = []
+        for j in range(nr):
+            b = 2 * math.pi * j / nr
+            rr = 0.0075
+            ring.append(bm.verts.new(Vector((SX + (0.057 + rr * math.cos(b)) * math.cos(a),
+                                             s * 0.006 + (0.050 + rr * math.cos(b)) * math.sin(a), F + 0.165 + rr * 1.2 * math.sin(b)))))
+        tor.append(ring)
+    for k in range(nt):
+        for j in range(nr):
+            f = bm.faces.new((tor[k][j], tor[(k + 1) % nt][j], tor[(k + 1) % nt][(j + 1) % nr], tor[k][(j + 1) % nr]))
+            f.material_index = 1; f.smooth = True
+    # laces across the instep (following the upper's slope) and up the front of the shaft, with eyelets
+    def bar(p, half, r, mi, along=Vector((0, 1, 0))):
+        res = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=r, radius2=r, depth=2 * half)
+        q = Vector((0, 0, 1)).rotation_difference(along)
+        for v in res["verts"]:
+            v.co = q @ v.co + p
+        for f in {f for v in res["verts"] for f in v.link_faces}:
+            f.material_index = mi; f.smooth = True
+    def eyelet(p):
+        res = bmesh.ops.create_uvsphere(bm, u_segments=8, v_segments=5, radius=0.0042)
+        for v in res["verts"]:
+            v.co = Vector((v.co.x, v.co.y, v.co.z * 0.6)) + p
+        for f in {f for v in res["verts"] for f in v.link_faces}:
+            f.material_index = 4
+    for x in (0.115, 0.093, 0.071, 0.049, 0.030):
+        z = F + top(x) + 0.0025
+        bar(Vector((x, yc(x), z)), 0.019, 0.0024, 3)
+        for k in (-1, 1):
+            eyelet(Vector((x, yc(x) + k * 0.021, z - 0.001)))
+    for z in (F + 0.122, F + 0.140):
+        bar(Vector((SX + 0.059, s * 0.006, z)), 0.017, 0.0024, 3)
+        for k in (-1, 1):
+            eyelet(Vector((SX + 0.056, s * 0.006 + k * 0.019, z)))
+    me = bpy.data.meshes.new(f"safety_boot_{style}_{side}")
+    bm.normal_update()
+    bm.to_mesh(me); bm.free()
+    for m in _boot_mats(style):
+        me.materials.append(m)
+    _BOOT_MESH[key] = me
+    return me
 
 
 def coat_skirt(name, J, gender, lay, mat):
@@ -229,6 +397,29 @@ def apply_pose(J, name, frame=None):
         plant_legs(J, frame, PELVIS_Z[name], FEET[name])
     else:
         plant_legs(J, frame, PELVIS_Z.get(name, HB.RIG["pelvis_z"]))
+
+
+def add_prop_clipboard(J, M, side="L"):
+    """Hardboard clipboard with a check sheet and a steel clip, held like the tablet."""
+    HB.set_grip(J, side, 48); J["_grip_set" + side] = True; J["_tablet" + side] = True
+    n = J["root"].name
+    t = C.box(n + "_clipboard", (0.012, 0.23, 0.31), (0.03, 0, -0.12), C.mat("hardboard", (0.36, 0.24, 0.13), rough=0.7),
+              parent=J["hand" + side], bevel=0.004)
+    sheet = C.mat_image("checksheet_mat", "tablet_progress.png", rough=0.8) if False else C.mat("paper_white", (0.92, 0.92, 0.90), rough=0.85)
+    lines = C.mat("paper_lines", (0.25, 0.30, 0.45), rough=0.8)
+    for k, sgn in (("a", 1), ("b", -1)):
+        C.box(n + "_paper" + k, (0.002, 0.205, 0.26), (sgn * 0.0068, 0, -0.018), sheet, parent=t)
+        for j in range(9):
+            C.box(n + f"_pline{k}{j}", (0.0005, 0.16, 0.0025), (sgn * 0.0080, 0.0, 0.085 - j * 0.024), lines, parent=t)
+        C.box(n + "_clip" + k, (0.010, 0.08, 0.025), (sgn * 0.009, 0, 0.140), C.mat("clip_steel", (0.7, 0.7, 0.72), rough=0.25, metal=1.0), parent=t)
+    return t
+
+
+def add_prop_pen(J, M, side="R"):
+    HB.set_grip(J, side, 70); J["_grip_set" + side] = True; J["_tool" + side] = True
+    px, py, pz = grip_bar(side)
+    C.cyl(J["root"].name + "_pen", 0.0045, 0.14, (px + 0.035, py, pz), C.mat("pen_blue", (0.05, 0.12, 0.45), rough=0.3),
+          rot=(0, math.pi / 2, 0), parent=J["hand" + side], verts=8)
 
 
 def add_prop_tablet(J, M, side="L"):

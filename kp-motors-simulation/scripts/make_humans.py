@@ -25,6 +25,9 @@ NARROW_M = float(os.environ.get("KP_NM", 0.91))
 NARROW_F = float(os.environ.get("KP_NF", 0.88))
 LIP_DZ = float(os.environ.get("KP_LIPDZ", 0.036))
 TAPER_IT = int(os.environ.get("KP_TAPER", 6))     # smoothing passes of the cloth thickness at its edges
+LOOSE = float(os.environ.get("KP_LOOSE", 1.0))    # 0 = skin-tight clothing, 1 = loose work clothing
+DRAPE_IT = int(os.environ.get("KP_DRAPE", 14))    # smoothing passes that take the anatomy out of the cloth
+HEM_DZ = float(os.environ.get("KP_HEM", 0.075))   # trouser hem above the ankle joint (inside the boot shaft)
 BEND_MIX = float(os.environ.get("KP_MIX", 0.8))       # 1 = rotation-blended bend, 0 = plain linear blend
 STATURE = 1.76          # metres for the reference (h = 1.0) worker
 
@@ -312,7 +315,7 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
         G = vals[cnt.argmax()]
         if G.startswith(("hand", "thumb", "index", "middle", "ring", "pinky")):
             m = HAND
-        elif G.startswith("ankle") or (G.startswith("knee") and c[2] < tgt["ankleL"][2] + 0.14):
+        elif G.startswith("ankle") or (G.startswith("knee") and c[2] < tgt["ankleL"][2] + HEM_DZ):
             m = BOOT
         elif G.startswith(("knee", "hip")) or G == "pelvis":
             m = LEGS if c[2] < pel_z + 0.06 else TOP
@@ -385,20 +388,62 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
         if len(ids) == 4:
             nrm[ids] += np.cross(p[2] - p[0], p[3] - p[0])
     nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-12
-    inflate = {TOP: 0.006, SLEEVE: 0.006, LEGS: 0.007, BOOT: 0.012, VEST: 0.011, STRIPE: 0.0115, HAIR: 0.004}
-    push = np.zeros(len(Vs))
-    for i, f in enumerate(flist):
-        a = inflate.get(mat[i], 0.0)
-        ids = remap[f]
-        push[ids] = np.maximum(push[ids], a)
-    # taper the thickness across each cloth edge (neckline, cuffs, ankles): a hard 6 mm step at the material
-    # boundary showed as a ridge round the neck and a ragged edge at the sleeve cuff
+    # Loose work clothing: the cloth surface is (1) smoothed so it no longer follows the anatomy (no
+    # moulded seat, chest or calves), (2) offset along the normals, and (3) hung straight: trouser legs
+    # and sleeves keep a minimum radius round their limb axis, so they fall as tubes of fabric instead of
+    # a second skin. The boot region is pulled inside the separate safety-boot mesh (people.py).
+    th = 0.006 + 0.009 * LOOSE
+    inflate = {TOP: th, SLEEVE: th - 0.001, LEGS: th + 0.001, BOOT: 0.0, VEST: th + 0.005, STRIPE: th + 0.0055,
+               HAIR: 0.004}
     nb = [[] for _ in range(len(Vs))]
     for f in flist:
         ids = remap[f]
         for a_, b_ in zip(ids, np.roll(ids, 1)):
             nb[a_].append(b_); nb[b_].append(a_)
     nb = [np.unique(q) for q in nb]
+    CLOTH = (TOP, SLEEVE, LEGS, VEST, STRIPE)
+    vcloth = np.zeros(len(Vs), bool); vother = np.zeros(len(Vs), bool)
+    for i, f in enumerate(flist):
+        ids = remap[f]
+        if mat[i] in CLOTH:
+            vcloth[ids] = True
+        else:
+            vother[ids] = True
+    inner = vcloth & ~vother
+    if DRAPE_IT > 0 and LOOSE > 0:
+        # Taubin (lambda|mu) smoothing keeps the volume while it removes the anatomical detail
+        for it in range(2 * DRAPE_IT):
+            k = 0.5 if it % 2 == 0 else -0.53
+            avg = np.array([Vs[q].mean(0) if len(q) else Vs[i] for i, q in enumerate(nb)])
+            Vs = np.where(inner[:, None], Vs + k * LOOSE * (avg - Vs), Vs)
+    # pull the body's feet and ankles inside the boot (the boot object is the visible footwear)
+    vboot = np.zeros(len(Vs), bool)
+    for i, f in enumerate(flist):
+        if mat[i] == BOOT:
+            vboot[remap[f]] = True
+    vboot &= ~vcloth
+    floor_z = tgt["ankleL"][2] - R["ankle_z"]
+    for side, s in (("L", 1), ("R", -1)):
+        sel = vboot & (np.sign(Vs[:, 1]) == s)
+        ax = np.array([0.0, s * R["hip_y"]])
+        Vs[sel, 0] = ax[0] + 0.02 + (Vs[sel, 0] - ax[0] - 0.02) * 0.86
+        Vs[sel, 1] = ax[1] + 0.006 * s + (Vs[sel, 1] - ax[1] - 0.006 * s) * 0.80
+        Vs[sel, 2] = np.maximum(Vs[sel, 2], floor_z + 0.03)
+    nrm = np.zeros_like(Vs)                       # normals of the smoothed surface
+    for f in flist:
+        ids = remap[f]
+        p = Vs[ids]
+        nrm[ids] += np.cross(p[1] - p[0], p[2] - p[0])
+        if len(ids) == 4:
+            nrm[ids] += np.cross(p[2] - p[0], p[3] - p[0])
+    nrm /= np.linalg.norm(nrm, axis=1, keepdims=True) + 1e-12
+    push = np.zeros(len(Vs))
+    for i, f in enumerate(flist):
+        a = inflate.get(mat[i], 0.0)
+        ids = remap[f]
+        push[ids] = np.maximum(push[ids], a)
+    # taper the thickness across each cloth edge (neckline, cuffs, ankles): a hard step at the material
+    # boundary showed as a ridge round the neck and a ragged edge at the sleeve cuff
     edge = np.array([len(q) > 0 and np.ptp(push[q]) > 1e-6 for q in nb])
     zone = edge.copy()
     for _ in range(3):
@@ -407,6 +452,108 @@ def build(gender, V0, groups, faces, rig_json, wjson, rig=None):
         avg = np.array([push[q].mean() if len(q) else push[i] for i, q in enumerate(nb)])
         push = np.where(zone, avg, push)
     Vs = Vs + nrm * push[:, None]
+    if LOOSE > 0:
+        # fabric falls from the highest protrusion instead of following the body under it: the front
+        # from the chest, the back from the shoulder blades, the trouser seat from the buttocks
+        def drape(sel, sign, slope, reach, win=0.05, up=False):
+            idx = np.where(sel)[0]
+            P_ = Vs[idx]
+            newx = P_[:, 0].copy()
+            for k0 in range(0, len(idx), 512):
+                Q = P_[k0:k0 + 512]
+                dy = np.abs(Q[:, None, 1] - P_[None, :, 1])
+                dz = P_[None, :, 2] - Q[:, None, 2]
+                if up:
+                    dz = -dz
+                ok = (dy < win) & (dz > 0) & (dz < reach)
+                cand = sign * P_[None, :, 0] - slope * dz - 0.6 * dy
+                cand = np.where(ok, cand, -1e9).max(1)
+                newx[k0:k0 + 512] = sign * np.maximum(sign * Q[:, 0], cand)
+            Vs[idx, 0] = newx
+        V_pre = Vs.copy()
+        torso_g = np.isin(gname, ["chest", "pelvis", "hipL", "hipR", "neck"])
+        vtop = np.zeros(len(Vs), bool); vleg2 = np.zeros(len(Vs), bool)
+        for i, f in enumerate(flist):
+            if mat[i] in (TOP, VEST, STRIPE):
+                vtop[remap[f]] = True
+            if mat[i] == LEGS:
+                vleg2[remap[f]] = True
+        # less moulded: the seat and (women) the bust stand out less under work cloth
+        zb = tgt["hipL"][2] - 0.06
+        wseat = np.clip(1 - np.abs(Vs[:, 2] - zb) / 0.20, 0, 1) * (Vs[:, 0] < 0) * (vleg2 | vtop) * ~vother
+        Vs[:, 0] *= 1 - 0.27 * wseat
+        if gender == "female":
+            zc = sh_z - 0.17
+            wb = np.clip(1 - np.abs(Vs[:, 2] - zc) / 0.13, 0, 1) * (Vs[:, 0] > 0) * vtop * ~vother * torso_g
+            Vs[:, 0] *= 1 - 0.13 * wb
+        tz = (Vs[:, 2] > pel_z - 0.05) & (Vs[:, 2] < sh_z - 0.02) & torso_g & ~vother
+        drape(vtop & tz & (Vs[:, 0] > 0.0), 1, 0.30, 0.30)
+        drape(vtop & tz & (Vs[:, 0] < 0.0), -1, 0.30, 0.30)
+        sz = (Vs[:, 2] > tgt["kneeL"][2]) & (Vs[:, 2] < pel_z + 0.08) & ~vother
+        for s_ in (1, -1):
+            drape(vleg2 & sz & (Vs[:, 0] < 0.0) & (np.sign(Vs[:, 1]) == s_), -1, 0.22, 0.35)
+        # the back runs straight from the seat up to the shoulder blades (no lumbar hollow)
+        bz = (Vs[:, 2] > tgt["hipL"][2] - 0.10) & (Vs[:, 2] < sh_z - 0.05) & (Vs[:, 0] < 0.0) & ~vother & (torso_g)
+        drape((vtop | vleg2) & bz, -1, 0.25, 0.30, up=True)
+        # relax the draped cloth (no creases where the drape meets the undraped surface)
+        moved = np.linalg.norm(Vs - V_pre, axis=1) > 5e-4
+        zone2 = moved.copy()
+        for _ in range(2):
+            zone2 = zone2 | np.array([zone2[q].any() if len(q) else False for q in nb])
+        zone2 &= inner
+        for _ in range(6):
+            avg = np.array([Vs[q].mean(0) if len(q) else Vs[i] for i, q in enumerate(nb)])
+            Vs = np.where(zone2[:, None], 0.5 * Vs + 0.5 * avg, Vs)
+
+        def hang(sel, axis_xy, rmin_of_z):
+            """Minimum radius round a vertical limb axis (rest pose): the fabric tube hangs straight."""
+            d = Vs[sel, :2] - axis_xy
+            r = np.linalg.norm(d, axis=1) + 1e-9
+            rm = rmin_of_z(Vs[sel, 2])
+            sc = np.maximum(1.0, rm / r)
+            Vs[sel, :2] = axis_xy + d * sc[:, None]
+        gsc = 1.0 if gender == "male" else 0.95
+        ank, kn = tgt["ankleL"][2], tgt["kneeL"][2]
+        crotch = tgt["hipL"][2] - 0.10
+        vlegs = np.zeros(len(Vs), bool)
+        vsl = np.zeros(len(Vs), bool)
+        for i, f in enumerate(flist):
+            if mat[i] == LEGS:
+                vlegs[remap[f]] = True
+            if mat[i] in (SLEEVE, TOP):
+                vsl[remap[f]] = True
+        for side, s in (("L", 1), ("R", -1)):
+            sel = vlegs & (np.sign(Vs[:, 1]) == s) & (Vs[:, 2] < crotch)
+            # axis: per-height centre of the trouser leg (the shin sits behind the knee line)
+            zz = Vs[sel, 2]; bins = np.linspace(zz.min(), zz.max(), 14)
+            cx = np.array([Vs[sel][(zz >= a) & (zz <= b), 0].mean() for a, b in zip(bins, bins[1:])])
+            cz = 0.5 * (bins[1:] + bins[:-1])
+            cxs = np.convolve(np.pad(cx, 2, mode="edge"), np.ones(5) / 5, mode="valid")
+            idx = np.where(sel)[0]
+            for j in idx:
+                axis_xy = np.array([np.interp(Vs[j, 2], cz, cxs), s * (R["hip_y"] + 0.004)])
+                t = np.clip((Vs[j, 2] - ank) / (crotch - ank), 0, 1)
+                rm = gsc * (0.071 + 0.008 * t) * (0.15 + 0.85 * np.clip((kn + 0.25 - Vs[j, 2]) / 0.25, 0, 1))
+                d = Vs[j, :2] - axis_xy; r = np.linalg.norm(d) + 1e-9
+                if r < rm:
+                    Vs[j, :2] = axis_xy + d * (rm / r)
+            # sleeves: upper arm and forearm (below the deltoid), arms hang straight down at rest
+            ys = tgt["sh" + side][1]
+            sel = vsl & np.isin(gname, ["sh" + side, "el" + side]) & (Vs[:, 2] < sh_z - 0.10)
+            idx = np.where(sel)[0]
+            zz = Vs[sel, 2]; bins = np.linspace(zz.min(), zz.max(), 10)
+            cxa = np.array([Vs[sel][(zz >= a) & (zz <= b), 0].mean() for a, b in zip(bins, bins[1:])])
+            cya = np.array([Vs[sel][(zz >= a) & (zz <= b), 1].mean() for a, b in zip(bins, bins[1:])])
+            cz = 0.5 * (bins[1:] + bins[:-1])
+            hz, ez_ = tgt["hand" + side][2], tgt["el" + side][2]
+            for j in idx:
+                axis_xy = np.array([np.interp(Vs[j, 2], cz, cxa), np.interp(Vs[j, 2], cz, cya)])
+                t = np.clip((Vs[j, 2] - hz) / (sh_z - 0.10 - hz), 0, 1)
+                rm = gsc * (0.040 + 0.014 * t)
+                rm *= np.clip((Vs[j, 2] - hz - 0.01) / 0.03, 0, 1)        # the cuff closes onto the wrist
+                d = Vs[j, :2] - axis_xy; r = np.linalg.norm(d) + 1e-9
+                if r < rm:
+                    Vs[j, :2] = axis_xy + d * (rm / r)
 
     # ---------------------------------------------------------------- finger bones (rest, in rig space)
     def fitp(p, g):

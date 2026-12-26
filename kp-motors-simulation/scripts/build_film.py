@@ -284,6 +284,42 @@ def build():
         P.apply_pose(J, pose_name)
         return J
 
+    def tablet_hold(J, write=False):
+        """Left hand holds the tablet / clipboard; the right finger (or pen) works across the screen /
+        sheet: it moves to a new spot, taps (or writes a short line), pauses, moves on."""
+        face = Vector(J["root"].matrix_world.to_3x3() @ Vector((-0.5, 0, 0.85)))
+        sd = sum(map(ord, J["root"].name))
+        def spot(k):
+            r = random.Random(sd * 131 + k)
+            return (r.uniform(-0.02, 0.03), r.uniform(-0.085, -0.03))
+        def right(f):
+            per = 46 if not write else 70
+            k, ph = int(f // per), (f % per) / per
+            (x0, y0), (x1, y1) = spot(k), spot(k + 1)
+            if write:
+                # a written line: pen tip on the sheet across 4 cm, lifted between lines
+                if ph < 0.75:
+                    u = ph / 0.75
+                    x, y, dz = x0, y0 - 0.02 + 0.045 * u, -0.004 + 0.0025 * math.sin(u * 40)
+                else:
+                    u = (ph - 0.75) / 0.25; u = u * u * (3 - 2 * u)
+                    x, y, dz = x0 + (x1 - x0) * u, (y0 + 0.025) + (y1 - 0.02 - y0 - 0.025) * u, 0.012
+            else:
+                if ph < 0.35:
+                    u = ph / 0.35; u = u * u * (3 - 2 * u)
+                    x, y, dz = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, 0.02
+                elif ph < 0.6:
+                    x, y, dz = x1, y1, 0.02 - 0.03 * math.sin(math.pi * (ph - 0.35) / 0.25)
+                else:
+                    x, y, dz = x1, y1, 0.02
+            return P.local_pt(J, (0.31 + x, y, 1.10 + dz))
+        return (lambda f: (P.local_pt(J, (0.30, 0.07, 1.07)), face), right)
+    def clipboard_job(J, f0=1, f1=LAST, seed=0):
+        P.add_prop_clipboard(J, M); P.add_prop_pen(J, M)
+        tl, tr = tablet_hold(J, write=True)
+        P.hold(J, "L", f0, f1, tl, step=600); P.hold(J, "R", f0, f1, tr, step=3)
+        P.idle_head(J, f0, f1, seed=seed, amp=6)
+
     # =============================================================== exterior traffic (S01-S03)
     C.set_coll(veh)
     T = truck("TRUCK", M)
@@ -299,8 +335,8 @@ def build():
         r.rotation_euler.z = 0 if v > 0 else math.pi
         key_loc(r, 1, (x0, y, 0)); key_loc(r, LAST, (x0 + v * LAST / FPS, y, 0))
         C.set_interp(r, "LINEAR")
-    g = worker((30.6, -38.95), 180, "office", "cap", vest=True, glasses=False)
-    P.idle(g, 1, 1100, seed=1)
+    g = worker((30.6, -38.95), 180, "office", "cap", vest=True, glasses=False, pose_name="tablet")
+    clipboard_job(g, 1, 1100, seed=1)           # gate log: the guard books the delivery truck in
     # reception sliding doors
     for side, dx in (("L", -1.0), ("R", 1.0)):
         d = bpy.data.objects[f"rec_door_{side}"]
@@ -308,9 +344,13 @@ def build():
         key_loc(d, 950, (x, d.location.y, d.location.z)); key_loc(d, 1000, (x + dx, d.location.y, d.location.z))
         key_loc(d, 1160, (x + dx, d.location.y, d.location.z)); key_loc(d, 1210, (x, d.location.y, d.location.z))
     # receptionist + visiting engineer
-    rcp = worker((26.6, -5.2), 90, "office", "none", glasses=False, pose_name="stand", gender="female"); P.idle(rcp, 900, 1500, seed=3)
-    vis = worker((25.2, -3.6), -60, "office", "none", glasses=True, pose_name="tablet"); P.add_prop_tablet(vis, M); P.idle(vis, 900, 1500, seed=4)
-    rc2 = worker((27.6, -3.2), 200, "whitecoat", "none", glasses=True, pose_name="hand_chin"); P.idle(rc2, 900, 1500, seed=8)
+    rcp = worker((26.6, -5.2), 90, "office", "none", glasses=False, pose_name="tablet", gender="female")
+    P.add_prop_tablet(rcp, M); tl, tr = tablet_hold(rcp)
+    P.hold(rcp, "L", 900, 1500, tl, step=600); P.hold(rcp, "R", 900, 1500, tr, step=3); P.idle_head(rcp, 900, 1500, seed=3, amp=8)
+    vis = worker((25.2, -3.6), -60, "office", "none", glasses=True, pose_name="tablet"); P.add_prop_tablet(vis, M)
+    tl, tr = tablet_hold(vis)
+    P.hold(vis, "L", 900, 1500, tl, step=600); P.hold(vis, "R", 900, 1500, tr, step=3); P.idle_head(vis, 900, 1500, seed=4, amp=8)
+    rc2 = worker((27.6, -3.2), 200, "whitecoat", "none", glasses=True, pose_name="tablet"); clipboard_job(rc2, 900, 1500, seed=8)
 
     # =============================================================== STAGE 1 raw materials (S06)
     C.set_coll(eq)
@@ -498,8 +538,8 @@ def build():
         f += 120
     sp.rotation_euler.z = 0; sp.keyframe_insert("rotation_euler", frame=1, index=2)
     sp.rotation_euler.z = 900; sp.keyframe_insert("rotation_euler", frame=LAST, index=2)
-    vmo = worker((22.9, 18.55), 100, "coverall", "white", pose_name="hand_chin")
-    P.idle(vmo, 1, LAST, seed=11)
+    vmo = worker((22.9, 18.55), 100, "coverall", "white", pose_name="tablet")
+    clipboard_job(vmo, seed=11)
     E.folding_brake("FOLDING_BRAKE_manual", (10.6, 15.9), M)
     fb = worker((10.6, 15.04), 90, "shopcoat", "none", glasses=True, pose_name="work_bench")
     for side, xx in (("L", -0.28), ("R", 0.28)):
@@ -514,7 +554,7 @@ def build():
     fr3 = V.build_vehicle("FAB_frame", "frame", "sand", loc=(28.0, 18.8, 0.36), M=M)
     E.jig_table("JIG_cab", (32.6, 21.6), M, size=(1.6, 1.6))
     cage = V.cab_spaceframe("FAB_cabcage", M); cage.location = (32.0, 21.6, 0.30)
-    w1 = worker((27.72, 17.98), 90, "welder", "welding", pose_name="work_bench")
+    w1 = worker((27.50, 17.98), 90, "welder", "welding", pose_name="work_bench")    # centred between the two seams
     TORCH = P.mig_torch(w1, "R", "MIG", M)
     torch_tip = TORCH["tip"]
     rail_y, rail_z = 18.8 - 0.33 - 0.028, 0.36 + 0.45 + 0.004
@@ -545,7 +585,7 @@ def build():
         return (tip, aim)
     P.hold(w1, "R", 1, LAST, torch_target, step=3, tip=TORCH["tip_local"], tool_axis=TORCH["axis"])
     # left hand steadies the work on the rail beside the arc (gloved), clear of the torch
-    P.hold(w1, "L", 1, LAST, lambda f: Vector((torch_target(f)[0].x - 0.30, rail_y + 0.02, rail_z + 0.0)), step=6, palm=Vector((0, 0, -1)))
+    P.hold(w1, "L", 1, LAST, lambda f: Vector((torch_target(f)[0].x - 0.22, rail_y + 0.02, rail_z + 0.0)), step=6, palm=Vector((0, 0, -1)))
     # the welding set: power source + wire feeder + gas, torch cable to the feeder's euro socket,
     # work-return lead clamped to the jig
     WS = E.mig_welder("MIG_SET", (26.55, 17.25), M, rz=math.radians(35))
@@ -666,12 +706,8 @@ def build():
     E.hmi_stand("HMI_cell", (43.6, 15.7), M, rz=-math.pi / 2)
     sup = worker((43.6, 14.95), 90, "whitecoat", "white", glasses=True, pose_name="tablet")
     P.add_prop_tablet(sup, M); P.idle_head(sup, 1, LAST, seed=21)
-    def tablet_hold(J):
-        face = Vector(J["root"].matrix_world.to_3x3() @ Vector((-0.5, 0, 0.85)))
-        return (lambda f: (P.local_pt(J, (0.30, 0.07, 1.07)), face),
-                lambda f: P.local_pt(J, (0.31, -0.10, 1.10 + 0.012 * (int(f / 7) % 2))))
     tl, tr = tablet_hold(sup)
-    P.hold(sup, "L", 1, LAST, tl, step=600); P.hold(sup, "R", 1, LAST, tr, step=7)
+    P.hold(sup, "L", 1, LAST, tl, step=600); P.hold(sup, "R", 1, LAST, tr, step=3)
     curtain = C.box("WELD_CURTAIN", (2.8, 0.02, 1.8), (36.9, 15.32, 0.95), M["weld_curtain"])
 
     # =============================================================== STAGE 5 mechanical assembly (S10)
@@ -732,7 +768,7 @@ def build():
     m3b = worker((53.4, 20.9), -60, "shopcoat", "white", glasses=True, pose_name="tablet")
     P.add_prop_tablet(m3b, M)
     tl, tr = tablet_hold(m3b)
-    P.hold(m3b, "L", 1, LAST, tl, step=600); P.hold(m3b, "R", 1, LAST, tr, step=7)
+    P.hold(m3b, "L", 1, LAST, tl, step=600); P.hold(m3b, "R", 1, LAST, tr, step=3)
     look = [(1, 0), (2990, 0), (3040, -35), (3150, -35), (3190, 10), (3260, 10), (3300, -40), (3420, -40), (3460, 0), (LAST, 0)]
     for f, deg in look:
         m3b["head"].rotation_euler = (0, math.radians(14 if deg == 0 else 4), math.radians(deg))
@@ -812,9 +848,10 @@ def build():
                      m_mist if k == 0 else C.mat("mist_core", (0.85, 0.80, 0.66), alpha=al, rough=1.0), parent=gun_tip, r2=0.006, verts=20)
         mist.scale = (1.0, 0.38, 1.0)
         mist.visible_shadow = False
-    pt2 = worker((50.55, 29.6), 180, "coverall", "white", pose_name="tablet", gender="female")   # at the booth window; P.add_prop_tablet(pt2, M); P.idle_head(pt2, 1, LAST, seed=41)
+    pt2 = worker((50.55, 29.6), 180, "coverall", "white", pose_name="tablet", gender="female")   # at the booth window
+    P.add_prop_tablet(pt2, M); P.idle_head(pt2, 1, LAST, seed=41, amp=6)
     tl, tr = tablet_hold(pt2)
-    P.hold(pt2, "L", 1, LAST, tl, step=600); P.hold(pt2, "R", 1, LAST, tr, step=7)
+    P.hold(pt2, "L", 1, LAST, tl, step=600); P.hold(pt2, "R", 1, LAST, tr, step=3)
 
     # =============================================================== STAGE 7 final assembly (S12)
     C.set_coll(eq)
@@ -967,7 +1004,7 @@ def build():
     P.idle_head(a6, 1, LAST, seed=56, amp=8)
     a7 = worker((33.4, 8.6), -120, "coverall", "white", vest=True, pose_name="tablet"); P.add_prop_tablet(a7, M)
     tl, tr = tablet_hold(a7)
-    P.hold(a7, "L", 1, LAST, tl, step=600); P.hold(a7, "R", 1, LAST, tr, step=7); P.idle_head(a7, 1, LAST, seed=51)
+    P.hold(a7, "L", 1, LAST, tl, step=600); P.hold(a7, "R", 1, LAST, tr, step=3); P.idle_head(a7, 1, LAST, seed=51)
 
     # =============================================================== STAGE 8 QC + hero vehicle (S13, S14)
     E.four_post_lift("QC_LIFT", (17.5, 6.8), M)
@@ -981,7 +1018,7 @@ def build():
         heads.append(h)
     q1 = worker((16.1, 4.45), 95, "whitecoat", "none", glasses=True, pose_name="tablet", gender="female"); P.add_prop_tablet(q1, M); P.idle_head(q1, 1, LAST, seed=61)
     tl, tr = tablet_hold(q1)
-    P.hold(q1, "L", 1, LAST, tl, step=600); P.hold(q1, "R", 1, LAST, tr, step=7)
+    P.hold(q1, "L", 1, LAST, tl, step=600); P.hold(q1, "R", 1, LAST, tr, step=3)
     # inspector: feeler gauge along the door shut-line, then fixes the PASS tag
     q2 = worker((17.1, 5.55), 90, "whitecoat", "none", glasses=True, pose_name="work_bench")
     P.tool_on_hand(q2, "R", "GAUGE", M, 0.08, kind="gauge")
@@ -1010,7 +1047,7 @@ def build():
     P.add_prop_tablet(q2, M, side="L")
     P.hold(q2, "L", 1, LAST, lambda f: (P.local_pt(q2, (0.26, 0.14, 1.02)), Vector(q2["root"].matrix_world.to_3x3() @ Vector((-0.5, 0, 0.85)))), step=600)
     P.idle_head(q2, 1, LAST, seed=62, amp=6)
-    q3 = worker((13.8, 8.7), -40, "coverall", "white", vest=True, pose_name="hand_chin"); P.idle(q3, 1, LAST, seed=63)
+    q3 = worker((13.8, 8.7), -40, "coverall", "white", vest=True, pose_name="tablet"); clipboard_job(q3, seed=63)
     tag = C.box("PASS_tag", (0.09, 0.003, 0.07), (TAG.x, TAG.y - 0.0015, TAG.z), M["screen_green"])
     tag.scale = (0, 0, 0); tag.keyframe_insert("scale", frame=4671)      # appears under the pressing palm
     tag.scale = (1, 1, 1); tag.keyframe_insert("scale", frame=4672)
@@ -1063,14 +1100,14 @@ def build():
     for i, ang in enumerate((78, 102, 126, 150, 174, 198, 222, 246, 270, 294)):
         a_ = math.radians(ang)
         x, y = TX + 3.15 * math.cos(a_), TY + 3.15 * math.sin(a_)
-        clapper = i in (1, 3, 6, 8)
+        clapper = True                       # the whole team applauds the finished van
         J = worker((x, y), ang + 180, outfits[i], "white" if outfits[i] == "coverall" else "none", vest=(i % 3 == 0),
                    pose_name="stand" if clapper else ["stand", "arms_crossed", "hand_chin", "stand", "arms_crossed"][i % 5],
                    gender="female" if i in (2, 4) else "male")
         appear(J["root"], 4741, (x, y, 0))
         if clapper:
             P.idle_head(J, 4741, LAST, seed=100 + i, amp=10)
-            P.clap(J, 4930 + 7 * i, 5150, seed=i)
+            P.clap(J, 4905 + 11 * ((i * 7) % 10), 5150, seed=i)
         else:
             P.idle(J, 4741, LAST, seed=100 + i)
         team.append(J)
