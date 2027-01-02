@@ -178,6 +178,39 @@ def alpha_at(f, f0, f1, fade=12):
     return max(0.0, min(1.0, (f - f0) / fade, (f1 - f) / fade if f1 < LAST else 1.0))
 
 
+# Narration (spoken by make_narration.py into renders/narration/, then mixed here with the music ducked).
+# (source folder, source frame where the line starts, text as shown/spoken)
+NARRATION = [
+    ("frames", 45, "Welcome to KP Motors Industry. Vehicle manufacturing in the United Republic of Tanzania."),
+    ("frames", 330, "On the edge of the city, a modern plant turns local steel into complete electric vans."),
+    ("frames", 700, "Every arrival is checked in at the gate, and visitors are welcomed at reception."),
+    ("frames", 1130, "Built in Tanzania, by Tanzanians."),
+    ("frames", 1420, "Inside the main hall, every stage of production happens under one roof."),
+    ("frames", 1693, "Stage one: raw materials. Steel sheet and square tube arrive from local suppliers."),
+    ("frames", 1925, "Stage two: CNC machining. A fibre laser cuts the door panels,"),
+    ("frames", 2088, "the press brake folds the panels,"),
+    ("frames", 2248, "and the machining centre mills each bracket to a tenth of a millimetre."),
+    ("ins_saw", 3130, "An automatic band saw cuts six chassis tubes to length in a single pass."),
+    ("ins_saw", 3318, "Coolant protects the blade, and the cut pieces go straight to the welding area."),
+    ("frames", 2413, "Stage three: body fabrication. The ladder-frame chassis is welded on a precision jig."),
+    ("frames", 2713, "Stage four: robotic welding. Two robots lay identical seams under human supervision."),
+    ("frames", 3010, "Every weld is checked, on the floor and on screen."),
+    ("frames", 3133, "Stage five: mechanical assembly. The electric motor, battery pack and suspension are fitted to the frame."),
+    ("frames", 3553, "Stage six: the paint shop. Over a grey primer, the sand-colour topcoat goes on in even, overlapping passes."),
+    ("frames", 3913, "Stage seven: final assembly. The cab is lowered onto the chassis,"),
+    ("frames", 4070, "the wheels are torqued to specification,"),
+    ("frames", 4212, "and the cargo box is set in place."),
+    ("frames", 4393, "Stage eight: quality control. Alignment, headlamps and door gaps are measured,"),
+    ("frames", 4630, "and each van earns its pass."),
+    ("ins_qc", 3130, "In the cab, the inspector runs the on-board diagnostics and checks the steering, lock to lock."),
+    ("ins_qc", 3312, "An X-ray view shows the internal design: chassis, battery pack, drive motor and inverter."),
+    ("frames", 4760, "The finished KP Motors box van, ready for the road."),
+    ("frames", 4930, "Built by the team that made it."),
+    ("frames", 5180, "KP Motors. Transforming local industry through engineering, manufacturing and automation."),
+]
+NARR_DIR = os.path.join(ROOT, "renders", "narration")
+
+
 # ------------------------------------------------------------------ audio
 
 def soundtrack(path, n_frames, sr=48000):
@@ -250,6 +283,94 @@ def soundtrack(path, n_frames, sr=48000):
             tt = np.arange(k) / sr
             ch = np.sin(2 * np.pi * fr * tt) * np.exp(-tt * 7) * 0.06
             out[b0:b0 + k, 0] += ch[:max(0, min(k, n - b0))]; out[b0:b0 + k, 1] += ch[:max(0, min(k, n - b0))]
+
+    # ---- factory sound effects (revision 9)
+    def at(f, folder="frames"):
+        return int(m(f, folder) / FPS * sr)
+    def add(a, x, gain=1.0, pan=0.5):
+        a = max(0, a); x = x[:max(0, n - a)]
+        out[a:a + len(x), 0] += x * gain * (1.2 - pan)
+        out[a:a + len(x), 1] += x * gain * (0.2 + pan)
+    def fade(k, r=0.05):
+        e = np.ones(k, np.float32); q = max(1, min(k // 2, int(r * sr)))
+        e[:q] = np.linspace(0, 1, q); e[-q:] = np.linspace(1, 0, q)
+        return e
+    def hp(x, k=6):
+        return x - lowpass(x, k)
+    # birdsong over the approach and the yard (FM chirps)
+    for i in range(70):
+        f0 = rng.uniform(1, 1000); k = int(rng.uniform(0.08, 0.22) * sr); tt = np.arange(k) / sr
+        base = rng.uniform(2200, 4200); sweep = rng.uniform(-1500, 1500)
+        ph = 2 * np.pi * np.cumsum(base + sweep * tt / tt[-1] + 300 * np.sin(2 * np.pi * rng.uniform(18, 40) * tt)) / sr
+        for r_ in range(rng.integers(1, 4)):
+            add(at(f0) + int(r_ * 0.28 * sr), np.sin(ph) * fade(k, 0.02), 0.018, rng.uniform(0.1, 0.9))
+    # forklift: engine drone and the reversing beeper in the stores
+    a, b = at(1681), at(1920); k = b - a; tt = np.arange(k) / sr
+    eng = (np.sin(2 * np.pi * 62 * tt) + 0.4 * np.sin(2 * np.pi * 124 * tt)) * (0.8 + 0.2 * np.sin(2 * np.pi * 0.6 * tt))
+    add(a, eng * fade(k, 0.5), 0.012, 0.3)
+    beep = np.sin(2 * np.pi * 1040 * tt) * ((tt % 1.0) < 0.45)
+    add(a, lowpass(beep, 3) * fade(k, 0.5), 0.010, 0.3)
+    # press brake: hydraulic whir on each stroke and the thump of the ram bottoming
+    for fr in range(1, 2400, 110):
+        if 2081 <= fr + 30 <= 2240:
+            k = int(1.1 * sr); tt = np.arange(k) / sr
+            whir = lowpass(rng.standard_normal(k), 30) * 0.6 + np.sin(2 * np.pi * 180 * tt) * 0.2
+            add(at(fr), whir * fade(k, 0.2), 0.03, 0.6)
+            k2 = int(0.35 * sr); tt2 = np.arange(k2) / sr
+            add(at(fr + 30), np.sin(2 * np.pi * 55 * tt2) * np.exp(-tt2 * 14) + lowpass(rng.standard_normal(k2), 20) * np.exp(-tt2 * 20), 0.12, 0.6)
+    # machining centre: spindle whine, louder and rougher while the cutter is in the part
+    a, b = at(2241), at(2400); k = b - a; tt = np.arange(k) / sr
+    fr_ = np.arange(k) / sr * FPS + 2241
+    incut = (((fr_ - 1) % 150 >= 14) & ((fr_ - 1) % 150 < 128)).astype(np.float32)
+    incut = lowpass(incut, int(0.08 * sr))
+    whine = np.sin(2 * np.pi * 2830 * tt) * 0.5 + np.sin(2 * np.pi * 1415 * tt) * 0.3
+    chatter = hp(rng.standard_normal(k), 4) * 0.5
+    add(a, (whine * (0.5 + 0.5 * incut) + chatter * incut) * fade(k, 0.3), 0.02, 0.55)
+    # robot cell: servo whine under the weld crackle
+    a, b = at(2701), at(3000); k = b - a; tt = np.arange(k) / sr
+    serv = np.sin(2 * np.pi * (620 + 180 * np.sin(2 * np.pi * 0.35 * tt)) * tt)
+    add(a, serv * fade(k, 0.5), 0.008, 0.5)
+    # spray gun: air hiss in the paint booth
+    a, b = at(3541), at(3900); k = b - a
+    hiss = hp(rng.standard_normal(k), 3) * (0.85 + 0.15 * np.sin(2 * np.pi * np.arange(k) / sr / 1.2))
+    add(a, lowpass(hiss, 2) * fade(k, 0.4), 0.05, 0.45)
+    # gantry hoist motor lowering the cab
+    a, b = at(3930), at(4050); k = b - a; tt = np.arange(k) / sr
+    add(a, (np.sin(2 * np.pi * 240 * tt) + 0.3 * np.sin(2 * np.pi * 480 * tt)) * fade(k, 0.3), 0.012, 0.5)
+    # torque wrench ratchet on the wheel nuts
+    for fr in range(4110, 4200, 30):
+        for j in range(9):
+            k = int(0.012 * sr)
+            add(at(fr) + int(j * 0.05 * sr), hp(rng.standard_normal(k), 2) * np.exp(-np.arange(k) / (0.002 * sr)), 0.12, 0.55)
+    # applause at the reveal
+    a, b = at(4905), at(5150); k = b - a; tt = np.arange(k) / sr
+    dens = np.interp(tt, [0, 1.0, k / sr - 2.0, k / sr], [0.0, 1.0, 1.0, 0.0])
+    ap_ = np.zeros(k, np.float32)
+    for c in range(int(k / sr * 45)):
+        p0 = int(rng.uniform(0, k - 800))
+        if rng.random() < dens[p0]:
+            kk = int(rng.uniform(0.004, 0.012) * sr)
+            ap_[p0:p0 + kk] += hp(rng.standard_normal(kk), 2) * np.exp(-np.arange(kk) / (0.003 * sr)) * rng.uniform(0.4, 1.0)
+    add(a, ap_, 0.16, 0.5)
+
+    # ---- narration, with the music and factory sound ducked under the voice
+    import json as _json
+    nj = os.path.join(NARR_DIR, "narration.json")
+    if os.path.exists(nj):
+        voice = np.zeros(n, np.float32)
+        for it in _json.load(open(nj)):
+            with wave.open(os.path.join(NARR_DIR, it["file"])) as w:
+                vr = w.getframerate(); v = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+                if w.getnchannels() == 2:
+                    v = v.reshape(-1, 2).mean(1)
+            v = np.interp(np.arange(int(len(v) * sr / vr)) * vr / sr, np.arange(len(v)), v)   # resample to 48 kHz
+            a = int(it["start"] * sr)
+            voice[a:a + len(v)] += v[:max(0, n - a)]
+        voice *= 0.40 / max(1e-6, np.abs(voice).max())
+        env = lowpass((np.abs(voice) > 0.004).astype(np.float32), int(0.12 * sr))
+        env = np.clip(lowpass(np.clip(env * 4, 0, 1), int(0.35 * sr)), 0, 1)
+        out *= (1.0 - 0.6 * env)[:, None]
+        out[:, 0] += voice; out[:, 1] += voice
 
     # master fades
     g = np.interp(t * FPS, [1, 45, n_frames - 60, n_frames], [0, 1, 1, 0])

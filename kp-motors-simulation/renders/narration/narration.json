@@ -1,0 +1,184 @@
+[
+ {
+  "i": 0,
+  "file": "00.wav",
+  "start": 1.5,
+  "dur": 6.044081632653061,
+  "text": "Welcome to KP Motors Industry. Vehicle manufacturing in the United Republic of Tanzania."
+ },
+ {
+  "i": 1,
+  "file": "01.wav",
+  "start": 11.0,
+  "dur": 5.393197278911565,
+  "text": "On the edge of the city, a modern plant turns local steel into complete electric vans."
+ },
+ {
+  "i": 2,
+  "file": "02.wav",
+  "start": 23.333333333333332,
+  "dur": 4.092879818594104,
+  "text": "Every arrival is checked in at the gate, and visitors are welcomed at reception."
+ },
+ {
+  "i": 3,
+  "file": "03.wav",
+  "start": 37.666666666666664,
+  "dur": 2.6996825396825397,
+  "text": "Built in Tanzania, by Tanzanians."
+ },
+ {
+  "i": 4,
+  "file": "04.wav",
+  "start": 47.333333333333336,
+  "dur": 4.464399092970521,
+  "text": "Inside the main hall, every stage of production happens under one roof."
+ },
+ {
+  "i": 5,
+  "file": "05.wav",
+  "start": 56.43333333333333,
+  "dur": 6.037913832199546,
+  "text": "Stage one: raw materials. Steel sheet and square tube arrive from local suppliers."
+ },
+ {
+  "i": 6,
+  "file": "06.wav",
+  "start": 64.16666666666667,
+  "dur": 4.876916099773243,
+  "text": "Stage two: CNC machining. A fibre laser cuts the door panels,"
+ },
+ {
+  "i": 7,
+  "file": "07.wav",
+  "start": 69.6,
+  "dur": 1.9566439909297053,
+  "text": "the press brake folds the panels,"
+ },
+ {
+  "i": 8,
+  "file": "08.wav",
+  "start": 74.93333333333334,
+  "dur": 3.61687074829932,
+  "text": "and the machining centre mills each bracket to a tenth of a millimetre."
+ },
+ {
+  "i": 9,
+  "file": "09.wav",
+  "start": 80.33333333333333,
+  "dur": 4.789478458049887,
+  "text": "An automatic band saw cuts six chassis tubes to length in a single pass."
+ },
+ {
+  "i": 10,
+  "file": "10.wav",
+  "start": 86.6,
+  "dur": 4.127709750566893,
+  "text": "Coolant protects the blade, and the cut pieces go straight to the welding area."
+ },
+ {
+  "i": 11,
+  "file": "11.wav",
+  "start": 92.43333333333334,
+  "dur": 5.410975056689343,
+  "text": "Stage three: body fabrication. The ladder-frame chassis is welded on a precision jig."
+ },
+ {
+  "i": 12,
+  "file": "12.wav",
+  "start": 102.43333333333334,
+  "dur": 5.678004535147393,
+  "text": "Stage four: robotic welding. Two robots lay identical seams under human supervision."
+ },
+ {
+  "i": 13,
+  "file": "13.wav",
+  "start": 112.33333333333333,
+  "dur": 2.8157823129251702,
+  "text": "Every weld is checked, on the floor and on screen."
+ },
+ {
+  "i": 14,
+  "file": "14.wav",
+  "start": 116.43333333333334,
+  "dur": 6.525532879818594,
+  "text": "Stage five: mechanical assembly. The electric motor, battery pack and suspension are fitted to the frame."
+ },
+ {
+  "i": 15,
+  "file": "15.wav",
+  "start": 130.43333333333334,
+  "dur": 7.4891609977324265,
+  "text": "Stage six: the paint shop. Over a grey primer, the sand-colour topcoat goes on in even, overlapping passes."
+ },
+ {
+  "i": 16,
+  "file": "16.wav",
+  "start": 142.43333333333334,
+  "dur": 4.656326530612245,
+  "text": "Stage seven: final assembly. The cab is lowered onto the chassis,"
+ },
+ {
+  "i": 17,
+  "file": "17.wav",
+  "start": 147.66666666666666,
+  "dur": 2.2701133786848073,
+  "text": "the wheels are torqued to specification,"
+ },
+ {
+  "i": 18,
+  "file": "18.wav",
+  "start": 152.4,
+  "dur": 2.258503401360544,
+  "text": "and the cargo box is set in place."
+ },
+ {
+  "i": 19,
+  "file": "19.wav",
+  "start": 158.43333333333334,
+  "dur": 5.004625850340136,
+  "text": "Stage eight: quality control. Alignment, headlamps and door gaps are measured,"
+ },
+ {
+  "i": 20,
+  "file": "20.wav",
+  "start": 166.33333333333334,
+  "dur": 2.0030839002267573,
+  "text": "and each van earns its pass."
+ },
+ {
+  "i": 21,
+  "file": "21.wav",
+  "start": 170.33333333333334,
+  "dur": 5.45124716553288,
+  "text": "In the cab, the inspector runs the on-board diagnostics and checks the steering, lock to lock."
+ },
+ {
+  "i": 22,
+  "file": "22.wav",
+  "start": 176.4,
+  "dur": 6.263945578231293,
+  "text": "An X-ray view shows the internal design: chassis, battery pack, drive motor and inverter."
+ },
+ {
+  "i": 23,
+  "file": "23.wav",
+  "start": 184.66666666666666,
+  "dur": 3.611428571428571,
+  "text": "The finished KP Motors box van, ready for the road."
+ },
+ {
+  "i": 24,
+  "file": "24.wav",
+  "start": 190.33333333333334,
+  "dur": 1.7708843537414967,
+  "text": "Built by the team that made it."
+ },
+ {
+  "i": 25,
+  "file": "25.wav",
+  "start": 198.66666666666666,
+  "dur": 5.986031746031746,
+  "text": "KP Motors. Transforming local industry through engineering, manufacturing and automation."
+ }
+]

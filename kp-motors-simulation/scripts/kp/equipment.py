@@ -147,21 +147,88 @@ def press_brake(name, loc, M, rz=0.0):
 
 
 def vmc(name, loc, M, rz=0.0):
+    """Vertical machining centre: enclosure with a lit work area behind sliding glass doors, moving
+    spindle head over a vise-held part, coolant nozzles, control pendant and signal tower.
+    Front (doors) faces -Y at y = -0.75. Spindle empty home: tool tip just above the part."""
+    from .vehicle import thin_glass
     r = _root(name, loc, rz)
-    objs = [C.box(f"{name}_enc", (2.2, 1.9, 2.4), (0, 0.2, 1.2), M["machine_grey"], bevel=0.04),
-            C.box(f"{name}_top", (1.0, 1.0, 0.4), (0.2, 0.6, 2.6), M["machine_grey"], bevel=0.03),
-            C.box(f"{name}_stripe", (2.21, 1.91, 0.12), (0, 0.2, 0.15), M["machine_blue"])]
+    g, dk, bl = M["machine_grey"], M["machine_dark"], M["machine_blue"]
+    inner = C.mat("vmc_inner", (0.55, 0.57, 0.58), rough=0.45)
+    FY, X0, X1, Z0, Z1 = -0.75, -0.78, 0.52, 0.95, 2.02        # front face and the door opening
+    objs = [C.box(f"{name}_plinth", (2.2, 1.9, 0.5), (0, 0.2, 0.25), g, bevel=0.02),
+            C.box(f"{name}_stripe", (2.21, 1.91, 0.12), (0, 0.2, 0.12), bl),
+            C.box(f"{name}_back", (2.2, 0.06, 1.92), (0, 1.12, 1.46), g),
+            C.box(f"{name}_sideL", (0.06, 1.9, 1.92), (-1.07, 0.2, 1.46), g),
+            C.box(f"{name}_sideR", (0.06, 1.9, 1.92), (1.07, 0.2, 1.46), g),
+            C.box(f"{name}_roof", (2.2, 1.9, 0.06), (0, 0.2, 2.39), g, bevel=0.02),
+            C.box(f"{name}_top", (0.9, 0.9, 0.36), (0.1, 0.65, 2.6), g, bevel=0.03),
+            C.box(f"{name}_flow", (2.2, 0.08, Z0 - 0.5), (0, FY, (Z0 + 0.5) / 2), g),
+            C.box(f"{name}_fhigh", (2.2, 0.08, 2.42 - Z1), (0, FY, (Z1 + 2.42) / 2), g),
+            C.box(f"{name}_fL", (X0 + 1.1, 0.08, Z1 - Z0), (( -1.1 + X0) / 2, FY, (Z0 + Z1) / 2), g),
+            C.box(f"{name}_fR", (1.1 - X1, 0.08, Z1 - Z0), ((1.1 + X1) / 2, FY, (Z0 + Z1) / 2), g),
+            C.box(f"{name}_bluebar", (2.21, 0.085, 0.10), (0, FY, Z1 + 0.12), bl)]
     j = C.join(objs, name + "_mesh"); _p(j, r)
-    win = C.box(f"{name}_win", (0.9, 0.02, 0.6), (-0.2, -0.76, 1.5),
-                C.mat("vmc_window_lit", (0.05, 0.07, 0.08), rough=0.05, coat=1.0, emit=(0.35, 0.5, 0.6), emit_str=0.6), parent=r)
-    win.visible_shadow = False
-    C.box(f"{name}_interior_light", (0.8, 0.02, 0.05), (-0.2, -0.5, 1.95), M["led"], parent=r)
-    sp = C.empty(f"{name}_spindle", (-0.2, -0.3, 1.55), parent=r)
-    C.cyl(f"{name}_spm", 0.08, 0.3, (0, 0, 0), M["steel"], parent=sp)
-    C.cyl(f"{name}_tool", 0.02, 0.12, (0, 0, -0.2), M["chrome"], parent=sp)
-    C.cyl(f"{name}_part", 0.12, 0.06, (-0.2, -0.3, 1.18), M["steel"], parent=r)
-    C.box(f"{name}_hmi", (0.05, 0.4, 0.5), (1.12, -0.5, 1.5), M["screen"], parent=r)
-    return {"root": r, "spindle": sp}
+    # lit work area: light grey lining, chip pan, machine table with T-slots, vise and aluminium part
+    C.box(f"{name}_liner", (2.06, 1.76, 0.02), (0, 0.2, Z0 - 0.02), inner, parent=r)
+    C.box(f"{name}_linerB", (2.06, 0.02, 1.0), (0, 1.08, Z0 + 0.5), inner, parent=r)
+    C.box(f"{name}_table", (1.10, 0.62, 0.10), (-0.13, 0.15, Z0 + 0.10), M["steel"], parent=r, bevel=0.005)
+    for k in range(4):
+        C.box(f"{name}_tslot{k}", (1.10, 0.022, 0.012), (-0.13, 0.15 - 0.21 + 0.14 * k, Z0 + 0.149), dk, parent=r)
+    C.box(f"{name}_vise", (0.30, 0.20, 0.09), (-0.13, 0.15, Z0 + 0.195), bl, parent=r, bevel=0.006)
+    C.box(f"{name}_jawA", (0.30, 0.03, 0.06), (-0.13, 0.15 - 0.085, Z0 + 0.27), M["steel"], parent=r)
+    C.box(f"{name}_jawB", (0.30, 0.03, 0.06), (-0.13, 0.15 + 0.085, Z0 + 0.27), M["steel"], parent=r)
+    part_top = Z0 + 0.315
+    C.box(f"{name}_part", (0.24, 0.14, 0.075), (-0.13, 0.15, part_top - 0.0375), M["alloy"], parent=r, bevel=0.003)
+    # column and spindle head (the head moves with the spindle empty)
+    C.box(f"{name}_column", (0.50, 0.42, 1.30), (-0.13, 0.86, Z0 + 0.62), g, parent=r, bevel=0.02)
+    C.box(f"{name}_ways", (0.36, 0.05, 1.10), (-0.13, 0.63, Z0 + 0.70), M["steel"], parent=r)
+    sp = C.empty(f"{name}_spindle", (-0.13, 0.15, part_top + 0.02), parent=r)       # at the tool tip
+    C.box(f"{name}_head", (0.32, 0.46, 0.44), (0, 0.26, 0.56), g, parent=sp, bevel=0.02)
+    C.box(f"{name}_headstripe", (0.322, 0.462, 0.05), (0, 0.26, 0.66), bl, parent=sp)
+    C.cyl(f"{name}_nose", 0.075, 0.12, (0, 0.0, 0.30), dk, parent=sp)
+    C.cyl(f"{name}_holder", 0.045, 0.10, (0, 0, 0.19), M["chrome"], parent=sp)
+    C.cyl(f"{name}_tool", 0.008, 0.13, (0, 0, 0.075), M["chrome"], parent=sp, verts=10)
+    rot = C.empty(f"{name}_toolspin", (0, 0, 0), parent=sp)
+    for k in range(3):                                          # end-mill flutes, spinning
+        a = 2 * math.pi * k / 3
+        C.box(f"{name}_flute{k}", (0.004, 0.018, 0.06), (0.006 * math.cos(a), 0.006 * math.sin(a), 0.035), M["steel"],
+              rot=(0, 0, a), parent=rot)
+    # coolant: two articulated nozzles on the head, streams onto the cutter
+    hose = C.mat("vmc_locline", (0.85, 0.35, 0.04), rough=0.4)
+    cool = C.mat("vmc_coolant", (0.75, 0.88, 0.95), alpha=0.55, rough=0.05, emit=(0.5, 0.7, 0.8), emit_str=0.6)
+    for s_ in (-1, 1):
+        p0 = Vector((s_ * 0.10, -0.02, 0.33)); p1 = Vector((s_ * 0.11, -0.05, 0.16)); p2 = Vector((s_ * 0.055, -0.03, 0.07))
+        C.tube_between(f"{name}_nz{s_}a", p0, p1, 0.009, hose).parent = sp
+        C.tube_between(f"{name}_nz{s_}b", p1, p2, 0.008, hose).parent = sp
+        st = C.tube_between(f"{name}_cool{s_}", p2, Vector((0, 0, 0.02)), 0.004, cool); st.parent = sp
+        st.visible_shadow = False
+    # sliding doors: the left door closed (clear glass), the right one slid open behind the pillar
+    gl = thin_glass()
+    for k, (cx, w) in enumerate(((X0 + 0.33, 0.66), (X1 - 0.10, 0.66))):
+        C.box(f"{name}_door{k}", (w, 0.012, Z1 - Z0 + 0.04), (cx, FY - 0.055 - 0.02 * k, (Z0 + Z1) / 2), gl, parent=r).visible_shadow = False
+        for dx in (-w / 2, w / 2):
+            C.box(f"{name}_dframe{k}{dx:+.2f}", (0.035, 0.03, Z1 - Z0 + 0.06), (cx + dx, FY - 0.055 - 0.02 * k, (Z0 + Z1) / 2), g, parent=r)
+        C.box(f"{name}_dhandle{k}", (0.03, 0.05, 0.30), (cx + (w / 2 - 0.06) * (1 if k == 0 else -1), FY - 0.09 - 0.02 * k, (Z0 + Z1) / 2), dk, parent=r)
+    # work light (a real light, so the machining can be seen from the hall)
+    L = bpy.data.lights.new(f"{name}_worklight", "AREA"); L.energy = 160; L.size = 0.9; L.color = (1.0, 0.97, 0.92)
+    lo = bpy.data.objects.new(f"{name}_worklight", L); C.link(lo); lo.parent = r; lo.location = (-0.13, 0.1, Z1 - 0.06)
+    C.box(f"{name}_ledbar", (0.9, 0.05, 0.02), (-0.13, 0.1, Z1 - 0.04), M["led"], parent=r)
+    # control pendant on the right pillar, screen angled toward the operator
+    pend = C.empty(f"{name}_pendant", (0.80, FY - 0.10, 1.48), parent=r); pend.rotation_euler = (math.radians(-8), 0, math.radians(-18))
+    C.box(f"{name}_pbody", (0.44, 0.08, 0.62), (0, 0.03, 0), dk, parent=pend, bevel=0.01)
+    scr = C.box(f"{name}_hmi", (0.36, 0.01, 0.27), (0, -0.016, 0.13), C.mat_image("vmc_hmi_screen", "vmc_hmi.png", rough=0.2, emit=2.2), parent=pend)
+    key = C.mat("vmc_keys", (0.6, 0.62, 0.64), rough=0.5)
+    for i in range(4):
+        for k in range(6):
+            C.box(f"{name}_key{i}{k}", (0.045, 0.012, 0.03), (-0.14 + 0.056 * k, -0.014, -0.06 - 0.045 * i), key, parent=pend)
+    C.cyl(f"{name}_estop", 0.028, 0.025, (0.15, -0.02, -0.235), M["safety_red"], rot=(math.pi / 2, 0, 0), parent=pend)
+    C.box(f"{name}_cyclestart", (0.04, 0.012, 0.03), (-0.14, -0.014, -0.24), M["screen_green"], parent=pend)
+    # signal tower (green = running)
+    for k, (col, on) in enumerate((((0.9, 0.05, 0.03), 0.0), ((1.0, 0.55, 0.0), 0.0), ((0.1, 0.9, 0.2), 6.0))):
+        mm = C.mat(f"tower_{k}", col, rough=0.2, emit=col if on else None, emit_str=on, alpha=1.0)
+        C.cyl(f"{name}_tower{k}", 0.035, 0.07, (0.98, -0.58, 2.50 + 0.072 * (2 - k)), mm, parent=r)
+    C.cyl(f"{name}_towerpole", 0.012, 0.12, (0.98, -0.58, 2.44), dk, parent=r)
+    return {"root": r, "spindle": sp, "toolspin": rot, "part_top": part_top}
 
 
 def folding_brake(name, loc, M, rz=0.0):
@@ -748,7 +815,29 @@ def bundle_saw(name, loc, M, rz=0.0, infeed=4.9, outfeed=2.2):
     hob.append(C.cyl(f"{name}_motor", 0.12, 0.30, (-0.05, 0.80, 0.72), dark, rot=(0, math.pi / 2, 0)))
     hj = C.join(hob, name + "_headmesh"); _p(hj, head)
     # blade: thin band between the guides, teeth down (x thickness 1.3 mm)
-    bl = C.box(f"{name}_blade", (0.0013, 1.60, 0.027), (0, 0, 0.0135), m_blade, parent=head)
+    # running bi-metal blade: polished back, dark hardened tooth edge with a moving tooth pattern
+    mb = bpy.data.materials.new("band_blade_run"); mb.use_nodes = True
+    nt = mb.node_tree; nn = nt.nodes; ll = nt.links; pb = nn["Principled BSDF"]
+    pb.inputs["Metallic"].default_value = 1.0; pb.inputs["Roughness"].default_value = 0.16
+    tc = nn.new("ShaderNodeTexCoord"); mp = nn.new("ShaderNodeMapping"); ll.new(tc.outputs["Object"], mp.inputs["Vector"])
+    sx = nn.new("ShaderNodeSeparateXYZ"); ll.new(mp.outputs["Vector"], sx.inputs[0])
+    wv = nn.new("ShaderNodeMath"); wv.operation = "PINGPONG"; wv.inputs[1].default_value = 0.004   # 8 mm tooth pitch
+    ll.new(sx.outputs["Y"], wv.inputs[0])
+    tz = nn.new("ShaderNodeMath"); tz.operation = "MULTIPLY_ADD"; tz.inputs[1].default_value = 1.6; tz.inputs[2].default_value = -0.0170
+    ll.new(wv.outputs[0], tz.inputs[0])                     # tooth outline height above the blade bottom
+    gt = nn.new("ShaderNodeMath"); gt.operation = "LESS_THAN"; ll.new(sx.outputs["Z"], gt.inputs[0]); ll.new(tz.outputs[0], gt.inputs[1])
+    band = nn.new("ShaderNodeMath"); band.operation = "LESS_THAN"; band.inputs[1].default_value = -0.004
+    ll.new(sx.outputs["Z"], band.inputs[0])
+    mx = nn.new("ShaderNodeMix"); mx.data_type = "RGBA"
+    mx.inputs["A"].default_value = (0.82, 0.83, 0.86, 1); mx.inputs["B"].default_value = (0.10, 0.11, 0.14, 1)
+    ll.new(band.outputs[0], mx.inputs["Factor"]); ll.new(mx.outputs["Result"], pb.inputs["Base Color"])
+    ll.new(gt.outputs[0], pb.inputs["Alpha"])                 # tooth gullets are cut out (alpha)
+    mp.inputs["Location"].default_value = (0, 0, 0); mp.inputs["Location"].keyframe_insert("default_value", frame=1)
+    mp.inputs["Location"].default_value = (0, 0.0030 * 5400, 0); mp.inputs["Location"].keyframe_insert("default_value", frame=5401)
+    for fc in C.fcurves(mb.node_tree):
+        for kp in fc.keyframe_points:
+            kp.interpolation = "LINEAR"
+    bl = C.box(f"{name}_blade", (0.0016, 1.60, 0.034), (0, 0, 0.017), mb, parent=head)
     # coolant: nozzles + translucent stream onto the cut (scaled on/off by the caller)
     m_cool = C.mat("coolant_emulsion", (0.86, 0.88, 0.88), rough=0.08, transmission=0.25, ior=1.33)
     for y in (-0.15, 0.15):

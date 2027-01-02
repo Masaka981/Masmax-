@@ -120,37 +120,56 @@ def mat_concrete_floor():
 
 
 def mat_ground():
+    """Savanna ground seen from the air: dry golden grass and green grass in broad soft drifts, sparse
+    laterite patches, fine tonal breakup, and haze with distance."""
     if "ground_mix" in _mats:
         return _mats["ground_mix"]
     m = bpy.data.materials.new("ground_mix")
     nt, n, l, p = _nodes(m)
     geo = n.new("ShaderNodeNewGeometry")
-    big = n.new("ShaderNodeTexNoise"); big.inputs["Scale"].default_value = 0.012; big.inputs["Detail"].default_value = 8
-    l.new(geo.outputs["Position"], big.inputs["Vector"])
-    fine = n.new("ShaderNodeTexNoise"); fine.inputs["Scale"].default_value = 0.4; fine.inputs["Detail"].default_value = 6
-    l.new(geo.outputs["Position"], fine.inputs["Vector"])
-    soil = n.new("ShaderNodeValToRGB")
-    soil.color_ramp.elements[0].color = (0.36, 0.16, 0.07, 1); soil.color_ramp.elements[1].color = (0.50, 0.28, 0.14, 1)
-    l.new(fine.outputs["Fac"], soil.inputs["Fac"])
-    grass = n.new("ShaderNodeValToRGB")
-    grass.color_ramp.elements[0].color = (0.07, 0.15, 0.03, 1); grass.color_ramp.elements[1].color = (0.20, 0.28, 0.07, 1)
-    l.new(fine.outputs["Fac"], grass.inputs["Fac"])
-    mask = n.new("ShaderNodeMapRange"); mask.inputs["From Min"].default_value = 0.45; mask.inputs["From Max"].default_value = 0.55
-    l.new(big.outputs["Fac"], mask.inputs["Value"])
-    mix = n.new("ShaderNodeMix"); mix.data_type = "RGBA"
-    l.new(mask.outputs["Result"], mix.inputs["Factor"]); l.new(soil.outputs["Color"], mix.inputs["A"]); l.new(grass.outputs["Color"], mix.inputs["B"])
-    # aerial perspective: distant ground fades to a pale dusty haze
+    def noise(scale, detail=6, rough=0.55, distort=0.0):
+        t = n.new("ShaderNodeTexNoise"); t.inputs["Scale"].default_value = scale; t.inputs["Detail"].default_value = detail
+        t.inputs["Roughness"].default_value = rough; t.inputs["Distortion"].default_value = distort
+        l.new(geo.outputs["Position"], t.inputs["Vector"])
+        return t.outputs["Fac"]
+    def ramp(fac, c1, c2, p1=0.35, p2=0.65):
+        r = n.new("ShaderNodeValToRGB")
+        r.color_ramp.elements[0].color = (*c1, 1); r.color_ramp.elements[1].color = (*c2, 1)
+        r.color_ramp.elements[0].position = p1; r.color_ramp.elements[1].position = p2
+        l.new(fac, r.inputs["Fac"])
+        return r.outputs["Color"]
+    def mixc(fac, a, b):
+        mx = n.new("ShaderNodeMix"); mx.data_type = "RGBA"
+        l.new(fac, mx.inputs["Factor"]); l.new(a, mx.inputs["A"]); l.new(b, mx.inputs["B"])
+        return mx.outputs["Result"]
+    fine = noise(0.35, 8, 0.6)
+    dry = ramp(fine, (0.30, 0.27, 0.12), (0.40, 0.35, 0.17))
+    green = ramp(fine, (0.08, 0.15, 0.035), (0.17, 0.25, 0.07))
+    soil = ramp(fine, (0.34, 0.16, 0.07), (0.46, 0.25, 0.12))
+    drift = n.new("ShaderNodeMapRange"); drift.inputs["From Min"].default_value = 0.38; drift.inputs["From Max"].default_value = 0.62
+    l.new(noise(0.006, 10, 0.6, 0.6), drift.inputs["Value"])
+    veg = mixc(drift.outputs["Result"], dry, green)
+    patch = n.new("ShaderNodeMapRange"); patch.inputs["From Min"].default_value = 0.64; patch.inputs["From Max"].default_value = 0.72
+    l.new(noise(0.02, 8, 0.65, 0.4), patch.inputs["Value"])
+    col = mixc(patch.outputs["Result"], veg, soil)
+    # medium-scale brightness breakup (bush clumps, shadows of shrubs)
+    br = n.new("ShaderNodeMapRange"); br.inputs["To Min"].default_value = 0.72; br.inputs["To Max"].default_value = 1.12
+    l.new(noise(0.09, 6, 0.7), br.inputs["Value"])
+    mul = n.new("ShaderNodeMix"); mul.data_type = "RGBA"; mul.blend_type = "MULTIPLY"; mul.inputs["Factor"].default_value = 1.0
+    l.new(col, mul.inputs["A"])
+    cc = n.new("ShaderNodeCombineColor"); l.new(br.outputs["Result"], cc.inputs[0]); l.new(br.outputs["Result"], cc.inputs[1]); l.new(br.outputs["Result"], cc.inputs[2])
+    l.new(cc.outputs[0], mul.inputs["B"])
     camd = n.new("ShaderNodeCameraData")
     far = n.new("ShaderNodeMapRange"); far.inputs["From Min"].default_value = 600; far.inputs["From Max"].default_value = 9000
     far.inputs["To Max"].default_value = 0.85
     l.new(camd.outputs["View Distance"], far.inputs["Value"])
     haze = n.new("ShaderNodeMix"); haze.data_type = "RGBA"
     haze.inputs["B"].default_value = (0.62, 0.60, 0.58, 1)
-    l.new(far.outputs["Result"], haze.inputs["Factor"]); l.new(mix.outputs["Result"], haze.inputs["A"])
+    l.new(far.outputs["Result"], haze.inputs["Factor"]); l.new(mul.outputs["Result"], haze.inputs["A"])
     l.new(haze.outputs["Result"], p.inputs["Base Color"])
-    p.inputs["Roughness"].default_value = 0.9
+    p.inputs["Roughness"].default_value = 0.92
     b = n.new("ShaderNodeBump"); b.inputs["Strength"].default_value = 0.3
-    l.new(fine.outputs["Fac"], b.inputs["Height"]); l.new(b.outputs["Normal"], p.inputs["Normal"])
+    l.new(fine, b.inputs["Height"]); l.new(b.outputs["Normal"], p.inputs["Normal"])
     _mats["ground_mix"] = m
     return m
 

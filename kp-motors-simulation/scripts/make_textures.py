@@ -93,6 +93,52 @@ def portrait_photo(src, fname):
     out.save(os.path.join(OUT, fname))
 
 
+def number_plates():
+    """Tanzanian-style registration plates (generic, fictitious number): white front, yellow rear."""
+    for fname, bg in (("plate_front.png", (245, 245, 240)), ("plate_rear.png", (250, 205, 20))):
+        W, H = 1040, 220
+        im = Image.new("RGB", (W, H), bg)
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle((6, 6, W - 6, H - 6), radius=22, outline=(15, 15, 15), width=8)
+        f = font(FONT_B, 150)
+        t = "T 347 DKP"
+        w = d.textlength(t, font=f)
+        d.text(((W - w) / 2, 22), t, font=f, fill=(15, 15, 15))
+        im.save(os.path.join(OUT, fname))
+
+
+def vmc_hmi():
+    """Machining-centre control screen: program listing, axis readout, spindle load and toolpath."""
+    W, H = 800, 600
+    im = Image.new("RGB", (W, H), (14, 20, 30))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W, 48), fill=(20, 70, 140))
+    f1, f2, f3 = font(FONT_B, 28), font(FONT_R, 21), font(FONT_B, 34)
+    d.text((16, 9), "KP-VMC 850   AUTO   O1024 BRACKET", font=f1, fill=(255, 255, 255))
+    d.rectangle((W - 150, 8, W - 14, 40), fill=(40, 190, 90)); d.text((W - 136, 10), "RUNNING", font=f2, fill=(0, 0, 0))
+    for i, (ax, v) in enumerate((("X", "-112.450"), ("Y", "  36.200"), ("Z", " -8.000"))):
+        y = 66 + i * 52
+        d.text((20, y), ax, font=f3, fill=(120, 200, 255)); d.text((70, y), v, font=f3, fill=(235, 240, 245))
+    lines = ["N110 G01 X-112.45 Y36.2 F900", "N120 G02 X-96.0 Y52.6 R16.4", "N130 G01 Y88.0", "N140 G03 X-80.0 Y104.0 R16.0",
+             "N150 G01 X40.0", "N160 G00 Z25.0", "N170 M09", "N180 M30"]
+    for i, t in enumerate(lines):
+        y = 236 + i * 32
+        if i == 1:
+            d.rectangle((14, y - 2, 390, y + 26), fill=(60, 80, 30))
+        d.text((20, y), t, font=f2, fill=(230, 235, 240) if i != 1 else (255, 255, 160))
+    d.text((20, 500), "SPINDLE 8500 rpm", font=f2, fill=(200, 210, 220))
+    d.rectangle((20, 530, 380, 556), fill=(45, 58, 78)); d.rectangle((20, 530, 20 + 230, 556), fill=(40, 190, 90))
+    d.text((20, 562), "LOAD 64 %   COOLANT ON", font=f2, fill=(200, 210, 220))
+    # toolpath viewport
+    d.rectangle((420, 66, W - 16, H - 16), fill=(8, 12, 18), outline=(60, 80, 110), width=2)
+    d.rounded_rectangle((470, 140, W - 70, H - 90), radius=40, outline=(80, 90, 100), width=3)
+    d.rounded_rectangle((495, 165, W - 95, H - 115), radius=28, outline=(40, 200, 255), width=4)
+    d.line((495, 300, 560, 300, 560, 380), fill=(255, 200, 40), width=3)
+    d.ellipse((553, 373, 567, 387), fill=(255, 80, 60))
+    d.text((436, 76), "TOOLPATH  T03 D12 END MILL", font=f2, fill=(160, 180, 200))
+    im.save(os.path.join(OUT, "vmc_hmi.png"))
+
+
 def tablet_progress():
     """Supervisor tablet screen: assembly progress board."""
     W, H = 640, 440
@@ -207,6 +253,8 @@ if __name__ == "__main__":
         else:
             portrait_placeholder(name, title, fname)
     tablet_progress()
+    vmc_hmi()
+    number_plates()
     dash_screens()
     plaque("Mhe. Dkt. Samia Suluhu Hassan", "Rais wa Jamhuri ya Muungano wa Tanzania", "plaque_president.png")
     plaque("Mwalimu Julius Kambarage Nyerere", "Baba wa Taifa", "plaque_nyerere.png")

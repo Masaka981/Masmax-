@@ -24,12 +24,108 @@ def _ge(stage, s):
     return STAGES.index(stage) >= STAGES.index(s)
 
 
+def tyre_tread():
+    """All-terrain tyre rubber with a bump-mapped block tread and circumferential grooves on the crown
+    (object space of the joined wheel: axle along Y, radius in the X-Z plane)."""
+    if "tyre_tread" in C._mats:
+        return C._mats["tyre_tread"]
+    m = bpy.data.materials.new("tyre_tread"); m.use_nodes = True
+    nt = m.node_tree; n = nt.nodes; l = nt.links; p = n["Principled BSDF"]
+    p.inputs["Base Color"].default_value = (0.025, 0.025, 0.025, 1); p.inputs["Roughness"].default_value = 0.85
+    tc = n.new("ShaderNodeTexCoord"); sx = n.new("ShaderNodeSeparateXYZ"); l.new(tc.outputs["Object"], sx.inputs[0])
+    def op(kind, a, b=None, v=None):
+        k = n.new("ShaderNodeMath"); k.operation = kind
+        for i, x in enumerate((a, b)):
+            if x is None:
+                continue
+            if isinstance(x, (int, float)):
+                k.inputs[i].default_value = x
+            else:
+                l.new(x, k.inputs[i])
+        return k.outputs[0]
+    ang = op("ARCTAN2", sx.outputs["Z"], sx.outputs["X"])
+    rad = op("SQRT", op("ADD", op("MULTIPLY", sx.outputs["X"], sx.outputs["X"]), op("MULTIPLY", sx.outputs["Z"], sx.outputs["Z"])))
+    crown = op("GREATER_THAN", rad, WHEEL_R - 0.03)
+    ay = op("ABSOLUTE", sx.outputs["Y"])
+    shift = op("MULTIPLY", op("GREATER_THAN", ay, 0.035), 0.5)                 # shoulder blocks offset half a pitch
+    blocks = op("GREATER_THAN", op("SINE", op("ADD", op("MULTIPLY", ang, 38.0), op("MULTIPLY", shift, 3.14159))), -0.35)
+    grooves = op("LESS_THAN", op("ABSOLUTE", op("SUBTRACT", ay, 0.035)), 0.006)
+    h = op("MULTIPLY", op("MULTIPLY", blocks, op("SUBTRACT", 1.0, grooves)), crown)
+    bump = n.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.9; bump.inputs["Distance"].default_value = 0.006
+    l.new(h, bump.inputs["Height"]); l.new(bump.outputs["Normal"], p.inputs["Normal"])
+    m.diffuse_color = (0.025, 0.025, 0.025, 1)
+    C._mats["tyre_tread"] = m
+    return m
+
+
+def face_plane(name, size, loc, m, facing, parent):
+    """Textured plate facing +X (facing=1) or -X (facing=-1), readable from that side."""
+    rot = (math.pi / 2, 0, math.pi / 2) if facing > 0 else (math.pi / 2, 0, -math.pi / 2)
+    pl = C.plane(name, size, loc, m, rot=rot)
+    pl.parent = parent
+    pl.location = loc
+    return pl
+
+
+def cab_details(name, M, parent):
+    """Registration plate, fog lamps, repeaters and trim that make the cab read as a road vehicle."""
+    objs = []
+    objs.append(C.box(name + "_plateback", (0.008, 0.42, 0.095), (1.452, 0, 0.485), M["black_plastic"], bevel=0.003))
+    for s_ in (-1, 1):
+        objs.append(C.cyl(f"{name}_fogbezel{s_}", 0.040, 0.016, (1.450, s_ * 0.44, 0.485), M["black_plastic"], rot=(0, math.pi / 2, 0), verts=28))
+        objs.append(C.cyl(f"{name}_foglens{s_}", 0.031, 0.010, (1.457, s_ * 0.44, 0.485), M["lamp"], rot=(0, math.pi / 2, 0), verts=28))
+        objs.append(C.box(f"{name}_repeater{s_}", (0.06, 0.006, 0.022), (1.00, s_ * (BODY_W / 2 + 0.003), 0.80), M["amber"], bevel=0.004))
+        objs.append(C.box(f"{name}_sill{s_}", (0.80, 0.012, 0.03), (0.60, s_ * (BODY_W / 2 + 0.004), 0.47), M["black_plastic"]))
+        objs.append(C.box(f"{name}_wsnozzle{s_}", (0.02, 0.02, 0.012), (0.80, s_ * 0.18, 1.115), M["black_plastic"]))
+    objs.append(C.box(name + "_chromebar", (0.012, 1.10, 0.014), (1.236, 0, 0.695), M["chrome"]))
+    objs.append(C.box(name + "_towhook", (0.05, 0.06, 0.03), (1.43, 0.30, 0.37), M["machine_dark"]))
+    j = C.join(objs, name + "_mesh"); j.parent = parent
+    face_plane(name + "_plate", (0.40, 0.085), (1.4575, 0, 0.485), C.mat_image("plate_front_mat", "plate_front.png", rough=0.35), 1, parent)
+    return j
+
+
+def box_details(name, M, parent, W=1.30):
+    """Box-body road equipment: lock bars, marker lamps, conspicuity tape, full rear clusters, mud flaps
+    and the rear registration plate."""
+    objs = []
+    XR = -1.43
+    red_t = C.mat("tape_red", (0.75, 0.02, 0.02), rough=0.3)
+    white_t = C.mat("tape_white", (0.90, 0.90, 0.88), rough=0.25)
+    for s_ in (-1, 1):
+        y = s_ * (W / 2 + 0.003)
+        for k in range(9):                                   # red/white reflective tape along the lower side
+            x0 = -0.02 - k * 0.155
+            objs.append(C.box(f"{name}_tape{s_}{k}", (0.15, 0.004, 0.035), (x0 - 0.075, y, 0.83), red_t if k % 2 == 0 else white_t))
+        for x in (-0.15, -0.72, -1.30):
+            objs.append(C.box(f"{name}_marker{s_}{x}", (0.05, 0.010, 0.025), (x, s_ * (W / 2 + 0.005), 0.92), M["amber"], bevel=0.004))
+        objs.append(C.box(f"{name}_roofmk{s_}", (0.05, 0.05, 0.025), (0.20, s_ * 0.58, 2.115), M["amber"], bevel=0.005))
+        objs.append(C.box(f"{name}_roofmr{s_}", (0.05, 0.05, 0.025), (-1.38, s_ * 0.58, 2.115), M["red_lens"], bevel=0.005))
+        # lock bars on the rear doors
+        for yy in (s_ * 0.24, s_ * 0.52):
+            objs.append(C.cyl(f"{name}_lockbar{yy}", 0.011, 1.32, (XR - 0.02, yy, 1.42), M["chrome"], verts=12))
+            for zz in (0.77, 2.07):
+                objs.append(C.box(f"{name}_lockcam{yy}{zz}", (0.03, 0.05, 0.035), (XR - 0.018, yy, zz), M["steel"]))
+            objs.append(C.box(f"{name}_lockhandle{yy}", (0.03, 0.025, 0.16), (XR - 0.04, yy - s_ * 0.03, 1.15), M["steel"], rot=(0.5 * s_, 0, 0)))
+        # full rear cluster: stop/tail, indicator, reverse
+        for k, (mm, dy) in enumerate(((M["red_lens"], 0.0), (M["amber"], 0.11), (M["lamp"], 0.20))):
+            objs.append(C.box(f"{name}_cluster{s_}{k}", (0.02, 0.09, 0.09), (XR - 0.004, s_ * (0.55 - dy), 0.62), mm, bevel=0.005))
+        for k in range(8):
+            objs.append(C.box(f"{name}_rtape{s_}{k}", (0.004, 0.07, 0.035), (XR - 0.006, s_ * (0.10 + 0.07 * k + 0.035), 0.80),
+                              red_t if k % 2 == 0 else white_t))
+        # mud flap behind each rear wheel
+        objs.append(C.box(f"{name}_flap{s_}", (0.012, 0.22, 0.30), (AXLE_R - 0.36, s_ * TRACK_Y, 0.25), M["rubber"], bevel=0.004))
+        objs.append(C.box(f"{name}_flapbar{s_}", (0.02, 0.02, 0.30), (AXLE_R - 0.36, s_ * TRACK_Y, 0.53), M["steel_dark"]))
+    j = C.join(objs, name + "_mesh"); j.parent = parent
+    face_plane(name + "_plate", (0.36, 0.076), (XR - 0.010, 0, 1.00), C.mat_image("plate_rear_mat", "plate_rear.png", rough=0.35), -1, parent)
+    return j
+
+
 def wheel(name, M, parent, loc, side):
     root = C.empty(name, loc, parent=parent, size=0.3)
     rot = (math.pi / 2, 0, 0)
     objs = []
     # tyre: bevelled cylinder (all-terrain look via bump material)
-    t = C.cyl(name + "_tyre", WHEEL_R, WHEEL_W, (0, 0, 0), M["rubber"], rot=rot, verts=48)
+    t = C.cyl(name + "_tyre", WHEEL_R, WHEEL_W, (0, 0, 0), tyre_tread(), rot=rot, verts=64)
     b = t.modifiers.new("bev", "BEVEL"); b.width = 0.045; b.segments = 4; b.limit_method = "ANGLE"
     for p in t.data.polygons:
         p.use_smooth = True
@@ -180,7 +276,6 @@ def cab_shell(name, M, paint, open_cab=False):
     hexo = C.cyl(name + "_hex", 0.13, 0.04, (1.24, 0, 0.86), M["black_plastic"], rot=(0, math.pi / 2, 0), verts=6)
     hexo.scale = (1.0, 1.4, 1.0)
     parts.append(hexo)
-    parts.append(C.box(name + "_hexslot", (0.02, 0.22, 0.03), (1.262, 0, 0.86), C.mat("deep_black", (0.005, 0.005, 0.005), rough=0.6)))
     # headlamps + amber indicators
     for s in (-1, 1):
         parts.append(C.box(f"{name}_hl_{s}", (0.03, 0.22, 0.12), (1.24, s * 0.37, 0.83), M["lamp"], bevel=0.008))
@@ -473,9 +568,10 @@ def build_vehicle(name, stage="boxvan", paint="sand", loc=(0, 0, 0), rot_z=0.0, 
             out["xray"] = xray_extras(name + "_xx", M, root)
         bp = front_bumper(name + "_bumper", M, pm)
         bp.parent = cab_e
+        cab_details(name + "_cabx", M, cab_e)
         # bumper emblem (Ø 7 cm 3D badge), front facing +X
         from .factory import logo_disc
-        lg = logo_disc(M, name + "_badge", (1.455, 0, 0.50), 0.035, facing=1, axis="X")
+        lg = logo_disc(M, name + "_badge", (1.262, 0, 0.86), 0.055, facing=1, axis="X")
         lg.parent = cab_e
         for o in C.bpy.data.objects:
             if o.name == name + "_badge_bezel":
@@ -489,5 +585,6 @@ def build_vehicle(name, stage="boxvan", paint="sand", loc=(0, 0, 0), rot_z=0.0, 
         bx_e = C.empty(name + "_box_root", parent=root)
         bb = box_body(name + "_box", M, pm)
         bb.parent = bx_e
+        box_details(name + "_boxx", M, bx_e)
         out["box"] = bx_e
     return out

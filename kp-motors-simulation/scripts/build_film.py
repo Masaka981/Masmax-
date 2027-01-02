@@ -494,8 +494,8 @@ def build():
         growing_line(f"LASER_kerf{k}", [tuple(q) for q in pts], frs, LZ["root"], 0.0016, m_kerf, m_hot, hot_len=0.05)
         for q, fr_ in zip(pts, frs):
             tip_keys.append((fr_, (q.x - 0.18, q.y)))
-        E.sparks(f"laser_sp{k}", LZ["tip"], M, fa, fb, rate=1400, speed=0.7, life=5, size=0.0028)
-        E.flicker_light(f"laser_light{k}", LZ["tip"], fa, fb, color=(1.0, 0.75, 0.5), energy=40, seed=2 + k)
+        E.sparks(f"laser_sp{k}", LZ["tip"], M, fa, fb, rate=2800, speed=0.8, life=6, size=0.0036)
+        E.flicker_light(f"laser_light{k}", LZ["tip"], fa, fb, color=(1.0, 0.75, 0.5), energy=110, seed=2 + k)
         glow = C.sphere(f"LASER_spot{k}", 0.005, (0, 0, 0.002), C.mat("laser_spot", (1, 0.9, 0.8), emit=(1.0, 0.85, 0.7), emit_str=80), parent=LZ["tip"])
         glow.visible_shadow = False
         glow.scale = (0, 0, 0); glow.keyframe_insert("scale", frame=fa - 1)
@@ -532,12 +532,30 @@ def build():
     P.idle_head(pbo, 1, LAST, seed=12, amp=8)
     VM = E.vmc("VMC", (22.2, 20.2), M)
     sp = VM["spindle"]
-    f = 1
-    while f < LAST:
-        key_loc(sp, f, (-0.2, -0.3, 1.55)); key_loc(sp, f + 40, (-0.2, -0.3, 1.42)); key_loc(sp, f + 80, (0.0, -0.3, 1.42)); key_loc(sp, f + 120, (-0.2, -0.3, 1.55))
-        f += 120
-    sp.rotation_euler.z = 0; sp.keyframe_insert("rotation_euler", frame=1, index=2)
-    sp.rotation_euler.z = 900; sp.keyframe_insert("rotation_euler", frame=LAST, index=2)
+    # program loop: rapid down, climb-mill a rounded pocket contour in the part, retract, index across
+    PT = VM["part_top"]
+    HX, HY = -0.13, 0.15
+    def vmc_tip(f):
+        ph = (f - 1) % 150
+        cut = Vector((HX + 0.06, HY, PT - 0.006)); up = cut + Vector((0, 0, 0.09))
+        e_ = lambda t: t * t * (3 - 2 * t)
+        if ph < 14:
+            return up.lerp(cut, e_(ph / 14.0))
+        if ph < 128:
+            a = 2 * math.pi * (ph - 14) / 114.0
+            cx_, cy_ = math.cos(a), math.sin(a)
+            sx = math.copysign(abs(cx_) ** 0.45, cx_); sy = math.copysign(abs(cy_) ** 0.45, cy_)
+            return Vector((HX + 0.06 * sx, HY + 0.032 * sy, PT - 0.006))   # rounded-rectangle pocket wall
+        return cut.lerp(up, e_((ph - 128) / 22.0))
+    for f in range(1, LAST + 1, 2):
+        sp.location = vmc_tip(f); sp.keyframe_insert("location", frame=f)
+    C.set_interp(sp, "LINEAR")
+    ts = VM["toolspin"]
+    ts.rotation_euler.z = 0; ts.keyframe_insert("rotation_euler", frame=1, index=2)
+    ts.rotation_euler.z = 0.9 * LAST; ts.keyframe_insert("rotation_euler", frame=LAST, index=2)
+    C.set_interp(ts, "LINEAR")
+    chip_m = C.mat("alu_chip", (0.85, 0.86, 0.88), metal=1.0, rough=0.2)
+    E.sparks("VMC_chips", sp, M, 2200, 2420, rate=260, speed=0.55, life=12, size=0.0022, stretch=2.2, mat=chip_m)
     vmo = worker((22.9, 18.55), 100, "coverall", "white", pose_name="tablet")
     clipboard_job(vmo, seed=11)
     E.folding_brake("FOLDING_BRAKE_manual", (10.6, 15.9), M)
@@ -790,11 +808,33 @@ def build():
     # =============================================================== STAGE 6 paint (S11)
     E.paint_carrier("CARRIER1", (45.2, 29.4), M)
     E.paint_carrier("CARRIER2", (47.9, 31.4), M)
-    spray_m = C.mat("cab_spray_live", (0.42, 0.42, 0.40), rough=0.6, coat=0.6)
-    pbsdf = spray_m.node_tree.nodes["Principled BSDF"]
-    for fr_, col, rgh in ((3560, (0.42, 0.42, 0.40), 0.7), (3860, (0.55, 0.50, 0.38), 0.25)):
-        pbsdf.inputs["Base Color"].default_value = (*col, 1); pbsdf.inputs["Base Color"].keyframe_insert("default_value", frame=fr_)
-        pbsdf.inputs["Roughness"].default_value = rgh; pbsdf.inputs["Roughness"].keyframe_insert("default_value", frame=fr_)
+    # live paint: a wet sand top coat spreads down the grey-primed cab, following the painter's passes
+    spray_m = bpy.data.materials.new("cab_spray_live")
+    nt_ = spray_m.node_tree if spray_m.use_nodes else None
+    spray_m.use_nodes = True; nt_ = spray_m.node_tree; nn_ = nt_.nodes; ll_ = nt_.links
+    pbsdf = nn_["Principled BSDF"]
+    pbsdf.inputs["Coat Weight"].default_value = 0.0
+    geo = nn_.new("ShaderNodeNewGeometry")
+    sep = nn_.new("ShaderNodeSeparateXYZ"); ll_.new(geo.outputs["Position"], sep.inputs[0])
+    nzp = nn_.new("ShaderNodeTexNoise"); nzp.inputs["Scale"].default_value = 9.0; nzp.inputs["Detail"].default_value = 4.0
+    ll_.new(geo.outputs["Position"], nzp.inputs["Vector"])
+    wob = nn_.new("ShaderNodeMath"); wob.operation = "MULTIPLY_ADD"; wob.inputs[1].default_value = 0.06; wob.inputs[2].default_value = -0.03
+    ll_.new(nzp.outputs["Fac"], wob.inputs[0])
+    zz = nn_.new("ShaderNodeMath"); zz.operation = "ADD"; ll_.new(sep.outputs["Z"], zz.inputs[0]); ll_.new(wob.outputs[0], zz.inputs[1])
+    edge = nn_.new("ShaderNodeValue"); edge.name = "paint_edge"
+    msk = nn_.new("ShaderNodeMapRange"); ll_.new(zz.outputs[0], msk.inputs["Value"])
+    d1 = nn_.new("ShaderNodeMath"); d1.operation = "SUBTRACT"; ll_.new(edge.outputs[0], d1.inputs[0]); d1.inputs[1].default_value = 0.015
+    d2 = nn_.new("ShaderNodeMath"); d2.operation = "ADD"; ll_.new(edge.outputs[0], d2.inputs[0]); d2.inputs[1].default_value = 0.015
+    ll_.new(d1.outputs[0], msk.inputs["From Min"]); ll_.new(d2.outputs[0], msk.inputs["From Max"])
+    cmix = nn_.new("ShaderNodeMix"); cmix.data_type = "RGBA"
+    cmix.inputs["A"].default_value = (0.24, 0.25, 0.26, 1); cmix.inputs["B"].default_value = (0.60, 0.52, 0.36, 1)
+    ll_.new(msk.outputs["Result"], cmix.inputs["Factor"]); ll_.new(cmix.outputs["Result"], pbsdf.inputs["Base Color"])
+    rmix = nn_.new("ShaderNodeMapRange"); rmix.inputs["To Min"].default_value = 0.75; rmix.inputs["To Max"].default_value = 0.08
+    ll_.new(msk.outputs["Result"], rmix.inputs["Value"]); ll_.new(rmix.outputs["Result"], pbsdf.inputs["Roughness"])
+    cw = nn_.new("ShaderNodeMapRange"); cw.inputs["To Min"].default_value = 0.0; cw.inputs["To Max"].default_value = 1.0
+    ll_.new(msk.outputs["Result"], cw.inputs["Value"]); ll_.new(cw.outputs["Result"], pbsdf.inputs["Coat Weight"])
+    pbsdf.inputs["Coat Roughness"].default_value = 0.03
+    spray_m.diffuse_color = (0.4, 0.38, 0.33, 1)
     C.set_coll(veh)
     cab1 = V.cab_shell("PAINT_cab1", M, spray_m); cab1.location = (45.2 - 0.62, 29.4, 0.0)
     cab2 = V.cab_shell("PAINT_cab2", M, M["green_paint"]); cab2.location = (47.9 - 0.62, 31.4, 0.0)
@@ -808,21 +848,43 @@ def build():
     gun_tip = GUN["tip"]
     face_y = 29.4 - 0.62 - 0.01           # south side face of the cab shell
     GUN_DIST = 0.20                       # HVLP gun-to-panel distance
+    S11_0, PASS = 3541, 36
+    def pass_of(f):
+        k = int((f - S11_0) // PASS) if f >= S11_0 else int((f - 1) // PASS) % 3
+        t = ((f - S11_0) % PASS) / PASS if f >= S11_0 else ((f - 1) % PASS) / PASS
+        return max(0, min(9, k)), t * t * (3 - 2 * t)
+    def pass_z(k):
+        return 1.40 - 0.085 * k              # ten passes, 50 % overlap, top of the cab side down to the sill
     def spray(f):
-        k = int((f - 1) // 36)            # one horizontal pass every 36 frames, 50 % overlap downwards
-        t = ((f - 1) % 36) / 36.0
-        t = t * t * (3 - 2 * t)
+        k, t = pass_of(f)
         d = 1 if k % 2 == 0 else -1
-        x = 45.40 + d * (-0.28 + 0.56 * t)  # stroke centred on the gun (right) shoulder: the arm never folds across the chest
-        z = 1.38 - 0.10 * (k % 7)         # top pass at chest height: no raised-elbow shoulder pose
-        aim = Vector((0.0, 1.0, -0.06)).normalized()
+        x = 45.40 + d * (-0.30 + 0.60 * t)  # stroke centred on the gun (right) shoulder: the arm never folds across the chest
+        z = pass_z(k)
+        aim = Vector((0.0, 1.0, -0.10 if z > 1.0 else 0.05)).normalized()
         return (Vector((x, face_y, z)) - aim * GUN_DIST, aim)
+    # body follows the gun: the torso turns with each stroke, bends and the knees flex for the low passes
+    pz0 = HB.RIG["pelvis_z"]
+    for f in range(1, LAST + 1, 3):
+        k, t = pass_of(f)
+        d = 1 if k % 2 == 0 else -1
+        u = d * (-1 + 2 * t)                  # -1 .. 1 across the stroke (left -> right of the painter)
+        low = max(0.0, (1.15 - pass_z(k)) / 0.5)
+        pt["chest"].rotation_euler = (math.radians(2.5 * u), math.radians(5 + 18 * low), math.radians(-9 * u))
+        pt["chest"].keyframe_insert("rotation_euler", frame=f)
+        pt["head"].rotation_euler = (0, math.radians(8 - 6 * low), math.radians(-5 * u))
+        pt["head"].keyframe_insert("rotation_euler", frame=f)
+        P.plant_legs(pt, f, pz0 - 0.035 * low, ((0.02, None), (-0.02, None)), pelvis_x=0.01 * low)
+        if f >= S11_0 - 30:
+            edge.outputs[0].default_value = 2.5 if f < S11_0 else pass_z(k) + 0.06 - 0.085 * t
+            edge.outputs[0].keyframe_insert("default_value", frame=f)
+    edge.outputs[0].default_value = 2.5; edge.outputs[0].keyframe_insert("default_value", frame=S11_0 - 31)
+    pt["_live"] = True
     P.hold(pt, "R", 1, LAST, spray, step=3, pole=(-0.45, -0.25, -1.0), tip=GUN["tip_local"], tool_axis=GUN["axis"], up=(0, 0, 1), tool_up=GUN["up"])
     # the left hand carries the hose bundle away from the fresh paint
     hose_hold = lambda f: P.local_pt(pt, (0.26, 0.19, 1.00 + 0.015 * math.sin(f / 23.0)))
     P.hold(pt, "L", 1, LAST, hose_hold, step=6, pole=(-0.55, 0.12, -1.0))   # elbow hangs by the side
     HB.set_grip(pt, "L", 62)
-    P.idle_head(pt, 1, LAST, seed=40, amp=5)
+    pt["_live"] = False
     # paint supply: pressure pot fed from the booth's compressed-air drop; fluid + air hoses to the gun
     POT = E.pressure_pot("PAINT_POT", (44.25, 27.45, GRATE), M, rz=math.radians(20))
     AIR = E.air_drop("AIR_DROP", (43.55, 27.05, GRATE), M, rz=math.radians(20))
@@ -842,12 +904,23 @@ def build():
                                   (None, (44.0, 27.35, GRATE + 0.016)), (None, tuple(a_in + Vector((-0.12, 0, -0.5)))), (None, tuple(a_in))],
                    0.0075, C.mat("air_hose_blue", (0.04, 0.15, 0.55), rough=0.5))
     # atomised spray: a flat fan from the air cap to the panel (horns set for a vertical fan)
-    m_mist = C.mat("mist", (0.85, 0.80, 0.66), alpha=0.28, rough=1.0)
-    for k, (rr, al) in enumerate(((0.085, 0.28), (0.05, 0.22))):
-        mist = C.cyl(f"SPRAY_mist{k}", rr, GUN_DIST - 0.01, (0, 0, -(GUN_DIST - 0.01) / 2 - 0.005),
-                     m_mist if k == 0 else C.mat("mist_core", (0.85, 0.80, 0.66), alpha=al, rough=1.0), parent=gun_tip, r2=0.006, verts=20)
-        mist.scale = (1.0, 0.38, 1.0)
-        mist.visible_shadow = False
+    # atomised spray: a volumetric fan from the air cap to the panel plus a soft overspray cloud at the panel
+    def mist_mat(nm, dens):
+        m = bpy.data.materials.new(nm); m.use_nodes = True
+        nt = m.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"])
+        vol = nt.nodes.new("ShaderNodeVolumePrincipled")
+        vol.inputs["Color"].default_value = (0.80, 0.72, 0.54, 1); vol.inputs["Density"].default_value = dens
+        nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 60.0; nz.inputs["Detail"].default_value = 3.0
+        mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs["From Min"].default_value = 0.35; mr.inputs["From Max"].default_value = 0.75
+        mr.inputs["To Min"].default_value = 0.0; mr.inputs["To Max"].default_value = dens
+        nt.links.new(nz.outputs["Fac"], mr.inputs["Value"]); nt.links.new(mr.outputs["Result"], vol.inputs["Density"])
+        nt.links.new(vol.outputs[0], nt.nodes["Material Output"].inputs["Volume"])
+        return m
+    mist = C.cyl("SPRAY_mist0", 0.075, GUN_DIST - 0.005, (0, 0, -(GUN_DIST - 0.005) / 2 - 0.004), mist_mat("mist_vol", 170.0),
+                 parent=gun_tip, r2=0.004, verts=24)
+    mist.scale = (1.0, 0.30, 1.0); mist.visible_shadow = False
+    cloud = C.sphere("SPRAY_cloud", 0.13, (0, 0, -GUN_DIST + 0.02), mist_mat("mist_cloud", 30.0), parent=gun_tip)
+    cloud.scale = (1.0, 0.55, 0.35); cloud.visible_shadow = False
     pt2 = worker((50.55, 29.6), 180, "coverall", "white", pose_name="tablet", gender="female")   # at the booth window
     P.add_prop_tablet(pt2, M); P.idle_head(pt2, 1, LAST, seed=41, amp=6)
     tl, tr = tablet_hold(pt2)
@@ -1024,7 +1097,7 @@ def build():
     P.tool_on_hand(q2, "R", "GAUGE", M, 0.08, kind="gauge")
     seam_x, side_y = 17.0, 6.8 - 0.62
     def inspect(f):
-        z = 1.05 + 0.22 * (0.5 - 0.5 * math.cos(f / 40.0))
+        z = 0.82 + 0.22 * (0.5 - 0.5 * math.cos(f / 40.0))   # door skin below the window line
         # fist 8 cm off the door: the 8 cm feeler blade sits in the shut-line (it hung 6 cm short in the air)
         return (Vector((seam_x, side_y - 0.081, z)), Vector((0, 1, 0)))
     P.hold(q2, "R", 1, 4636, inspect, step=4)
@@ -1152,10 +1225,10 @@ def build():
         (1420, (15.0, -2.2, 1.65), (13.7, 0.0, 1.7)), (1480, (13.7, 0.4, 1.75), (13.9, 8.0, 2.0)),
         (1580, (14.2, 3.0, 3.8), (32, 15, 1.5)), (1680, (13.0, 2.0, 6.2), (36, 17, 0.8))], lens=24)
     cam_path("CAM_S06", [(1681, (9.0, 11.6, 2.1), (3.6, 19.0, 0.9)), (1920, (8.2, 12.8, 2.0), (3.8, 20.0, 1.0))], lens=26, dof=8.0)
-    c = cam_path("CAM_S07a", [(1921, (15.25, 20.9, 1.95), (13.0, 19.5, 0.85)), (2080, (15.1, 20.2, 1.85), (13.0, 19.6, 0.85))], lens=38, dof=4.0)
+    c = cam_path("CAM_S07a", [(1921, (16.7, 21.3, 1.95), (14.2, 19.0, 0.95)), (2080, (16.4, 21.0, 1.85), (14.0, 19.0, 0.95))], lens=26, dof=5.6)
     c.constraints[0].target = LZ["tip"]; c.data.dof.focus_object = LZ["tip"]
     cam_path("CAM_S07b", [(2081, (15.6, 18.6, 1.9), (18.5, 21.6, 1.05)), (2240, (16.2, 18.3, 1.85), (18.6, 21.6, 1.05))], lens=28, dof=5.6)
-    cam_path("CAM_S07c", [(2241, (19.6, 17.0, 1.8), (22.0, 19.8, 1.3)), (2400, (20.2, 16.7, 1.75), (22.1, 19.8, 1.3))], lens=30, dof=5.6)
+    cam_path("CAM_S07c", [(2241, (21.05, 17.75, 1.78), (22.05, 19.85, 1.25)), (2400, (21.35, 17.85, 1.72), (22.05, 19.85, 1.22))], lens=30, dof=5.6)
     cam_path("CAM_S08", [(2401, (25.2, 15.0, 2.3), (28.2, 19.0, 0.8)), (2700, (26.2, 14.7, 2.1), (28.3, 19.1, 0.8))], lens=26, dof=5.6)
     cam_path("CAM_S09a", [(2701, (46.2, 21.0, 3.3), (40.0, 21.6, 0.9)), (2880, (45.9, 19.6, 2.9), (40.0, 21.4, 0.9))], lens=24)
     c = cam_path("CAM_S09b", [(2881, (40.05, 22.45, 1.55), (39.32, 21.56, 0.84)), (3000, (40.0, 22.38, 1.50), (39.70, 21.56, 0.84))], lens=35, dof=5.6)
@@ -1167,7 +1240,7 @@ def build():
     cam_path("CAM_S12b", [(4061, (36.3, 4.7, 0.95), (38.5, 5.8, 0.4)), (4200, (36.5, 4.5, 0.9), (38.5, 6.0, 0.35))], lens=30, dof=4.0)
     cam_path("CAM_S12c", [(4201, (33.2, 1.4, 5.4), (32.0, 6.7, 1.4)), (4380, (31.0, 1.8, 4.8), (32.0, 6.7, 1.2))], lens=24)
     cam_path("CAM_S13a", [(4381, (13.4, 3.4, 1.45), (16.4, 6.6, 0.85)), (4500, (13.8, 3.2, 1.45), (16.6, 6.6, 0.9))], lens=28, dof=5.6)
-    cam_path("CAM_S13b", [(4501, (18.9, 4.6, 1.65), (17.0, 6.15, 1.2)), (4620, (18.6, 4.8, 1.6), (17.0, 6.15, 1.15))], lens=35, dof=4.0)
+    cam_path("CAM_S13b", [(4501, (18.75, 5.80, 1.52), (17.00, 5.75, 1.15)), (4620, (18.55, 5.78, 1.50), (17.00, 5.75, 1.12))], lens=32, dof=4.0)
     cam_path("CAM_S13c", [(4621, (15.8, 4.6, 1.5), (16.84, 6.0, 1.15)), (4740, (16.0, 4.8, 1.45), (16.84, 6.0, 1.15))], lens=50, dof=2.8)
     hero_root = hero["root"]
     c14 = cam_path("CAM_S14", [
@@ -1213,7 +1286,7 @@ def chips(name, emitter_parent, M, f0, f1, rate=500):
     em = C.sphere(name + "_em", 0.01, (0, 0, 0), M["steel"], parent=emitter_parent, segs=6, rings=4)
     inst = bpy.data.objects.get("chip_instance")
     if inst is None:
-        inst = C.box("chip_instance", (1.0, 0.35, 0.12), (0, -500, -520), C.mat("chip_steel", (0.85, 0.80, 0.70), metal=1.0, rough=0.15))
+        inst = C.box("chip_instance", (1.0, 0.35, 0.12), (0, -500, -520), C.mat("chip_steel", (0.95, 0.88, 0.72), metal=1.0, rough=0.08))
         inst.hide_render = True
     ps = em.modifiers.new(name + "_ps", "PARTICLE_SYSTEM").particle_system
     st = ps.settings
@@ -1223,7 +1296,7 @@ def chips(name, emitter_parent, M, f0, f1, rate=500):
     st.emit_from = "VERT"
     st.normal_factor, st.factor_random = 0.5, 0.9
     st.render_type = "OBJECT"; st.instance_object = inst
-    st.particle_size, st.size_random = 0.0065, 0.6
+    st.particle_size, st.size_random = 0.0085, 0.6
     st.use_rotations = True; st.rotation_mode = "VEL"; st.use_dynamic_rotation = True
     st.physics_type = "NEWTON"
     em.show_instancer_for_render = False
@@ -1300,7 +1373,7 @@ def build_inserts(M, worker, people, eq, hero):
         cool.keyframe_insert("scale", frame=fb)
         cool.scale = (0, 0, 0); cool.keyframe_insert("scale", frame=fb + 2)
         for j_, tp in enumerate(SW["tips"]):
-            chips(f"SAW_chips{k}{j_}", tp, M, fa + 3, fb - 2, rate=900)
+            chips(f"SAW_chips{k}{j_}", tp, M, fa + 3, fb - 2, rate=2600)
         kf = SW["kerf"]
         kf.scale = (1, 1, 0.0001); kf.keyframe_insert("scale", frame=fa)
         kf.scale = (1, 1, (Z + 2 * E.RHS_A) - Z_CUT); kf.keyframe_insert("scale", frame=fb)
@@ -1437,12 +1510,17 @@ def build_inserts(M, worker, people, eq, hero):
     C.set_coll(C.coll("40_cameras"))
     sw_ = lambda x, y, z: (CX + x, CY + y, z)
     cam_path("CAM_SAW_wide", [(3121, sw_(2.35, -2.75, 1.75), sw_(-0.75, 0.05, 0.92)), (3300, sw_(2.0, -2.5, 1.65), sw_(-0.65, 0.05, 0.90))], lens=22, dof=8.0)
-    c = cam_path("CAM_SAW_close", [(3301, sw_(1.30, -0.58, 1.32), sw_(0.40, 0.0, 0.89)), (3352, sw_(0.80, -0.44, 1.28), sw_(0.0, 0.0, 0.92)),
-                                   (3480, sw_(0.72, -0.40, 1.25), sw_(0.0, 0.0, 0.90))], lens=38, dof=5.6)
+    c = cam_path("CAM_SAW_close", [(3301, sw_(1.35, -0.62, 1.34), sw_(0.10, 0.0, 0.93)), (3350, sw_(0.92, -0.26, 1.17), sw_(0.0, 0.0, 0.935)),
+                                   (3480, sw_(0.80, -0.21, 1.12), sw_(0.0, 0.0, 0.92))], lens=38, dof=4.0)
+    # task light on the cut (the close-up reads the blade, the kerf and the chips)
+    Ls = bpy.data.lights.new("SAW_cutlight", "SPOT"); Ls.energy = 60; Ls.spot_size = math.radians(40); Ls.shadow_soft_size = 0.08
+    lso = bpy.data.objects.new("SAW_cutlight", Ls); C.link(lso); lso.location = sw_(0.70, -0.45, 1.50)
+    lso.rotation_euler = (Vector(sw_(0.0, 0.0, 0.90)) - Vector(lso.location)).to_track_quat("-Z", "Y").to_euler()
+    only_during([lso], 3301, 3480)
     def cabw(x, y, z):
         return tuple(cab.matrix_world @ Vector((x, y, z)))
     bpy.context.view_layer.update()
-    cam_path("CAM_QC_cab", [(3121, cabw(0.09, 0.16, 1.63), cabw(0.66, -0.08, 1.05)), (3300, cabw(0.13, 0.13, 1.61), cabw(0.66, -0.11, 1.06))], lens=18, dof=8.0)
+    cam_path("CAM_QC_cab", [(3121, cabw(0.12, 0.36, 1.60), cabw(0.78, -0.20, 1.06)), (3300, cabw(0.16, 0.33, 1.58), cabw(0.78, -0.24, 1.05))], lens=18, dof=8.0)
     cam_path("CAM_QC_xray", [(3301, (14.2, 10.6, 2.6), (17.6, 6.8, 0.75)), (3540, (16.6, 11.3, 2.2), (17.4, 6.8, 0.75))], lens=30)
     # X-ray callout anchors -> screen positions for post.py
     pts = {"Battery pack": (hx["battery"], (0, 0, 0.30)), "Electric drive motor": (hx["motor"], (0, 0, 0)),

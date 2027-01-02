@@ -499,6 +499,43 @@ def build_exterior(M):
         sc_ = rnd.uniform(0.8, 1.3)
         o.scale = (sc_, sc_, sc_)
         C.link(o)
+    # countryside seen from the drone: murram roads, cultivated shambas and small homesteads
+    murram = C.mat_noise("murram_road", (0.42, 0.22, 0.10), (0.52, 0.30, 0.15), scale=0.3, rough=(0.85, 0.95), bump=0.05)
+    rr = random.Random(21)
+    roads = [((-300, -72), 80), ((420, -72), 100), ((900, -72), 60), ((-750, -72), 115), ((180, -72), -75), ((-520, -72), -100)]
+    for i, ((x0, y0), ang) in enumerate(roads):
+        L = rr.uniform(700, 1300); a = math.radians(ang)
+        cx, cy = x0 + math.cos(a) * L / 2, y0 + math.sin(a) * L / 2
+        C.plane(f"murram_{i}", (L, rr.uniform(4.5, 6.0)), (cx, cy, -0.012), murram, rot=(0, 0, a))
+    crops = []
+    for k, (c1, c2) in enumerate((((0.10, 0.20, 0.04), (0.30, 0.17, 0.08)), ((0.20, 0.26, 0.07), (0.36, 0.22, 0.10)), ((0.28, 0.28, 0.10), (0.38, 0.27, 0.12)))):
+        mm = bpy.data.materials.new(f"shamba_{k}"); mm.use_nodes = True
+        nt = mm.node_tree; pb = nt.nodes["Principled BSDF"]; pb.inputs["Roughness"].default_value = 0.9
+        wv = nt.nodes.new("ShaderNodeTexWave"); wv.inputs["Scale"].default_value = 60.0; wv.inputs["Distortion"].default_value = 1.5
+        rp = nt.nodes.new("ShaderNodeValToRGB")
+        rp.color_ramp.elements[0].color = (*c2, 1); rp.color_ramp.elements[1].color = (*c1, 1)
+        nt.links.new(wv.outputs["Fac"], rp.inputs["Fac"]); nt.links.new(rp.outputs["Color"], pb.inputs["Base Color"])
+        mm.diffuse_color = (*c1, 1)
+        crops.append(mm)
+    houses = []
+    wall_m = [C.mat("house_white", (0.78, 0.74, 0.66), rough=0.8), C.mat("house_ochre", (0.62, 0.45, 0.26), rough=0.85)]
+    roof_m = [C.mat("tin_roof", (0.55, 0.56, 0.57), metal=0.7, rough=0.4), C.mat("tin_rust", (0.42, 0.20, 0.09), metal=0.3, rough=0.7)]
+    n_f = 0
+    while n_f < 46:
+        a = rr.uniform(0, 2 * math.pi); d = rr.uniform(160, 1100)
+        x, y = 30 + d * math.cos(a), d * math.sin(a)
+        if -95 < y < -50:
+            continue
+        w, h = rr.uniform(35, 90), rr.uniform(30, 70)
+        C.plane(f"shamba_{n_f}", (w, h), (x, y, -0.014), crops[n_f % 3], rot=(0, 0, rr.uniform(0, math.pi)))
+        if n_f % 2 == 0:                                      # a homestead next to the field
+            for j in range(rr.randint(1, 3)):
+                hx, hy = x + w * 0.6 + rr.uniform(-6, 6) + j * 9, y + rr.uniform(-8, 8)
+                rz = rr.uniform(0, math.pi)
+                bw, bd = rr.uniform(6, 9), rr.uniform(5, 7)
+                C.box(f"house_{n_f}_{j}", (bw, bd, 2.8), (hx, hy, 1.4), wall_m[j % 2], rot=(0, 0, rz))
+                C.box(f"houseroof_{n_f}_{j}", (bw + 0.8, bd + 0.8, 0.25), (hx, hy, 3.0), roof_m[(n_f + j) % 2], rot=(0.06, 0, rz))
+        n_f += 1
     # neighbouring light-industrial sheds
     for i, (x, y, w, d) in enumerate(((120, -20, 30, 18), (130, 30, 22, 30), (-80, 20, 40, 20), (-70, -110, 25, 16), (90, -110, 35, 20), (190, -100, 20, 14))):
         C.box(f"shed_{i}", (w, d, 6.0), (x, y, 3.0), C.mat_noise("shed_wall", (0.70, 0.68, 0.62), (0.78, 0.76, 0.70), scale=0.5, rough=(0.8, 0.9)))

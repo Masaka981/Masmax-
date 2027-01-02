@@ -312,7 +312,7 @@ def coat_skirt(name, J, gender, lay, mat):
         u = iz / (NZ - 1)
         z = z0 + (z1 - z0) * u
         # hips are widest a third of the way down; the coat drapes from there
-        bulge = (0.045 if fem else 0.034) * math.sin(math.pi * min(1.0, u / 0.66) * 0.5 + math.pi * 0.25 * min(1.0, u / 0.66))
+        bulge = (0.022 if fem else 0.016) * math.sin(math.pi * min(1.0, u / 0.66) * 0.5 + math.pi * 0.25 * min(1.0, u / 0.66))
         ease = min(1.0, u / 0.12)                             # flare out from the waist seam (no ledge)
         rx = rx0 + 0.012 * ease + (rx1 - rx0) * u + bulge * 0.7
         ry = ry0 + 0.013 * ease + (ry1 - ry0) * u + bulge
